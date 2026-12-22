@@ -1,12 +1,12 @@
 ---
-summary: "Get OpenClaw installed and run your first chat in minutes."
+summary: "Get NightClaw installed and run your first chat in minutes."
 read_when:
   - First-time setup from zero
   - You want the fastest path to a working chat
 title: "Getting started"
 ---
 
-Install OpenClaw, run onboarding, and chat with your AI assistant in about 5
+Install NightClaw, run onboarding, and chat with your AI assistant in about 5
 minutes. By the end you will have a running Gateway, configured auth, and a
 working chat session.
 
@@ -30,12 +30,12 @@ npx openclaw@latest
 
 On a fresh install, choose **Quick start** after a one-line pointer to the
 [security guide](/gateway/security). That is the only onboarding prompt when
-usable AI access is already available: OpenClaw
+usable AI access is already available: NightClaw
 finds an existing Claude Code or Codex CLI login or API key, verifies it with a
 real completion, saves the config, and opens the web dashboard.
 
-Quick start then asks **Keep OpenClaw running in the background?** Yes installs
-a copy of the same OpenClaw version under `~/.openclaw` and runs the Gateway as a
+Quick start then asks **Keep NightClaw running in the background?** Yes installs
+a copy of the same NightClaw version under `~/.openclaw` and runs the Gateway as a
 background service from it, so clearing the npx cache does not stop it. No keeps
 the Gateway in this terminal until you press **Ctrl+C**; your config stays
 saved. If no detected route works, onboarding opens manual provider setup.
@@ -49,7 +49,7 @@ is ready. Run `openclaw` for the TUI or
 ## Quick setup
 
 <Steps>
-  <Step title="Install OpenClaw">
+  <Step title="Install NightClaw">
     <Tabs>
       <Tab title="macOS / Linux">
         ```bash
@@ -85,7 +85,7 @@ is ready. Run `openclaw` for the TUI or
 
   </Step>
   <Step title="Install the Gateway service">
-    Quick start and Custom setup ask **Keep OpenClaw running in the background?**
+    Quick start and Custom setup ask **Keep NightClaw running in the background?**
     and install the service when you accept, so skip this step in that case. Otherwise, press
     **Ctrl+C** to stop the foreground Gateway, then install the service and wait
     for it to be ready:
@@ -174,7 +174,7 @@ on your computer first. Then:
    mobile setup code until your phone has a route to it.
 2. Once the Gateway is running and the Dashboard is connected, open **Nodes**.
    On the **Devices** page, choose **Connect a device**, then **Create setup code**.
-3. Return to the OpenClaw app on your iPhone or iPad and tap **Scan QR**.
+3. Return to the NightClaw app on your iPhone or iPad and tap **Scan QR**.
 
 ## If setup does not work
 
@@ -184,7 +184,7 @@ One command turns the current state of your install into a diagnosis you can act
 openclaw triage
 ```
 
-It runs read-only health checks, writes a sanitized prompt describing what it found, and then offers to hand that prompt to a coding agent it detects on your machine — Claude Code, Codex CLI, or the built-in OpenClaw agent — so the agent starts with the diagnosis already loaded. Pick "just print the commands" if you would rather run the handoff yourself.
+It runs read-only health checks, writes a sanitized prompt describing what it found, and then offers to hand that prompt to a coding agent it detects on your machine — Claude Code, Codex CLI, or the built-in NightClaw agent — so the agent starts with the diagnosis already loaded. Pick "just print the commands" if you would rather run the handoff yourself.
 
 Nothing leaves your machine until you choose an agent, and secrets, tokens, raw chat payloads, and raw logs are excluded from the prompt.
 
@@ -208,7 +208,7 @@ To read the findings yourself instead, run [`openclaw doctor`](/cli/doctor). For
 </Columns>
 
 <Accordion title="Advanced: environment variables">
-  If you run OpenClaw as a service account or want custom paths:
+  If you run NightClaw as a service account or want custom paths:
 
 - `OPENCLAW_HOME` — home directory for internal path resolution
 - `OPENCLAW_STATE_DIR` — override the state directory
@@ -226,4 +226,4 @@ Full reference: [Environment variables](/help/environment).
 - [Agents and Templates](/concepts/agents-and-templates) - when to give a job its own agent and how to share that agent as a Template
 - [Triage](/cli/triage)
 - [Troubleshooting](/help/troubleshooting)
-- [Get support](/help/support) - official OpenClaw support and reporting routes
+- [Get support](/help/support) - official NightClaw support and reporting routes

@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw browser control API, snapshots and refs, batch actions, and waits"
+summary: "NightClaw browser control API, snapshots and refs, batch actions, and waits"
 read_when:
   - Scripting or debugging the agent browser via the local control API
   - Adding custom browser automation with snapshots and refs
@@ -71,7 +71,7 @@ Prefer the single-purpose tab routes above when scripting directly.
 All endpoints accept `?profile=<name>`. `POST /start?headless=true` requests a
 one-shot headless launch for local managed profiles without changing persisted
 browser config. Attach-only, remote CDP, and existing-session profiles reject
-that override because OpenClaw does not launch those browser processes.
+that override because NightClaw does not launch those browser processes.
 
 For tab endpoints, `targetId` is the compatibility field name. Prefer passing
 `suggestedTargetId` from `GET /tabs` or `POST /tabs/open`. Labels and `tabId`
@@ -84,7 +84,7 @@ For profiles configured with `driver: "extension"`, `GET /tabs` and the browser
 tool can also return `webExtensionTabId`, the runtime-scoped numeric Chrome
 WebExtensions tab ID for the same tab. This field is omitted for other drivers
 or when extension metadata is unavailable. Use it only when calling a
-WebExtensions API; continue to use `suggestedTargetId` or `tabId` for OpenClaw
+WebExtensions API; continue to use `suggestedTargetId` or `tabId` for NightClaw
 browser actions because a `webExtensionTabId` can change after the browser or
 extension reconnects.
 
@@ -102,7 +102,7 @@ When URL validation fails during tab listing, the tab keeps its identity and
 title but returns `url: ""` and `urlUnavailableReason`:
 
 - `navigation_blocked`: navigation rules rejected the address.
-- `navigation_check_failed`: OpenClaw could not validate the address, for example
+- `navigation_check_failed`: NightClaw could not validate the address, for example
   because DNS lookup failed. Refresh to check again.
 
 An empty URL alone does not indicate a policy denial. Navigation-policy errors
@@ -260,7 +260,7 @@ not supported for element screenshots`.
 
 If you see `Playwright is not available in this gateway build`, the packaged
 Gateway is missing the core browser runtime dependency. Reinstall or update
-OpenClaw, then restart the gateway. For Docker, also install the Chromium
+NightClaw, then restart the gateway. For Docker, also install the Chromium
 browser binaries as shown below.
 
 #### Docker Playwright install
@@ -283,7 +283,7 @@ caches, persist `/home/node` with `OPENCLAW_HOME_VOLUME` or a bind mount. See
 Snapshot flags:
 
 - `--format ai` (default with Playwright): AI snapshot with native Playwright refs, including frame-qualified refs such as `f1e12`.
-- `--format aria`: accessibility tree with `axN` refs. When Playwright is available, OpenClaw binds refs with backend DOM ids to the live page. Follow-up actions can then use them. Otherwise treat the output as inspection-only.
+- `--format aria`: accessibility tree with `axN` refs. When Playwright is available, NightClaw binds refs with backend DOM ids to the live page. Follow-up actions can then use them. Otherwise treat the output as inspection-only.
 - `--efficient` (or `--mode efficient`): compact role snapshot preset. Set `browser.snapshotDefaults.mode: "efficient"` to make this the default (see [Gateway configuration](/gateway/config-browser-ui-desktop#browser)).
 - `--interactive`, `--compact`, `--depth`, `--selector` force a role snapshot with `ref=e12` refs. `--frame "<iframe>"` scopes role snapshots to an iframe.
 - Selector- and frame-scoped role refs bind to the captured DOM controls, including shadow DOM and external `aria-owns` members. Reordering controls does not retarget those refs. Removed controls or failed bindings require a new snapshot instead of matching another control by name.
@@ -301,7 +301,7 @@ Snapshot flags:
   labeled screenshots are not available.
 - `--urls` appends discovered link destinations to AI snapshots.
 
-OpenClaw supports three "snapshot" styles:
+NightClaw supports three "snapshot" styles:
 
 - **AI snapshot (native refs)**: `openclaw browser snapshot` (default, `--format ai`)
   - Output: a text snapshot with refs such as `f1e12` and matching `refs` metadata.

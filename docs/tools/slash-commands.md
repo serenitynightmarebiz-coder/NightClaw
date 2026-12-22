@@ -22,7 +22,7 @@ commands still require command authorization and elevated access; text such as
 
 When a conversation is bound to an ACP session, normal text routes to the ACP
 harness. Gateway management commands remain local: `/acp ...` always reaches
-the OpenClaw command handler, and `/status` plus `/session` stay local whenever
+the NightClaw command handler, and `/status` plus `/session` stay local whenever
 command handling is enabled for the surface.
 
 ## Three command types
@@ -166,7 +166,7 @@ acknowledgment does not mean nothing was created.
 </ParamField>
 
 <ParamField path="commands.mcp" type="boolean" default="false">
-  Enables `/mcp` (reads/writes OpenClaw-managed MCP config under `mcp.servers`). Owner-only.
+  Enables `/mcp` (reads/writes NightClaw-managed MCP config under `mcp.servers`). Owner-only.
 </ParamField>
 
 <ParamField path="commands.plugins" type="boolean" default="false">
@@ -322,7 +322,7 @@ and installed skills.
     | `/goal [status\|start\|edit\|pause\|resume\|complete\|block\|clear] ...` | Manage the current session's durable [goal](/tools/goal) |
     | `/dashboard [request]` | Create or update the current session's dashboard using the Control UI dashboard workflow |
     | `/diagnostics [note]` | Owner-only support-report flow. Asks for exec approval every time |
-    | `/openclaw <request>` | Run the OpenClaw setup and repair helper from an owner DM |
+    | `/openclaw <request>` | Run the NightClaw setup and repair helper from an owner DM |
     | `/context [list\|detail\|map\|json\|help]` | Prompt budget card (bare), or explain how context is assembled |
     | `/whoami` | Show your sender id. Alias: `/id` |
     | `/usage off\|tokens\|full\|reset\|cost` | Control the per-response usage footer (`reset`/`inherit`/`clear`/`default` clears the session override to re-inherit the configured default) or print a local cost summary |
@@ -341,7 +341,7 @@ alias `/dashboard_2`; `$dashboard` and `/skill dashboard` still select it.
     | `/loop status` | Owner-only. List loops bound to this conversation |
     | `/loop stop [name]` | Owner-only. Stop matching loops bound to this conversation |
     | `/allowlist [list\|add\|remove] ...` | Manage allowlist entries. Text-only |
-    | `/approve <id> <decision>` | Resolve exec, plugin, or OpenClaw change approval prompts |
+    | `/approve <id> <decision>` | Resolve exec, plugin, or NightClaw change approval prompts |
     | `/btw <question>` | Ask a side question without changing session context. Alias: `/side`. See [BTW](/tools/btw) |
   </Accordion>
 
@@ -358,11 +358,11 @@ alias `/dashboard_2`; `$dashboard` and `/skill dashboard` still select it.
     | Command | Requires | Description |
     | --- | --- | --- |
     | `/config show\|get\|set\|unset` | `commands.config: true` | Read or write `openclaw.json`. Owner-only |
-    | `/mcp show\|get\|set\|unset` | `commands.mcp: true` | Read or write OpenClaw-managed MCP server config. Owner-only |
+    | `/mcp show\|get\|set\|unset` | `commands.mcp: true` | Read or write NightClaw-managed MCP server config. Owner-only |
     | `/plugins list\|inspect\|show\|get\|install\|enable\|disable` | `commands.plugins: true` | Inspect or mutate plugin state. Owner-only for writes. Alias: `/plugin` |
     | `/debug show\|set\|unset\|reset` | `commands.debug: true` | Runtime-only config overrides. Owner-only |
-    | `/restart` | `commands.restart: true` (default) | Restart OpenClaw |
-    | `/update` | `commands.restart: true` (default), owner | Update OpenClaw using its configured update channel; works with default tool profiles. See notice delivery rules below |
+    | `/restart` | `commands.restart: true` (default) | Restart NightClaw |
+    | `/update` | `commands.restart: true` (default), owner | Update NightClaw using its configured update channel; works with default tool profiles. See notice delivery rules below |
     | `/send on\|off\|inherit` | owner | Set send policy |
 
     `/update` runs the same update as the `gateway` tool's `update.run` action
@@ -529,7 +529,7 @@ updates persist across restarts.
 /mcp unset context7
 ```
 
-`/mcp` stores config in OpenClaw config, not embedded-agent project settings.
+`/mcp` stores config in NightClaw config, not embedded-agent project settings.
 `/mcp show` redacts credentials and secret-shaped arguments. From a group, the
 configuration is sent privately to the owner; without a private owner route, the
 command asks the owner to retry from a direct chat.
@@ -593,7 +593,7 @@ that reply, then rerun with `--accept-capabilities`:
 /plugins enable <plugin-id> --accept-capabilities
 ```
 
-Bundled plugins and verified plugins from OpenClaw's official catalog are exempt
+Bundled plugins and verified plugins from NightClaw's official catalog are exempt
 from capability consent. Third-party capability consent is separate from the
 source acknowledgement provided by `--force`.
 
@@ -637,7 +637,7 @@ Side chat. See [BTW side questions](/tools/btw) for the full behavior.
     - Native commands restore an archived command-source session in place before running.
     - **`/login`** requires a private chat or Control UI session. It shows provider buttons without starting sign-in. API keys and local setup use the Control UI handoff. `/login codex` selects OpenAI device pairing.
     - **`/login openrouter`** sends a browser sign-in action through the Gateway's managed HTTPS address. Approve access in your browser, then return to chat for the saved result. See [OpenRouter](/providers/openrouter#getting-started) for address requirements. Use `/login cancel` to cancel a pending sign-in.
-    - After login, if model restrictions hide every model of the provider, OpenClaw adds `<provider>/*` to them and says so in the completion message. Restrictions that already name some of the provider's models stay unchanged.
+    - After login, if model restrictions hide every model of the provider, NightClaw adds `<provider>/*` to them and says so in the completion message. Restrictions that already name some of the provider's models stay unchanged.
     - Chat login applies saved credentials directly to the running Gateway. If sign-in status cannot be confirmed, use `/login refresh`, then `/models`; you do not need to repeat authentication.
     - **`/stop`** aborts the active run and stops its ordinary Gateway or sandbox commands, and reports an error if cleanup cannot be confirmed. Services started with `background: true` keep running; stop those separately with their process handle.
 
@@ -668,7 +668,7 @@ Side chat. See [BTW side questions](/tools/btw) for the full behavior.
 ## Provider usage and status
 
 - **Provider usage/quota** (e.g., "Claude 80% left") shows in `/status` for the current model provider when usage tracking is enabled.
-- **Execution vs runtime:** `/status` reports `Execution` for the effective sandbox path and `Runtime` for who is running the session: `OpenClaw Default`, `OpenAI Codex`, a CLI backend, or an ACP backend.
+- **Execution vs runtime:** `/status` reports `Execution` for the effective sandbox path and `Runtime` for who is running the session: `NightClaw Default`, `OpenAI Codex`, a CLI backend, or an ACP backend.
 - **Per-response tokens/cost:** controlled by `/usage off|tokens|full`.
 - `/model status` is about models/auth/endpoints, not usage.
 

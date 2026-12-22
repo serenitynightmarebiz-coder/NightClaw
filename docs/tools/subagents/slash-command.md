@@ -85,7 +85,7 @@ explicitly unsupported even though the ACP spawn and child are observable.
 
 <AccordionGroup>
   <Accordion title="Non-blocking, push-based completion">
-    - `sessions_spawn` returns a run id after startup is accepted, without waiting for the child task to finish. Spawns from an OpenClaw cloud worker can first wait for child provisioning and node enrollment.
+    - `sessions_spawn` returns a run id after startup is accepted, without waiting for the child task to finish. Spawns from an NightClaw cloud worker can first wait for child provisioning and node enrollment.
     - Announcing sub-agents report back to the parent/requester session on completion.
     - Agent turns that need those announced results should call `sessions_yield` when available. That ends the current turn and lets the completion event arrive as the next model-visible message. Collectors instead require explicit result collection.
     - Announced completion is push-based. Once spawned, do **not** poll `/subagents list`, `sessions_list`, or `sessions_history` in a loop just to wait for it to finish; check status on-demand only when debugging.
@@ -93,12 +93,12 @@ explicitly unsupported even though the ACP spawn and child are observable.
     - A child run ending does not by itself complete the requester's user-facing goal. The requester compares the result with the requested outcome and continues in-scope work, including review findings and failed checks, before replying. Persistent child sessions can be continued with `sessions_send`.
     - A child blocked on a fact or decision it cannot get from available information or permitted tools finishes independent work, then stops and says exactly what it needs. An announced child of a top-level requester is told the requester can answer in its session when the requester may message it and the session is kept. Its completion tells the requester to answer in the kept child session with `sessions_send`, which continues the same child with its earlier context, when the requester can supply the answer and can still message the child. Collector children are one-shot, hidden sub-agent requesters cannot use `sessions_send`, `tools.sessions.visibility: "self"` blocks messages to other sessions unless a `tools.agentToAgent.send` grant permits a cross-agent target, and children spawned with `cleanup: "delete"` are removed after their run, so none of these can be continued.
     - Report the overall goal as blocked only when continuation requires new user authority or an unavailable external decision. Ordinary fixable findings are continuation work, not a terminal blocker.
-    - On completion, OpenClaw best-effort closes tracked browser tabs/processes opened by that sub-agent session before the announce cleanup flow continues.
+    - On completion, NightClaw best-effort closes tracked browser tabs/processes opened by that sub-agent session before the announce cleanup flow continues.
 
   </Accordion>
   <Accordion title="Completion delivery">
-    - OpenClaw hands completions back to the requester session through an `agent` turn with a stable key that prevents duplicate turns.
-    - If the requester run is still active, OpenClaw first tries to wake/steer that run instead of starting a second visible reply path.
+    - NightClaw hands completions back to the requester session through an `agent` turn with a stable key that prevents duplicate turns.
+    - If the requester run is still active, NightClaw first tries to wake/steer that run instead of starting a second visible reply path.
     - If an active requester cannot accept steering, including a busy CLI run, the handoff waits in the same session lane and starts after the current turn releases its claim. A failed wake does not start a competing turn or discard the completion.
     - Children with different Gateway ownership settle separately. A restored child without a live delivery owner cannot fail the live siblings' completion batch; an undeliverable result produces a failure notice in the original requester conversation, including after its original turn has ended.
     - A successful parent completion may return `NO_REPLY` or no visible text and settle quietly, including for external conversations. If the parent produces a visible reply, external delivery requires a confirmed send, not merely an answer saved in the requester transcript.
@@ -107,8 +107,8 @@ explicitly unsupported even though the ACP spawn and child are observable.
     - Automatic completion delivery retries for up to 30 minutes, starting around 15 seconds and capping the backoff at 5 minutes. Permanent failure or deadline expiry leaves the child run's completion delivery unresolved instead of discarding its result. Failures remain inspectable on the child without queuing a blocked-delivery notice.
     - A requester settle turn rejected with `item_conflict` retains its completion obligation and resumes from the repaired transcript automatically. This uses the existing three-attempt limit, with retries due after 30 seconds and two minutes; it does not wait for the next user message. Confirmed or ambiguous delivery is never replayed.
     - Missing or empty external delivery receipts remain unconfirmed and follow that bounded retry policy. An adapter-reported unconfirmed send remains ambiguous, never intentional suppression. A visible but unsent parent reply can trigger direct-message fallback; successful empty parent output settles quietly instead. A confirmed message-tool send to the requester still counts as delivery. See [sub-agent announce](/tools/subagents/announce).
-    - If an outbound hook intentionally suppresses a completion, the child can remain completed while its completion delivery is marked `failed` with the suppression reason. OpenClaw does not retry or start another requester turn to bypass that decision. Inspect the delivery error and hook policy before manually retrying.
-    - Delivery keeps the resolved requester route: thread-bound or conversation-bound completion routes win when available. If the completion origin only provides a channel, OpenClaw fills the missing target/account from the requester session's recorded delivery context so direct delivery still works.
+    - If an outbound hook intentionally suppresses a completion, the child can remain completed while its completion delivery is marked `failed` with the suppression reason. NightClaw does not retry or start another requester turn to bypass that decision. Inspect the delivery error and hook policy before manually retrying.
+    - Delivery keeps the resolved requester route: thread-bound or conversation-bound completion routes win when available. If the completion origin only provides a channel, NightClaw fills the missing target/account from the requester session's recorded delivery context so direct delivery still works.
 
   </Accordion>
   <Accordion title="Completion handoff metadata">
@@ -130,7 +130,7 @@ explicitly unsupported even though the ACP spawn and child are observable.
     - For persistent thread-bound sessions, use `sessions_spawn` with `thread: true` and `mode: "session"`.
     - If the requester channel does not support thread bindings, use `mode: "run"` instead of retrying an impossible thread-bound combination.
     - For ACP harness sessions (Claude Code, Gemini CLI, OpenCode, or explicit Codex ACP/acpx), use `sessions_spawn` with `runtime: "acp"` when the tool advertises that runtime. See [ACP delivery model](/tools/acp-agents#delivery-model) when debugging completions or agent-to-agent loops. When the `codex` plugin is enabled, Codex chat/thread control should prefer `/codex ...` over ACP unless the user explicitly asks for ACP/acpx.
-    - OpenClaw hides `runtime: "acp"` until ACP is enabled, the requester is not sandboxed, and a backend plugin such as `acpx` is loaded. `runtime: "acp"` expects an external ACP harness id, or an `agents.entries.*` entry with `runtime.type="acp"`; use the default sub-agent runtime for normal OpenClaw config agents from `agents_list`.
+    - NightClaw hides `runtime: "acp"` until ACP is enabled, the requester is not sandboxed, and a backend plugin such as `acpx` is loaded. `runtime: "acp"` expects an external ACP harness id, or an `agents.entries.*` entry with `runtime.type="acp"`; use the default sub-agent runtime for normal NightClaw config agents from `agents_list`.
 
   </Accordion>
 </AccordionGroup>

@@ -2,7 +2,7 @@
 summary: "Shared-state compaction plus targeted session SQLite inspection, import, and recovery"
 title: "SQLite maintenance and session migration"
 read_when:
-  - You are compacting or verifying an OpenClaw SQLite database
+  - You are compacting or verifying an NightClaw SQLite database
   - You are importing, validating, or recovering legacy session history
 ---
 
@@ -57,7 +57,7 @@ The command:
    database is reported as `skipped` and exits successfully.
 2. Validates the current supported schema version and
    `schema_meta.role = "global"` before checkpointing or changing the file.
-3. Requires a non-busy `wal_checkpoint(TRUNCATE)`. Stop any remaining OpenClaw
+3. Requires a non-busy `wal_checkpoint(TRUNCATE)`. Stop any remaining NightClaw
    process and retry if the checkpoint is busy.
 4. Sets `auto_vacuum` to `INCREMENTAL`, runs a full `VACUUM`, and checkpoints
    again.
@@ -72,7 +72,7 @@ and `2` for incremental.
 
 Compaction fails without changes when the schema is older, newer than the running
 build, or belongs to an agent database. Run `openclaw doctor --fix` first for an
-older shared-state schema. Restore a compatible backup or upgrade OpenClaw for a
+older shared-state schema. Restore a compatible backup or upgrade NightClaw for a
 newer one.
 
 ## Session SQLite migration

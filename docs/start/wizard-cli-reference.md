@@ -19,7 +19,7 @@ Fresh local guided onboarding shows a one-line pointer to the
 [security guide](/gateway/security) and one choice: **Quick start** or
 **Custom setup**. Quick start records the security acknowledgment; Custom setup
 shows the full security note and asks for confirmation. Quick start reuses
-detected AI access, verifies it, offers to keep OpenClaw running in the
+detected AI access, verifies it, offers to keep NightClaw running in the
 background (default yes), saves config, and opens the web dashboard. It uses
 full access, leaves telemetry consent unset, and skips route
 confirmation, memory import, and app recommendations. If you decline the
@@ -182,7 +182,7 @@ described [above](/start/wizard-cli-reference#what-the-wizard-does).
       - Wizard attempts `loginctl enable-linger <user>` so gateway stays up after logout.
       - May prompt for sudo (writes `/var/lib/systemd/linger`); it tries without sudo first.
     - Native Windows: Scheduled Task first
-      - If task creation is denied, OpenClaw falls back to a per-user Startup-folder login item and starts the gateway immediately.
+      - If task creation is denied, NightClaw falls back to a per-user Startup-folder login item and starts the gateway immediately.
       - Scheduled Tasks remain preferred because they provide better supervisor status.
     - Runtime selection: Node is the primary, default, and recommended runtime. Bun 1.4.4+ with WAL-reset-safe `node:sqlite` is available as an explicit opt-in.
       QuickStart reports the runtime selected by the install plan, including Bun when no supported Node is available on a Bun-only first install.
@@ -294,14 +294,14 @@ on a different release.
 
     Adding or reauthenticating OpenAI preserves an existing explicit primary
     model, including `openai/gpt-5.5`. If the account does not expose GPT-5.6,
-    select `openai/gpt-5.5` explicitly; OpenClaw does not silently downgrade it.
+    select `openai/gpt-5.5` explicitly; NightClaw does not silently downgrade it.
 
   </Accordion>
   <Accordion title="xAI (Grok) OAuth">
     Device-code sign-in for eligible SuperGrok or X Premium accounts: enter a
     short code in any browser, with no localhost callback, so it also works from
     SSH, Docker, or VPS hosts. This is the recommended xAI path for most users.
-    OpenClaw stores the resulting auth profile for Grok models, Grok
+    NightClaw stores the resulting auth profile for Grok models, Grok
     `web_search`, `x_search`, and `code_execution`.
   </Accordion>
   <Accordion title="xAI (Grok) API key">

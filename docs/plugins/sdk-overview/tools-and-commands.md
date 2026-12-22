@@ -17,7 +17,7 @@ Use [`defineToolPlugin`](/plugins/tool-plugins) for simple tool-only plugins
 with fixed tool names. Use `api.registerTool(...)` directly for mixed plugins
 or fully dynamic tool registration.
 
-When OpenClaw invokes a plugin tool with an `AbortSignal` inside a managed
+When NightClaw invokes a plugin tool with an `AbortSignal` inside a managed
 operation, cancellation callbacks retain the executing plugin's runtime context
 and the original cancellation reason. The tool can return a result before
 already-started SDK work finishes; that work remains owned until its cleanup
@@ -49,7 +49,7 @@ command-owned routing hint. Keep that text about the command itself; do not add
 provider- or plugin-specific policy to core prompt builders.
 
 A command handler that sends its own response can return `{ suppressReply: true }`:
-OpenClaw then sends no reply of its own for that command, neither the result text
+NightClaw then sends no reply of its own for that command, neither the result text
 nor a missing-reply notice.
 
 A command can hand the turn to the agent instead of replying. `{ continueAgent: true }`
@@ -104,7 +104,7 @@ after the handler returns. Already accepted operations still finish their
 settlement and cleanup. Ordinary authorized read commands and explicit Gateway
 scope checks retain their existing behavior.
 
-For native Discord commands, OpenClaw lowercases the selected command name and
+For native Discord commands, NightClaw lowercases the selected command name and
 skips names longer than 32 characters with a diagnostic. Use
 `nativeNames: { discord: "short-name" }` when the primary name is longer. Slack
 retains its selected alias spelling.
@@ -139,7 +139,7 @@ api.registerCommand({
   description: "Demo command",
   agentPromptGuidance: [
     "Global command hint.",
-    { text: "Only show this in the main OpenClaw prompt.", surfaces: ["openclaw_main"] },
+    { text: "Only show this in the main NightClaw prompt.", surfaces: ["openclaw_main"] },
   ],
   handler: async () => ({ text: "ok" }),
 });

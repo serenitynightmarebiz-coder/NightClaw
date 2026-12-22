@@ -22,14 +22,14 @@ tool schemas, and input prefix, then the parent response and side question. If
 reconstructed history no longer matches, native history wins without
 guaranteed cache reuse. Snapshots share a 32 MiB least-recently-used budget;
 an evicted or oversized snapshot, or a WebSocket continuation referencing
-server-side context, falls back to native reconstruction. Retained OpenClaw
+server-side context, falls back to native reconstruction. Retained NightClaw
 instruction text is capped at 256 KiB per thread and 256 threads per route.
 Forks never extend the parent's authority: each uses the side request's
 authorization, native tools are denied through the PreToolUse relay, hosted
 search is disabled, and replays use `tool_choice: "none"`.
 
 For native connected apps, Codex owns the final per-thread app and tool policy.
-OpenClaw caches a runtime-and-workspace-scoped `plugin/installed` snapshot,
+NightClaw caches a runtime-and-workspace-scoped `plugin/installed` snapshot,
 admits only explicitly allowed, ownership-proven apps on a deny-by-default
 thread, and verifies the thread with one `app/installed` request. Missing,
 disabled, or non-callable apps produce one warning. The check finishes before
@@ -39,19 +39,19 @@ explicitly disabled workspace plugin stays denied despite account-wide app
 access.
 
 Prompt routing follows the selected runtime. Native Codex turns get app-server
-developer instructions; an explicit OpenClaw compatibility route keeps the
-OpenClaw system prompt. Native threads run with `personality: "none"` so
+developer instructions; an explicit NightClaw compatibility route keeps the
+NightClaw system prompt. Native threads run with `personality: "none"` so
 workspace personality files and agent identity stay authoritative. A
 policy-restricted turn without a native filesystem carries the bounded
 workspace `AGENTS.md` snapshot as thread developer instructions; lightweight,
 ring-zero, message-only, and tool-disabled turns suppress project docs.
 
-Thread developer instructions carry OpenClaw runtime guidance, skill catalogs,
+Thread developer instructions carry NightClaw runtime guidance, skill catalogs,
 shared persona files, memory-provider instructions, tool-routed `MEMORY.md`
 guidance, and, for managed sessions,
 [capability-aware collaboration guidance](/plugins/codex-harness/permissions),
 so they stay in the cached prefix and native children inherit them. With an
-OpenClaw-managed direct stdio app-server, including a Desktop executable for
+NightClaw-managed direct stdio app-server, including a Desktop executable for
 Computer Use, a private inference relay appends parent-only context to each
 request: a selected `users/<profile-id>/USER.md` overlay, cron policy, plugin
 system context, and per-turn conversation context, within a 256 KiB limit. It
@@ -72,7 +72,7 @@ are unchanged. Existing history is not scrubbed. See
 [workspace bootstrap files](/plugins/codex-harness/workspace-bootstrap-files).
 
 Trajectory `context.compiled`, `/context`, `llm_input`, and context-engine
-history budgets count OpenClaw base and thread instructions, plus a managed
+history budgets count NightClaw base and thread instructions, plus a managed
 parent turn's registered inference context. Codex additions such as
 `model_instructions_file` are not counted, and this projection is never sent to
 Codex.
@@ -90,14 +90,14 @@ does not repeat an accepted background task. Tool-schema repairs keep literal
 names, including `__proto__`, and the same required fields and constraints.
 
 For a [managed GitHub identity](/gateway/config-tools#tools.github),
-`gateway_exec` uses OpenClaw's launch-bound credential binding. Native shell
+`gateway_exec` uses NightClaw's launch-bound credential binding. Native shell
 gets only the non-secret `GH_CONFIG_DIR` and a token-clearing overlay, so a
 missing or tokenless profile can fall back to the OS keyring. Use
 `gateway_exec` when managed GitHub credentials are required.
 
 ## Media and delivery
 
-OpenClaw owns media delivery and provider selection. Image, video, music, PDF,
+NightClaw owns media delivery and provider selection. Image, video, music, PDF,
 TTS, and media understanding use settings such as
 `agents.defaults.mediaModels.image`, `agents.defaults.mediaModels.video`,
 `pdfModel`, and `tts`. Text, media, approvals, and messaging-tool output use

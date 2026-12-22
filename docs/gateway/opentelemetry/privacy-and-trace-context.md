@@ -3,7 +3,7 @@ summary: "Continue an upstream W3C trace through the Gateway WebSocket, and cont
 title: "Privacy and trace context"
 sidebarTitle: "Privacy and trace context"
 read_when:
-  - You want one OpenTelemetry trace per dataset item to cover the matching OpenClaw execution
+  - You want one OpenTelemetry trace per dataset item to cover the matching NightClaw execution
   - You need to know exactly what prompt, response, or tool content is exported
   - You are approving `captureContent` against a retention policy
 ---
@@ -28,7 +28,7 @@ ID and sampling flags. Agent, harness, model-call, provider, tool-execution, and
 exec spans created inside the request remain on that trace, including spans
 recorded after their parent run has already finished. This allows a local
 experiment runner to create one Langfuse/OpenTelemetry trace per dataset item and
-correlate the corresponding OpenClaw execution.
+correlate the corresponding NightClaw execution.
 
 Trace context is request-scoped, not connection-scoped. On a long-lived
 WebSocket, generate or inject the appropriate `traceparent` independently for
@@ -91,9 +91,9 @@ harness, tool execution, and skill use) carry:
 - `gen_ai.conversation.id`: the GenAI semantic-conventions attribute that
   Langfuse, LangWatch, Phoenix, and other vendor-neutral backends read for
   grouping, valued with the session id.
-- `openclaw.session.id`: the same session id under the OpenClaw-native key.
+- `openclaw.session.id`: the same session id under the NightClaw-native key.
 
-The value is the session id — the durable identifier OpenClaw assigns at
+The value is the session id — the durable identifier NightClaw assigns at
 session creation, not the session key — so backends group every turn of a
 session into one conversation. A `/new` reset clears history but preserves the
 durable session id, so reset continuations stay grouped in the same backend
@@ -108,7 +108,7 @@ carry session identifiers.
 Skill-use spans can include a SHA-256 fingerprint of the instructions actually
 delivered while tracing is active, even with content capture disabled. This
 allows correlation of identical instruction bodies and comparison with known
-content; it is not anonymization. OpenClaw does not hash unread support files or
+content; it is not anonymization. NightClaw does not hash unread support files or
 the discovered skill catalog for this attribute, and does not export the body
 or file path. Metrics-only exporters do not request this hashing.
 
@@ -116,7 +116,7 @@ When `diagnostics-otel` tracing is active, outbound model requests may include
 a W3C `traceparent` header from the actual exporter-owned model-call span.
 Diagnostic trace IDs and span IDs only correlate events to that span; they are
 not used as outbound OTel identities. If the exporter cannot resolve a real
-span context, OpenClaw omits the header instead of naming an unexported parent.
+span context, NightClaw omits the header instead of naming an unexported parent.
 Existing caller-supplied `traceparent` headers are removed or replaced, so
 plugins or custom provider options cannot spoof cross-service trace ancestry.
 
@@ -150,7 +150,7 @@ events.
 runtime's tool executions (`openclaw.content.tool_input` and
 `gen_ai.tool.call.arguments` on completed/error spans;
 `openclaw.content.tool_output` and `gen_ai.tool.call.result` on completed
-spans). The `openclaw.content.*` names remain the stable OpenClaw attribute
+spans). The `openclaw.content.*` names remain the stable NightClaw attribute
 names; the `gen_ai.tool.call.*` copies mirror them for semconv-native viewers.
 External harness tool calls (Codex, Claude CLI) emit
 `tool.execution.*` spans without content payloads. Captured content travels on a

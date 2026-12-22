@@ -12,7 +12,7 @@ Health checks and quick fixes for the gateway, channels, plugins, skills, model 
 
 During a chat-requested update, removing or replacing the requesting owner stops further repair steps.
 
-When run for a managed Gateway, Doctor compares active official plugins with the OpenClaw package referenced by the installed service, even when the Gateway is stopped. A still-running older Gateway's version is reported separately. If the service package cannot be identified, restart readiness is reported as unknown.
+When run for a managed Gateway, Doctor compares active official plugins with the NightClaw package referenced by the installed service, even when the Gateway is stopped. A still-running older Gateway's version is reported separately. If the service package cannot be identified, restart readiness is reported as unknown.
 
 When Gateway status reports degraded SecretRef owners, doctor prints a **Secret runtime degradation** warning with every cold or stale owner, affected config path, redacted reason, and the `openclaw secrets reload` retry command.
 

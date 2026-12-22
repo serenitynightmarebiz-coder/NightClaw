@@ -7,7 +7,6 @@ export function createCatalogContextFixture(reject: () => never) {
     isProviderAuthProfileConfigured: reject,
     isProviderAuthProfileConfiguredAsync: reject,
     resolveAgentDir: reject,
-    createRealtimeTranscriptionWebSocketSession: reject,
     resolveProviderRequestHeaders: reject,
     resolveProviderAuthProfileApiKey: reject,
     resolveApiKeyForProvider: reject,

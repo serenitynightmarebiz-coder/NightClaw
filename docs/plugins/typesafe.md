@@ -9,12 +9,12 @@ read_when:
 
 # TypeSafe AI
 
-The official external `typesafe` plugin connects OpenClaw's optional decision
+The official external `typesafe` plugin connects NightClaw's optional decision
 model role to TypeSafe AI's hosted Jev models or an explicitly configured
 System One server such as [Kev](https://github.com/jaredpalmer/kev). Its models appear in the separate
 **Decision** picker, never in the conversational model picker.
 
-This adapter requires the prepared Decision V2 API. Released OpenClaw
+This adapter requires the prepared Decision V2 API. Released NightClaw
 `2026.10.4` exposes V1 only. Packaged use requires a supporting paired host/plugin
 release; the older installation floor alone does not establish V2 compatibility.
 The normal release process aligns plugin API and build versions with the host.
@@ -166,7 +166,7 @@ KEV_DTYPE=bf16 uv run --extra serve python -m kev.serve \
 The newer default Kev-4B checkpoint uses Qwen3.5; its Mac performance differs
 from the Qwen3 checkpoint above. Follow the upstream model cards when choosing
 another checkpoint. Kev-0.6B uses less memory; Kev-8B trades more memory and
-latency for decision quality. All of them use the same OpenClaw model label
+latency for decision quality. All of them use the same NightClaw model label
 for the server you configure below.
 
 From the same Kev checkout in a second terminal, verify the loaded checkpoint
@@ -178,7 +178,7 @@ KEV_BASE_URL=http://127.0.0.1:8009 \
   uv run --extra serve python -m pytest tests/test_api.py -q
 ```
 
-### Connect OpenClaw
+### Connect NightClaw
 
 Start your System One server separately, then set `baseUrl` to its loopback
 origin and select `typesafe/kev-latest`:
@@ -221,7 +221,7 @@ they do for other providers.
 Kev runs one checkpoint per server process. Its request model label does not
 load or switch weights. Choose the checkpoint when starting the server and
 inspect `GET /v1/models` to verify it. See Kev's [serving instructions](https://github.com/jaredpalmer/kev#quick-start)
-for installation, model selection, and hardware requirements. OpenClaw does not
+for installation, model selection, and hardware requirements. NightClaw does not
 download weights or start that process. An unavailable server produces an
 unavailable decision, without automatically switching to hosted Jev.
 
@@ -232,7 +232,7 @@ increase queueing time. Native decisions admit at most four concurrent requests
 per provider and return `overloaded` beyond that limit. The core evaluation tool
 uses the same admission limit.
 
-Cancellation closes OpenClaw's HTTP request, but the Kev server may finish
+Cancellation closes NightClaw's HTTP request, but the Kev server may finish
 inference already in progress. Avoid immediately resubmitting canceled work;
 choose a deadline that allows for inference and queueing on your hardware.
 
@@ -271,7 +271,7 @@ TypeSafe decisions to a self-hosted System One server or HTTPS reverse proxy:
 ```
 
 Merge the example with existing configuration. The provider `baseUrl` is the API
-root; OpenClaw appends `/systemone`. An origin-only URL implies `/v1`, so both
+root; NightClaw appends `/systemone`. An origin-only URL implies `/v1`, so both
 `https://decision.example.com` and `https://decision.example.com/v1` target
 `/v1/systemone`. Do not include URL credentials, a query, or a fragment.
 
@@ -301,7 +301,7 @@ for the shared exact-origin and private-network rules.
 
 **Trust and credentials:** Evaluation state, questions, and rubrics are user
 content. They leave the Gateway host when the selected endpoint is remote. Only
-configure a server you trust with that content. Authentication proves OpenClaw's
+configure a server you trust with that content. Authentication proves NightClaw's
 identity to the server; it does not establish that the server is trustworthy.
 Request content and model output cannot change the destination.
 
@@ -328,7 +328,7 @@ Consumers call the provider-neutral
 The host supplies the model selected for the owning agent. The adapter translates
 the supported question types:
 
-| OpenClaw | TypeSafe | Result                                                       |
+| NightClaw | TypeSafe | Result                                                       |
 | -------- | -------- | ------------------------------------------------------------ |
 | Choice   | Choice   | Reported label and probability estimates                     |
 | Score    | Score    | Reported fractional zero-based rubric position and estimates |
@@ -344,7 +344,7 @@ and node limits still apply.
 
 Reported probabilities can be rounded, so they may not sum exactly to one. A
 reported label or Score can also differ from a calculation over those estimates.
-OpenClaw preserves the returned values. Normalizing estimates or choosing their
+NightClaw preserves the returned values. Normalizing estimates or choosing their
 largest value is an explicit consumer policy. Probabilities and confidence are
 not demonstrated accuracy guarantees or permission to act.
 
@@ -384,7 +384,7 @@ not send this header, even when configured manually. Prepared credentials,
 headers, deadlines, cancellation, and usage accounting follow the same transport
 as text decisions; there is no separate image credential or endpoint.
 
-OpenClaw limits the decoded image to **4 MiB**. PNG and JPEG must be still images;
+NightClaw limits the decoded image to **4 MiB**. PNG and JPEG must be still images;
 WebP, remote image URLs, Box/Tags questions, and images embedded in instructions
 or criteria are not supported by this adapter. TypeSafe additionally requires
 **280–1568 pixels on each side** and rejects invalid or animated images rather

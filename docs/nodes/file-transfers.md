@@ -89,7 +89,7 @@ existing Gateway workspace.
 
 #### Prepare and pair the node
 
-Install matching OpenClaw builds on both hosts. The bundled File Transfer plugin
+Install matching NightClaw builds on both hosts. The bundled File Transfer plugin
 is enabled by default; the examples enable it explicitly. If either host uses
 `plugins.allow`, add `file-transfer` to that host's existing list. Keep other
 required plugins in the list.
@@ -226,7 +226,7 @@ To narrow the policy, retain the paths needed by each enabled operation. See
 paths. Gateway-installed bundled, managed, and plugin Skills remain on the
 Gateway; this mapping does not copy them to the node. Explicit additional remote
 roots need their own grants. Do not pre-create the `openclaw-staged-*` directories;
-OpenClaw creates and checks their ownership markers.
+NightClaw creates and checks their ownership markers.
 
 `policyVersion: 2` is required for these positive path rules. Without a matching
 node policy, access is denied. `ask` defaults to `off`, and `followSymlinks`
@@ -255,7 +255,7 @@ harness setup separately:
 Review each tool's execution host. The mapping does not redirect arbitrary
 Gateway-local filesystem or shell tools. In Codex, use
 [`codexDynamicToolsExclude`](/plugins/codex-harness/config-fields#config-fields)
-to omit OpenClaw tools that should not be exposed. For example, exclude
+to omit NightClaw tools that should not be exposed. For example, exclude
 `gateway_exec` and `gateway_process` when the model must not use Gateway shell
 tools. Native Codex tools and other plugins retain their own permissions.
 
@@ -300,7 +300,7 @@ the mapping to hide an outage, because that changes which files are authoritativ
 If a paired Linux node connects through a route that limits WebSocket replies to
 4 MiB, add `boundedReplies: true` (default `false`) to its entry under
 `plugins.entries.file-transfer.config.nodes` on the Gateway. Install matching
-OpenClaw builds on both hosts first. Use the exact paired node ID as the key; an
+NightClaw builds on both hosts first. Use the exact paired node ID as the key; an
 exact-ID entry takes precedence over display-name and wildcard policies, so copy
 the applicable path grants and denials into it.
 

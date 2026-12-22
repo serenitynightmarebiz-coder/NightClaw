@@ -3,7 +3,7 @@ summary: "Switching install types, the source-server script, re-running the inst
 read_when:
   - You want to switch an install between a package manager and a git checkout
   - You run a gateway directly from a git checkout on a server
-  - You need to update or recover OpenClaw with npm, pnpm, or bun directly
+  - You need to update or recover NightClaw with npm, pnpm, or bun directly
 title: "Other update methods"
 sidebarTitle: "Update methods"
 ---
@@ -47,7 +47,7 @@ its profile and state/config or custom-label overrides. `doctor --fix` diagnoses
 the disabled label but leaves an already-stopped Gateway stopped.
 
 Use channels to change the install type. The updater keeps your state, config,
-credentials, and workspace in `~/.openclaw`; it only changes which OpenClaw
+credentials, and workspace in `~/.openclaw`; it only changes which NightClaw
 code install the CLI and gateway use.
 
 ```bash
@@ -316,7 +316,7 @@ The Git-to-Git updater stopped using this step in **2026.12.1-beta.1**.
 
 Use this one-time recovery from a clean checkout at a release tag. Fetch the
 commit rather than pulling: a release tag need not be an ancestor of main.
-Check that `origin` is the official OpenClaw repository and `git status --short`
+Check that `origin` is the official NightClaw repository and `git status --short`
 is empty. Keep the same service account and profile, and stop any sibling
 Gateways sharing the checkout before rebuilding.
 
@@ -385,7 +385,7 @@ under the Homebrew prefix continue to use npm.
 
 ## System-package and image-based installs
 
-When your operating system owns the OpenClaw package, nothing OpenClaw-managed runs
+When your operating system owns the NightClaw package, nothing NightClaw-managed runs
 Doctor. `openclaw update` skips only installs it verifies as owned by pacman or
 FreeBSD pkg. It does not detect bootc or rpm-ostree images, so update those through
 the image and do not run `openclaw update` on them. After the system replaces the
@@ -400,7 +400,7 @@ systemd does not retry: the unit stays `failed` and the Gateway stays down until
 run Doctor. The service log names the cause, for example:
 
 ```text
-OpenClaw agent database /home/user/.openclaw/agents/main/agent/openclaw-agent.sqlite uses schema version 24; stop active agents and run openclaw doctor --fix to upgrade it to schema version 38 before using it.
+NightClaw agent database /home/user/.openclaw/agents/main/agent/openclaw-agent.sqlite uses schema version 24; stop active agents and run openclaw doctor --fix to upgrade it to schema version 38 before using it.
 ```
 
 After each image upgrade, check the unit and recover if it failed:
@@ -451,7 +451,7 @@ service, use the matching `/etc/systemd/system` paths and drop `--user`.
 Prefer `openclaw update` for supervised installs: it can coordinate the package
 swap with the running Gateway service. When a manual installation is required,
 for example to bypass an older installed updater once, use this procedure for an
-OpenClaw-managed Gateway service. Other pages link here instead of repeating it.
+NightClaw-managed Gateway service. Other pages link here instead of repeating it.
 
 1. Create a [verified backup](/cli/update/repair-and-recovery#before-updating-create-a-verified-backup).
 2. Stop the Gateway. Package managers replace files in place, and a running
@@ -499,7 +499,7 @@ Check `openclaw update status` for unfinished plugin upgrades and their repair
 commands. Normal CLI commands and Gateway startup do not apply deferred plugin
 migrations.
 
-OpenClaw 2026.10.10 through 2026.11.2 can report `spawnSync node ETIMEDOUT` while
+NightClaw 2026.10.10 through 2026.11.2 can report `spawnSync node ETIMEDOUT` while
 probing SQLite headers in a large state directory, because they check every path
 in one child with a 10-second deadline. When the path list is too large to send to
 that child, the same probe instead fails with `Could not determine whether backup
@@ -535,16 +535,16 @@ The batched probe first shipped in 2026.11.5-beta.1 and stable 2026.11.3. A rele
 without it, including 2026.11.1 and 2026.11.2, can hit this failure again on its own
 next update.
 
-On any platform, the published OpenClaw 2026.9.3 and 2026.9.4 updaters can exhaust
+On any platform, the published NightClaw 2026.9.3 and 2026.9.4 updaters can exhaust
 their fixed 30-second baseline package-fingerprint budget before replacing any
 files. They then report `Installation recovery is unverified`,
 `Package rollback verification timed out`, or `retained package tree changed`
 even when the installed tree is unchanged.
 A newer candidate cannot repair the updater already running. Install the target
-release once with the manual procedure above. Published OpenClaw 2026.9.5 and
+release once with the manual procedure above. Published NightClaw 2026.9.5 and
 later include the baseline-timeout fallback.
 
-The published OpenClaw 2026.9.7 and 2026.9.8 updaters can fail at `package-swap`
+The published NightClaw 2026.9.7 and 2026.9.8 updaters can fail at `package-swap`
 with `Package publication recovery permissions are unsafe` once
 `.openclaw.package-activation-<key>.control` exists beside the package. An earlier
 update or failed attempt leaves that receipt, so each retry fails the same way.
@@ -555,7 +555,7 @@ permissions, `openclaw doctor --fix`, and `openclaw update repair` do not preven
 the next attempt from failing. A newer candidate cannot repair the updater already
 running. Install the target release once with the manual
 procedure above and keep the receipt; later updaters replace it themselves.
-Published OpenClaw 2026.9.9 and later keep the receipt out of their retained runtime.
+Published NightClaw 2026.9.9 and later keep the receipt out of their retained runtime.
 
 Gateways with installation-replacement detection also check the installed build
 on their maintenance tick. If the running and installed builds differ, the
@@ -607,7 +607,7 @@ openclaw doctor --lint --json
 
 When `openclaw update` manages a global npm install, it installs the target
 into a temporary npm prefix first. The candidate package validates the host
-Node version during `preinstall`; OpenClaw verifies the packaged `dist` inventory
+Node version during `preinstall`; NightClaw verifies the packaged `dist` inventory
 before swapping the clean package tree into the real global prefix. Pending
 lifecycle work is recorded in `.openclaw-lifecycle-pending` at the package root,
 outside the `dist` inventory. `postinstall` removes that marker after completion.
@@ -615,10 +615,10 @@ If package scripts were skipped, the CLI completes the pending lifecycle before
 running any command, including `--version`; failure stops the command with
 reinstall guidance. The updater checks the owning npm before mutation. On npm
 11.15 and earlier it omits the unsupported lifecycle-policy flag. On npm 12 and
-npm 11.16+, it approves only the candidate OpenClaw lifecycle; transitive
+npm 11.16+, it approves only the candidate NightClaw lifecycle; transitive
 dependency scripts remain unapproved.
 This avoids npm overlaying a new package onto stale files from the old one. If
-the install command fails, OpenClaw retries once with `--omit=optional`, which
+the install command fails, NightClaw retries once with `--omit=optional`, which
 helps hosts where native optional dependencies cannot compile.
 The packaged lifecycle restores the matching precompiled fs-safe dependency
 when that retry omitted it. It uses the version declared by the installed
@@ -631,23 +631,23 @@ support also skips this repair.
 For local tarball targets on npm 12, the archive filename and every parent
 directory must be comma-free. See [Installer path requirements](/install/installer).
 
-OpenClaw-managed npm update and plugin-update commands also clear npm's
+NightClaw-managed npm update and plugin-update commands also clear npm's
 `min-release-age` supply-chain quarantine (or the older `before` config key)
 for the child npm process. This includes the `npm pack` and `npm install` that
 prepare a channel update's release. That policy exists for general protection,
-but an explicit OpenClaw update means "install the selected release now."
+but an explicit NightClaw update means "install the selected release now."
 
 ```bash
 pnpm add -g --allow-build=openclaw openclaw@latest
 ```
 
-If pnpm 11 installed OpenClaw 2026.7.1, run that manual command once. That
+If pnpm 11 installed NightClaw 2026.7.1, run that manual command once. That
 release predates pnpm 11's isolated global-package layout, so its updater can
 mistake another npm installation for the running CLI. Later releases retain
 pnpm ownership and follow the replacement package root during updates. They
 also use the owning manager's reported global bin directory and stop before
 mutation when the available pnpm command reports another global root,
-or when the invoking package is orphaned or not the only active OpenClaw
+or when the invoking package is orphaned or not the only active NightClaw
 install there.
 
 pnpm 12 retains the `global/v11` layout; the layout number does not need to match
@@ -655,13 +655,13 @@ the pnpm CLI major version. New or repaired Gateway service definitions use the
 active project hash link, so the saved command survives pnpm replacing its
 versioned project directory. Ownership detection also recognizes commands that
 already point inside a project's `.pnpm` directory.
-Staged pnpm updates isolate both the global project and its launchers. OpenClaw
+Staged pnpm updates isolate both the global project and its launchers. NightClaw
 sets the staging bin through CLI configuration for pnpm 10/11 and child-process
 environment configuration for pnpm 12, then verifies both destinations before
 installation. A manager that still reports a live destination stops the update
 before activation.
 
-If OpenClaw shares a pnpm global install group with another package, the
+If NightClaw shares a pnpm global install group with another package, the
 automatic updater stops before changing the group. Update the original
 comma-separated group manually so its sibling packages and build policy stay
 intact.
@@ -670,8 +670,8 @@ intact.
 bun add -g --trust openclaw@latest
 ```
 
-`--trust` allows OpenClaw's lifecycle scripts. The standard `openclaw update`
-path applies the same OpenClaw-only Bun trust when it owns the install.
+`--trust` allows NightClaw's lifecycle scripts. The standard `openclaw update`
+path applies the same NightClaw-only Bun trust when it owns the install.
 For Bun-owned updates, package-manager checks and installs use the verified
 service Bun when updating a managed service root. Otherwise they use
 `process.execPath` when the updater runs under Bun, with bare `bun` from PATH
@@ -703,7 +703,7 @@ The fresh post-core continuation runs repairing Doctor before plugin convergence
 including when an older updater already ran Doctor without `--fix`. This completes
 pending legacy state even when the configuration itself needs no repair.
 
-Doctor also brings drifted active official npm plugins to the installed OpenClaw
+Doctor also brings drifted active official npm plugins to the installed NightClaw
 release, honoring recorded non-default tags and pins newer than its plugin cohort.
 It uses the same plugin updater as `openclaw update` and leaves third-party plugins
 unchanged. An unavailable plugin produces a warning with
@@ -741,13 +741,13 @@ needs attention.
 
 <AccordionGroup>
   <Accordion title="Read-only package tree">
-    After package lifecycle completion, OpenClaw treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in OpenClaw-owned npm/git roots under the user config directory, and Gateway startup does not mutate the OpenClaw package tree.
+    After package lifecycle completion, NightClaw treats packaged global installs as read-only at runtime, even when the global package directory is writable by the current user. Plugin package installs live in NightClaw-owned npm/git roots under the user config directory, and Gateway startup does not mutate the NightClaw package tree.
 
-    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/openclaw`. OpenClaw supports that layout because plugin install/update commands write outside that global package directory.
+    Some Linux npm setups install global packages under root-owned directories such as `/usr/lib/node_modules/openclaw`. NightClaw supports that layout because plugin install/update commands write outside that global package directory.
 
   </Accordion>
   <Accordion title="Hardened systemd units">
-    Give OpenClaw write access to its config/state roots so explicit plugin installs, plugin updates, and doctor cleanup can persist their changes:
+    Give NightClaw write access to its config/state roots so explicit plugin installs, plugin updates, and doctor cleanup can persist their changes:
 
     ```ini
     ReadWritePaths=/var/lib/openclaw /home/openclaw/.openclaw /tmp
@@ -755,7 +755,7 @@ needs attention.
 
   </Accordion>
   <Accordion title="Disk-space preflight">
-    Before package updates and explicit plugin installs, OpenClaw tries a best-effort disk-space check for the target volume. Low space produces a warning with the checked path, but does not block the update because filesystem quotas, snapshots, and network volumes can change after the check. The actual package-manager install and post-install verification remain authoritative.
+    Before package updates and explicit plugin installs, NightClaw tries a best-effort disk-space check for the target volume. Low space produces a warning with the checked path, but does not block the update because filesystem quotas, snapshots, and network volumes can change after the check. The actual package-manager install and post-install verification remain authoritative.
 
     For package updates, the check runs before registry lookups and database-schema validation. Managed update runs retain the warning in update history so it also appears in the Control UI.
 

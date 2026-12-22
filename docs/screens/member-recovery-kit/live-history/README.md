@@ -6,13 +6,13 @@ These sanitized artifacts document two **historical live runs**, not a final-hea
 
 All artifacts prefixed `historical-fc880c29-`, and `historical-fc880c29.result.json`, use:
 
-- OpenClaw: `33fccfd098273b7945359fa74083667a382902e4`
+- NightClaw: `33fccfd098273b7945359fa74083667a382902e4`
 - Loader: `fc880c29cd1d8b5122f599aef2327ad1db0b536f`
 - Discovery: `903765ca6ca76c9644b65fe02572b0f55861a4f2`
 
 All artifacts prefixed `historical-4f76bb64-`, and `historical-4f76bb64.result.json`, use:
 
-- OpenClaw: `33fccfd098273b7945359fa74083667a382902e4`
+- NightClaw: `33fccfd098273b7945359fa74083667a382902e4`
 - Loader: `4f76bb64aae2cbba6c0f931cac055230d946e448`
 - Discovery: `903765ca6ca76c9644b65fe02572b0f55861a4f2`
 

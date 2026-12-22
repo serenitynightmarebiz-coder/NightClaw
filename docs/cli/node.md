@@ -69,7 +69,7 @@ Disable it on the node if needed:
 }
 ```
 
-## Join with OpenClaw ID
+## Join with NightClaw ID
 
 Use an `openclaw-node://` invitation from the Gateway owner's browser to enroll
 without an account on the node or a Gateway token:
@@ -90,7 +90,7 @@ protect against wrong-node approval when an attacker has stolen the invitation
 and can observe and control Discovery's pairing-message delivery. If the link
 is exposed, do not approve requests made with that invitation.
 
-After approval, the node verifies and saves the OpenClaw ID target and runs in
+After approval, the node verifies and saves the NightClaw ID target and runs in
 the foreground. Add `--service` to install and run it as a user service instead.
 The invitation is not a reconnect credential: use `openclaw node run` or the
 installed service for later connections. `node join` refuses a node that is
@@ -106,7 +106,7 @@ Options:
   target's origin. There is no default origin; provide this flag when none of
   those exists. Use HTTPS (HTTP is
   permitted only for localhost testbeds), without credentials, path, query, or
-  fragment. OpenClaw never infers Discovery from the claw hostname or relay URL.
+  fragment. NightClaw never infers Discovery from the claw hostname or relay URL.
 - `--display-name <name>`: Set the self-reported node name shown during approval.
 - `--commands <ids>`: Select exact comma-separated command IDs (repeatable), with
   the same restrictions as `node run`. Omitting it preserves the saved allowlist.
@@ -115,12 +115,12 @@ Options:
 
 [`openclaw connect <openclaw-node-link>`](/cli/connect#openclaw-id-invitations)
 uses the same enrollment flow. Neither flow supports `--ephemeral` or
-`--session-host` for OpenClaw ID invitations.
+`--session-host` for NightClaw ID invitations.
 
 ## Run (foreground)
 
 For one-paste onboarding, use [`openclaw connect`](/cli/connect). It accepts an
-OpenClaw ID invitation, a single-use Gateway join URL, or the same setup code
+NightClaw ID invitation, a single-use Gateway join URL, or the same setup code
 forms as `--pair`, then runs this node-host runtime.
 
 ```bash
@@ -273,7 +273,7 @@ instead of silently selecting another runtime. Quote paths containing spaces.
 
 Set `OPENCLAW_WRAPPER` to an executable wrapper file to use it instead of the
 selected runtime and CLI entrypoint. The wrapper receives `node run` and the
-connection arguments; it must launch OpenClaw and forward those arguments.
+connection arguments; it must launch NightClaw and forward those arguments.
 
 If installation reports a runtime check failure, check the executable and
 working directory named in the error. For example, when switching users with
@@ -325,7 +325,7 @@ setup code or an unavailable Gateway credential, print a redacted
 Set `OPENCLAW_DEBUG=1` to include stack traces.
 
 If the database schema is too new, `node run` exits with `78`.
-OpenClaw’s default systemd unit skips retries. Install a compatible build before restarting.
+NightClaw’s default systemd unit skips retries. Install a compatible build before restarting.
 
 ## Automatic updates
 
@@ -471,7 +471,7 @@ The two request IDs are distinct. An applicable trusted-CIDR policy can
 auto-approve the first-time device-pairing step; command-surface approval remains
 a separate check.
 
-Older OpenClaw releases stored node-host state in `node.json`, the signed
+Older NightClaw releases stored node-host state in `node.json`, the signed
 identity in `identity/device.json`, and paired auth in
 `identity/device-auth.json`. Node startup, including the macOS app's worker,
 automatically prepares legacy credentials and exec approvals before capabilities
@@ -498,7 +498,7 @@ inspect the policy with `openclaw approvals get --node <id|name|ip>` or replace
 it with `openclaw approvals set --node <id|name|ip> --file <path>`. See the
 [Approvals CLI](/cli/approvals).
 
-For approved async node exec, OpenClaw prepares a `systemRunPlan`
+For approved async node exec, NightClaw prepares a `systemRunPlan`
 before prompting. The later approved `system.run` forward reuses that stored
 plan, so edits to command/cwd/session fields after the approval request was
 created are rejected instead of changing what the node executes.
@@ -509,12 +509,12 @@ created are rejected instead of changing what the node executes.
 - [Connect a device](/cli/connect)
 - [Nodes](/nodes)
 
-## Labs: OpenClaw ID tunnel targets
+## Labs: NightClaw ID tunnel targets
 
-An OpenClaw ID node target connects through `openclaw/tunnel/1` over iroh instead
+An NightClaw ID node target connects through `openclaw/tunnel/1` over iroh instead
 of a LAN address, Tailscale, or SSH. This is a Labs transport; enroll with
 [`openclaw node join`](#join-with-openclaw-id).
-After enrollment has saved an OpenClaw ID target, `openclaw node run` without
+After enrollment has saved an NightClaw ID target, `openclaw node run` without
 Gateway endpoint flags resumes that target. Explicit `--host` / `--port` options
 continue to select the existing WebSocket transport.
 
@@ -551,7 +551,7 @@ worker bundle downloads, and workspace transfers share the authenticated tunnel 
 supports Unix hosts and native-process workers; Windows and container-isolated
 workers require a separate transport integration.
 
-Saved OpenClaw ID targets do not inherit Cloudflare Access or Gateway bearer
+Saved NightClaw ID targets do not inherit Cloudflare Access or Gateway bearer
 credentials from the installing shell; the service resumes its enrolled key.
 
 The transport sends QUIC keep-alives, periodically refreshes authority and probes connections, and backs off

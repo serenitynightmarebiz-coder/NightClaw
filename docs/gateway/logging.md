@@ -1,7 +1,7 @@
 ---
 summary: "File logs, console output, CLI tailing, the Control UI Logs tab, WebSocket logs, and redaction"
 read_when:
-  - You need to find, read, or tail OpenClaw logs
+  - You need to find, read, or tail NightClaw logs
   - You want to configure log levels, formats, or redaction
   - You are debugging CLI, Gateway, or model transport output
 title: "Logging"
@@ -9,7 +9,7 @@ title: "Logging"
 
 <a id="logging" />
 
-OpenClaw has two log surfaces:
+NightClaw has two log surfaces:
 
 - **File logs**: JSON lines written by the Gateway.
 - **Console output**: what you see in the terminal running the Gateway or CLI.
@@ -32,12 +32,12 @@ directory's `logs/` directory. The date uses the Gateway host's local timezone.
   Case, underscores, and literal dashes use a reversible dash escape, so distinct
   profiles never share a file. Very long values get a bounded hash suffix.
 - When `logs/` is unsafe or unwritable (wrong owner, world-writable, a symlink),
-  and always on Windows, OpenClaw uses `tmp/openclaw-<uid>` under the same state
+  and always on Windows, NightClaw uses `tmp/openclaw-<uid>` under the same state
   directory (`tmp/openclaw` without a numeric user ID). It never writes to another
   Gateway's logs.
 - Dated log files are pruned after 24 hours.
 - A file rotates when the next write would exceed `logging.maxFileBytes`
-  (default 100 MB). OpenClaw keeps up to five numbered archives (`.1` through
+  (default 100 MB). NightClaw keeps up to five numbered archives (`.1` through
   `.5`, such as `openclaw-YYYY-MM-DD.1.log`) and continues in a fresh active file.
 - An explicit `logging.file` overrides all of these defaults. Distinct Gateways
   must use distinct `logging.file` paths.
@@ -392,7 +392,7 @@ does not prove there was no delay. Field definitions live in the
 | `slow chat send`                                                                                                                            | Send acknowledgement or startup took at least one second                                                                        |
 | `main-thread stall`, `main-thread stall profile`, `main-thread stall in progress`                                                           | The Gateway event loop was blocked                                                                                              |
 | `model catalog worker failed`                                                                                                               | A model-catalog worker ran out of memory, exited, or timed out                                                                  |
-| `slow OpenClaw agent database open`                                                                                                         | Opening an agent database took at least one second                                                                              |
+| `slow NightClaw agent database open`                                                                                                         | Opening an agent database took at least one second                                                                              |
 | `slow SQLite reclamation Worker operation`, `SQLite reclamation Worker failed`                                                              | Slow or failed SQLite reclamation or cold-storage work                                                                          |
 | `state lease expired`                                                                                                                       | A state lease expired before renewal                                                                                            |
 | `slow SQLite transaction hold`, `slow SQLite transaction step`, `SQLite transaction lock wait failed`                                       | Slow or contended SQLite transactions                                                                                           |

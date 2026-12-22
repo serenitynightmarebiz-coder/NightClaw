@@ -12,7 +12,7 @@ OAuth workflow that HTTP transports can authenticate with.
 
 When Codex owns the MCP connection, explicit `connectionTimeoutMs` values control
 startup, including initialization and initial tool discovery, and
-`requestTimeoutMs` values control tool calls. OpenClaw preserves millisecond
+`requestTimeoutMs` values control tool calls. NightClaw preserves millisecond
 precision when converting these values to Codex's seconds-based settings; unset
 values keep Codex's defaults. The `supportsParallelToolCalls` hint is also
 forwarded. Codex can additionally run tools with a `readOnlyHint` annotation in
@@ -41,11 +41,11 @@ completes normally; a later connection starts a fresh server. Unconfirmed cleanu
 closure facts, elapsed time, and any failed signal delivery. The cleanup deadline
 does not change when shutdown escalates.
 
-For a supported `docker run` command, OpenClaw assigns container ownership labels
+For a supported `docker run` command, NightClaw assigns container ownership labels
 and a temporary Docker CID file. Closing the connection sends the container's
 configured stop signal with the existing two-second stdio grace, then removes
 that exact container through the same Docker daemon, including when initialization
-times out. On Gateway startup, OpenClaw also reclaims labeled containers from a previous
+times out. On Gateway startup, NightClaw also reclaims labeled containers from a previous
 Gateway whose process is proven to have exited. Containers without this state
 directory's ownership label are left alone; an unavailable daemon or an unknown
 process identity produces a warning and preserves the container.
@@ -54,7 +54,7 @@ Connection deadlines stay unchanged. If Docker is still creating a container,
 cleanup retains its client and exclusive state ownership until Docker reports
 the container ID or the client exits. A warning identifies pending cleanup.
 Unconfirmed removal also retains state ownership; inspect Docker and restart the
-owning OpenClaw process before retrying.
+owning NightClaw process before retrying.
 
 This also supports a single literal `sh -c 'exec docker run ...'` wrapper.
 Shell expansions, pipelines, additional commands, unknown Docker options, existing
@@ -67,7 +67,7 @@ until any containers from an interrupted Gateway have been reclaimed.
 <Warning>
 **Stdio env safety filter**
 
-OpenClaw rejects interpreter-startup, loader-hijack, and shell-init env keys before spawning a stdio MCP server, even if they appear in a server's `env` block. This uses the same host environment security policy as other OpenClaw-spawned processes: it blocks known interpreter startup hooks (for example `NODE_OPTIONS`, `PYTHONSTARTUP`, `PERL5OPT`, `RUBYOPT`, `BASHOPTS`, `KSH_ENV`), shared-library and function-injection prefixes (`DYLD_*`, `LD_*`, `BASH_FUNC_*`), and similar runtime-control variables. Startup drops these silently and logs a warning so they cannot inject an implicit prelude, swap the interpreter, enable a debugger, or hijack the dynamic linker against the stdio process. An explicit allowlist keeps ordinary MCP credential env vars usable (`GITHUB_TOKEN`, `GH_TOKEN`, `GITLAB_TOKEN`, `NPM_TOKEN`, `NODE_AUTH_TOKEN`, `DATABASE_URL`, `MONGODB_URI`, `REDIS_URL`, `AMQP_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`), along with ordinary proxy and server-specific env vars (`HTTP_PROXY`, custom `*_API_KEY`, etc.). Other `AWS_*` keys such as `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` remain blocked because they point at credential files rather than carry a credential value directly.
+NightClaw rejects interpreter-startup, loader-hijack, and shell-init env keys before spawning a stdio MCP server, even if they appear in a server's `env` block. This uses the same host environment security policy as other NightClaw-spawned processes: it blocks known interpreter startup hooks (for example `NODE_OPTIONS`, `PYTHONSTARTUP`, `PERL5OPT`, `RUBYOPT`, `BASHOPTS`, `KSH_ENV`), shared-library and function-injection prefixes (`DYLD_*`, `LD_*`, `BASH_FUNC_*`), and similar runtime-control variables. Startup drops these silently and logs a warning so they cannot inject an implicit prelude, swap the interpreter, enable a debugger, or hijack the dynamic linker against the stdio process. An explicit allowlist keeps ordinary MCP credential env vars usable (`GITHUB_TOKEN`, `GH_TOKEN`, `GITLAB_TOKEN`, `NPM_TOKEN`, `NODE_AUTH_TOKEN`, `DATABASE_URL`, `MONGODB_URI`, `REDIS_URL`, `AMQP_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`), along with ordinary proxy and server-specific env vars (`HTTP_PROXY`, custom `*_API_KEY`, etc.). Other `AWS_*` keys such as `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` remain blocked because they point at credential files rather than carry a credential value directly.
 
 If your MCP server genuinely needs one of the blocked variables, set it on the gateway host process instead of under the stdio server's `env`.
 </Warning>
@@ -111,7 +111,7 @@ Sensitive values in `url` (userinfo) and `headers` are redacted in logs and stat
 Doctor checks the authored values, including values from `$include` files, before environment substitution. References such as `${MCP_TOKEN}` and `Bearer ${MCP_TOKEN}` do not trigger the literal-value warning when the variable is set. Nonempty literal fallbacks such as `${MCP_TOKEN:-literal-token}`, escaped placeholders, and literal text around references still warn; `Bearer` and `Basic` auth scheme prefixes are allowed. Connection probes still use the resolved values.
 
 If a legacy SSE message endpoint returns HTTP 404, or a stateful Streamable HTTP
-session expires, OpenClaw retires that connection and reconnects on the next
+session expires, NightClaw retires that connection and reconnects on the next
 discovery. The failed call is reported without replaying it, because a tool may
 have already changed state before the connection failed.
 
@@ -119,19 +119,19 @@ have already changed state before the connection failed.
 
 OAuth is for HTTP MCP servers that advertise the MCP OAuth flow. Static `Authorization` headers are ignored for a server while `auth: "oauth"` is enabled. By default, OAuth credentials are shared and operator-managed. Credentials saved by `openclaw mcp login` work with embedded MCP, CLI runners, and the local Codex app-server.
 
-Native MCP OAuth sessions live in the owner-only shared SQLite database at `<state-dir>/state/openclaw.sqlite` (`mcp_oauth_stores`). The row can contain access and refresh tokens, dynamic client registration secrets, discovery metadata, and the temporary PKCE verifier. Refresh, login, and logout use the same SQLite lease, so parallel OpenClaw processes cannot consume one refresh token or resurrect a logged-out session.
+Native MCP OAuth sessions live in the owner-only shared SQLite database at `<state-dir>/state/openclaw.sqlite` (`mcp_oauth_stores`). The row can contain access and refresh tokens, dynamic client registration secrets, discovery metadata, and the temporary PKCE verifier. Refresh, login, and logout use the same SQLite lease, so parallel NightClaw processes cannot consume one refresh token or resurrect a logged-out session.
 
-When a server has no client registration for OpenClaw yet, OpenClaw registers itself with the server's authorization server as `OpenClaw MCP` and sends the OpenClaw homepage and logo, which the server can show on its consent screen. A saved sign-in keeps the registration it was created with. A consent screen picks up changed registration details only after OpenClaw registers again, for example after `openclaw mcp logout <name>` and a new sign-in.
+When a server has no client registration for NightClaw yet, NightClaw registers itself with the server's authorization server as `NightClaw MCP` and sends the NightClaw homepage and logo, which the server can show on its consent screen. A saved sign-in keeps the registration it was created with. A consent screen picks up changed registration details only after NightClaw registers again, for example after `openclaw mcp logout <name>` and a new sign-in.
 
 Upgrades from the retired `<state-dir>/mcp-oauth/*.json` store are handled only by `openclaw doctor --fix`. Runtime code never reads, writes, or falls back to those files.
 
-OpenClaw reuses a saved client registration or token only when it records the authorization server that issued it, so it never presents those credentials to a different server. Sign-ins saved before OpenClaw recorded the issuer, including ones imported from the retired JSON store, show as needing sign-in. Sign in again to replace them; until then, OpenClaw withholds that server's account tools as described below.
+NightClaw reuses a saved client registration or token only when it records the authorization server that issued it, so it never presents those credentials to a different server. Sign-ins saved before NightClaw recorded the issuer, including ones imported from the retired JSON store, show as needing sign-in. Sign in again to replace them; until then, NightClaw withholds that server's account tools as described below.
 
-Until shared credentials are available, OpenClaw withholds that server's account tools instead of failing the agent turn. The owner can ask the agent to connect in a direct chat and get a sign-in button with the same reply (**Sign in** in the Control UI, `Connect <name>` in other channels), or run `openclaw mcp login <name>` while the Gateway runs. The sign-in address goes only to the button, never into the model's text. This also renews a credential that needs sign-in again, even one first signed in through another callback; its saved tokens stay until the new sign-in completes. After approval, send another message to use the server; no Gateway restart is needed. Shared sign-in buttons are not posted in group chats.
+Until shared credentials are available, NightClaw withholds that server's account tools instead of failing the agent turn. The owner can ask the agent to connect in a direct chat and get a sign-in button with the same reply (**Sign in** in the Control UI, `Connect <name>` in other channels), or run `openclaw mcp login <name>` while the Gateway runs. The sign-in address goes only to the button, never into the model's text. This also renews a credential that needs sign-in again, even one first signed in through another callback; its saved tokens stay until the new sign-in completes. After approval, send another message to use the server; no Gateway restart is needed. Shared sign-in buttons are not posted in group chats.
 
-If a server rejects a token with `insufficient_scope`, OpenClaw preserves the requested scope and asks for `openclaw mcp login <name>` instead of repeating a refresh that cannot grant new scope. That login starts a new authorization request while keeping the previous token until replacement credentials are saved.
+If a server rejects a token with `insufficient_scope`, NightClaw preserves the requested scope and asks for `openclaw mcp login <name>` instead of repeating a refresh that cannot grant new scope. That login starts a new authorization request while keeping the previous token until replacement credentials are saved.
 
-When a remote MCP service is already backed by a separate OpenClaw refresh-capable auth profile, you can optionally set `oauth.authProfileId`. OpenClaw refreshes either credential source before runtime projection and passes only the current access token to the downstream MCP client.
+When a remote MCP service is already backed by a separate NightClaw refresh-capable auth profile, you can optionally set `oauth.authProfileId`. NightClaw refreshes either credential source before runtime projection and passes only the current access token to the downstream MCP client.
 
 Set `oauth.identity: "per-requester"` when every authenticated sender should connect a separate account. Per-requester OAuth requires an HTTP server URL and cannot use `oauth.authProfileId`. Configure `gateway.publicOrigin` as the externally reachable HTTPS origin of the Gateway; HTTP is accepted only for literal loopback hosts (`localhost`, `127.0.0.1`, or `[::1]`) during local development. The provider redirects to `<gateway.publicOrigin>/oauth/mcp/callback` after authorization.
 
@@ -159,7 +159,7 @@ Set `oauth.identity: "per-requester"` when every authenticated sender should con
 The per-requester flow is sender-driven:
 
 1. The sender calls a tool from the server before connecting an account.
-2. OpenClaw returns a sign-in link for that sender instead of exposing another sender's credentials.
+2. NightClaw returns a sign-in link for that sender instead of exposing another sender's credentials.
 3. The provider redirects through the Gateway callback. After the callback succeeds, the sender retries the tool call with their connected account.
 
 In authenticated Control UI chat, ask the agent to connect the server to get
@@ -206,9 +206,9 @@ The shared operator flow uses the following commands:
 
     With the Gateway stopped, login keeps its local loopback flow: it starts a callback listener and waits for the browser to return. In an interactive terminal it also asks for the address the browser ended on, so a browser on another device can finish by pasting it; whichever answer comes first completes sign-in. Offline login resolves configured `mcp.servers`; the running Gateway can also resolve plugin-declared servers.
 
-    If the service declines to register OpenClaw, sign-in stops before the consent page. Chat, Settings, and the CLI show the HTTP status, any recognized OAuth error code, and a next step. For `invalid_redirect_uri`, ask the provider to approve OpenClaw's callback address. For `invalid_scope`, check which permissions the provider supports. After the provider or settings change, start sign-in again. The CLI omits the provider's raw registration response even with `--debug`.
+    If the service declines to register NightClaw, sign-in stops before the consent page. Chat, Settings, and the CLI show the HTTP status, any recognized OAuth error code, and a next step. For `invalid_redirect_uri`, ask the provider to approve NightClaw's callback address. For `invalid_scope`, check which permissions the provider supports. After the provider or settings change, start sign-in again. The CLI omits the provider's raw registration response even with `--debug`.
 
-    Providers may register an HTTP loopback callback without a port, as allowed by RFC 8252. OpenClaw retains that registration for the same `127.0.0.1`, `[::1]`, or `localhost` callback while sending the listener's port in authorization and token requests. Other callback components must match; non-loopback callbacks still require an exact match.
+    Providers may register an HTTP loopback callback without a port, as allowed by RFC 8252. NightClaw retains that registration for the same `127.0.0.1`, `[::1]`, or `localhost` callback while sending the listener's port in authorization and token requests. Other callback components must match; non-loopback callbacks still require an exact match.
 
   </Step>
   <Step title="Use the manual fallback when needed">
@@ -252,23 +252,23 @@ If the provider rotates tokens or the authorization state gets stuck, run `openc
 
 `streamable-http` is an additional transport option alongside `sse` and `stdio`. It uses HTTP streaming for bidirectional communication with remote MCP servers.
 
-On each `streamable-http` connection, OpenClaw first sends `server/discover`. A server that offers `2026-07-28` can use that protocol. A legacy-only counteroffer can select the `initialize` handshake. OpenClaw also tries that handshake when an older server rejects or leaves the discovery probe unanswered. A version error that lists modern revisions with no modern overlap ends the attempt, including when it also lists an older revision. OpenClaw waits up to 5 seconds (or half of `connectionTimeoutMs`, if shorter) for that answer. A sign-in or token refresh that fails is not tried a second time. Ordinary session tools use the `initialize` handshake over `stdio` and `sse`.
+On each `streamable-http` connection, NightClaw first sends `server/discover`. A server that offers `2026-07-28` can use that protocol. A legacy-only counteroffer can select the `initialize` handshake. NightClaw also tries that handshake when an older server rejects or leaves the discovery probe unanswered. A version error that lists modern revisions with no modern overlap ends the attempt, including when it also lists an older revision. NightClaw waits up to 5 seconds (or half of `connectionTimeoutMs`, if shorter) for that answer. A sign-in or token refresh that fails is not tried a second time. Ordinary session tools use the `initialize` handshake over `stdio` and `sse`.
 
 Ordinary session tools return completed actions and server refusals on `2026-07-28`. A server can defer work using only its request state. An embedded request for client input ends the call. Operations that require form confirmation remain refused even with the [MCP Apps host](/cli/mcp/apps) enabled. Servers using the legacy handshake retain URL elicitation and can request forms when the Apps host is enabled.
 
 For an `initialize` handshake, HTTP 429 responses are
-retried up to twice within the existing connection timeout. OpenClaw waits for
+retried up to twice within the existing connection timeout. NightClaw waits for
 `Retry-After` (seconds or an HTTP date), or one then two seconds if the header is
 missing or invalid. The bundled runtime honors a valid `Retry-After` even if the connection times out during the wait. It delays new handshakes for the same
 workspace, agent, requester and server configuration, even across runs.
 Tool calls are not replayed. If a rejected initialization
-already allocated a session, OpenClaw disposes that session through its normal
+already allocated a session, NightClaw disposes that session through its normal
 failure handling.
 
 | Field                       | Description                                                                            |
 | --------------------------- | -------------------------------------------------------------------------------------- |
 | `url`                       | HTTP or HTTPS URL of the remote server (required)                                      |
-| `transport`                 | Set to `"streamable-http"` to select this transport; when omitted, OpenClaw uses `sse` |
+| `transport`                 | Set to `"streamable-http"` to select this transport; when omitted, NightClaw uses `sse` |
 | `headers`                   | Optional key-value map of HTTP headers (for example auth tokens)                       |
 | `connectionTimeoutMs`       | Per-server connection timeout in ms (optional)                                         |
 | `requestTimeoutMs`          | Per-server MCP request timeout in milliseconds                                         |
@@ -277,7 +277,7 @@ failure handling.
 | `clientCert` / `clientKey`  | mTLS client certificate and key paths                                                  |
 | `supportsParallelToolCalls` | Hint that concurrent calls are safe for this server                                    |
 
-OpenClaw config uses `transport: "streamable-http"` as the current spelling. CLI-native MCP `type: "http"` values are accepted when saved through `openclaw mcp set` and repaired by `openclaw doctor --fix` in existing config, but `transport` is what embedded OpenClaw consumes directly.
+NightClaw config uses `transport: "streamable-http"` as the current spelling. CLI-native MCP `type: "http"` values are accepted when saved through `openclaw mcp set` and repaired by `openclaw doctor --fix` in existing config, but `transport` is what embedded NightClaw consumes directly.
 
 Example:
 

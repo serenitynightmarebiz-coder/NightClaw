@@ -36,8 +36,6 @@ import {
 type CapabilityProviderRegistryKey =
   | "embeddingProviders"
   | "speechProviders"
-  | "realtimeTranscriptionProviders"
-  | "realtimeVoiceProviders"
   | "mediaUnderstandingProviders"
   | "transcriptSourceProviders"
   | "imageGenerationProviders"
@@ -222,8 +220,7 @@ function collectRequestedCapabilityProviderIds(params: {
   includeVoiceModel?: boolean;
 }): Set<string> | undefined {
   if (
-    !shouldScopeCapabilityLoadToRequestedProviders(params.key) ||
-    (params.key === "realtimeTranscriptionProviders" && !params.includeVoiceModel)
+    !shouldScopeCapabilityLoadToRequestedProviders(params.key)
   ) {
     return undefined;
   }
@@ -247,9 +244,6 @@ function collectRequestedCapabilityProviderIds(params: {
     for (const provider of Object.keys(cfg?.models?.providers ?? {})) {
       addStringValue(requested, provider);
     }
-  } else if (params.key === "realtimeVoiceProviders") {
-    addStringValue(requested, talk.resolveConfiguredTalkRealtimeProviderId(cfg ?? {}));
-    return requested.size > 0 ? requested : undefined;
   }
   return requested;
 }

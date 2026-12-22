@@ -3,12 +3,12 @@ summary: "Migrate from the legacy backwards-compatibility layer to the modern pl
 title: "Plugin SDK migration"
 sidebarTitle: "Migrate to SDK"
 read_when:
-  - You used api.registerEmbeddedExtensionFactory before OpenClaw 2026.4.25
+  - You used api.registerEmbeddedExtensionFactory before NightClaw 2026.4.25
   - You are updating a plugin to the modern plugin architecture
-  - You maintain an external OpenClaw plugin
+  - You maintain an external NightClaw plugin
 ---
 
-OpenClaw replaced a broad backwards-compatibility layer with a modern plugin
+NightClaw replaced a broad backwards-compatibility layer with a modern plugin
 architecture built from small, focused imports. If your plugin predates that
 change, this guide gets it onto the current contracts.
 
@@ -61,7 +61,7 @@ the supported contribution fields. See [Prompt and session hooks](/plugins/hooks
 
 ## MCP result compatibility window
 
-OpenClaw's session and node MCP clients use the split MCP SDK v2 packages while
+NightClaw's session and node MCP clients use the split MCP SDK v2 packages while
 continuing to negotiate legacy MCP. The published plugin boundary retains its
 MCP SDK v1 result shapes for one stable-release window: the first stable release
 containing this migration. Replacing those shapes with v2 types is scheduled for
@@ -140,7 +140,7 @@ The latter retirement received explicit SDK-owner approval on September 30,
   load. Follow the [import path mappings](/plugins/sdk-migration/import-paths) before upgrading.
 </Warning>
 
-OpenClaw's default compatibility policy preserves documented plugin behavior
+NightClaw's default compatibility policy preserves documented plugin behavior
 through a compatibility adapter, diagnostics, docs, and a deprecation window.
 That applies to SDK imports, manifest fields, setup APIs, hooks, and runtime
 registration behavior. The three session-controller changes below are explicit
@@ -449,7 +449,7 @@ The anchors from the single-page version still resolve here.
 - <a id="removed-session-and-transcript-file-apis"></a>[Removed session and transcript file APIs](/plugins/sdk-migration/removed-surfaces#removed-session-and-transcript-file-apis)
 - <a id="agent"></a>[Agent harness attempt params -> V2 host-capability contract](/plugins/sdk-migration/removed-surfaces#agent-harness-attempt-params-v2-host-capability-contract)
 - <a id="embedded"></a>[Embedded extension factories -> agent tool-result middleware](/plugins/sdk-migration/removed-surfaces#embedded-extension-factories-agent-tool-result-middleware)
-- <a id="openclawschematype"></a>[`OpenClawSchemaType` alias -> `OpenClawConfig`](/plugins/sdk-migration/removed-surfaces#openclawschematype-alias-openclawconfig)
+- <a id="openclawschematype"></a>[`NightClawSchemaType` alias -> `NightClawConfig`](/plugins/sdk-migration/removed-surfaces#openclawschematype-alias-openclawconfig)
 
 ### Talk and voice
 

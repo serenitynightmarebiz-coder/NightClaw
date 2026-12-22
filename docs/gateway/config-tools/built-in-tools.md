@@ -2,7 +2,7 @@
 summary: "Per-tool settings for exec, delegated administration, loop detection, web search and fetch, media understanding, and the plan tool"
 read_when:
   - Tuning `exec` timeouts, approvals, or `apply_patch`
-  - Controlling approvals for delegated OpenClaw setup and repair
+  - Controlling approvals for delegated NightClaw setup and repair
   - Configuring web search, web fetch, or inbound media understanding
   - Turning tool-loop detection or `progress_card` on or off
 title: "Configuration — built-in tool settings"

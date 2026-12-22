@@ -10,10 +10,16 @@ import {
   getSessionGoal,
   updateSessionGoalStatus,
 } from "../../config/sessions/goals.js";
+import {
+  evaluateBotGoalCreation,
+  resolveGoalAutonomyGoalLimits,
+  resolveGoalAutonomyPermission,
+} from "../../config/sessions/goals-autonomy.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import type { SessionGoal } from "../../config/sessions/types.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
+import { buildScheduledGoalJobParams } from "../../cron/scheduled-goal.js";
 import {
   GOAL_CONTINUATION_SOURCE_TOOL,
   type InputProvenance,
@@ -36,6 +42,13 @@ type GoalToolOptions = {
   sessionAgentId?: string;
   config?: OpenClawConfig;
   pluginExecutionAuthority?: AdmittedRunOperatorAuthority;
+  botGoalUsageToday?: { tokens: number; runtimeMs: number };
+  callGateway?: (method: string, opts?: unknown, params?: unknown) => Promise<unknown>;
+  createCronJob?: (job: Record<string, unknown>) => unknown | Promise<unknown>;
+  addCronJob?: (job: Record<string, unknown>) => unknown | Promise<unknown>;
+  cronAdd?: (job: Record<string, unknown>) => unknown | Promise<unknown>;
+  cronService?: { add: (input: Record<string, unknown>, opts?: unknown) => unknown | Promise<unknown> };
+  cron?: { add: (input: Record<string, unknown>, opts?: unknown) => unknown | Promise<unknown> };
 };
 
 const GetGoalToolSchema = Type.Object({});
@@ -48,6 +61,22 @@ const CreateGoalToolSchema = Type.Object({
     Type.Union([Type.Integer({ minimum: 1 }), Type.Null()], {
       description: "Positive token budget. Omit or pass null unless explicitly requested.",
     }),
+  ),
+  reason: Type.Optional(
+    Type.String({ description: "Set for a goal the bot owns. Requires goal.autonomy permission and shows the reason in the Control UI." }),
+  ),
+  runtime_budget_ms: Type.Optional(
+    Type.Integer({ minimum: 1, description: "Runtime budget for a bot-owned goal." }),
+  ),
+  every_minutes: Type.Optional(
+    Type.Integer({ minimum: 1, description: "Schedule goal continuation every N minutes." }),
+  ),
+  cron: Type.Optional(Type.String({ description: "Cron expression for goal continuation." })),
+  ends_at: Type.Optional(
+    Type.Integer({ minimum: 1, description: "Epoch milliseconds when the scheduled goal ends." }),
+  ),
+  idle_only: Type.Optional(
+    Type.Boolean({ description: "Run scheduled continuation only when the session is idle." }),
   ),
 });
 
@@ -112,7 +141,7 @@ export function createCreateGoalTool(options: GoalToolOptions): AnyAgentTool {
     name: "create_goal",
     displaySummary: "Create a thread goal",
     description:
-      "Create a goal only when explicitly requested by the user or system instructions. Set a positive token_budget only when a budget is explicitly requested; otherwise omit it or pass null. A completed goal is replaced with a fresh active goal and fresh accounting. Fails if an unfinished goal exists; clear it only on explicit request, never mark it complete just to replace it.",
+      "Create a goal when explicitly requested by the user or system instructions, or a self-owned goal when goal.autonomy is enabled. Set reason for a bot-owned goal; add every_minutes or cron to schedule continuation and ends_at to bound it. Bot-owned goals default to one active goal and daily limits, and owner goals come first. Set a positive token_budget only when a budget is explicitly requested; otherwise omit it or pass null. A completed goal is replaced with a fresh active goal and fresh accounting. Fails if an unfinished goal exists; clear it only on explicit request, never mark it complete just to replace it.",
     parameters: CreateGoalToolSchema,
     execute: async (_toolCallId, args) => {
       const params = args as Record<string, unknown>;
@@ -120,18 +149,116 @@ export function createCreateGoalTool(options: GoalToolOptions): AnyAgentTool {
       const tokenBudget = readPositiveIntegerParam(params, "token_budget", {
         message: "token_budget must be a positive integer",
       });
+      const reason = readToolStringParam(params, "reason");
+      const runtimeBudgetMs =
+        typeof params.runtime_budget_ms === "number" && params.runtime_budget_ms > 0
+          ? Math.floor(params.runtime_budget_ms)
+          : undefined;
+      const everyMinutes =
+        typeof params.every_minutes === "number" && params.every_minutes > 0
+          ? Math.floor(params.every_minutes)
+          : undefined;
+      const cronExpr =
+        typeof params.cron === "string" && params.cron.trim() ? params.cron.trim() : undefined;
+      const endsAt =
+        typeof params.ends_at === "number" && params.ends_at > 0
+          ? Math.floor(params.ends_at)
+          : undefined;
       const scope = resolveGoalSessionScope(options);
+      const botOwned = reason !== undefined && reason.trim().length > 0;
+      if (botOwned && !resolveGoalAutonomyPermission(options.config, scope.agentId)) {
+        throw new ToolInputError("goal.autonomy permission is disabled");
+      }
+      if (everyMinutes !== undefined || cronExpr !== undefined) {
+        buildScheduledGoalJobParams({
+          sessionKey: scope.sessionKey,
+          goalId: "pending",
+          objective,
+          ...(everyMinutes !== undefined ? { intervalMs: everyMinutes * 60_000 } : {}),
+          ...(cronExpr !== undefined ? { cronExpr } : {}),
+          ...(endsAt !== undefined ? { endsAt } : {}),
+          ...(tokenBudget !== undefined ? { tokenBudget } : {}),
+          ...(runtimeBudgetMs !== undefined ? { runtimeBudgetMs } : {}),
+          ...(typeof params.idle_only === "boolean" ? { idleOnly: params.idle_only } : {}),
+        });
+      }
+      if (botOwned) {
+        const snapshot = await getSessionGoal({
+          ...scope,
+          persist: false,
+        });
+        const decision = evaluateBotGoalCreation({
+          existingGoals: snapshot.goal ? [snapshot.goal] : [],
+          usageToday: options.botGoalUsageToday ?? { tokens: 0, runtimeMs: 0 },
+          objective,
+          reason: reason ?? "",
+          limits: resolveGoalAutonomyGoalLimits(options.config, scope.agentId),
+        });
+        if (!decision.allowed) {
+          throw new ToolInputError(decision.reason);
+        }
+      }
       const goal = await createSessionGoal({
         ...scope,
         actor: { type: "agent", id: scope.sessionKey },
         objective,
         ...(tokenBudget !== undefined ? { tokenBudget } : {}),
+        ...(botOwned
+          ? { origin: "bot" as const, reason: reason ?? undefined }
+          : { origin: "owner" as const }),
+        ...(runtimeBudgetMs !== undefined ? { runtimeBudgetMs } : {}),
       });
       recordGoalStarter(
         { sessionKey: scope.sessionKey, goalId: goal.id },
         options.pluginExecutionAuthority,
       );
-      return jsonResult({ status: "created", goal: projectSessionGoal(goal) });
+      const scheduledJob =
+        everyMinutes !== undefined || cronExpr !== undefined
+          ? buildScheduledGoalJobParams({
+              sessionKey: scope.sessionKey,
+              goalId: goal.id,
+              objective,
+              ...(everyMinutes !== undefined ? { intervalMs: everyMinutes * 60_000 } : {}),
+              ...(cronExpr !== undefined ? { cronExpr } : {}),
+              ...(endsAt !== undefined ? { endsAt } : {}),
+              ...(tokenBudget !== undefined ? { tokenBudget } : {}),
+              ...(runtimeBudgetMs !== undefined ? { runtimeBudgetMs } : {}),
+              ...(typeof params.idle_only === "boolean" ? { idleOnly: params.idle_only } : {}),
+            })
+          : undefined;
+      let createdCronJob: unknown;
+      if (scheduledJob) {
+        const creators = [
+          options.createCronJob,
+          options.addCronJob,
+          options.cronAdd,
+          options.cronService?.add,
+          options.cron?.add,
+        ].filter((fn): fn is (job: Record<string, unknown>) => unknown =>
+          typeof fn === "function",
+        );
+        if (creators.length > 0 && creators[0]) {
+          createdCronJob = await creators[0](scheduledJob);
+        } else if (typeof options.callGateway === "function") {
+          try {
+            createdCronJob = await options.callGateway("cron.add", {}, scheduledJob);
+          } catch {
+            createdCronJob = await options.callGateway("cron.add", scheduledJob);
+          }
+        }
+      }
+      return jsonResult({
+        status: "created",
+        goal: projectSessionGoal(goal),
+        ...(scheduledJob ? { scheduledJob } : {}),
+        ...(createdCronJob !== undefined ? { cronJob: createdCronJob, job: createdCronJob } : {}),
+        ...(createdCronJob &&
+        typeof createdCronJob === "object" &&
+        createdCronJob !== null &&
+        "id" in createdCronJob
+          ? { jobId: (createdCronJob as { id: unknown }).id }
+          : {}),
+      });
     },
   };
 }

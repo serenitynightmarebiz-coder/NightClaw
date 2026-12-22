@@ -8,7 +8,7 @@ title: "Cloudflare Tunnel and Access"
 ---
 
 Run the Gateway on loopback, publish it through a Cloudflare Tunnel, and let Cloudflare
-Access authenticate every request before it reaches OpenClaw. The Gateway keeps
+Access authenticate every request before it reaches NightClaw. The Gateway keeps
 `gateway.bind: "loopback"`, so no port is exposed and no inbound firewall rule is
 needed; `cloudflared` dials out from the host.
 
@@ -58,16 +58,16 @@ users. Note the two headers Access adds to authenticated requests, because the G
 consumes them in the next step:
 
 - `cf-access-authenticated-user-email` — the authenticated identity.
-- `cf-access-jwt-assertion` — Access's signed assertion. By default OpenClaw checks only
+- `cf-access-jwt-assertion` — Access's signed assertion. By default NightClaw checks only
   that this header is present and non-blank. Turn on
   [Access JWT verification](#verify-the-access-jwt) to check its signature.
 
 ### Email-code sign-in
 
 Cloudflare Access one-time PIN sign-in resolves a person through the existing
-verified-email profile. OpenClaw requires a successful Access identity response
+verified-email profile. NightClaw requires a successful Access identity response
 with the `onetimepin` provider and an email matching the authenticated user header.
-It does not infer GitHub credit from this identity. Access policies and OpenClaw
+It does not infer GitHub credit from this identity. Access policies and NightClaw
 role and access checks still apply; keep the Access policy limited to intended users.
 
 ### OIDC sign-in and existing people
@@ -77,7 +77,7 @@ that identity provider. For example, use a signed role claim maintained by the
 provider. A GitHub organization policy applies to the GitHub identity provider;
 it does not grant access through a separate OIDC provider.
 
-OpenClaw verifies the OIDC identity through Cloudflare Access's identity endpoint
+NightClaw verifies the OIDC identity through Cloudflare Access's identity endpoint
 and requires its email to match the authenticated user header. It then resolves
 that email through the existing person profile. Using the same email retains the
 person's profile and role; a different email requires an existing linked alias to
@@ -91,7 +91,7 @@ are not cached. Proxy admission and current profile roles are still checked on
 each request; this cache does not grant access or retain a role assignment.
 
 Keep the identity provider responsible for verifying email ownership. Creating an
-OpenClaw person profile does not grant access through Cloudflare Access.
+NightClaw person profile does not grant access through Cloudflare Access.
 
 ### Verified GitHub credit through OIDC
 
@@ -124,18 +124,18 @@ The provider must verify ownership of the GitHub account and bind it to the
 verified sign-in email. Its ID token must contain a positive
 decimal-string account ID with no leading zeros, such as `"12345"`, within JavaScript's safe-integer
 range. Configure Access to forward that exact [custom OIDC claim](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/generic-oidc/#custom-oidc-claims).
-OpenClaw reads it from `oidc_fields` in the authenticated
+NightClaw reads it from `oidc_fields` in the authenticated
 `/cdn-cgi/access/get-identity` response, or from `custom` when `oidc_fields` is
 absent, then verifies the numeric account through GitHub to obtain its current
-public login. A present `oidc_fields` container takes precedence: OpenClaw does
+public login. A present `oidc_fields` container takes precedence: NightClaw does
 not retry `custom` if the preferred container lacks the claim or its value is
 invalid. The identity-provider **Test** preview uses `oidc_fields`; inspect the
 authenticated identity endpoint after a fresh sign-in to verify the response
-OpenClaw consumes.
+NightClaw consumes.
 
 A missing or malformed optional claim, or an unselected issuer/provider, keeps
 ordinary email-only resolution. Malformed claims are never sent to GitHub or
-used to create an association or public credit. If the optional GitHub account lookup fails, OpenClaw resolves the
+used to create an association or public credit. If the optional GitHub account lookup fails, NightClaw resolves the
 authenticated email through the normal profile and access-policy checks. An
 existing authorized profile or valid email invitation can still sign in. A
 GitHub-only access requirement is not satisfied by an email fallback.
@@ -210,7 +210,7 @@ signing keys. This is off by default and existing configurations keep working un
 }
 ```
 
-- `issuer` is your team domain without a trailing slash. OpenClaw fetches the signing keys
+- `issuer` is your team domain without a trailing slash. NightClaw fetches the signing keys
   from `<issuer>/cdn-cgi/access/certs` when it first needs them. It fetches them again on the
   first request after they are ten minutes old, or when an assertion names a key it has not
   seen, but at most once every 30 seconds. A successful response with usable RSA keys
@@ -220,7 +220,7 @@ signing keys. This is off by default and existing configurations keep working un
   a warning the first time it uses that set at least one hour after fetching it.
 - `audience` is the Application Audience (AUD) tag from the Access application's overview page.
 
-With verification on, OpenClaw admits a request only when the assertion is signed by the team
+With verification on, NightClaw admits a request only when the assertion is signed by the team
 key (RS256), was issued by `issuer` for `audience`, and has not expired. Expiry and `nbf`
 allow 60 seconds of clock skew between the Gateway host and Cloudflare. The user comes from the
 signed `email` claim, and the user header must match it. Forged, expired, or other-application
@@ -282,7 +282,7 @@ while new image and file requests require renewed website access. The Control UI
 first attempts automatic renewal through a hidden, sandboxed browser navigation.
 If your global Cloudflare Access session is still valid and your browser permits
 its cookies, Access can issue a fresh application cookie without another login.
-OpenClaw verifies access before retrying failed attachments, keeping your
+NightClaw verifies access before retrying failed attachments, keeping your
 conversation and unsent draft open.
 
 If renewal still requires sign-in, the Control UI opens one **Sign in to continue

@@ -96,14 +96,14 @@ For personal publication, call `await preparePersonalGitHubSessionActionV2(optio
 
 ## Replace native SQLite runtime writes
 
-Plugins that use the internal `sqlite-runtime` facade send data-only commands through `openOpenClawAgentSqliteWorkerStoreV2` with a `{ version: 2, assertCurrent }` capability.
+Plugins that use the internal `sqlite-runtime` facade send data-only commands through `openNightClawAgentSqliteWorkerStoreV2` with a `{ version: 2, assertCurrent }` capability.
 
 ```ts
 // Before
-await withOpenClawAgentDatabaseWrite(options, ({ db }) => updateRows(db, input));
+await withNightClawAgentDatabaseWrite(options, ({ db }) => updateRows(db, input));
 
 // After: the paired worker backend owns updateRows and its transaction.
-const store = await openOpenClawAgentSqliteWorkerStoreV2(
+const store = await openNightClawAgentSqliteWorkerStoreV2(
   options,
   { version: 2, assertCurrent: owner.assertCurrent },
   { moduleUrl: workerUrl, input: backendOptions },
@@ -126,7 +126,7 @@ There is no async raw-SQL callback replacement; host closures are not serialized
 
 | Deprecated (`sqlite-runtime`)                                                                                                                                                                                           | Removal |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Writable raw open/borrow helpers, native query helpers, transaction callbacks, `withOpenClawAgentDatabaseAsync`, `withOpenClawAgentDatabaseRuntime`, `withOpenClawAgentDatabaseWrite`, `runOpenClawAgentWriteAdmission` | Later   |
+| Writable raw open/borrow helpers, native query helpers, transaction callbacks, `withNightClawAgentDatabaseAsync`, `withNightClawAgentDatabaseRuntime`, `withNightClawAgentDatabaseWrite`, `runNightClawAgentWriteAdmission` | Later   |
 
 Worker backends use `sqlite-worker-runtime`. External-database reads must open with `readOnly: true`. Doctor, import, and reset writes require the Gateway to be stopped. Test-labeled SQLite and state barrels are fixture contracts, not runtime write APIs.
 
@@ -629,7 +629,7 @@ Author rosters as `agents.entries`, keyed by agent ID, in roster order. Read `cf
 | `agents.defaults.promptOverlays`                                                         | `plugins.entries.openai.config.personality`                            |
 | `agents.defaults.agentRuntime`                                                           | `models[ref].agentRuntime`                                             |
 
-Current Doctor refuses a stored `agents.defaults.agentRuntime`; [upgrade through OpenClaw 2026.9.5](/install/updating#upgrading-very-old-versions) first.
+Current Doctor refuses a stored `agents.defaults.agentRuntime`; [upgrade through NightClaw 2026.9.5](/install/updating#upgrading-very-old-versions) first.
 
 Plugins built against SDK releases through 2026.9.x can still read the untyped, non-enumerable runtime `agents.list` projection from [#113146](https://github.com/openclaw/openclaw/pull/113146). It is not serialized or copied by `structuredClone`, adds no warnings, and is scheduled for removal after January 2, 2027. Config mutation drafts must use `agents.entries`.
 
@@ -660,7 +660,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
 
     | Need | Import |
     | --- | --- |
-    | Config types such as `OpenClawConfig` | `openclaw/plugin-sdk/config-contracts` |
+    | Config types such as `NightClawConfig` | `openclaw/plugin-sdk/config-contracts` |
     | Plugin-entry config lookup | `api.pluginConfig` |
     | Config merging | Plugin-local logic at the config boundary |
     | Current runtime snapshot reads | `openclaw/plugin-sdk/runtime-config-snapshot` |

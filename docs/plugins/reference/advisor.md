@@ -15,7 +15,7 @@ Reviews ongoing agent work on the session's own model and offers one short corre
 ## Distribution
 
 - Package: `@openclaw/advisor`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 
@@ -102,7 +102,7 @@ Behavior and limits:
   `plugins.entries.advisor.hooks`, which trusted plugins have by default.
 - When Codex refuses the tool-free fork, Gateway warning logs record
   `advisor: review skipped` with `tool_policy` (native tools restricted),
-  `sandbox` (OpenClaw sandboxing active), or `exec_host_node` (execution assigned
+  `sandbox` (NightClaw sandboxing active), or `exec_host_node` (execution assigned
   to a paired node). No review ran. Inspect the session's effective policy;
   Advisor does not change it or switch runtimes or credentials. These skips are
   distinct from `fork_failed`, which means an unexpected fork failure.

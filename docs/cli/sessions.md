@@ -3,7 +3,7 @@ summary: "CLI reference for listing, importing, archiving, deleting, and maintai
 read_when:
   - You want to list stored sessions and see recent activity
   - You want to archive or delete sessions from a headless Gateway
-  - You want to preserve native tool transcripts in OpenClaw
+  - You want to preserve native tool transcripts in NightClaw
 title: "Sessions"
 ---
 
@@ -62,7 +62,7 @@ Flags:
 | `--verbose`          | Verbose logging.                                                    |
 
 `--store` accepts the documented legacy selector form, including `sessions.json`
-and suffixless custom selectors. OpenClaw resolves that selector to its physical
+and suffixless custom selectors. NightClaw resolves that selector to its physical
 SQLite target, verifies the target exists and is usable, and reports the physical
 path it actually read. Combine it with `--agent <id>` when you must select the
 configured agent that owns the store.
@@ -154,7 +154,7 @@ home. `--agent` chooses
 the destination agent. Imports support Gateway-local, paired-node, macOS app,
 and Linux app sources that the caller may read.
 
-Import creates an ordinary OpenClaw session containing untrusted reference
+Import creates an ordinary NightClaw session containing untrusted reference
 material. Imported copies start as [drafts](/concepts/multi-user#drafts), visible
 only to their creator and Gateway admins. Publish the copy through the session
 sharing controls to share it; re-importing preserves its current visibility.
@@ -253,10 +253,10 @@ transcript generations, session-owned runtime state, bindings, boards, and
 other lifecycle artifacts. For ordinary transcripts that are not already in a
 cold file, it retains a verified `*.jsonl.deleted.<timestamp>.<generation>`
 archive, with a `.zst` suffix when compressed. If the session ID is long or
-cannot be used in a Windows filename, OpenClaw uses a hash in the filename
+cannot be used in a Windows filename, NightClaw uses a hash in the filename
 and keeps the original ID in the session database. A retry can reuse a file
 that an earlier version wrote if its name works on the current system.
-OpenClaw checks the file's contents before marking the export complete.
+NightClaw checks the file's contents before marking the export complete.
 
 For file-backed cold transcripts, deletion does not read or copy the payload. The
 original files remain in `cold/` for backups already in progress. Ordinary

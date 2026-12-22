@@ -1,7 +1,7 @@
 ---
-summary: "OAuth in OpenClaw: token exchange, storage, and multi-account patterns"
+summary: "OAuth in NightClaw: token exchange, storage, and multi-account patterns"
 read_when:
-  - You want to understand OpenClaw OAuth end-to-end
+  - You want to understand NightClaw OAuth end-to-end
   - You hit token invalidation / logout issues
   - You want Claude CLI or OAuth auth flows
   - You want multiple accounts or profile routing
@@ -12,18 +12,18 @@ In **Settings → Models**, choose **Add account** to save a provider sign-in.
 **Accounts** are saved ways to use a provider; API keys supplied by config or the
 environment remain managed at their source. **Sign out** removes the saved sign-in.
 
-OpenClaw supports OAuth ("subscription auth") for providers that offer it,
+NightClaw supports OAuth ("subscription auth") for providers that offer it,
 notably **OpenAI Codex (ChatGPT OAuth)** and **Anthropic Claude CLI reuse**.
 For Anthropic, the practical split is:
 
 - **Anthropic API key**: normal Anthropic API billing.
-- **Anthropic Claude CLI / subscription auth inside OpenClaw**: Anthropic staff
-  told us this usage is allowed again, so OpenClaw treats Claude CLI reuse and
+- **Anthropic Claude CLI / subscription auth inside NightClaw**: Anthropic staff
+  told us this usage is allowed again, so NightClaw treats Claude CLI reuse and
   `claude -p` usage as sanctioned for this integration unless Anthropic
   publishes a new policy. For Anthropic in production, API key auth is still
   the safer recommended path.
 
-OpenClaw stores both OpenAI API-key auth and ChatGPT/Codex OAuth under the
+NightClaw stores both OpenAI API-key auth and ChatGPT/Codex OAuth under the
 standard provider id `openai`. Older `openai-codex:*` profile ids and
 `auth.order.openai-codex` entries are legacy state repaired by
 `openclaw doctor --fix`; use `openai:*` profile ids and `auth.order.openai` for
@@ -48,26 +48,26 @@ Model Setup opens the same picker and connection flow. Choose **Test & use** whe
 you want to verify a model and select it. Plugins that only support full setup
 keep their separate setup action.
 
-OpenClaw's browser callback pages follow your system's light or dark appearance. If a page says **Authorization received**, return to the terminal while OpenClaw finishes the exchange and saves the account. The terminal or Control UI reports when sign-in is complete.
+NightClaw's browser callback pages follow your system's light or dark appearance. If a page says **Authorization received**, return to the terminal while NightClaw finishes the exchange and saves the account. The terminal or Control UI reports when sign-in is complete.
 
 ## The token sink (why it exists)
 
 OAuth providers commonly mint a new refresh token on every login/refresh.
 Some providers invalidate the previous refresh token when a new one is
-issued for the same user/app. Practical symptom: log in via OpenClaw _and_
+issued for the same user/app. Practical symptom: log in via NightClaw _and_
 via Claude Code / Codex CLI, and one of them randomly gets logged out later.
 
-To reduce that, OpenClaw treats the auth profile store as a **token sink**:
+To reduce that, NightClaw treats the auth profile store as a **token sink**:
 
 - the runtime reads credentials from one place per agent
 - multiple profiles can coexist and route by fixed rules
-- external CLI reuse is provider-specific: once OpenClaw owns a local OAuth
+- external CLI reuse is provider-specific: once NightClaw owns a local OAuth
   profile for a provider, the local refresh token is the source of truth. If that local
-  refresh token is rejected, OpenClaw reports the profile for
+  refresh token is rejected, NightClaw reports the profile for
   re-authentication instead of falling back to external CLI token material.
   Codex CLI bootstrap is narrower still: it can only seed an empty
-  `openai:default`-style profile before OpenClaw owns OAuth for that
-  provider; after that, OpenClaw-owned refreshes stay the source of truth
+  `openai:default`-style profile before NightClaw owns OAuth for that
+  provider; after that, NightClaw-owned refreshes stay the source of truth
 - status/startup paths scope external CLI discovery to the provider set
   already configured, so an unrelated CLI login store is not checked for a
   single-provider setup
@@ -124,7 +124,7 @@ The database and migration sources respect `$OPENCLAW_STATE_DIR`. Full reference
 
 For static secret refs and runtime snapshot activation behavior, see [Secrets Management](/gateway/secrets).
 
-When an agent has no local auth profile, OpenClaw reads the shared auth store;
+When an agent has no local auth profile, NightClaw reads the shared auth store;
 it does not clone shared credentials into the agent database. OAuth refresh
 tokens are especially sensitive: normal copy flows skip them by default
 because some providers rotate or invalidate refresh tokens after use.
@@ -133,16 +133,16 @@ account.
 
 ## Anthropic Claude CLI reuse
 
-OpenClaw supports Anthropic Claude CLI reuse and `claude -p` as a sanctioned
+NightClaw supports Anthropic Claude CLI reuse and `claude -p` as a sanctioned
 auth path. If you already have a local Claude login on the host,
 onboarding/configure can reuse it directly. Anthropic setup-token remains
-available as a supported token-auth path, but OpenClaw prefers Claude CLI
+available as a supported token-auth path, but NightClaw prefers Claude CLI
 reuse when it is available.
 
 <Warning>
 Anthropic's public Claude Code docs say direct Claude Code use stays within
-Claude subscription limits, and Anthropic staff told us OpenClaw-style Claude
-CLI usage is allowed again. OpenClaw therefore treats Claude CLI reuse and
+Claude subscription limits, and Anthropic staff told us NightClaw-style Claude
+CLI usage is allowed again. NightClaw therefore treats Claude CLI reuse and
 `claude -p` usage as sanctioned for this integration unless Anthropic
 publishes a new policy.
 
@@ -152,7 +152,7 @@ plan](https://support.claude.com/en/articles/11145838-using-claude-code-with-you
 and [Using Claude Code with your Team or Enterprise
 plan](https://support.anthropic.com/en/articles/11845131-using-claude-code-with-your-team-or-enterprise-plan/).
 
-If you want other subscription-style options in OpenClaw, see [OpenAI
+If you want other subscription-style options in NightClaw, see [OpenAI
 Codex](/providers/openai), [Qwen Cloud Coding
 Plan](/providers/qwen), [MiniMax Coding Plan](/providers/minimax),
 and [Z.AI / GLM Coding Plan](/providers/zai).
@@ -160,7 +160,7 @@ and [Z.AI / GLM Coding Plan](/providers/zai).
 
 ## OAuth exchange (how login works)
 
-OpenClaw's OAuth registry and adapters live in `src/llm/utils/oauth/`. Shared provider helpers live in `src/plugin-sdk/provider-oauth-runtime.ts` and `src/plugin-sdk/provider-auth-runtime.ts`. The auth commands in `src/commands/models/auth.ts` run the selected provider method and persist the returned profiles.
+NightClaw's OAuth registry and adapters live in `src/llm/utils/oauth/`. Shared provider helpers live in `src/plugin-sdk/provider-oauth-runtime.ts` and `src/plugin-sdk/provider-auth-runtime.ts`. The auth commands in `src/commands/models/auth.ts` run the selected provider method and persist the returned profiles.
 
 <a id="restarting-sign-in-in-model-setup" />
 
@@ -179,14 +179,14 @@ retrying.
 
 Flow shape:
 
-1. create the token by running `claude setup-token` on any machine with Claude Code, then start Anthropic setup-token or paste-token from OpenClaw
-2. OpenClaw stores the resulting Anthropic credential in an auth profile
+1. create the token by running `claude setup-token` on any machine with Claude Code, then start Anthropic setup-token or paste-token from NightClaw
+2. NightClaw stores the resulting Anthropic credential in an auth profile
 3. model selection stays on `anthropic/...`
 4. existing Anthropic auth profiles remain available for rollback/order control
 
 ### OpenAI Codex (ChatGPT OAuth)
 
-OpenAI Codex OAuth is explicitly supported for use outside the Codex CLI, including OpenClaw workflows.
+OpenAI Codex OAuth is explicitly supported for use outside the Codex CLI, including NightClaw workflows.
 
 The login command uses the standard OpenAI provider id:
 
@@ -196,12 +196,12 @@ openclaw models auth login --provider openai
 
 ChatGPT workspaces under the same email can coexist in one agent. Sign in once
 for each workspace and choose that workspace on OpenAI's sign-in page. When the
-new sign-in and the saved profile identify different workspaces, OpenClaw saves
+new sign-in and the saved profile identify different workspaces, NightClaw saves
 the second workspace in a separate auth profile instead of replacing the first.
 Signing in again reuses a verified matching profile without changing its ID.
-For Codex imports, OpenClaw can also use saved workspace and user identity when
+For Codex imports, NightClaw can also use saved workspace and user identity when
 the old access token is missing those claims.
-If the generated ID is already in use and OpenClaw cannot confirm it is safe to
+If the generated ID is already in use and NightClaw cannot confirm it is safe to
 replace, sign in from the CLI with a different `--profile-id`.
 
 You can also choose an explicit profile ID with `--profile-id openai:<name>`
@@ -238,7 +238,7 @@ Profiles store an `expires` timestamp. At runtime:
   agent store
 - externally managed CLI credentials (Claude CLI, narrow Codex CLI bootstrap;
   see [The token sink](#the-token-sink-why-it-exists)) are re-read instead of
-  spending a copied refresh token. If a managed refresh fails, OpenClaw
+  spending a copied refresh token. If a managed refresh fails, NightClaw
   reports the affected profile for re-authentication instead of returning
   external CLI token material.
 
@@ -270,11 +270,11 @@ Then configure auth per-agent (wizard) and route chats to the right agent.
 
 The auth profile store supports multiple profile IDs for the same provider.
 When an interactive CLI login or **Settings → Models** adds a second account
-for the same provider, OpenClaw offers an optional name such as **Work**.
+for the same provider, NightClaw offers an optional name such as **Work**.
 Press Enter to keep the suggested label, or enter your own. Skipping the name
 does not remove the saved sign-in. Older clients and non-interactive CLI
 sign-ins skip the prompt. Reconnecting keeps the saved name when
-OpenClaw can identify the same account. Chat `/login` adds accounts without
+NightClaw can identify the same account. Chat `/login` adds accounts without
 asking for a name.
 
 Pick which profile is used:

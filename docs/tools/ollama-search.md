@@ -8,7 +8,7 @@ read_when:
 title: "Ollama web search"
 ---
 
-OpenClaw supports **Ollama Web Search** as a bundled `web_search` provider,
+NightClaw supports **Ollama Web Search** as a bundled `web_search` provider,
 returning titles, URLs, and snippets from Ollama's web-search API.
 
 Local/self-hosted Ollama needs no API key by default; it requires a reachable
@@ -56,7 +56,7 @@ configured host.
 Hosted search does not require a local Ollama daemon or `ollama signin`.
 
 <Note>
-  OpenClaw never auto-selects Ollama Web Search over a higher-priority
+  NightClaw never auto-selects Ollama Web Search over a higher-priority
   credentialed provider; you must choose it explicitly with
   `tools.web.search.provider: "ollama"`.
 </Note>
@@ -113,7 +113,7 @@ Or reuse the host already configured for the Ollama model provider:
 ```
 
 In `openclaw.json`, use `models.providers.ollama.baseUrl`. The `baseURL` spelling
-is rejected by config validation. If nothing is set, OpenClaw defaults to
+is rejected by config validation. If nothing is set, NightClaw defaults to
 `http://127.0.0.1:11434`.
 
 Direct hosted Ollama Web Search (no local Ollama):
@@ -149,16 +149,16 @@ itself, not read from the environment.
   when the configured host is auth-protected.
 - Host resolution order: `plugins.entries.ollama.config.webSearch.baseUrl` →
   `models.providers.ollama.baseUrl` → `http://127.0.0.1:11434`.
-- If the resolved host is `https://ollama.com`, OpenClaw calls
+- If the resolved host is `https://ollama.com`, NightClaw calls
   `https://ollama.com/api/web_search` directly with the API key as bearer
   auth.
-- Otherwise OpenClaw calls the local proxy endpoint
+- Otherwise NightClaw calls the local proxy endpoint
   `/api/experimental/web_search` first (which signs and forwards to Ollama
   Cloud), then falls back to `/api/web_search` on the same host. If both fail
   and `OLLAMA_API_KEY` is set, it retries once against
   `https://ollama.com/api/web_search` with that key — without sending it to
   the local host.
-- OpenClaw warns during setup if a local Ollama host is unreachable or not
+- NightClaw warns during setup if a local Ollama host is unreachable or not
   signed in, or if hosted search has no API key. These warnings do not block
   selecting the provider.
 

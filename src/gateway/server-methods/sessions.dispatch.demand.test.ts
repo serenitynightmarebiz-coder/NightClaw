@@ -63,7 +63,7 @@ async function withDemandFixture(
 ) {
   await withOpenClawTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
-    // OpenClaw device placements consume no worker slot; demand accounting covers plugin
+    // NightClaw device placements consume no worker slot; demand accounting covers plugin
     // harnesses that declare slot use.
     registerAgentHarness({
       id: "slot-runtime",

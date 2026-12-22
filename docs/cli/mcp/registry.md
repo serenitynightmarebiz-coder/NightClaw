@@ -1,28 +1,28 @@
 ---
-summary: "Manage OpenClaw-saved MCP server definitions with the mcp registry subcommands"
+summary: "Manage NightClaw-saved MCP server definitions with the mcp registry subcommands"
 title: "Manage saved MCP servers"
 read_when:
-  - Saving a third-party MCP server for OpenClaw-managed agent runs
+  - Saving a third-party MCP server for NightClaw-managed agent runs
   - Looking up what `list`, `show`, `status`, `doctor`, `probe`, `add`, `set`, `configure`, `tools`, `login`, `logout`, `reload`, or `unset` does
   - Setting the Codex tool approval mode for a saved server
 ---
 
-This page covers the OpenClaw MCP client-side registry: the subcommands that
+This page covers the NightClaw MCP client-side registry: the subcommands that
 read and write `mcp.servers` definitions, their Codex approval behavior, and
 ready-made server recipes.
 
-## OpenClaw as an MCP client registry
+## NightClaw as an MCP client registry
 
 This is the `openclaw mcp list`, `show`, `status`, `doctor`, `probe`, `add`, `set`,
 `configure`, `tools`, `login`, `logout`, `reload`, and `unset` path.
 
-These commands do not expose OpenClaw over MCP. They manage OpenClaw-managed MCP server definitions under `mcp.servers` in OpenClaw config. They do not read mcporter servers from `config/mcporter.json`.
+These commands do not expose NightClaw over MCP. They manage NightClaw-managed MCP server definitions under `mcp.servers` in NightClaw config. They do not read mcporter servers from `config/mcporter.json`.
 
-Those saved definitions are for runtimes that OpenClaw launches or configures later, such as embedded OpenClaw and other runtime adapters. OpenClaw stores the definitions centrally so those runtimes do not need to keep their own duplicate MCP server lists.
+Those saved definitions are for runtimes that NightClaw launches or configures later, such as embedded NightClaw and other runtime adapters. NightClaw stores the definitions centrally so those runtimes do not need to keep their own duplicate MCP server lists.
 
 <AccordionGroup>
   <Accordion title="Important behavior">
-    - these commands manage OpenClaw config and OAuth credential state
+    - these commands manage NightClaw config and OAuth credential state
     - `status`, `list`, `show`, `doctor` without `--probe`, `set`, `configure`, `tools`, `logout`, `reload`, and `unset` do not connect to the target MCP server
     - `login` performs the MCP OAuth network flow for the configured HTTP server and saves the resulting local credentials
     - `status --verbose` prints resolved transport, auth, timeout, filter, and parallel-tool-call hints without connecting
@@ -35,9 +35,9 @@ Those saved definitions are for runtimes that OpenClaw launches or configures la
     - `requestTimeoutMs` and `connectionTimeoutMs` set per-server request and connection timeouts in milliseconds
     - `supportsParallelToolCalls: true` marks servers that adapters can call concurrently
     - HTTP servers can use static headers, OAuth login, TLS verification control, and mTLS certificate/key paths
-    - embedded OpenClaw exposes configured MCP tools in normal `coding` and `messaging` tool profiles; `minimal` still hides them, and `tools.deny: ["bundle-mcp"]` disables them explicitly
+    - embedded NightClaw exposes configured MCP tools in normal `coding` and `messaging` tool profiles; `minimal` still hides them, and `tools.deny: ["bundle-mcp"]` disables them explicitly
     - whole-server tool denials such as `tools.deny: ["bundle-mcp"]` or `tools.deny: ["docs__*"]` exclude those servers before connecting; individual tool denials still apply to the discovered catalog
-    - per-server `toolFilter.include` and `toolFilter.exclude` filter discovered MCP tools before they become OpenClaw tools
+    - per-server `toolFilter.include` and `toolFilter.exclude` filter discovered MCP tools before they become NightClaw tools
     - servers that advertise resources or prompts also expose utility tools for listing/reading resources and listing/fetching prompts; those generated utility names (`resources_list`, `resources_read`, `prompts_list`, `prompts_get`) use the same include/exclude filter
     - fetched prompts present their description and role-labeled messages to the agent, including native image blocks for vision-capable models; Code Mode keeps the original prompt JSON shape
     - dynamic MCP tool-list changes invalidate the cached catalog for that session; the next discovery/use refreshes from the server
@@ -47,12 +47,12 @@ Those saved definitions are for runtimes that OpenClaw launches or configures la
     - native harness preparation retains the final bundle's server connections and OAuth context until the session closes; unused discovery servers outside that bundle can be retired after preparation when no other lease needs them
     - canceling compaction closes MCP runtimes created for that compaction, including pending startup and tool discovery
     - `mcp.sessionIdleTtlMs` is an opt-in idle timeout in milliseconds: unset or `0` keeps runtimes alive, and positive finite values enable idle eviction (fractions round down)
-    - a Gateway admits at most 256 OpenClaw-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
+    - a Gateway admits at most 256 NightClaw-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
 
   </Accordion>
 </AccordionGroup>
 
-Runtime adapters may normalize this shared registry into the shape their downstream client expects. For example, embedded OpenClaw consumes OpenClaw `transport` values directly, while Claude Code and Gemini receive CLI-native `type` values such as `http`, `sse`, or `stdio`.
+Runtime adapters may normalize this shared registry into the shape their downstream client expects. For example, embedded NightClaw consumes NightClaw `transport` values directly, while Claude Code and Gemini receive CLI-native `type` values such as `http`, `sse`, or `stdio`.
 
 Saved-server mutations (`add`, `set`, `configure`, `tools`, `unset`) work while the
 local Gateway runs. The CLI sends the change to that Gateway, which owns config
@@ -101,7 +101,7 @@ Notes:
 - For HTTP servers, `add` and `configure` accept `--ssl-verify true|false` to control HTTPS certificate verification, and `--oauth-redirect-url <url>` and `--oauth-client-metadata-url <url>` to set the OAuth redirect URL and client metadata URL.
 - To remove saved settings, use `configure --clear-timeouts` for request and connection timeouts, `--clear-auth` for auth and OAuth settings, or `--clear-tls` for the certificate verification setting, client certificate, and client key.
 - `tools` updates per-server tool filters. Include/exclude entries accept raw MCP tool names, unambiguous unsuffixed tool names copied from `probe` (such as `docs__search`), and simple `*` globs. Globs match raw MCP tool names only; exact raw names take precedence over probe aliases. Use raw names for tools whose probe names collide or receive a collision suffix such as `-2`; such a probe name selects nothing in `include` and hides every tool that could carry it in `exclude`. An exact `include` entry the server does not offer logs a warning with up to three similar hidden tools; suggestions are skipped above 1,024 hidden tools or for entries longer than a 128-character tool name with its `<server>__` prefix, and tool names over 128 characters are never suggested.
-- `login` runs the OAuth flow for HTTP servers configured with `auth: "oauth"`. For a loopback redirect, OpenClaw listens for the browser callback and completes login automatically. The printed `--code` command remains the fallback for remote, headless, or unreachable callbacks.
+- `login` runs the OAuth flow for HTTP servers configured with `auth: "oauth"`. For a loopback redirect, NightClaw listens for the browser callback and completes login automatically. The printed `--code` command remains the fallback for remote, headless, or unreachable callbacks.
 - `logout` clears stored OAuth credentials for the named server without removing the saved server definition.
 - `reload` disposes cached in-process MCP runtimes for the current CLI process only. Gateway or agent processes in another process still need their own reload or restart path.
 - Use `transport: "streamable-http"` for Streamable HTTP MCP servers. `openclaw mcp set` also normalizes CLI-native `type: "http"` to the same current config format for compatibility.
@@ -145,7 +145,7 @@ openclaw mcp unset context7
 | `configure` | `--clear-tls`                       | Remove HTTPS verification and mTLS client certificate and key overrides.                           |
 
 When you supply a replacement in the same `configure` command as `--clear-auth`,
-`--clear-timeouts`, or `--clear-tls`, OpenClaw clears that group first, then
+`--clear-timeouts`, or `--clear-tls`, NightClaw clears that group first, then
 applies the new values. For example, `--clear-timeouts --timeout 20` sets a
 20-second request timeout and leaves the connection timeout at its default.
 
@@ -183,7 +183,7 @@ warn when a server uses `auto` and none of its tools has safety annotations;
 that warning describes calls under prompting postures.
 
 When offered, **Allow Always** approves the tool, not just the current arguments.
-For Gateway-hosted Codex runs on servers configured in `mcp.servers`, OpenClaw
+For Gateway-hosted Codex runs on servers configured in `mcp.servers`, NightClaw
 saves a durable, per-agent server/tool grant in the host approvals document
 when durable persistence is offered and the approval matches one live Gateway-owned
 tool call unambiguously. Missing or ambiguous matches and requests
@@ -211,12 +211,12 @@ When an operator denies an MCP tool approval, Codex reports only its generic
 "user rejected MCP tool call" to the model; the remedy is shown on the operator
 card, not to the model.
 
-The optional `codex` block is OpenClaw projection metadata for Codex app-server
+The optional `codex` block is NightClaw projection metadata for Codex app-server
 threads only; it does not change ACP sessions, generic Codex harness config, or
 other runtime adapters. Use non-empty `codex.agents` to project a server only
-into specific OpenClaw agent ids. Empty, blank, or invalid agent lists are
+into specific NightClaw agent ids. Empty, blank, or invalid agent lists are
 rejected by config validation and omitted by the runtime projection path
-instead of becoming global. OpenClaw strips the `codex` metadata before handing
+instead of becoming global. NightClaw strips the `codex` metadata before handing
 the native `mcp_servers` config to Codex.
 
 ### Common server recipes
@@ -295,7 +295,7 @@ These examples save server definitions only. Run `openclaw mcp doctor --probe` a
 
 [OpenCode Browse](https://github.com/anomalyco/browse) connects an MCP client to
 Chrome through the Browse extension. It is a third-party MCP server, not an
-OpenClaw `browser` profile. OpenClaw's browser profile settings do not apply to
+NightClaw `browser` profile. NightClaw's browser profile settings do not apply to
 Browse tools.
 
 1. Follow Browse's [installation and pairing instructions](https://github.com/anomalyco/browse#install)
@@ -314,13 +314,13 @@ Browse tools.
    `--command`. To add the server while the Gateway is running, pass `--no-probe`
    and verify it in an agent turn instead.
 
-3. Start a fresh embedded OpenClaw chat with the `coding` or `messaging` tool
+3. Start a fresh embedded NightClaw chat with the `coding` or `messaging` tool
    profile. Ask the agent to use the **Browse MCP status tool**, then to open and
    read a test page that contains no private data. A successful probe lists MCP
    tools; it does not prove Chrome is paired or that the chat can use them.
 
 Pair only a profile whose data the agent may access. Browse drives that Chrome
 profile, not the isolated `openclaw` profile, and can act with its site logins.
-Use OpenClaw's [MCP tool access controls](/tools/mcp#add-a-server-from-the-composer)
+Use NightClaw's [MCP tool access controls](/tools/mcp#add-a-server-from-the-composer)
 to limit which chats can call Browse. To disconnect Chrome, revoke the pairing in
-Browse; to remove the definition from OpenClaw, run `openclaw mcp unset browse`.
+Browse; to remove the definition from NightClaw, run `openclaw mcp unset browse`.

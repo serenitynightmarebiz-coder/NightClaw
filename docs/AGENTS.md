@@ -2,7 +2,7 @@
 
 ## Source Ownership
 
-- Author `/clawhub/**` and standalone CLI/publishing docs in [ClawHub](https://github.com/openclaw/clawhub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep OpenClaw installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
+- Author `/clawhub/**` and standalone CLI/publishing docs in [ClawHub](https://github.com/openclaw/clawhub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep NightClaw installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
 - `pnpm docs:check-links` accepts only declared ClawHub routes, not fragment proof. For fragments run `pnpm docs:check-links:anchors` with `OPENCLAW_DOCS_SYNC_CLAWHUB_REPO` pointing to source.
 - Release-doc/changelog edits: follow the `openclaw-changelog-update` skill.
 

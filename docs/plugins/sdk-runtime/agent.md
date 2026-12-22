@@ -439,7 +439,7 @@ Each `SessionTranscriptMessageEntry` contains:
     });
     ```
 
-    `runEmbeddedAgent(...)` is the neutral helper for starting a normal OpenClaw agent turn from plugin code. It uses the same provider/model resolution and agent-harness selection as channel-triggered replies.
+    `runEmbeddedAgent(...)` is the neutral helper for starting a normal NightClaw agent turn from plugin code. It uses the same provider/model resolution and agent-harness selection as channel-triggered replies.
 
     Turns can continue after the triggering request completes. While the Gateway is suspended, calls from an admitted request continue and other calls wait. Pass `abortSignal` to cancel that wait or the turn.
 
@@ -475,7 +475,7 @@ Each `SessionTranscriptMessageEntry` contains:
     }
     ```
 
-    The result is `{ agentId, sandbox: { mode, source, sandboxed? }, tools }`. Each blocked tool names one stage: `deny` (an explicit deny entry, which wins over earlier exclusions), `harness` (the harness or CLI backend does not expose OpenClaw tools), `model` (the model has no tool support), `sandbox` (sandbox tool policy), `profile`, `provider-policy` (`tools.byProvider`), `allowlist`, or `session` (group, sender, subagent, or inherited policy). `source` names the config path that removed the tool, and `fix` gives a generic remedy. An agent query (no `sessionKey`) covers configured policy only; a session query adds that session's model, harness, sandbox, and group and account tool policy. `sandbox.mode` and `sandbox.source` report the agent's sandbox setting. The call is read-only and grants no access.
+    The result is `{ agentId, sandbox: { mode, source, sandboxed? }, tools }`. Each blocked tool names one stage: `deny` (an explicit deny entry, which wins over earlier exclusions), `harness` (the harness or CLI backend does not expose NightClaw tools), `model` (the model has no tool support), `sandbox` (sandbox tool policy), `profile`, `provider-policy` (`tools.byProvider`), `allowlist`, or `session` (group, sender, subagent, or inherited policy). `source` names the config path that removed the tool, and `fix` gives a generic remedy. An agent query (no `sessionKey`) covers configured policy only; a session query adds that session's model, harness, sandbox, and group and account tool policy. `sandbox.mode` and `sandbox.source` report the agent's sandbox setting. The call is read-only and grants no access.
 
     `normalizeThinkingLevel(...)` converts user text such as `on`, `x-high`, or `extra high` to the standard stored level.
 
@@ -539,11 +539,11 @@ Each `SessionTranscriptMessageEntry` contains:
 
     Before advertising an ACP-backed action, call `resolveAcpSessionAvailability(...)` from `openclaw/plugin-sdk/acp-runtime`, and call it again right before creating the session. It checks enablement, dispatch, allowed agents, the registered backend, and backend health.
 
-    ACP manager inputs accept an optional `agentId` for the OpenClaw session owner; `agent` selects the external harness. Pass the owner from `resolveSession(...)` to later calls, including controls and cleanup. `expectedOwnerKey` names the parent session.
+    ACP manager inputs accept an optional `agentId` for the NightClaw session owner; `agent` selects the external harness. Pass the owner from `resolveSession(...)` to later calls, including controls and cleanup. `expectedOwnerKey` names the parent session.
 
     Backends can set `ownerAwareSessions: 1` on `AcpRuntime` to promise owner isolation for `ensureSession(...)` and `prepareFreshSession(...)`. Sessions that require isolation reject backends without it. The logical `sessionKey` stays the SDK and tool identity. `persistedHandle` is for detecting old backend locators only. Let migration-required errors propagate through reset and recovery.
 
-    ACP backends can return `AcpRuntimeConfigOptionResult` from `setConfigOption(...)`: a complete `configOptions` array of `{ id, category?, currentValue, options? }`, where `currentValue` is a string or boolean. Select `options` contain `{ value }` entries or groups of `{ options: [{ value }] }`. OpenClaw reads the accepted thinking level from the `thought_level` category or a recognized thinking key. An empty array removes the override; `category` may be omitted or null. Backends returning `void` keep the requested value. Return the snapshot only after the backend saves it; reject failed writes.
+    ACP backends can return `AcpRuntimeConfigOptionResult` from `setConfigOption(...)`: a complete `configOptions` array of `{ id, category?, currentValue, options? }`, where `currentValue` is a string or boolean. Select `options` contain `{ value }` entries or groups of `{ options: [{ value }] }`. NightClaw reads the accepted thinking level from the `thought_level` category or a recognized thinking key. An empty array removes the override; `category` may be omitted or null. Backends returning `void` keep the requested value. Return the snapshot only after the backend saves it; reject failed writes.
 
     New work on the session waits until `afterCreate` finishes. The callback receives a copy of the created state. A returned patch may contain only `pluginExtensions`, as the complete final value. If the callback or final write fails, the new row and transcript are rolled back unless something else changed them. `recoverMatchingInitialEntry: true` retries interrupted initialization when the stored trusted fields match exactly, and requires `afterCreate` to return a final patch.
 

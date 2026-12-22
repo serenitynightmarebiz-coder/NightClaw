@@ -19,6 +19,23 @@ import { isCronScratchEffectivelyEmpty } from "../scratch-contract.js";
 import { readCronScratchSnapshotByKey } from "../scratch-read.js";
 import { cronScriptFailureMetadata, formatCronScriptFailure } from "../script-failure.js";
 import { resolveCronSessionTargetSessionKey } from "../session-target.js";
+import {
+  MAX_CONSECUTIVE_NO_PROGRESS_RUNS,
+  parseScheduledGoalMessage,
+  recordScheduledGoalOutcome,
+  evaluateScheduledGoalRun,
+} from "../scheduled-goal.js";
+import { getSessionGoal } from "../../config/sessions/goals.js";
+import {
+  resolveGoalAutonomyGoalLimits,
+  resolveGoalAutonomyPermission,
+} from "../../config/sessions/goals-autonomy.js";
+import { readBotGoalUsageToday } from "../../config/sessions/bot-goal-usage.js";
+import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
+import {
+  readScheduledGoalJobState,
+  writeScheduledGoalJobState,
+} from "../scheduled-goal-state.js";
 import { ownsCronSource } from "../source-schedule.js";
 import { appendCronPayloadText } from "../stream-schedule.js";
 import type {
@@ -45,7 +62,7 @@ import {
 import { preparesCronSessionEvents, runsCronMainSessionRoute } from "./timer-session-route.js";
 import { resolveDeferredNoticePickupForRun } from "./wake.js";
 
-export async function executeJobCore(
+async function executeJobCoreImpl(
   state: CronServiceState,
   job: CronStoredJob,
   abortSignal?: AbortSignal,
@@ -664,4 +681,168 @@ async function executeDetachedCronJob(
     provider: res.provider,
     usage: res.usage,
   };
+}
+
+export async function executeJobCore(
+  state: CronServiceState,
+  job: CronStoredJob,
+  abortSignal?: AbortSignal,
+  initialOptions?: ExecuteJobCoreOptions,
+): Promise<CronJobExecutionResult> {
+  const spec =
+    job.payload?.kind === "agentTurn"
+      ? parseScheduledGoalMessage(job.payload.message)
+      : undefined;
+  if (!spec) {
+    return executeJobCoreImpl(state, job, abortSignal, initialOptions);
+  }
+  const now = state.deps.nowMs();
+  const runState = readScheduledGoalJobState(job.id);
+  // Resolve the session key that owns this scheduled goal.
+  const sessionKey =
+    typeof job.sessionKey === "string" && job.sessionKey.trim()
+      ? job.sessionKey.trim()
+      : typeof job.sessionTarget === "string" && job.sessionTarget.startsWith("session:")
+        ? job.sessionTarget.slice("session:".length).trim()
+        : "";
+  const sessionIdle = state.deps.isExecutionIdle ? state.deps.isExecutionIdle(job) !== false : true;
+  const agentId =
+    typeof job.agentId === "string" && job.agentId.trim()
+      ? job.agentId.trim()
+      : state.deps.resolveDefaultAgentId?.() ?? state.deps.defaultAgentId;
+  const config = getRuntimeConfigSnapshot();
+  // Resolve the goal and session-idle context for the full gate. When the agent
+  // is busy, skip goal resolution so the idleOnly path in executeJobCoreImpl
+  // can return its richer "deferred while busy" result instead of disabling.
+  let goal: { id: string; status: string; tokensUsed: number; tokenBudget?: number; origin?: "owner" | "bot" } | undefined;
+  let sessionResolved = false;
+  if (sessionIdle && sessionKey && state.deps.storePath) {
+    try {
+      const snapshot = await getSessionGoal({ sessionKey, storePath: state.deps.storePath, now });
+      sessionResolved = true;
+      if (snapshot.status === "found" && snapshot.goal) {
+        goal = {
+          id: snapshot.goal.id,
+          status: snapshot.goal.status,
+          tokensUsed: snapshot.goal.tokensUsed,
+          ...(snapshot.goal.tokenBudget !== undefined ? { tokenBudget: snapshot.goal.tokenBudget } : {}),
+          ...(snapshot.goal.origin ? { origin: snapshot.goal.origin } : {}),
+        };
+      }
+    } catch {
+      // Leave sessionResolved false so we fall back to neutral defaults.
+    }
+  }
+  // Resolve grant validity: only explicitly owner-owned goals bypass the
+  // autonomy permission check; bot-owned and unresolved goals must prove
+  // access is still granted so revoked access is detected instead of being
+  // treated as always valid.
+  const grantValid =
+    goal?.origin === "owner"
+      ? true
+      : resolveGoalAutonomyPermission(config, agentId);
+  const grantReason = grantValid ? undefined : "bot goal autonomy disabled";
+  // Resolve bot daily limits for bot-owned goals.
+  const limits =
+    goal?.origin === "bot"
+      ? (() => {
+          const l = resolveGoalAutonomyGoalLimits(config, agentId);
+          const usage = readBotGoalUsageToday({ now });
+          return {
+            dailyTokenLimit: l.dailyTokenLimit,
+            dailyRuntimeLimitMs: l.dailyRuntimeLimitMs,
+            usedTodayTokens: usage.tokens,
+            usedTodayRuntimeMs: usage.runtimeMs,
+          };
+        })()
+      : undefined;
+  const decision = evaluateScheduledGoalRun({
+    now,
+    jobEnabled: job.enabled,
+    spec,
+    ...(runState.ownerReview
+      ? {
+          current: {
+            ...(runState.ownerReview.blocker !== undefined
+              ? { blocker: runState.ownerReview.blocker }
+              : {}),
+            ...(runState.ownerReview.stateHash !== undefined
+              ? { stateHash: runState.ownerReview.stateHash }
+              : {}),
+          },
+        }
+      : {}),
+    ...(sessionResolved
+      ? goal
+        ? { goal }
+        : {}
+      : { goal: { id: spec.goalId, status: "active", tokensUsed: 0 } }),
+    session: { idle: sessionIdle },
+    grant: { valid: grantValid, ...(grantReason ? { reason: grantReason } : {}) },
+    state: runState,
+    ...(limits ? { limits } : {}),
+  });
+  if (decision.action === "disable") {
+    job.enabled = false;
+    job.state.nextRunAtMs = undefined;
+    return {
+      status: "skipped",
+      summary: decision.reason,
+      executionStarted: false,
+      delivered: false,
+      deliveryAttempted: false,
+    };
+  }
+  if (decision.action === "skip") {
+    const busy = decision.reason === "owning session is busy";
+    return {
+      status: "skipped",
+      summary: busy ? "Automation deferred while its agent is busy" : decision.reason,
+      executionStarted: false,
+      delivered: false,
+      deliveryAttempted: false,
+      ...(busy ? { admissionDeferred: true, admissionDeferredReason: "busy" } : {}),
+    };
+  }
+  const startedAt = now;
+  let result: CronJobExecutionResult;
+  try {
+    const { getNightclawResourceGuard } = await import("../../infra/nightclaw-resource-guard.js");
+    result = await getNightclawResourceGuard().runHeavyJob(
+      { kind: "scheduled-work", priority: "scheduled" },
+      () => executeJobCoreImpl(state, job, abortSignal, initialOptions),
+    );
+  } catch (error) {
+    return {
+      status: "skipped",
+      summary: `Automation deferred by NightClaw resource guard: ${error instanceof Error ? error.message : String(error)}`,
+      admissionDeferred: true,
+      admissionDeferredReason: "busy",
+      executionStarted: false,
+      delivered: false,
+      deliveryAttempted: false,
+    };
+  }
+  const next = recordScheduledGoalOutcome({
+    state: runState,
+    outcome: {
+      changed: result.status === "ok",
+      blocker: result.status === "error" ? result.error : undefined,
+      runtimeMs: Math.max(0, state.deps.nowMs() - startedAt),
+    },
+    now: state.deps.nowMs(),
+  });
+  writeScheduledGoalJobState(job.id, next);
+  if (next.ownerReview) {
+    job.enabled = false;
+    const reviewLine = `owner-review: ${next.ownerReview.reason}`;
+    return {
+      ...result,
+      summary: result.summary ? `${result.summary}\n${reviewLine}` : reviewLine,
+    };
+  }
+  if (next.consecutiveNoProgress >= MAX_CONSECUTIVE_NO_PROGRESS_RUNS) {
+    job.enabled = false;
+  }
+  return result;
 }

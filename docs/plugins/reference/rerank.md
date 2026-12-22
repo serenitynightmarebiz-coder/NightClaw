@@ -15,7 +15,7 @@ Use any /rerank endpoint as a Decision model.
 ## Distribution
 
 - Package: `@openclaw/rerank-provider`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

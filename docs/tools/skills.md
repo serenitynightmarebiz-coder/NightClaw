@@ -10,7 +10,7 @@ read_when:
 
 Skills are markdown instruction files that teach the agent how and when to use
 tools. Each skill is a directory with a `SKILL.md` file: YAML frontmatter plus
-a markdown body. OpenClaw loads bundled skills plus local overrides, and
+a markdown body. NightClaw loads bundled skills plus local overrides, and
 filters them at load time by environment, config, and binary presence.
 
 <CardGroup cols={2}>
@@ -46,7 +46,7 @@ identity and revision, not by scanning files.
 | 6           | Custodian skills       | shipped; configured Custodian agent only             |
 | 7 — lowest  | Extra directories      | `skills.load.extraDirs` + plugin skills              |
 
-When a session uses a different execution workspace, OpenClaw also loads that
+When a session uses a different execution workspace, NightClaw also loads that
 workspace's `skills/` and `.agents/skills/` directories, after the entire agent
 catalog. Within the execution workspace, `skills/` wins over `.agents/skills/`.
 Sandboxed runs read materialized copies, not the original host paths.
@@ -56,7 +56,7 @@ source. Model-facing workspace-hosted entries use `workspace-skill://` read
 locations, so an identical Gateway path cannot redirect the read to a node. The
 configured agent workspace stays the primary skill source unless
 you select the worktree as the agent's workspace. A selected nested workspace
-does not walk up to its parent repository. Installing OpenClaw from a
+does not walk up to its parent repository. Installing NightClaw from a
 repository does not make that repository's `.agents/skills/` a bundled source.
 
 Discovery logs one summary per winning/losing root. Workspace or project skills
@@ -65,7 +65,7 @@ checkout skills, log warnings; other collisions are informational. Worktree
 provenance uses the configured `worktreeRoot` (the state directory's
 `worktrees/` by default). Identical content stays silent.
 
-Skill roots support grouped layouts. OpenClaw finds `SKILL.md` anywhere under a
+Skill roots support grouped layouts. NightClaw finds `SKILL.md` anywhere under a
 configured root, up to 6 levels deep:
 
 ```text
@@ -83,14 +83,14 @@ The [Custodian skill library](/tools/custodian-skills) shares the bundled tier
 but is visible only to the configured system/Custodian agent.
 
 <Note>
-  Codex CLI's native `$CODEX_HOME/skills` directory is **not** an OpenClaw
+  Codex CLI's native `$CODEX_HOME/skills` directory is **not** an NightClaw
   skill root. Use `openclaw migrate plan codex` to inventory those skills, then
-  `openclaw migrate codex` to copy them into your OpenClaw workspace.
+  `openclaw migrate codex` to copy them into your NightClaw workspace.
 </Note>
 
 ## Node-hosted skills
 
-A connected headless node can publish skills from its active OpenClaw skills
+A connected headless node can publish skills from its active NightClaw skills
 directory (`~/.openclaw/skills` by default; profile environment overrides
 apply). They appear in the agent skill list while the node is connected. On a
 name collision, the local or Gateway skill keeps its name and the node skill
@@ -255,7 +255,7 @@ more than one skill:
 Use $github and $release_notes to summarize this change for the release.
 ```
 
-OpenClaw resolves `$` references from authorized senders on every channel and on
+NightClaw resolves `$` references from authorized senders on every channel and on
 Gateway, CLI, and webhook agent turns. It matches the agent's eligible,
 user-invocable skills and tells the model to read each referenced `SKILL.md`.
 One message can reference up to eight distinct skills. Extra or
@@ -348,7 +348,7 @@ Best practices:
 
 ## SKILL.md format
 
-OpenClaw follows the [AgentSkills](https://agentskills.io) spec. Frontmatter is
+NightClaw follows the [AgentSkills](https://agentskills.io) spec. Frontmatter is
 parsed as YAML first, then as single-line `key: value` pairs if YAML fails.
 Nested `metadata` blocks, including multi-line YAML mappings, are flattened to
 JSON and re-parsed as JSON5, so the block form under [Gating](#gating) works.
@@ -373,11 +373,11 @@ inside quoted or block-scalar content stay literal.
 
 ## Gating
 
-OpenClaw filters skills at load time with `metadata.openclaw`, a JSON5 object in
+NightClaw filters skills at load time with `metadata.openclaw`, a JSON5 object in
 the frontmatter. A skill without `metadata.openclaw` is always eligible unless
 disabled.
 
-- **Inventory:** OpenClaw discovered the skill in a root or bundled source.
+- **Inventory:** NightClaw discovered the skill in a root or bundled source.
 - **Readiness:** the runtime satisfies its declared binaries, environment
   variables, config paths, OS, or node-hosted capabilities.
 - **Visibility:** a ready skill is exposed to the selected agent after
@@ -421,7 +421,7 @@ already on `PATH`. Existing sessions keep their snapshot; see
 [Snapshots and refresh](#snapshots-and-refresh).
 
 <Note>
-  OpenClaw does not read the pre-July 2026 `metadata.clawdbot` block. Rename it
+  NightClaw does not read the pre-July 2026 `metadata.clawdbot` block. Rename it
   to `metadata.openclaw` in `SKILL.md`, keeping its requirements and installer
   fields. Until you do, its gates and installer hints are ignored.
 </Note>
@@ -456,18 +456,18 @@ metadata:
 ```
 
 - With several installers, the Gateway picks one in this order: Homebrew → uv
-  → configured node manager → go → download. If all are `download`, OpenClaw
+  → configured node manager → go → download. If all are `download`, NightClaw
   lists each entry.
 - Specs accept `os: ["darwin"|"macos"|"linux"|"win32"]`.
 - Node installs use `skills.install.nodeManager` (default npm; npm / pnpm /
   yarn / bun). This affects skill installs only.
-- **Homebrew:** OpenClaw does not install Homebrew or translate formulas. In
+- **Homebrew:** NightClaw does not install Homebrew or translate formulas. In
   Linux containers without `brew`, brew-only installers are hidden; use a
   custom image or install the dependency manually.
-- **Go:** requires Go 1.21 or newer. If `go` is missing, OpenClaw installs it
+- **Go:** requires Go 1.21 or newer. If `go` is missing, NightClaw installs it
   with Homebrew, or on Linux without Homebrew with `apt-get` (as root or with
   passwordless `sudo`) when `golang-go` meets the minimum. Binaries go to an
-  OpenClaw-managed bin directory (Homebrew's `bin` on a fresh install, else
+  NightClaw-managed bin directory (Homebrew's `bin` on a fresh install, else
   `~/.local/bin`), not your `GOBIN`. Your `GOBIN`, `GOPATH`, and `GOTOOLCHAIN`
   are read but never overwritten.
 - **Download:** `url` (required), `sha256` (optional 64-character hex digest,
@@ -498,7 +498,7 @@ for passing secrets into a sandbox.
 Eligible skills are compiled into a compact XML block in the system prompt.
 For the bundled `claude-cli` backend, sessions without library selections get
 eligible skills as a temporary Claude Code plugin via `--plugin-dir`. Sessions
-with library selections use OpenClaw's prompt catalog instead. Other CLI
+with library selections use NightClaw's prompt catalog instead. Other CLI
 backends use the prompt catalog only.
 
 ## Skill Workshop
@@ -608,7 +608,7 @@ for owner scoping and maintenance commands (`clawhub sync`,
 
 ## Snapshots and refresh
 
-OpenClaw snapshots eligible skills **when a session starts** and reuses that
+NightClaw snapshots eligible skills **when a session starts** and reuses that
 list until a refresh applies. New sessions recheck prerequisites, including
 newly installed binaries. A newly eligible skill with the same name does not
 replace the source an existing snapshot selected. Managed library selections
@@ -707,7 +707,7 @@ Eligible skills add a compact XML block to the system prompt:
   lengths (about 24 tokens before field lengths).
 - XML escaping expands `& < > " '` into entities.
 
-If the block exceeds `skills.limits.maxSkillsPromptChars`, OpenClaw keeps as
+If the block exceeds `skills.limits.maxSkillsPromptChars`, NightClaw keeps as
 many skill names and locations as fit, then uses the remaining budget for
 shortened descriptions, or omits them. The prompt then points at
 `openclaw skills check`. For small context windows, the embedded runtime

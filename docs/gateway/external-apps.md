@@ -4,13 +4,13 @@ title: "Gateway integrations for external apps"
 sidebarTitle: "External apps"
 doc-schema-version: 1
 read_when:
-  - You are building an external app, script, dashboard, CI job, or IDE extension that talks to OpenClaw
+  - You are building an external app, script, dashboard, CI job, or IDE extension that talks to NightClaw
   - You are choosing between Gateway RPC and the Plugin SDK
   - You are integrating with Gateway agent runs, sessions, events, approvals, models, or tools
   - You are pairing a hosting controller with an external wake scheduler
 ---
 
-External apps talk to OpenClaw through the Gateway protocol: WebSocket
+External apps talk to NightClaw through the Gateway protocol: WebSocket
 transport plus RPC methods. Use it when a script, dashboard, CI job, IDE
 extension, or another process wants to start agent runs, stream events, wait
 for results, cancel work, or inspect Gateway resources.
@@ -22,12 +22,12 @@ for results, cancel work, or inspect Gateway resources.
   guide pins the verified stable `2026.8.1` packages and explains how package and
   wire versions affect compatibility. If your
   app supervises the Gateway as a child process, also read
-  [Embedding OpenClaw](/gateway/embedding).
+  [Embedding NightClaw](/gateway/embedding).
 </Note>
 
 <Note>
-  This page is for code outside the OpenClaw process. Plugin code that runs
-  inside OpenClaw should use documented `openclaw/plugin-sdk/*` subpaths instead.
+  This page is for code outside the NightClaw process. Plugin code that runs
+  inside NightClaw should use documented `openclaw/plugin-sdk/*` subpaths instead.
 </Note>
 
 ## What is available today
@@ -46,8 +46,8 @@ for results, cancel work, or inspect Gateway resources.
 1. Run or discover a Gateway.
 2. Connect over the [Gateway protocol](/gateway/protocol).
 3. Call documented RPC methods from [Gateway protocol RPC methods](/gateway/protocol/rpc-methods).
-4. Pin the OpenClaw version you test against.
-5. Recheck the RPC reference when upgrading OpenClaw.
+4. Pin the NightClaw version you test against.
+5. Recheck the RPC reference when upgrading NightClaw.
 
 For agent runs, start with the `agent` RPC and pair it with `agent.wait` for a
 terminal result. For durable conversation state, use the `sessions.*` methods.
@@ -342,7 +342,7 @@ filesystem consistently; unregistered work cannot be proven idle by this first
 contract.
 
 <Tip>
-  For host wake scheduling, keep the OpenClaw-facing part in an in-process
+  For host wake scheduling, keep the NightClaw-facing part in an in-process
   plugin and send full snapshots to the external host adapter. Applying the same
   snapshot again must have no additional effect.
   The hosting controller should not import the Plugin SDK or reconstruct cron
@@ -352,7 +352,7 @@ contract.
 
 ## App code vs plugin code
 
-Use Gateway RPC when code lives outside OpenClaw:
+Use Gateway RPC when code lives outside NightClaw:
 
 - Node scripts that start or observe agent runs
 - CI jobs that call a Gateway
@@ -361,7 +361,7 @@ Use Gateway RPC when code lives outside OpenClaw:
 - external bridges that do not need to become channel plugins
 - integration tests with fake or real Gateway transports
 
-Use the Plugin SDK when code runs inside OpenClaw:
+Use the Plugin SDK when code runs inside NightClaw:
 
 - provider plugins
 - channel plugins
@@ -370,12 +370,12 @@ Use the Plugin SDK when code runs inside OpenClaw:
 - trusted runtime helpers
 
 External apps should not import `openclaw/plugin-sdk/*`; those subpaths are for
-plugins loaded by OpenClaw.
+plugins loaded by NightClaw.
 
 ## Related
 
 - [Building a Gateway client](/gateway/clients)
-- [Embedding OpenClaw](/gateway/embedding)
+- [Embedding NightClaw](/gateway/embedding)
 - [Gateway protocol](/gateway/protocol)
 - [Gateway protocol RPC methods](/gateway/protocol/rpc-methods)
 - [CLI agent command](/cli/agent)

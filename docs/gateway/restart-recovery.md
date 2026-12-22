@@ -268,7 +268,7 @@ new files does not change it.
 ### Systemd stop deadlines
 
 The Gateway reads the running unit's effective `TimeoutStopUSec`, including
-drop-ins, and caps cleanup to the remaining stop budget. OpenClaw-managed units
+drop-ins, and caps cleanup to the remaining stop budget. NightClaw-managed units
 request `TimeoutStopSec=330`; this is an outer safety allowance, not a request to
 wait for agent work to finish.
 
@@ -316,7 +316,7 @@ markers nor aborts running sessions.
 
 ## Recovery after a failed update
 
-After a failed interactive update or repair, OpenClaw finishes cleanup and any
+After a failed interactive update or repair, NightClaw finishes cleanup and any
 service recovery, then opens [`openclaw triage`](/cli/triage). Triage starts the
 first directly launchable coding agent in this order: Claude Code, Codex, OpenCode,
 then Pi. It passes the captured failure and installation paths and asks the agent to
@@ -324,7 +324,7 @@ diagnose, repair, and verify the installation. The agent keeps its normal
 authentication, sandbox, and approval settings.
 
 For a failed Control UI or unattended update, use the command printed on the
-Gateway host, or run triage there with the same OpenClaw profile and state/config
+Gateway host, or run triage there with the same NightClaw profile and state/config
 paths. Use `--agent` to select a coding agent:
 
 ```bash
@@ -497,7 +497,7 @@ or a substitute; another restart cannot deliver them twice.
 When the requester's access has ended (its grant or access record is gone, or its
 profile was deleted), startup settles that child's delivery once. The run record
 keeps the result marked discarded, and the requesting chat gets one notice:
-"OpenClaw did not deliver a background task's result. The access of the person who
+"NightClaw did not deliver a background task's result. The access of the person who
 started it has ended. Ask them or a Gateway admin to restore that access, then
 start the task again." Results more than 7 days old settle without a notice. A
 missing requester source gets a notice that the original sign-in was not saved.

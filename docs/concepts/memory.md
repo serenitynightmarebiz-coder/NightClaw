@@ -1,12 +1,12 @@
 ---
-summary: "How OpenClaw remembers things across sessions"
+summary: "How NightClaw remembers things across sessions"
 title: "Memory overview"
 read_when:
   - You want to understand how memory works
   - You want to know what memory files to write
 ---
 
-OpenClaw remembers things by writing plain Markdown files in your agent's
+NightClaw remembers things by writing plain Markdown files in your agent's
 workspace (default `~/.openclaw/workspace`). The model only remembers what gets
 saved to disk; there is no hidden state.
 
@@ -52,7 +52,7 @@ UTF-8 before retrying.
 
 Ask the agent to move useful details from daily notes into `MEMORY.md` when they should persist. The default heartbeat prompt performs no memory maintenance on its own.
 
-If `MEMORY.md` grows past the bootstrap file budget, OpenClaw keeps the file on
+If `MEMORY.md` grows past the bootstrap file budget, NightClaw keeps the file on
 disk intact but truncates the copy injected into context. Treat that as a
 signal to move detailed material into `memory/*.md`, keep only a durable
 summary in `MEMORY.md`, or raise the bootstrap limits if you want to spend more
@@ -65,9 +65,9 @@ The Control UI can import existing local memory from Codex, Claude Code, and
 Hermes.
 Open **Settings** → **Import Memory**, choose the destination agent, review the
 detected files, and confirm the import. For the existing default agent, you can
-instead open **Settings → Ask OpenClaw** and say `import memory`; this narrower
+instead open **Settings → Ask NightClaw** and say `import memory`; this narrower
 chat wizard requires completed onboarding, copies only new detected memory, and
-reports per-source failures or possible partial copies. OpenClaw copies only
+reports per-source failures or possible partial copies. NightClaw copies only
 Markdown memory:
 
 - Codex: the consolidated `MEMORY.md` and `memory_summary.md` files under
@@ -115,7 +115,7 @@ A useful action-sensitive memory makes clear:
 - who is the source or owner, if that affects trust or authority.
 
 Memory can preserve approval context, but it does not enforce policy. Use
-OpenClaw approval settings, sandboxing, and scheduled tasks for hard
+NightClaw approval settings, sandboxing, and scheduled tasks for hard
 operational controls.
 
 Example:
@@ -245,7 +245,7 @@ terms like IDs and code symbols). This works out of the box with an API key
 for any supported provider.
 
 <Info>
-OpenClaw uses OpenAI embeddings by default. Set
+NightClaw uses OpenAI embeddings by default. Set
 `memory.search.provider` explicitly to use Gemini, Voyage,
 Mistral, Bedrock, DeepInfra, local GGUF, Ollama, LM Studio, GitHub Copilot, or
 a generic OpenAI-compatible endpoint.
@@ -296,16 +296,16 @@ dashboards, bridge mode, and Obsidian-friendly workflows.
 ## Automatic memory flush
 
 Before [compaction](/concepts/compaction) summarizes your conversation,
-OpenClaw runs a silent turn that reminds the agent to save important context
+NightClaw runs a silent turn that reminds the agent to save important context
 to durable memory. Memory Core saves to a workspace memory file. A selected
 memory plugin can supply its own persistence tools. This is on by default; set
 `agents.defaults.compaction.memoryFlush.enabled: false` to turn it off.
-OpenClaw resolves when the flush runs from that host config and the active
+NightClaw resolves when the flush runs from that host config and the active
 context window. The selected memory provider supplies the prompts and
 persistence target or tools. It inherits host timing unless it deliberately
 overrides an optional timing field.
 
-When a model server omits usage data, OpenClaw estimates context pressure from
+When a model server omits usage data, NightClaw estimates context pressure from
 the active conversation so the memory checkpoint can still run. These estimates
 do not replace provider-reported token usage in session status.
 
@@ -364,11 +364,11 @@ Use these direct links for release-specific setup and reference details.
 - Memory commands: [stable](https://github.com/openclaw/openclaw/blob/v2026.12.15/docs/cli/memory.md) or [beta](https://github.com/openclaw/openclaw/blob/v2026.12.18-beta.1/docs/cli/memory.md).
 - File permissions: [stable](https://github.com/openclaw/openclaw/blob/v2026.12.15/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode) or [beta](https://github.com/openclaw/openclaw/blob/v2026.12.18-beta.1/docs/gateway/config-agents/workspace-and-bootstrap.md#agentsdefaultsworkspacefilemode).
 
-The retirement and cleanup below apply only to builds with the removal. OpenClaw ignores old bundled settings and retires recognized scheduled sweeps. It removes the settings when it can safely update the file. Read-only files and shared includes can keep them. It does not install a replacement plugin. Your `MEMORY.md`, including earlier promotions, daily notes, editable `DREAMS.md`, and original session transcripts stay in place.
+The retirement and cleanup below apply only to builds with the removal. NightClaw ignores old bundled settings and retires recognized scheduled sweeps. It removes the settings when it can safely update the file. Read-only files and shared includes can keep them. It does not install a replacement plugin. Your `MEMORY.md`, including earlier promotions, daily notes, editable `DREAMS.md`, and original session transcripts stay in place.
 
 Upgrade also removes recognized machine files under `memory/.dreams/`, including obsolete JSON stores, generated session excerpts and Dreaming-only event logs. It removes retired ingestion, recall, phase, event and rewrite-backup records from SQLite. It does not create a separate Dreaming archive. Normal upgrade recovery backups are unaffected.
 
-Manual session imports, rollback records, Forget exclusions and ordinary recall history stay available. Where needed, OpenClaw keeps source references and hashes instead of copied transcript text so Forget can still identify exact quotations. Unrecognized or mixed files stay in place.
+Manual session imports, rollback records, Forget exclusions and ordinary recall history stay available. Where needed, NightClaw keeps source references and hashes instead of copied transcript text so Forget can still identify exact quotations. Unrecognized or mixed files stay in place.
 
 To review separately generated reports, run `openclaw doctor --fix` in an interactive terminal. For each affected workspace, you can keep the reports in place, move them to `memory/dreaming/exported/`, or permanently discard them. The export stays out of search, but `memory forget` can still remove matching session quotations. Doctor only offers reports that match a recorded run and the corresponding managed block in a daily note byte for byte. Reports without a matching copy stay in place. Unattended updates do not make this choice for you.
 

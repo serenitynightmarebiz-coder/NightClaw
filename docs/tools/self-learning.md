@@ -1,7 +1,7 @@
 ---
-summary: "How OpenClaw reviews finished work in the background and saves lessons as learned skills"
+summary: "How NightClaw reviews finished work in the background and saves lessons as learned skills"
 read_when:
-  - You want OpenClaw to learn reusable procedures from its conversations
+  - You want NightClaw to learn reusable procedures from its conversations
   - You are deciding whether to leave self-learning on or turn it off
   - You need to know what a background review sees, costs, or changes
   - Nothing is being learned and you want to know why
@@ -31,7 +31,7 @@ review background learning before it applies, use `propose` mode: reviews save
 
 ## When a review runs
 
-OpenClaw counts model iterations per session, across turns. When a session
+NightClaw counts model iterations per session, across turns. When a session
 reaches 10 since its last review, a review is queued and the count starts over.
 The count also resets when the foreground turn itself changed a learned skill,
 so work the agent already saved is not reviewed again.
@@ -75,7 +75,7 @@ of guessing who requested the turn.
 
 It reuses the foreground provider, model, auth profile and output limit, and
 lasts as long as the agent's run timeout. Model fallbacks and transient provider
-retries are disabled. It runs on the embedded OpenClaw harness under a private
+retries are disabled. It runs on the embedded NightClaw harness under a private
 session that never appears in your transcript. It is internal system work, not a
 new user turn; user-only reply hooks, including Advisor admission, do not run
 for it.

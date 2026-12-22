@@ -60,10 +60,10 @@ start Doctor there with `pnpm openclaw doctor --fix`.
 
     The default image does **not** include Node. If a skill needs Node (or other runtimes), either bake a custom image or install via `sandbox.docker.setupCommand` (requires network egress + writable root + root user).
 
-    OpenClaw does not silently substitute plain `debian:trixie-slim` when `openclaw-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
+    NightClaw does not silently substitute plain `debian:trixie-slim` when `openclaw-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
 
     Doctor reports a missing default image as an update warning. Updates continue;
-    image builds remain a separate runtime repair. OpenClaw also does not silently
+    image builds remain a separate runtime repair. NightClaw also does not silently
     reuse a previous Bookworm image: its operating system and installed tools differ
     from this version's default. An explicit `sandbox.docker.image` setting remains
     the operator's choice.
@@ -80,7 +80,7 @@ start Doctor there with `pnpm openclaw doctor --fix`.
     scripts/sandbox-common-setup.sh
     ```
 
-    From an npm install, build the default image first (see above). Download [`scripts/docker/sandbox/Dockerfile.common`](https://github.com/openclaw/openclaw/blob/main/scripts/docker/sandbox/Dockerfile.common) and the root [`package.json`](https://github.com/openclaw/openclaw/blob/main/package.json) from the same OpenClaw commit or tag into an empty directory. Keep their filenames, then run from that directory:
+    From an npm install, build the default image first (see above). Download [`scripts/docker/sandbox/Dockerfile.common`](https://github.com/openclaw/openclaw/blob/main/scripts/docker/sandbox/Dockerfile.common) and the root [`package.json`](https://github.com/openclaw/openclaw/blob/main/package.json) from the same NightClaw commit or tag into an empty directory. Keep their filenames, then run from that directory:
 
     ```bash
     docker build -t openclaw-sandbox-common:trixie-slim -f Dockerfile.common .

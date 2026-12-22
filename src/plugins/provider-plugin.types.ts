@@ -153,7 +153,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * @deprecated Use sanitizeReplayHistoryAsync; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release.
    * Provider-owned replay-history sanitization.
    *
-   * Runs after OpenClaw performs generic transcript cleanup. Use this for
+   * Runs after NightClaw performs generic transcript cleanup. Use this for
    * provider-specific replay rewrites that should stay with the provider
    * plugin rather than in shared core compaction helpers.
    */
@@ -250,7 +250,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * Provider-owned built-in model suppression.
    *
    * Return `{ suppress: true }` to hide a stale upstream row. Include
-   * `errorMessage` when OpenClaw should surface a provider-specific hint for
+   * `errorMessage` when NightClaw should surface a provider-specific hint for
    * direct model resolution failures.
    *
    * @deprecated Use manifest `modelCatalog.suppressions`. Runtime suppression
@@ -267,7 +267,7 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
    * compatibility during the migration window.
    *
    * Return extra rows to append to the final catalog after discovery/config
-   * merging. OpenClaw deduplicates by `provider/id`, so plugins only need to
+   * merging. NightClaw deduplicates by `provider/id`, so plugins only need to
    * describe the desired supplemental rows.
    */
   augmentModelCatalog?: (

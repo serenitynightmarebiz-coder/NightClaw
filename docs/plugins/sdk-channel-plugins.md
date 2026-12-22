@@ -1,18 +1,18 @@
 ---
-summary: "Step-by-step guide to building a messaging channel plugin for OpenClaw"
+summary: "Step-by-step guide to building a messaging channel plugin for NightClaw"
 title: "Building channel plugins"
 sidebarTitle: "Channel Plugins"
 read_when:
   - You are building a new messaging channel plugin
-  - You want to connect OpenClaw to a messaging platform
+  - You want to connect NightClaw to a messaging platform
   - You need to understand the ChannelPlugin adapter surface
 ---
 
-This guide builds a channel plugin that connects OpenClaw to a messaging
+This guide builds a channel plugin that connects NightClaw to a messaging
 platform: DM security, pairing, reply threading, and outbound messaging.
 
 <Info>
-  New to OpenClaw plugins? Read [Getting Started](/plugins/building-plugins)
+  New to NightClaw plugins? Read [Getting Started](/plugins/building-plugins)
   first for package structure and manifest setup.
 </Info>
 
@@ -32,7 +32,7 @@ shared `message` tool. Your plugin owns:
   targets
 - **Formatting contract** - optional `agentPrompt.inboundFormattingHints`,
   resolved per delivering account. Despite its name, core gives it to every
-  OpenClaw agent turn whose visible text reaches the channel: replies,
+  NightClaw agent turn whose visible text reaches the channel: replies,
   heartbeats, cron announces, subagent announces, and cron runs without a
   reply route that can send with the `message` tool (for example
   `delivery.mode: "none"`). Such a run uses the message tool's default
@@ -153,7 +153,7 @@ when initialization must finish before the child runs.
         "channel": {
           "id": "acme-chat",
           "label": "Acme Chat",
-          "blurb": "Connect OpenClaw to Acme Chat."
+          "blurb": "Connect NightClaw to Acme Chat."
         }
       }
     }
@@ -271,7 +271,7 @@ when initialization must finish before the child runs.
       createChatChannelPlugin,
       createChannelPluginBase,
     } from "openclaw/plugin-sdk/channel-core";
-    import type { OpenClawConfig } from "openclaw/plugin-sdk/channel-core";
+    import type { NightClawConfig } from "openclaw/plugin-sdk/channel-core";
     import { acmeChatApi } from "./client.js"; // your platform API client
 
     type ResolvedAccount = {
@@ -282,7 +282,7 @@ when initialization must finish before the child runs.
     };
 
     function resolveAccount(
-      cfg: OpenClawConfig,
+      cfg: NightClawConfig,
       accountId?: string | null,
     ): ResolvedAccount {
       const section = (cfg.channels as Record<string, any>)?.["acme-chat"];
@@ -394,7 +394,7 @@ when initialization must finish before the child runs.
     External channel plugins must also publish a lightweight secret-contract
     artifact: `secret-contract-api` (preferred) or `contract-api`, with a `.js`,
     `.mjs`, `.cjs`, `.ts`, `.mts`, or `.cts` extension, in the plugin root or
-    `dist/`. Built OpenClaw prefers `dist/`; source runs prefer the root.
+    `dist/`. Built NightClaw prefers `dist/`; source runs prefer the root.
     Include the artifact and its dependencies in the published package and declare
     the channel in the plugin manifest's `channels` or `channelConfigs`.
 
@@ -660,7 +660,7 @@ when initialization must finish before the child runs.
     by skipping sender-specific overlays at both the matched-group and wildcard
     scopes while still applying the base `tools` policy.
 
-    OpenClaw sets this mode only for trusted non-ingress execution whose sender
+    NightClaw sets this mode only for trusted non-ingress execution whose sender
     authority was already captured in a server-owned envelope, such as an
     explicitly capped scheduled run. Plugins must not derive the mode from
     inbound metadata, persist it as channel state, or expose it as config. Add
@@ -734,7 +734,7 @@ when initialization must finish before the child runs.
     });
     ```
 
-    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so OpenClaw
+    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so NightClaw
     can show them in root help without activating the full channel runtime,
     while normal full loads still pick up the same descriptors for real command
     registration. Keep `registerFull(...)` for runtime-only work.
@@ -758,7 +758,7 @@ when initialization must finish before the child runs.
     export default defineSetupPluginEntry(acmeChatPlugin);
     ```
 
-    OpenClaw loads this instead of the full entry when the channel is disabled
+    NightClaw loads this instead of the full entry when the channel is disabled
     or unconfigured. It avoids pulling in heavy runtime code during setup flows.
     See [Setup and Config](/plugins/sdk-setup#setup-entry) for details.
 
@@ -771,7 +771,7 @@ when initialization must finish before the child runs.
 
   <Step title="Handle inbound messages">
     Your plugin needs to receive messages from the platform and forward them to
-    OpenClaw. The typical pattern is a webhook that verifies the request and
+    NightClaw. The typical pattern is a webhook that verifies the request and
     dispatches it through your channel's inbound handler:
 
     ```typescript
@@ -782,7 +782,7 @@ when initialization must finish before the child runs.
         handler: async (req, res) => {
           const event = parseWebhookPayload(req);
 
-          // Your inbound handler dispatches the message to OpenClaw.
+          // Your inbound handler dispatches the message to NightClaw.
           // The exact wiring depends on your platform SDK -
           // see a real example in the bundled Microsoft Teams or Google Chat plugin package.
           await handleAcmeChatInbound(api, event);
@@ -1024,7 +1024,7 @@ before reporting its outcome. Apply provider-specific failure normalization only
 after entering the SDK or transport call.
 
 The initiation boundary is the call into the provider SDK, CLI runner, or native
-transport. OpenClaw finishes its asynchronous preparation before that call and
+transport. NightClaw finishes its asynchronous preparation before that call and
 does not hold the interval while awaiting a provider response. Provider libraries
 can still queue, authenticate, encrypt, connect, or retry internally after the
 handoff; those windows are part of the initiated operation. Application retries
@@ -1144,7 +1144,7 @@ This optional field keeps older adapters source-compatible. An omitted or empty
 declaration leaves newly enabled scheduled actions denied. Existing bundled
 provider-owned interactive paths keep their admission rules. To support the new
 installed-plugin path,
-upgrade OpenClaw and the plugin, implement the request and retry checks above,
+upgrade NightClaw and the plugin, implement the request and retry checks above,
 declare only the covered actions, and load the updated registration. Existing
 direct-operator and interactive actions retain their admission rules. Upgrading
 the plugin does not grant additional authority to an existing job.

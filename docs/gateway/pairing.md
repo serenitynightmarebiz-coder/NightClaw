@@ -105,9 +105,9 @@ Gateway command policy and [node-local exec approvals](/tools/exec-approvals)
 remain separate gates. Local exec approvals default to `full` with `ask: "off"`;
 configure them before using a link if that access is too broad.
 
-## OpenClaw ID nodes (Labs)
+## NightClaw ID nodes (Labs)
 
-An owner-approved OpenClaw ID node invitation replaces the initial manual device
+An owner-approved NightClaw ID node invitation replaces the initial manual device
 pairing and command-surface approval. The owner must compare the six-digit code
 and explicitly approve the signed redemption, which includes the node's
 self-reported name, platform, commands, and capabilities.
@@ -127,17 +127,17 @@ pairing requests for that key manual, including after a Gateway restart. It does
 not silently repeat the invitation's one-time approval. A second device using the
 same key also needs manual approval.
 
-Removing or revoking the node's OpenClaw ID key ends its listing. If the owner
+Removing or revoking the node's NightClaw ID key ends its listing. If the owner
 later approves the same key again with a new invitation, the new listing pairs
 automatically once more. Approving another invitation for a key that is still
 listed keeps the existing listing and does not repeat automatic pairing.
 
-Removing or revoking the node's OpenClaw ID key disconnects it, invalidates its
+Removing or revoking the node's NightClaw ID key disconnects it, invalidates its
 tunnel-bound device tokens, and removes node-role pairings and approved surfaces
 associated with that key. Unrelated device roles remain intact. Synthetic tunnel
 addresses are never evidence for trusted-CIDR or SSH-verified auto-approval.
 
-For connection setup, see [OpenClaw ID nodes](/gateway/remote#openclaw-id-nodes-labs).
+For connection setup, see [NightClaw ID nodes](/gateway/remote#openclaw-id-nodes-labs).
 
 ### Gateway API for owner clients
 
@@ -401,7 +401,7 @@ Harden or disable:
 
 ## Manual approval (macOS app)
 
-The macOS app shows node and device requests in one OpenClaw approval panel.
+The macOS app shows node and device requests in one NightClaw approval panel.
 Each request keeps the name, platform, source address, and all requested access
 visible. System-command execution and device admin access are highlighted.
 Node requests that Gateway classifies as requiring administrator approval also
@@ -508,7 +508,7 @@ alongside the native app's versioned macOS label without re-pairing. The pinned
 device family must still match.
 
 When an already-paired device reconnects with only non-sensitive metadata
-changes (for example display name or client platform hints), OpenClaw treats
+changes (for example display name or client platform hints), NightClaw treats
 that as a `metadata-upgrade`. Trusted non-browser local reconnects, including
 same-host native app reconnects after OS version metadata changes, retain their
 existing silent refresh behavior even when

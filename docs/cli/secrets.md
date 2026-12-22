@@ -123,10 +123,10 @@ Secret values never appear in human, `--json`, or `--plain` output. `store get` 
 
 Human-readable `store list` and `store get` output escapes terminal controls in environment values. Use `--json` or `--plain` when you need the original value.
 
-Team-scoped `env` entries reach Gateway-hosted commands run by OpenClaw's own exec tool, including OpenClaw Code Mode calls into `openclaw:core:exec` and Codex `gateway_exec`. Explicit per-call env wins over store values. Sandbox, remote `node`, ACP, and Codex-native shell execution do not receive them. `secret` entries stay out of subprocesses by default. With `secrets.egressProxy.enabled: true`, Gateway-hosted exec receives only authenticated sentinels and the Gateway replaces them at HTTPS egress. See [Secret egress proxy](/gateway/secrets#secret-egress-proxy).
+Team-scoped `env` entries reach Gateway-hosted commands run by NightClaw's own exec tool, including NightClaw Code Mode calls into `openclaw:core:exec` and Codex `gateway_exec`. Explicit per-call env wins over store values. Sandbox, remote `node`, ACP, and Codex-native shell execution do not receive them. `secret` entries stay out of subprocesses by default. With `secrets.egressProxy.enabled: true`, Gateway-hosted exec receives only authenticated sentinels and the Gateway replaces them at HTTPS egress. See [Secret egress proxy](/gateway/secrets#secret-egress-proxy).
 
 <Warning>
-Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through OpenClaw's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the OpenClaw-managed Gateway environment path instead.
+Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through NightClaw's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the NightClaw-managed Gateway environment path instead.
 </Warning>
 
 ### Remove values
@@ -168,7 +168,7 @@ Options: `--url <url>`, `--token <token>`, `--timeout <ms>`, `--json`.
 
 ## Audit
 
-Scans OpenClaw state for:
+Scans NightClaw state for:
 
 - plaintext secret storage
 - unresolved refs
@@ -264,9 +264,9 @@ Plan contract details (allowed target paths, validation rules, failure semantics
 
 ### Why no rollback backups
 
-`secrets apply` skips config backups so it doesn't save another copy of the old key. This also applies to files loaded with `$include`. OpenClaw checks the plan before writing and tries to restore changes if a write fails. If OpenClaw can't confirm that it restored the config, it keeps the account and `.env` changes that the new config may need.
+`secrets apply` skips config backups so it doesn't save another copy of the old key. This also applies to files loaded with `$include`. NightClaw checks the plan before writing and tries to restore changes if a write fails. If NightClaw can't confirm that it restored the config, it keeps the account and `.env` changes that the new config may need.
 
-Before applying the plan, OpenClaw warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` files that still contain the keys being moved. It never prints the key values and leaves those files unchanged. Rotate the affected keys with your provider and update the secrets that your references use. Check manual copies and archives separately. `secrets audit` doesn't scan these backups.
+Before applying the plan, NightClaw warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` files that still contain the keys being moved. It never prints the key values and leaves those files unchanged. Rotate the affected keys with your provider and update the secrets that your references use. Check manual copies and archives separately. `secrets audit` doesn't scan these backups.
 
 Dry runs include these warnings without writing. With `--json`, apply prints the advance warnings to stderr and keeps stdout as a single JSON result.
 

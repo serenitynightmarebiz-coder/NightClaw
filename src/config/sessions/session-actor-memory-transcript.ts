@@ -263,11 +263,6 @@ export function createSessionActorMemoryTranscript(options: {
     },
     turn(input: SessionTurnPlan): SessionTurnCommitted {
       const opts = input.options;
-      if (opts.voiceTranscript) {
-        throw new Error(
-          "Incognito transcript commits confirm Talk metadata through the durable voice worker",
-        );
-      }
       const previous = state.hot.entry;
       if (input.ownerSources?.length) {
         const sourceValidation = validateSources(input.ownerSources);

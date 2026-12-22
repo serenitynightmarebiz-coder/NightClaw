@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw CLI index: command list, global flags, and links to per-command pages"
+summary: "NightClaw CLI index: command list, global flags, and links to per-command pages"
 read_when:
   - Finding the right `openclaw` subcommand
   - Looking up global flags or output styling rules
@@ -13,7 +13,7 @@ the commands, global flags, and output styling rules that apply across the CLI.
 
 Setup commands by intent:
 
-- `openclaw setup` and `openclaw onboard` verify inference first, then start OpenClaw for Gateway, workspace, channels, skills, and health setup.
+- `openclaw setup` and `openclaw onboard` verify inference first, then start NightClaw for Gateway, workspace, channels, skills, and health setup.
 - `openclaw setup --baseline` creates the baseline config and workspace without walking the guided onboarding flow.
 - `openclaw configure` changes targeted parts of an existing setup: model auth, gateway, channels, plugins, or skills.
 - `openclaw channels add` configures channel accounts after the baseline exists. A channel selection alone uses guided setup. Account, credential, or channel-config flags use the direct path for scripts.
@@ -116,7 +116,7 @@ for onboarding-specific recovery.
 
 ## Color palette
 
-OpenClaw uses a lobster palette for CLI output:
+NightClaw uses a lobster palette for CLI output:
 
 | Token          | Hex       | Used for                             |
 | -------------- | --------- | ------------------------------------ |
@@ -585,7 +585,7 @@ backup contents, interruption recovery, and restart guidance.
 ### Prepare exact PostgreSQL shared state
 
 Use `prepare-state` to initialize an absent PostgreSQL shared-state namespace or
-validate an existing one for the installed OpenClaw version. It requires valid
+validate an existing one for the installed NightClaw version. It requires valid
 PostgreSQL configuration for the `state` family and an **existing matching local
 anchor** in the selected profile/state directory; it does not create or replace
 an anchor, port SQLite data, or select a new store identity.
@@ -623,7 +623,7 @@ With `--json`, the result includes `ok`, `status`, `path` (the local anchor),
 
 If identity validation fails, check the selected profile, configuration, and
 matched anchor before retrying. For incompatible or incomplete existing storage,
-use a compatible OpenClaw version or restore a matched backup; do not delete the
+use a compatible NightClaw version or restore a matched backup; do not delete the
 namespace or edit its metadata to force preparation.
 
 ### Exact SQLite migration capture

@@ -5,8 +5,6 @@ export const rootRuntimeProcessDeclarationEntries = {
   "extensions/memory-core/manager-cpu-entrypoints":
     "extensions/memory-core/src/memory/manager-cpu-entrypoints.ts",
   "infra/runtime-process-entrypoints": "src/infra/runtime-process-entrypoints.ts",
-  "extensions/document-extract/document-extractor-worker-entrypoint":
-    "extensions/document-extract/document-extractor-worker-entrypoint.ts",
   "infra/update-managed-service-handoff-runtime-assets":
     "src/infra/update-managed-service-handoff-runtime-assets.ts",
   "infra/package-update-activation-runtime-assets":
@@ -79,8 +77,6 @@ export const vitestWorkerDeclarationEntries = {
     "extensions/matrix/src/matrix/config-update-runtime.test-support.ts",
   "extensions/openai/realtime-audio-worker-entrypoints.test-support":
     "extensions/openai/realtime-audio-worker-entrypoints.test-support.ts",
-  "extensions/code-mode-quickjs/src/worker-entrypoint.test-support":
-    "extensions/code-mode-quickjs/src/worker-entrypoint.test-support.ts",
   "process/spawn-broker/context-runtime.test-support":
     "src/process/spawn-broker/context-runtime.test-support.ts",
   "commands/sessions-cleanup-runtime.test-support":

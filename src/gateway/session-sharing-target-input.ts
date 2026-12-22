@@ -32,7 +32,6 @@ import {
 } from "./session-request-agent.js";
 import { getSessionRowProjection } from "./session-row-projection-access.js";
 import { canonicalizeSessionKeyForAgent } from "./session-store-key.js";
-import { resolveUnifiedTalkSessionTarget } from "./talk/session-registry.js";
 
 export type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
@@ -221,48 +220,10 @@ function resolveApprovalSessionTarget(
 }
 
 export function resolveTalkSessionTargetInput(
-  method: string,
-  params: unknown,
-  connId?: string,
-):
-  | { kind: "request"; sessionKey?: string }
-  | ({ kind: "relay" } & NonNullable<ReturnType<typeof resolveUnifiedTalkSessionTarget>>)
-  | undefined {
-  if (
-    method === "talk.session.steer" ||
-    method === "talk.session.appendAudio" ||
-    method === "talk.session.close"
-  ) {
-    const sessionId = readSessionSharingStringParam(params, "sessionId");
-    const retained = sessionId ? resolveUnifiedTalkSessionTarget(sessionId, connId) : undefined;
-    return retained ? { kind: "relay", ...retained } : undefined;
-  }
-  if (
-    method !== "talk.client.create" &&
-    method !== "talk.client.toolCall" &&
-    method !== "talk.session.create" &&
-    method !== "talk.dictation.recovery" &&
-    method !== "talk.client.transcript" &&
-    method !== "talk.client.close" &&
-    method !== "talk.client.steer" &&
-    method !== "talk.client.say"
-  ) {
-    return undefined;
-  }
-  const sessionKey = readSessionSharingStringParam(params, "sessionKey");
-  if (sessionKey) {
-    return { kind: "request", sessionKey };
-  }
-  if (method === "talk.client.create") {
-    return { kind: "request" };
-  }
-  if (
-    method === "talk.session.create" &&
-    (readSessionSharingStringParam(params, "mode") ?? "realtime") === "realtime" &&
-    readSessionSharingStringParam(params, "transport") !== "managed-room"
-  ) {
-    return { kind: "request" };
-  }
+  _method: string,
+  _params: unknown,
+  _connId?: string,
+): undefined {
   return undefined;
 }
 

@@ -1,7 +1,7 @@
 ---
 summary: "CLI reference for `openclaw policy` conformance checks"
 read_when:
-  - You want to check OpenClaw settings against an authored policy.jsonc
+  - You want to check NightClaw settings against an authored policy.jsonc
   - You want policy findings in doctor lint
   - You need a policy attestation hash for audit evidence
 title: "Policy"
@@ -10,8 +10,8 @@ title: "Policy"
 # `openclaw policy`
 
 `openclaw policy` is provided by the bundled Policy plugin. It is an enterprise
-conformance layer over existing OpenClaw settings, not a second configuration
-system. You author requirements in `policy.jsonc`; OpenClaw observes the active
+conformance layer over existing NightClaw settings, not a second configuration
+system. You author requirements in `policy.jsonc`; NightClaw observes the active
 workspace as evidence; policy reports drift through `doctor --lint`. Policy
 does not enforce tool calls or rewrite runtime behavior at request time, and it
 does not attest per-agent credential stores such as `openclaw-agent.sqlite`.
@@ -31,7 +31,7 @@ config from the inherited config or `--config`, and a sandbox mode set there
 overrides its default sandbox mode, `off`. Exec calls that resolve through the
 default `auto` target use the sandbox active for the run or, when the run is
 allowed without a sandbox, the Gateway host, where the exec defaults allow full
-execution. OpenClaw filesystem tools are restricted to `--cwd` by default.
+execution. NightClaw filesystem tools are restricted to `--cwd` by default.
 `--isolated` and `--auth-env-only` skip config inheritance and start from those
 defaults; `--isolated` still accepts `--config-override`.
 
@@ -42,7 +42,7 @@ defaults; `--isolated` still accepts `--config-override`.
     Enable the plugin and write `policy.jsonc`, with an example covering every section.
   </Card>
   <Card title="Policy rule reference" href="/cli/policy/rules" icon="table-list">
-    Every rule namespace, the OpenClaw state it observes, and when to use it.
+    Every rule namespace, the NightClaw state it observes, and when to use it.
   </Card>
   <Card title="Scoped overlays" href="/cli/policy/scopes" icon="layer-group">
     Hold named agents or channels to stricter rules than the baseline.

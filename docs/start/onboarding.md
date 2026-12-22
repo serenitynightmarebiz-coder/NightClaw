@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "First-run setup for OpenClaw: CLI onboarding, the macOS app, and the Linux app"
+summary: "First-run setup for NightClaw: CLI onboarding, the macOS app, and the Linux app"
 read_when:
   - Choosing an onboarding path
   - Running or configuring CLI onboarding
@@ -38,7 +38,7 @@ openclaw onboard
 
 On a fresh install, **Quick start** detects available AI access, waits for you
 to choose a connection, verifies it with a real completion, asks whether to keep
-OpenClaw running in the background, and opens the web dashboard. **Custom
+NightClaw running in the background, and opens the web dashboard. **Custom
 setup** keeps the full guided flow. `openclaw setup` runs the same flow
 ([Setup](/cli/setup) covers the `--baseline` config-only variant).
 
@@ -61,11 +61,11 @@ model/auth, remote Gateway, channel pairing, daemon, skill, or import setup.
 `--install-daemon` also selects the classic flow and installs the background
 service in one step. The guided picker does not open the classic wizard.
 `openclaw onboard --modern` is a compatibility alias for
-[OpenClaw](/cli/openclaw) with the same inference gate as `openclaw setup`:
+[NightClaw](/cli/openclaw) with the same inference gate as `openclaw setup`:
 verified inference starts the assistant, and an interactive failure returns to
 guided inference setup.
 
-After inference passes, configure the rest in the OpenClaw chat:
+After inference passes, configure the rest in the NightClaw chat:
 
 | Say                                 | What it does                                                                                                   |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ After inference passes, configure the rest in the OpenClaw chat:
 | `import memory`                     | Copies detected local memory into the default agent workspace. Does not change config, credentials, or skills. |
 
 Remote Gateway mode is an onboarding or `openclaw configure` choice, not a chat
-wizard. To change the model provider or its authentication, exit OpenClaw and
+wizard. To change the model provider or its authentication, exit NightClaw and
 run `openclaw onboard`. For other settings later:
 
 ```bash
@@ -106,7 +106,7 @@ installation, model selection, or credential write.
 Quick start follows this path:
 
 1. Choose **Quick start** after the one-line security pointer.
-2. OpenClaw detects configured models, API-key environment variables, supported
+2. NightClaw detects configured models, API-key environment variables, supported
    local AI CLIs, and tool-capable models already loaded in reachable Ollama or
    LM Studio servers on the Gateway host. Detection never downloads a model. Pi
    and OpenCode installs may be listed for context when they cannot serve as
@@ -124,18 +124,18 @@ Quick start follows this path:
    **Custom Provider** (see [Custom or unlisted providers](#custom-or-unlisted-providers)).
    **Skip for now** prepares the local baseline and exits without starting the
    Gateway or AI chat.
-5. Answer **Keep OpenClaw running in the background?** (default yes). Yes
+5. Answer **Keep NightClaw running in the background?** (default yes). Yes
    installs the background service so the Gateway keeps running after the
    terminal closes. No starts the Gateway in the foreground: **Ctrl+C** stops
    it, config persists, and `openclaw gateway install` enables background
-   operation later. Hosts where OpenClaw can't manage the service skip the
+   operation later. Hosts where NightClaw can't manage the service skip the
    question. From `npx`, `pnpm dlx`, or another temporary copy, Yes first
-   installs the same OpenClaw version into the state directory; this needs npm
+   installs the same NightClaw version into the state directory; this needs npm
    and network access. If the service fails to start, setup reports why and
    continues in setup chat.
-6. OpenClaw saves the verified route, prepares the agent workspace, and saves
+6. NightClaw saves the verified route, prepares the agent workspace, and saves
    Gateway settings.
-7. Chat in the browser dashboard. With one new agent, **🦞 Welcome to OpenClaw**
+7. Chat in the browser dashboard. With one new agent, **🦞 Welcome to NightClaw**
    opens with a greeting from Molty and the lobster avatar. Pass
    `--agent-name <name>` to use your own name. Use `openclaw` for the TUI or
    `openclaw dashboard` to reopen the web UI.
@@ -190,7 +190,7 @@ and [`agents team create`](/cli/agents#agents-team-create).
 
 After a local AI connection is verified, guided onboarding and the classic
 wizard offer a skippable memory embedding step. Choose a cloud provider or a
-local Ollama/LM Studio server; OpenClaw verifies a synthetic embedding before
+local Ollama/LM Studio server; NightClaw verifies a synthetic embedding before
 saving and sends no memory files. Existing OAuth access is tested, not assumed.
 Skipping does not disable memory or change an existing selection. Return later
 with `openclaw configure --section memory`. See
@@ -283,7 +283,7 @@ Local mode (default) walks through these steps:
      provider ref (`file` or `exec`), with a preflight check before saving.
    - An optional live completion test follows. A failure can return to
      model/auth setup once or be ignored. Ignoring it does not unlock
-     OpenClaw; conversational setup still requires a passing inference check.
+     NightClaw; conversational setup still requires a passing inference check.
 3. **Gateway** - port, bind address, secret storage, and Tailscale exposure.
    Token mode with a generated Gateway secret is the default. Existing
    password-mode configs are kept; `--gateway-auth password` or
@@ -347,22 +347,22 @@ for you). Non-interactive flags: `--role`, `--model`, `--agent-dir`, `--bind`,
 
 ## macOS app onboarding
 
-Open OpenClaw.app to set up a Gateway on this Mac and connect an AI model.
+Open NightClaw.app to set up a Gateway on this Mac and connect an AI model.
 The app includes its own runtime; you do not need Node or a package manager.
-[Download OpenClaw for macOS](/platforms/macos#download) first.
+[Download NightClaw for macOS](/platforms/macos#download) first.
 
 ### First run
 
 <a id="automatic-first-run" />
 
-The welcome screen introduces OpenClaw and asks where it runs:
+The welcome screen introduces NightClaw and asks where it runs:
 
 1. Leave **On this Mac** selected and choose **Next**. The app prepares its
    runtime and starts a local Gateway, showing each step as it runs.
-2. Connect your AI. OpenClaw checks the connection with a live AI test.
+2. Connect your AI. NightClaw checks the connection with a live AI test.
 3. When a new primary model passes the test, your first conversation opens.
 
-If you already have a model configured, OpenClaw keeps it. To connect to a
+If you already have a model configured, NightClaw keeps it. To connect to a
 Gateway on another computer, select **On another computer** before continuing.
 Existing configurations and saved connections keep their settings; setup does
 not switch to a discovered Gateway automatically. Nix mode and background-only
@@ -376,15 +376,15 @@ These operating-system prompts can appear during setup; their timing can vary.
 
 <Steps>
 <Step title="Approve macOS warning">
-The first time you open OpenClaw.app, macOS asks you to approve a downloaded
+The first time you open NightClaw.app, macOS asks you to approve a downloaded
 app. Click **Open** to continue.
 
 <Frame>
-<img src="/assets/macos-onboarding/01-macos-warning.jpeg" alt="macOS dialog that asks whether to open the downloaded OpenClaw app" />
+<img src="/assets/macos-onboarding/01-macos-warning.jpeg" alt="macOS dialog that asks whether to open the downloaded NightClaw app" />
 </Frame>
 </Step>
 <Step title="Approve find local networks">
-macOS may ask whether **OpenClaw** or **bun** (the runtime in OpenClaw.app's
+macOS may ask whether **NightClaw** or **bun** (the runtime in NightClaw.app's
 bundled Gateway) may find devices on your local network. A Gateway on this Mac
 does not need Local Network access. The prompt can appear when you choose
 **Nearby**, connect directly to a Gateway on your network, or when this Mac's
@@ -398,7 +398,7 @@ this Mac's Gateway. These prompts do not change Gateway authentication or enable
 a LAN listener. Revisit both in macOS System Settings.
 
 <Frame>
-<img src="/assets/macos-onboarding/02-local-networks.jpeg" alt="macOS dialog that asks whether OpenClaw may find devices on the local network" />
+<img src="/assets/macos-onboarding/02-local-networks.jpeg" alt="macOS dialog that asks whether NightClaw may find devices on the local network" />
 </Frame>
 </Step>
 </Steps>
@@ -411,10 +411,10 @@ The screenshots show an earlier flow; your build may use different labels or
 layouts.
 
 <Steps>
-<Step title="Choose where OpenClaw runs">
+<Step title="Choose where NightClaw runs">
 <a id="welcome-and-security-notice" />
 <a id="local-vs-remote" />
-OpenClaw is a personal agent designed for one trusted operator. For shared use,
+NightClaw is a personal agent designed for one trusted operator. For shared use,
 separate trust boundaries and limit tool access; see [Security](/gateway/security).
 Use a strong modern model and strict tool policy or sandboxing when enabling
 hooks, webhooks, or other untrusted content feeds.
@@ -435,7 +435,7 @@ These rules apply to automatic setup too.
 - **Set up later:** leave the app unconfigured.
 
 <Frame>
-<img src="/assets/macos-onboarding/03-security-notice.png" alt="OpenClaw welcome screen with the security notice" />
+<img src="/assets/macos-onboarding/03-security-notice.png" alt="NightClaw welcome screen with the security notice" />
 </Frame>
 
 <Frame>
@@ -456,7 +456,7 @@ can choose **Try again**. Connecting to an independently managed Gateway skips
 installation without taking over its CLI or service. See
 [Gateway on macOS](/platforms/mac/bundled-gateway#automatic-setup).
 
-macOS may offer to install Command Line Tools when OpenClaw initializes Git in
+macOS may offer to install Command Line Tools when NightClaw initializes Git in
 a new workspace. Git is optional; setup continues without it.
 </Step>
 <Step title="Connect your AI">
@@ -473,24 +473,24 @@ returns to the list. Setup finishes automatically once the connection is
 verified.
 
 For ChatGPT, finish sign-in and approve the connection in your browser. If the
-browser cannot return to OpenClaw automatically, paste the final browser
+browser cannot return to NightClaw automatically, paste the final browser
 address into the ChatGPT card for that same sign-in attempt. If the attempt has
 expired, start a new one.
 </Step>
 <Step title="Start chatting">
-On a fresh setup, verifying a primary model opens **🦞 Welcome to OpenClaw**, a
+On a fresh setup, verifying a primary model opens **🦞 Welcome to NightClaw**, a
 saved conversation with Molty, your default agent, with the lobster avatar
 unless you named it during setup. Your configured model introduces itself; you
 don't need to type first. With a local Gateway, the welcome can show up to three
-optional plugin cards: OpenClaw compares the names of apps on the Gateway's Mac
-with OpenClaw-published document, productivity, inbox, and scheduling plugins in
+optional plugin cards: NightClaw compares the names of apps on the Gateway's Mac
+with NightClaw-published document, productivity, inbox, and scheduling plugins in
 the public ClawHub catalog and shows the most downloaded matches. The comparison
 runs locally; it does not send your app list to ClawHub or the model, install a
 plugin, or sign in to an app. With no matches, the welcome shows general
-examples. A utility-only model cannot run the agent, so **Ask OpenClaw** opens
+examples. A utility-only model cannot run the agent, so **Ask NightClaw** opens
 to help you add one. If you already had a model configured, the normal
 dashboard opens instead. If the chat window cannot open, your setup is still
-saved; click the OpenClaw menu bar icon to continue.
+saved; click the NightClaw menu bar icon to continue.
 
 Optional features later:
 
@@ -517,7 +517,7 @@ to a Linux Gateway.
 
 If no model is configured, automatic setup checks these sources in order:
 
-1. Saved OpenClaw auth profiles.
+1. Saved NightClaw auth profiles.
 2. Codex credentials in `CODEX_HOME` or `~/.codex` on the Gateway host.
 3. A Claude CLI login.
 4. `OPENAI_API_KEY`, then `ANTHROPIC_API_KEY`.
@@ -543,7 +543,7 @@ or Vertex AI. The optional Gemini CLI runtime requires a Gemini API key profile.
 | Mode         | What it uses                                                               |
 | ------------ | -------------------------------------------------------------------------- |
 | **Reuse**    | Your existing Codex login, threads, and `config.toml` on the Gateway host. |
-| **Separate** | An OpenClaw-owned login and agent home.                                    |
+| **Separate** | An NightClaw-owned login and agent home.                                    |
 
 When automatic setup selects an existing Codex ChatGPT or API-key login, it
 uses **Reuse**; Codex keeps handling authentication and token refresh. Without

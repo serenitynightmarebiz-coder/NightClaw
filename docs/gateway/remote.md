@@ -5,7 +5,7 @@ read_when:
 title: "Remote access"
 ---
 
-OpenClaw runs one Gateway (the master) on a host and connects every client to it. The Gateway owns sessions, auth profiles, channels, and state; everything else is a client.
+NightClaw runs one Gateway (the master) on a host and connects every client to it. The Gateway owns sessions, auth profiles, channels, and state; everything else is a client.
 
 - **Operators** (you, or the macOS app): direct LAN/Tailnet WebSocket is simplest when the Gateway is reachable; SSH tunneling is the universal fallback.
 - **Nodes** (iOS/Android and other devices): connect to the Gateway **WebSocket** (LAN/tailnet or SSH tunnel).
@@ -13,10 +13,10 @@ OpenClaw runs one Gateway (the master) on a host and connects every client to it
 Remote clients can continue the same Gateway-owned conversation by URL or short
 reference. See [Session synchronization and attachment](/concepts/session-attachment).
 
-## OpenClaw ID from a source checkout
+## NightClaw ID from a source checkout
 
 Maintainers running from `main` must build the local iroh transport before using
-OpenClaw ID. From the repository root, run:
+NightClaw ID. From the repository root, run:
 
 ```bash
 pnpm build:iroh
@@ -44,13 +44,13 @@ If the Gateway already serves from a prepared release and the binding is missing
 run `pnpm build:iroh` in that release's `openclaw` directory, not in the original
 checkout. Then restart the Gateway.
 
-An installed build without the transport cannot enable OpenClaw ID remote access;
+An installed build without the transport cannot enable NightClaw ID remote access;
 the Gateway keeps running and other access methods remain available.
 
-## OpenClaw ID nodes (Labs)
+## NightClaw ID nodes (Labs)
 
-With **OpenClaw ID** enabled in Labs, headless nodes can reach a claw through its
-relay and encrypted tunnel, without Tailscale, an OpenClaw ID account, or a shared
+With **NightClaw ID** enabled in Labs, headless nodes can reach a claw through its
+relay and encrypted tunnel, without Tailscale, an NightClaw ID account, or a shared
 Gateway token. Each node generates and keeps its own tunnel key. The owner
 registers a signed, single-use node invitation; the link defaults to 10 minutes
 and cannot last longer than one hour.
@@ -58,7 +58,7 @@ and cannot last longer than one hour.
 From an approved owner browser, open **Access → Nodes → Add node**, enter a
 label, and choose **Create invite**. The dialog shows the single-use invite link
 with **Copy invite link**. Expand **Use the
-command line** for a POSIX shell command that uses the Gateway's OpenClaw version
+command line** for a POSIX shell command that uses the Gateway's NightClaw version
 through `npx` and installs the node as a service after approval, and for the
 installed CLI command.
 
@@ -89,7 +89,7 @@ no access; ask the node operator to stop the waiting command.
 
 The **Nodes** list shows each node's name, platform, last seen, and approving owner
 device. **Remove node** explains and confirms disconnection and deletion of the
-node pairing. Removing only a pairing in **Devices** leaves its OpenClaw ID key
+node pairing. Removing only a pairing in **Devices** leaves its NightClaw ID key
 admitted but makes subsequent pairing manual. Members and viewers cannot manage
 nodes.
 
@@ -112,7 +112,7 @@ The Gateway WebSocket binds to **loopback** by default, on port `18789` (`gatewa
 | Setup                             | Where the Gateway runs                                                                                    | Best for                                                                                                                                          |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Always-on Gateway in your tailnet | Persistent host (VPS or home server), reached via Tailscale or SSH                                        | Laptops that sleep often but need the agent always-on. See [exe.dev](/install/exe-dev) (easy VM) or [Hetzner](/install/hetzner) (production VPS). |
-| Home desktop                      | Desktop; laptop connects remotely via the macOS app's remote mode (Settings → Connection → OpenClaw runs) | Keeping the agent on hardware that stays powered on. Runbook: [macOS remote access](/platforms/mac/remote).                                       |
+| Home desktop                      | Desktop; laptop connects remotely via the macOS app's remote mode (Settings → Connection → NightClaw runs) | Keeping the agent on hardware that stays powered on. Runbook: [macOS remote access](/platforms/mac/remote).                                       |
 | Laptop                            | Laptop, exposed safely via SSH tunnel or Tailscale Serve (keep `gateway.bind: "loopback"`)                | Single-machine setups. See [Tailscale](/gateway/tailscale) and [Web](/web).                                                                       |
 
 For the always-on and laptop setups, prefer keeping `gateway.bind: "loopback"` and using **Tailscale Serve** for the Control UI, or a trusted LAN/Tailnet bind with `gateway.remote.transport: "direct"`. SSH tunnel is the fallback that works from any machine.
@@ -122,13 +122,13 @@ the Gateway port does not forward portals. Use [managed private Serve or wildcar
 portal ingress](/gateway/portals#remote-access); the browser and application must
 use the service's returned portal URLs without replacing their host or port.
 
-## OpenClaw ID alongside existing access
+## NightClaw ID alongside existing access
 
-OpenClaw ID remote access is an additional entrance, not a replacement for
+NightClaw ID remote access is an additional entrance, not a replacement for
 Tailscale, Cloudflare Access, or the Gateway's token/password. Each entrance
 keeps its own authentication and permissions:
 
-- OpenClaw ID tunnel requests use the admitted device's owner, operator, or
+- NightClaw ID tunnel requests use the admitted device's owner, operator, or
   viewer role. Proxy identity headers and other Gateway credentials cannot
   widen that role. Viewers remain read-only; members cannot manage People.
 - Tailscale Serve and Cloudflare Access users keep their existing Gateway
@@ -137,17 +137,17 @@ keeps its own authentication and permissions:
 - Turning on remote access requires an authenticated direct-loopback
   connection without proxy or identity headers. People, owner
   devices, and invites are available to that local operator or an active
-  OpenClaw ID owner device, not merely to any proxy-authenticated administrator.
+  NightClaw ID owner device, not merely to any proxy-authenticated administrator.
   Recovery-kit secrets are generated and exported in the browser, not downloaded
   from the Gateway.
 
-**Settings → Profile → Identity** shows the OpenClaw ID linked to your personal
-profile, including when you connect through the OpenClaw ID tunnel. Reading that
+**Settings → Profile → Identity** shows the NightClaw ID linked to your personal
+profile, including when you connect through the NightClaw ID tunnel. Reading that
 saved link does not enable linking or unlinking over the tunnel; use a personal
 sign-in such as Tailscale to change the link.
 
-**Removing someone in People revokes their OpenClaw ID access only.** It closes
-their OpenClaw ID connections, cancels their active or queued runs from those
+**Removing someone in People revokes their NightClaw ID access only.** It closes
+their NightClaw ID connections, cancels their active or queued runs from those
 connections, and revokes the associated device tokens. It does not remove them
 from your tailnet or Cloudflare Access policy, or rotate a shared Gateway token
 or password. Revoke those independent permissions separately if they must lose
@@ -366,7 +366,7 @@ SecretRefs:
 }
 ```
 
-OpenClaw's Gateway connection code never runs `cloudflared` itself and has no
+NightClaw's Gateway connection code never runs `cloudflared` itself and has no
 Cloudflare dependency or login flow. Only the generic exec secret provider
 invokes the exact command an operator configures. Resolved edge-auth headers are
 sent only when the target matches the configured `gateway.remote.url` scope,
@@ -497,7 +497,7 @@ launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ai.openclaw.ssh-tunnel.plist
 
 The tunnel starts automatically at login, restarts on crash, and keeps the forwarded port live.
 
-Open or reopen OpenClaw.app after setup, then verify the connection using the
+Open or reopen NightClaw.app after setup, then verify the connection using the
 [macOS remote access](/platforms/mac/remote) checks.
 
 <Note>
@@ -530,4 +530,4 @@ launchctl bootout gui/$UID/ai.openclaw.ssh-tunnel
 - [Tailscale](/gateway/tailscale)
 - [Authentication](/gateway/authentication)
 - [Trusted proxy auth](/gateway/trusted-proxy-auth) — authenticating remote access through a reverse proxy
-- [Network](/network) — the hub for how OpenClaw connects, pairs, and secures devices across localhost, LAN, and tailnet
+- [Network](/network) — the hub for how NightClaw connects, pairs, and secures devices across localhost, LAN, and tailnet

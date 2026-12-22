@@ -57,7 +57,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
     for supported checks and their limits.
   - The projection can use cached inventory while refreshing it. Unsaved UI
     edits are not inputs, and saved or runtime changes may not appear immediately.
-  - Managed sessions using an OpenClaw tool runtime can include the GitHub
+  - Managed sessions using an NightClaw tool runtime can include the GitHub
     identity and publication tools when saved tool policy permits, without
     waiting for credential discovery. ACP and unsupported runtimes do not
     acquire them. GitHub action descriptions mark

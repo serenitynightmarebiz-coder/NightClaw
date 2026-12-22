@@ -1,8 +1,8 @@
 ---
 doc-schema-version: 1
-summary: "OpenClaw tools, skills, and plugins overview: what agents can call and how to extend them"
+summary: "NightClaw tools, skills, and plugins overview: what agents can call and how to extend them"
 read_when:
-  - You want to understand what tools OpenClaw provides
+  - You want to understand what tools NightClaw provides
   - You are deciding between built-in tools, skills, and plugins
   - You need the right docs entry point for tool policy, automation, or agent coordination
 title: "Overview"
@@ -31,7 +31,7 @@ only when the agent should see fewer tools or needs explicit host access.
 | Run work later or in the background          | [Automation](/automation)                      | [Automation overview](/automation)                                                                                                                           |
 | Coordinate multiple agents or harnesses      | [Sub-agents](/tools/subagents)                 | [ACP agents](/tools/acp-agents) and [Agent send](/tools/agent-send)                                                                                          |
 | Orchestrate concurrent agents from code      | [Swarm](/tools/swarm)                          | [Code Mode](/tools/code-mode) and [Sub-agents](/tools/subagents)                                                                                             |
-| Search a large OpenClaw tool catalog         | [Tool Search](/tools/tool-search)              | [Tool Search](/tools/tool-search)                                                                                                                            |
+| Search a large NightClaw tool catalog         | [Tool Search](/tools/tool-search)              | [Tool Search](/tools/tool-search)                                                                                                                            |
 | Combine several tools in one compact program | [Code Mode](/tools/code-mode)                  | [Code Mode](/tools/code-mode)                                                                                                                                |
 
 ## Choose tools, skills, or plugins
@@ -56,14 +56,14 @@ only when the agent should see fewer tools or needs explicit host access.
     repeatable workflow, review rubric, command sequence, or operating
     constraint.
 
-    Skills can live in a workspace, shared skill directory, managed OpenClaw
+    Skills can live in a workspace, shared skill directory, managed NightClaw
     skill root, or plugin package.
 
     [Skills](/tools/skills) | [Skill Workshop](/tools/skill-workshop) | [Self-learning](/tools/self-learning) | [Creating skills](/tools/skills#create-a-skill) | [Skills config](/tools/skills-config)
 
   </Step>
 
-  <Step title="Use a plugin when OpenClaw needs a new capability">
+  <Step title="Use a plugin when NightClaw needs a new capability">
     A plugin can add tools, skills, channels, model providers, speech,
     realtime voice, media generation, web search, web fetch, hooks, and other
     runtime capabilities. Use a plugin when the capability has code,
@@ -97,7 +97,7 @@ semantics, use [Tools and custom providers](/gateway/config-tools).
 | Gateway and nodes       | Inspect Gateway state or paired target devices                                               | `gateway`, `nodes`                                                                                                  | [Gateway configuration](/gateway/configuration), [Nodes](/nodes)                                                              |
 | Plugin lifecycle        | Inspect, install, enable, disable, remove, or reload plugins                                 | `plugins`                                                                                                           | [Agent plugin management](/plugins/manage-plugins#manage-plugins-from-an-agent-conversation)                                  |
 | Media                   | Analyze, generate, or speak media                                                            | `view_image`, `image_generate`, `music_generate`, `video_generate`, `tts`                                           | [Media overview](/tools/media-overview)                                                                                       |
-| Large OpenClaw catalogs | Search, call, and combine many eligible tools without sending every schema to the model      | `exec`, `wait`, `tool_search`, `tool_describe`, `dispatch_action`                                                   | [Code Mode](/tools/code-mode), [Tool Search](/tools/tool-search)                                                              |
+| Large NightClaw catalogs | Search, call, and combine many eligible tools without sending every schema to the model      | `exec`, `wait`, `tool_search`, `tool_describe`, `dispatch_action`                                                   | [Code Mode](/tools/code-mode), [Tool Search](/tools/tool-search)                                                              |
 
 Session tools and `sessions_spawn` accept optional `user` (an admitted participant's
 verified `requester_profile.id`) and act with that person's authority. Omitting it
@@ -119,7 +119,7 @@ When a local file is missing, `read` can suggest up to three nearby filenames.
 It skips suggestions when the parent directory contains more than 1,024 entries.
 
 <Note>
-Code Mode and Tool Search are experimental OpenClaw agent surfaces. Codex
+Code Mode and Tool Search are experimental NightClaw agent surfaces. Codex
 harness runs use Codex-native code mode, native tool search, deferred dynamic
 tools, and nested tool calls instead of `tools.codeMode` or `tools.toolSearch`.
 </Note>
@@ -197,7 +197,7 @@ In Control UI/WebChat, reply to the current conversation with
 `message(action=send, media=<path>)`. Omit `channel` and `target` when possible.
 If supplied, `channel="webchat"` and the exact current session key as `target`
 still refer to this conversation; they cannot send to another WebChat session.
-To publish a local HTML report this way, OpenClaw checks the
+To publish a local HTML report this way, NightClaw checks the
 current file-read and delivery permissions, validates the HTML, and saves an
 attachment snapshot. A parent agent can publish its final revision of a child
 agent's report using its own read permission. Use self-contained HTML; relative
@@ -205,9 +205,9 @@ assets are not bundled. This explicit send does not grant generated-file
 provenance: automatic `MEDIA:` replies retain their existing HTML restrictions,
 and the preview keeps its existing sandbox and script controls.
 
-OpenClaw exposes one semantic image inspection capability named `view_image`.
-When the active harness supplies its own loader, OpenClaw suppresses its
-duplicate. Otherwise, the OpenClaw-provided implementation accepts `path` for
+NightClaw exposes one semantic image inspection capability named `view_image`.
+When the active harness supplies its own loader, NightClaw suppresses its
+duplicate. Otherwise, the NightClaw-provided implementation accepts `path` for
 one local image path or permitted URL, or `paths` for several; `maxImages`
 limits the combined list and defaults to 20. Codex's native implementation
 accepts one local filesystem `path`. Callers must follow the active tool schema.
@@ -234,7 +234,7 @@ Every tool result has a size limit before the model sees it. This applies to cor
 tools, MCP tools, and plugin tools, and also to errors the tool never produced
 (invalid arguments, a blocked call), to text that a result hook adds or
 replaces (including `tool_result_persist` and `before_message_write`, which
-change the saved transcript), and to the result OpenClaw records for a call
+change the saved transcript), and to the result NightClaw records for a call
 that got none. The limit depends on the model's context
 window: 16,000 characters below 100,000 tokens, 32,000 from 100,000 tokens, and
 64,000 from 200,000 tokens. It is never more than 30% of the window.
@@ -259,7 +259,7 @@ with the character count but no file name.
 
 ## Extend capabilities
 
-Choose the extension path by the job you need OpenClaw to do:
+Choose the extension path by the job you need NightClaw to do:
 
 - Install or manage an existing plugin with [Plugins](/tools/plugin).
 - Build a new integration, provider, channel, tool, or hook with
@@ -292,7 +292,7 @@ the current turn:
    [Plugins](/tools/plugin).
 5. For delegated runs, check per-agent restrictions in
    [Per-agent sandbox and tool restrictions](/tools/multi-agent-sandbox-tools).
-6. For large OpenClaw catalogs, confirm whether the run uses direct tool
+6. For large NightClaw catalogs, confirm whether the run uses direct tool
    exposure, [Code Mode](/tools/code-mode), or [Tool Search](/tools/tool-search).
 
 ## Related
@@ -308,9 +308,9 @@ the current turn:
 - [Skills](/tools/skills) for skill load order, gating, and config
 - [Skill Workshop](/tools/skill-workshop) for generated and reviewed skill
   creation
-- [Tool Search](/tools/tool-search) for compact OpenClaw tool catalog
+- [Tool Search](/tools/tool-search) for compact NightClaw tool catalog
   discovery
 - [Code Mode](/tools/code-mode) for compact JavaScript workflows
-  over a hidden OpenClaw tool catalog
+  over a hidden NightClaw tool catalog
 - [Swarm](/tools/swarm) for structured fan-out and collection from Code Mode
 - [Tools invoke API](/gateway/tools-invoke-http-api) — call these tools over HTTP

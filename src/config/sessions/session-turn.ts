@@ -151,7 +151,7 @@ export async function appendSessionTurnInWorker(
         !message.shouldAppendInTransaction &&
         !message.predicate,
     );
-  const fixedVoiceTranscript = fixedMessages && Boolean(options.voiceTranscript);
+  const fixedVoiceTranscript = false;
   const prepareColdTranscript =
     !memory &&
     !fixedVoiceTranscript &&
@@ -168,7 +168,7 @@ export async function appendSessionTurnInWorker(
     plan.prepareColdTranscript = true;
   }
   const restoreOnCold =
-    fixedMessages && !options.voiceTranscript && !prepareColdTranscript && messages.length > 0;
+    fixedMessages && !prepareColdTranscript && messages.length > 0;
   let outcome = await (async () => {
     const restore = async () => {
       if (memory) {

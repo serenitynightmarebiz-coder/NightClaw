@@ -51,7 +51,7 @@ async function planGatewayPluginIds(runtimeConfig: OpenClawConfig, sourceConfig:
   );
 }
 
-const INDEPENDENT_NOOP_SECTIONS = ["meta", "logging", "talk", "tui", "ui"] as const;
+const INDEPENDENT_NOOP_SECTIONS = ["meta", "logging", "tui", "ui"] as const;
 
 function projectIndependentConfigEdit(
   applied: OpenClawConfig,

@@ -55,7 +55,7 @@ Example with a stable public host:
 ## CLI
 
 ```bash
-openclaw voicecall call --to "+15555550123" --message "Hello from OpenClaw"
+openclaw voicecall call --to "+15555550123" --message "Hello from NightClaw"
 openclaw voicecall start --to "+15555550123"   # alias for call
 openclaw voicecall continue --call-id <id> --message "Any questions?"
 openclaw voicecall speak --call-id <id> --message "One moment"
@@ -84,7 +84,7 @@ Custom `--file` inputs for `latency` and `tail` must be regular files (symlinks
 to regular files are supported). FIFOs and other nonregular inputs are rejected
 without waiting for a writer.
 
-Voice Call JSONL logs are retired pre-July state. Upgrade through OpenClaw
+Voice Call JSONL logs are retired pre-July state. Upgrade through NightClaw
 2026.9.7 and run `openclaw doctor --fix` to import them into SQLite before
 updating. That release preserves call data, event ordering, and the original
 log as `calls.jsonl.migrated`. Current Doctor preserves any remaining source

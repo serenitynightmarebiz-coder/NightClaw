@@ -1,24 +1,24 @@
 ---
-summary: "Tool Search: compact large OpenClaw tool catalogs behind search, describe, and call"
+summary: "Tool Search: compact large NightClaw tool catalogs behind search, describe, and call"
 title: "Tool Search"
 doc-schema-version: 1
 read_when:
-  - You want OpenClaw agents to use a large tool catalog without adding every tool schema to the prompt
-  - You want OpenClaw tools, MCP tools, and client tools exposed through one compact runtime surface
-  - You are implementing or debugging tool discovery for OpenClaw runs
+  - You want NightClaw agents to use a large tool catalog without adding every tool schema to the prompt
+  - You want NightClaw tools, MCP tools, and client tools exposed through one compact runtime surface
+  - You are implementing or debugging tool discovery for NightClaw runs
 ---
 
-Tool Search lets OpenClaw agents discover and call large tool catalogs without
+Tool Search lets NightClaw agents discover and call large tool catalogs without
 sending every tool schema to the model. It helps when a run has many tools but
 the model is likely to need only a few.
 
-This page covers OpenClaw Tool Search. Codex harness runs do not receive these
-controls: OpenClaw passes capabilities to Codex as dynamic tools, and Codex keeps
+This page covers NightClaw Tool Search. Codex harness runs do not receive these
+controls: NightClaw passes capabilities to Codex as dynamic tools, and Codex keeps
 its native code mode, tool search, and deferred tools, independent of
 `tools.toolSearch`. For a JavaScript `exec`/`wait` surface instead, see
 [Code Mode](/tools/code-mode).
 
-OpenClaw embedded and Copilot runs use structured Tool Search automatically when
+NightClaw embedded and Copilot runs use structured Tool Search automatically when
 `tools.toolSearch` is unset. Tool schemas are deferred, but every policy-approved
 tool stays available. This default does not enable lean mode, remove optional
 tools, or rewrite the configuration file. Engaged [Code Mode](/tools/code-mode)
@@ -40,7 +40,7 @@ With Tool Search on, the model receives:
 - The structured controls `tool_search`, `tool_describe`, and `dispatch_action`.
 - Direct-only tools (`catalogMode: "direct-only"`), core coding primitives, and
   tools required by the run's delivery policy, with full schemas.
-- The OpenClaw `web_search` schema, when search is configured, enabled, and
+- The NightClaw `web_search` schema, when search is configured, enabled, and
   allowed (automatic mode). Local models on the native Ollama transport also keep
   `web_fetch`, `memory_search`, and `memory_get` direct.
 - An admitted `progress_card`, with its full schema, on the default runner.
@@ -53,7 +53,7 @@ and `subagents` can be polled through `dispatch_action` without being flagged as
 repeats. Tools already exposed directly are left out of the deferred directory
 but remain searchable.
 
-The catalog can include OpenClaw tools, plugin tools, MCP tools, and
+The catalog can include NightClaw tools, plugin tools, MCP tools, and
 client-provided tools. Client names and descriptions are not copied into the
 system prompt; client tools are search-only.
 
@@ -67,9 +67,9 @@ Other runtimes:
 - **Claude CLI** uses Claude's native `ToolSearch` for deferred MCP tools. The
   enabled/disabled setting maps to native deferral; modes, limits, and selectors
   do not apply. See [CLI backends](/gateway/cli-backends#keeping-claude-code-orchestration-tools-on-managed-turns).
-- **Native ACP agents** that receive OpenClaw tools over the `openclaw` MCP
+- **Native ACP agents** that receive NightClaw tools over the `openclaw` MCP
   server get the controls in `tools` mode. See
-  [OpenClaw tools in native chat](/tools/acp-agents-setup#openclaw-tools-in-native-chat).
+  [NightClaw tools in native chat](/tools/acp-agents-setup#openclaw-tools-in-native-chat).
 
 Compaction is not always cheaper: small catalogs can gain schema overhead, and
 discovery turns can offset the savings. Set `tools.toolSearch: false` when direct
@@ -80,7 +80,7 @@ schemas suit your workload better.
 At planning time the embedded runner builds the run's catalog:
 
 1. Resolve the tool policy for the agent, profile, sandbox, and session.
-2. List eligible OpenClaw, plugin, MCP, and client tools.
+2. List eligible NightClaw, plugin, MCP, and client tools.
 3. Apply optional include/exclude selectors. Unselected tools, core coding
    primitives, and direct-only tools stay visible with their tool family.
 4. Add the policy-filtered capability directory to the cache-stable system
@@ -93,18 +93,18 @@ hits. User messages, session identifiers, and untrusted MCP or client metadata
 never enter it. Prompt-hook `toolsAllow` restrictions apply before the prompt is
 sent.
 
-Every real tool call returns to OpenClaw, where normal policy, approval, hook,
+Every real tool call returns to NightClaw, where normal policy, approval, hook,
 logging, and result handling apply. `dispatch_action` returns the target tool's
 own content blocks, as a direct call would. Oversized results are bounded like
 any tool result: the model gets the start and end inline, and the full text goes
 to a private file named in a `Full output:` footer (no path for sandboxed or
 remote agents). Do not follow a continuation cursor in truncated text.
 
-Invalid arguments for OpenClaw and MCP tools fail before the tool runs. The error
+Invalid arguments for NightClaw and MCP tools fail before the tool runs. The error
 names the rejected field and received type, and includes the full input schema
 when it fits in 8,192 characters; otherwise it includes a bounded signature and
 a `tool_describe` reference. Sensitive fields are redacted. MCP input is checked
-without coercion; a schema OpenClaw cannot compile is passed to the server. If a
+without coercion; a schema NightClaw cannot compile is passed to the server. If a
 call mistakes a skill name for a tool ID, the error points to the skill's
 instructions.
 
@@ -119,7 +119,7 @@ In the embedded harness, a direct call to a unique hidden catalog name runs the
 tool without adding its schema to later requests. The
 [Copilot harness](/plugins/copilot) maps `directory` to `tools` semantics, so
 hidden names use `dispatch_action`. In `directory` mode, client tool names must
-not collide with OpenClaw, plugin, or MCP tool names, and MCP tools cannot
+not collide with NightClaw, plugin, or MCP tool names, and MCP tools cannot
 impersonate a visible core or delivery tool.
 
 Target tools keep their own timeouts and approval behavior.
@@ -242,7 +242,7 @@ MCP names and descriptions are untrusted:
 These precautions do not judge meaning. Choose MCP servers you trust.
 
 The directory is limited to 4,096 UTF-8 bytes (about 1,000 tokens). When rows do
-not fit, OpenClaw drops descriptions first, then turns the largest servers into
+not fit, NightClaw drops descriptions first, then turns the largest servers into
 count lines such as `- github server: 40 tools, names omitted`, then counts
 remaining servers in one final line. No server is omitted silently, and a
 closing line points to `tool_search`. Inputs fill the remaining space, shortest
@@ -277,13 +277,13 @@ literal matches. A query in another language usually matches nothing; a query
 with no usable terms returns no results. MCP and client tools are matched on
 name and description only.
 
-Each OpenClaw and MCP hit includes a compact TypeScript-style `input` signature,
+Each NightClaw and MCP hit includes a compact TypeScript-style `input` signature,
 such as `{ channel: string; limit?: number /* integer, <= 500, > 0 */ }`. It
 keeps property names, types, optional fields, short enums, and numeric bounds,
 capped at 300 characters, four nesting levels, 16 properties per object, and
 eight enum values. Larger parts render as `unknown` or `...`; a missing schema
 renders as `input: "unknown"`. Client tools always show `input: "unknown"`. Use
-`tool_describe` when the signature is not enough. Trusted OpenClaw tools can
+`tool_describe` when the signature is not enough. Trusted NightClaw tools can
 also include a compact `output` hint, such as
 `Array<{ id: string; paid: boolean }>`; MCP and client tools never do.
 
@@ -332,7 +332,7 @@ is needed before calling.
 ### Call
 
 `dispatch_action` accepts a tool `id` and its `args`, calls the tool through
-OpenClaw, and returns the target's own content, including images when the model
+NightClaw, and returns the target's own content, including images when the model
 supports them:
 
 ```json
@@ -345,7 +345,7 @@ supports them:
 }
 ```
 
-OpenClaw validates trusted core and plugin tool input before execution. Missing
+NightClaw validates trusted core and plugin tool input before execution. Missing
 required arguments, wrong types, and forbidden properties return actionable
 errors, with suggestions for misspelled properties. A declared `outputSchema` is
 validated against the final `details`. MCP and client schemas are validated by
@@ -374,7 +374,7 @@ With both off, tools are direct.
 
 ## Execution policy
 
-Final calls follow normal OpenClaw rules:
+Final calls follow normal NightClaw rules:
 
 - tool allow and deny policies
 - per-agent and per-sandbox tool restrictions
@@ -442,7 +442,7 @@ Completed target calls are saved as display activity in session history without
 adding model turns. Search, describe, and call results carry each tool's `id` and
 `source`, so session logs show how many schemas the model saw up front, how many
 searches and describes it ran, which tool it called, and whether the tool came
-from OpenClaw, MCP, or a client. OpenClaw does not record tool or prompt byte
+from NightClaw, MCP, or a client. NightClaw does not record tool or prompt byte
 counts.
 
 ## E2E validation

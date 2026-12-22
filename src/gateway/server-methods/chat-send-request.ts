@@ -29,7 +29,6 @@ import {
   type AttachedChatWorkContext,
 } from "../../chat/work-context.js";
 import { captureSessionWorkTarget } from "../../config/sessions/session-work-start.js";
-import type { OpenClawConfig } from "../../config/types.js";
 import { loadChatRequestIdentityKeyAsync } from "../../infra/device-identity-async.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import {
@@ -40,7 +39,6 @@ import {
   readProviderReviewAcknowledgment,
   type ProviderReviewAcknowledgment,
 } from "../../sessions/provider-review.js";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "../../talk/agent-consult-tool.js";
 import {
   isBrowserCopilotClient,
   isBrowserOperatorUiClient,
@@ -116,13 +114,9 @@ export type NormalizedChatSendRequest = {
 };
 
 function shouldNormalizeTalkThinking(
-  request: Pick<NormalizedChatSendRequest, "p" | "systemInputProvenance">,
+  _request: Pick<NormalizedChatSendRequest, "p" | "systemInputProvenance">,
 ): boolean {
-  return (
-    request.p.thinking !== undefined &&
-    request.systemInputProvenance?.kind === "internal_system" &&
-    request.systemInputProvenance.sourceTool === REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME
-  );
+  return false;
 }
 
 type NormalizeChatSendRequestResult =
@@ -166,10 +160,10 @@ export function normalizeChatSendRequest(params: {
   params: Record<string, unknown>;
   client: GatewayRequestHandlerOptions["client"];
   trustedSystemInput?: boolean;
-  talkSettings?: Pick<
-    NonNullable<OpenClawConfig["talk"]>,
-    "consultThinkingLevel" | "consultFastMode"
-  >;
+  talkSettings?: {
+    consultThinkingLevel?: string;
+    consultFastMode?: boolean;
+  };
   activeSteer?: { runId: string; profileId: string };
   goalContinuation?: true;
   providerReviewAcknowledgment?: ProviderReviewAcknowledgment;

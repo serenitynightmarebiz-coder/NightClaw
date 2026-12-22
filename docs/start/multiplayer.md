@@ -1,27 +1,27 @@
 ---
-summary: "Run OpenClaw as a multiplayer claw: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
+summary: "Run NightClaw as a multiplayer claw: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
 read_when:
-  - Setting up OpenClaw for a team or shared workspace
+  - Setting up NightClaw for a team or shared workspace
   - Adding teammates to an existing gateway
   - Deciding between a personal claw, one multiplayer claw, or separate gateways
-  - Deploying an always-on OpenClaw server for a trusted team
+  - Deploying an always-on NightClaw server for a trusted team
   - Connecting Cloudflare sign-in to Gateway profiles and GitHub identities
   - Operating separate collaboration and release Gateways
 title: "Multiplayer"
 doc-schema-version: 1
 ---
 
-OpenClaw runs in one of two shapes. A **personal claw** is one person's assistant on their own machine - see [Personal assistant setup](/start/openclaw). A **multiplayer claw** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
+NightClaw runs in one of two shapes. A **personal claw** is one person's assistant on their own machine - see [Personal assistant setup](/start/openclaw). A **multiplayer claw** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
 
 This page covers both halves of running a multiplayer claw. [Quick setup](#quick-setup) gets a team working together on any always-on host. [Production deployment](#production-deployment) adds the always-on Linux pieces: Cloudflare Tunnel and Access, individual sign-in, verified GitHub identity, role bootstrap, read-only sharing from another Gateway, and recoverable operations.
 
-## How we build OpenClaw with OpenClaw
+## How we build NightClaw with NightClaw
 
 We use [team.openclaw.ai](https://team.openclaw.ai) as a multiplayer claw and shared development
-workspace for OpenClaw itself. Maintainers and agents work through repository
+workspace for NightClaw itself. Maintainers and agents work through repository
 changes in the same conversations:
 
-1. **Start a repository task.** Choose the OpenClaw project in **New session**
+1. **Start a repository task.** Choose the NightClaw project in **New session**
    and select **Worktree** for a [managed branch and checkout](/concepts/managed-worktrees).
    Give the agent a concrete change and the checks that demonstrate it works.
 2. **Work together.** Teammates with access can open the session, add context,
@@ -33,7 +33,7 @@ changes in the same conversations:
    [GitHub publication account](/concepts/user-model#github-connections).
    The linked pull request and its CI details stay available in the conversation.
 
-![An OpenClaw development task on our multiplayer claw, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
+![An NightClaw development task on our multiplayer claw, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
 
 The screenshot shows a live repository task, cropped to its conversation.
 See [Chat and code review](/web/control-ui/chat) for the diff, file, and PR controls.
@@ -79,7 +79,7 @@ use this definition under `gateway.roles.definitions`:
 
 Assign the role, then grant **Participate** on the intended session. The role
 ceiling alone does not grant membership. The session must use Gateway-local
-OpenClaw execution; native/CLI runtimes and remote workers cannot enforce this
+NightClaw execution; native/CLI runtimes and remote workers cannot enforce this
 participant ceiling.
 
 `invitedPermission` sets the participant's permission ceiling: `read-only`,
@@ -135,7 +135,7 @@ agent-owned or shared resources; this tool policy does not sandbox them.
 Allowing `exec` keeps permission ceilings, approvals, and sandbox policy in force;
 its starting directory and file tools remain bounded to the session root.
 
-`sessions_spawn` permits hidden, same-agent, Gateway-local OpenClaw children, not
+`sessions_spawn` permits hidden, same-agent, Gateway-local NightClaw children, not
 visible sessions, other roots, agents, workers, or runtimes. Children retain the
 original invitation, root, tool and permission ceilings; each new child turn
 rechecks current access. Child exec approvals require the original session
@@ -150,7 +150,7 @@ default list and child restrictions.
 ## Before you begin
 
 - A host for the Gateway that stays on: a small VPS, an office Mac, or any [supported install target](/install).
-- OpenClaw installed and onboarded on that host - see [Getting started](/start/getting-started).
+- NightClaw installed and onboarded on that host - see [Getting started](/start/getting-started).
 - A chat workspace the team already uses (Discord, Google Chat, Mattermost, Microsoft Teams, Slack, Telegram, ...) - see [Channels](/channels).
 - A strong latest-generation model. Shared gateways see more varied input than a solo setup, and modern models are substantially more resistant to prompt injection - see [Security](/gateway/security/prompt-injection).
 - Optional: teammates' GitHub accounts, if you want verified identity and commit credit.
@@ -158,7 +158,7 @@ default list and child restrictions.
 A [production deployment](#production-deployment) additionally needs:
 
 - A Linux host with persistent storage and a dedicated service account. Use a
-  [supported Node runtime](/install/node) and an [OpenClaw installation](/install).
+  [supported Node runtime](/install/node) and an [NightClaw installation](/install).
   Plan its storage layout first; see [Optimal setup](#optimal-setup).
 - A Cloudflare-managed domain, Zero Trust account, and `cloudflared` on the host.
 - An identity provider and an explicit policy for who may sign in.
@@ -226,7 +226,7 @@ To let teammates read selected sessions from a personal Gateway without controll
 Configure `gateway.roles.definitions` and `gateway.roles.default` to govern all
 authenticated profiles. The default also supplies a fallback for people without
 a matching assignment. Without a default, explicit assignments govern only
-current OpenClaw ID members through their canonical linked profile, on every
+current NightClaw ID members through their canonical linked profile, on every
 identified sign-in route. A stored identity link alone is not membership.
 Nonmembers retain their existing access and require a default for named
 `users.setRole` assignments; clearing an assignment remains allowed.
@@ -261,10 +261,10 @@ A guest's CLI stays within a session-only device grant. `openclaw gateway call` 
 
 For these profile-based connections, assign roles with the `users.setRole` Gateway method; see [Named operator roles](/gateway/operator-scopes#named-operator-roles) for the full policy surface and [Permission modes](/gateway/permission-modes) for per-session tool posture. To admit and expire individual outside guests, see [Invite guests](#invite-guests).
 
-[OpenClaw ID members](/concepts/experimental-features#member-roles) use that same
+[NightClaw ID members](/concepts/experimental-features#member-roles) use that same
 profile role on every sign-in route. Invite approval assigns the role to their
 linked profile; afterwards owners and administrators change it in
-**Settings → Team → Roles** or with `users.setRole`. Turning on OpenClaw ID installs editable `operator`, `viewer`, and
+**Settings → Team → Roles** or with `users.setRole`. Turning on NightClaw ID installs editable `operator`, `viewer`, and
 `guest` definitions without setting a default. Members with no resolvable role or
 no granted scopes cannot connect. Clearing an assignment exposes any configured
 mapping or default rather than disabling that fallback. Role changes disconnect
@@ -489,7 +489,7 @@ own hostnames; each Gateway needs its own configuration and state.
 A busy multiplayer claw runs many agents, managed worktrees, and SQLite databases on
 one host. Its storage layout decides how responsive it stays under that load.
 
-**Keep OpenClaw state off the worktree filesystem.** Put the state directory
+**Keep NightClaw state off the worktree filesystem.** Put the state directory
 (`~/.openclaw` by default, or [`OPENCLAW_STATE_DIR`](/help/environment)) on XFS
 or ext4. Put managed worktrees on Btrfs with
 [`worktreeRoot`](/concepts/managed-worktrees#choose-where-worktrees-are-stored),
@@ -500,17 +500,17 @@ Btrfs commits are filesystem-wide. While a commit runs, SQLite reads and writes
 that update file metadata can wait for it, and worktree snapshot creation and
 deletion make commits long. On a busy shared Btrfs volume we have measured
 single commits that took minutes and database commits that stalled for seconds.
-OpenClaw already creates SQLite stores with
+NightClaw already creates SQLite stores with
 [NOCOW on Btrfs](/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow),
 which limits fragmentation but does not remove these waits.
 
-Keep the whole state directory on one filesystem. OpenClaw moves files between
+Keep the whole state directory on one filesystem. NightClaw moves files between
 its subdirectories with renames, and a rename cannot cross filesystems.
 
 **Mount with `noatime`.** Under the default `relatime`, a database that is
 written continuously gets an access-time update on almost every read. On Btrfs,
 each update joins the current transaction and can wait for a running commit;
-`lazytime` does not avoid this on Btrfs. OpenClaw does not read access times.
+`lazytime` does not avoid this on Btrfs. NightClaw does not read access times.
 You can switch a mounted filesystem without a restart, then add `noatime` to its
 `/etc/fstab` entry:
 
@@ -645,7 +645,7 @@ openclaw gateway restart
 openclaw gateway status --deep
 ```
 
-`allowLoopback` trusts local processes as well as `cloudflared`. OpenClaw checks
+`allowLoopback` trusts local processes as well as `cloudflared`. NightClaw checks
 the proxy source and required headers; their presence is not Access JWT
 signature verification. The external authentication boundary is Access plus the
 private origin. Do not run hostile workloads with access to this listener. See
@@ -656,7 +656,7 @@ requirements.
 
 #### Set the public URL once
 
-`publicOrigin` tells OpenClaw which external URL to advertise and supplies the
+`publicOrigin` tells NightClaw which external URL to advertise and supplies the
 default browser-origin allowlist. For a Control UI served from that same origin,
 leave `gateway.controlUi.allowedOrigins` unset.
 
@@ -766,7 +766,7 @@ changes to the guest's own sessions, not to sessions they were invited to read.
 
 Guests can create sandboxed sessions on the listed agents and publish open or
 explicitly requested draft pull requests from their own sessions through the
-shared GitHub account. They cannot merge through OpenClaw. Before inviting anyone, review the paths a
+shared GitHub account. They cannot merge through NightClaw. Before inviting anyone, review the paths a
 required sandbox does not contain, listed under
 [Named operator roles](/gateway/operator-scopes#named-operator-roles), and
 [Workflow and CI changes](/gateway/config-tools/github-identity#workflow-and-ci-changes)
@@ -783,7 +783,7 @@ Keep these responsibilities separate:
 | What that person may do      | Connection scopes and named operator roles   |
 | Which account publishes code | System, agent, or personal GitHub connection |
 
-With the GitHub identity provider in Access, OpenClaw queries Access's identity
+With the GitHub identity provider in Access, NightClaw queries Access's identity
 endpoint, verifies that its email matches the authenticated proxy principal, and
 resolves the immutable numeric GitHub account ID to its current login. Names and
 avatars can then update through normal sign-in/profile synchronization. Saved
@@ -1060,7 +1060,7 @@ to establish that the service can complete work.
 
 ## Related
 
-- [Why OpenClaw: working together](/start/why-openclaw#working-together) - the team collaboration surfaces in one place
+- [Why NightClaw: working together](/start/why-openclaw#working-together) - the team collaboration surfaces in one place
 - [Multi-user mode](/concepts/multi-user) - ownership, participants, and owner filtering in depth
 - [Operator scopes](/gateway/operator-scopes) - connection roles, scopes, and role assignment
 - [Groups](/channels/groups) - group behavior, mention gating, and context visibility

@@ -16,14 +16,14 @@ A conversation can also attach a temporary Crabbox while its agent stays on the 
 
 Taking control of a cloud environment in the Desktop panel pauses agent input and cancels pending input; the agent can still observe the screen. When asked to resume, the agent calls `computer` with `action: "take_control"` to switch your viewer to view-only and capture a fresh screenshot. You can take control again at any time. Ordinary input never takes over automatically, interrupted actions are not replayed, and takeover invalidates earlier coordinate and window/browser observations. This arbitration applies only to cloud environment desktops.
 
-On macOS, **Dashboard → Settings → This Mac → Capabilities** selects the node-local provider: **Peekaboo** (default) or **CUA**, which uses a driver daemon embedded in `OpenClaw.app` so it inherits OpenClaw's Accessibility and Screen Recording grants. Windows and Linux can use the optional, experimental `cua-computer` plugin. Provider selection never falls back per action: a CUA failure returns an unavailable result instead of running the action through Peekaboo.
+On macOS, **Dashboard → Settings → This Mac → Capabilities** selects the node-local provider: **Peekaboo** (default) or **CUA**, which uses a driver daemon embedded in `NightClaw.app` so it inherits NightClaw's Accessibility and Screen Recording grants. Windows and Linux can use the optional, experimental `cua-computer` plugin. Provider selection never falls back per action: a CUA failure returns an unavailable result instead of running the action through Peekaboo.
 
 ## Requirements
 
 - An available computer provider on the Gateway, or a paired, connected node advertising both `computer.act` and `screen.snapshot`, with `screen.snapshot` returning `displayFrameId`.
 - **macOS fulfiller:** app setting **Allow Computer Control** enabled. It defaults on; an explicit off choice stays off.
 - **macOS fulfiller:** choose **Peekaboo** (default) or **CUA**. CUA is selectable only when the pinned driver is present in the signed app bundle; development builds without it show **driver not bundled**.
-- **macOS fulfiller:** **Accessibility** and **Screen Recording** granted to OpenClaw. Peekaboo also requires Event Posting access.
+- **macOS fulfiller:** **Accessibility** and **Screen Recording** granted to NightClaw. Peekaboo also requires Event Posting access.
 - **Windows/Linux fulfiller:** bundled `cua-computer` plugin enabled on Windows x64/ARM64 or glibc-based Linux x64/ARM64, in the intended desktop session. The Windows MSIX CLI runs in an isolated agent desktop; see the [MSIX exception](#windows-msix-desktop-exception). No separate `cua-driver` executable, daemon, or MCP server is needed.
 - For a node, the pairing update that includes `computer.act` approved on the Gateway. The Gateway's own computer does not require a paired node.
 - A vision-capable agent model.
@@ -68,9 +68,9 @@ Providers with the window/element family can also expose `list_apps`, `list_wind
 
 On Windows and Linux, CUA window-scoped cursor motion moves an agent overlay, not the real pointer. To hover with the real pointer, use desktop `mouse_move` with pixels from a `screenshot`.
 
-Window input coordinates follow the observation's `details.coordinateSpace`. CUA reports `image-pixels` (pixels in the delivered image, including when OpenClaw resized it). Peekaboo reports `global-logical-points` (desktop logical points). Accessibility element bounds keep native screen coordinates; prefer `elementRef` for those elements. Browser coordinate inputs use viewport CSS pixels.
+Window input coordinates follow the observation's `details.coordinateSpace`. CUA reports `image-pixels` (pixels in the delivered image, including when NightClaw resized it). Peekaboo reports `global-logical-points` (desktop logical points). Accessibility element bounds keep native screen coordinates; prefer `elementRef` for those elements. Browser coordinate inputs use viewport CSS pixels.
 
-On macOS, Peekaboo omits the OpenClaw process from `list_windows` and refuses accessibility-tree inspection of it. Use CUA to inspect or control OpenClaw's own windows.
+On macOS, Peekaboo omits the NightClaw process from `list_windows` and refuses accessibility-tree inspection of it. Use CUA to inspect or control NightClaw's own windows.
 
 CUA's `get_window_state` returns an image by default. Use its `observationId` for window input. Pixel input requires that image, even if you have a desktop `frameId`. With labeled controls, `includeScreenshot: false` skips capture on updated CUA nodes. Peekaboo requires an image.
 
@@ -94,11 +94,11 @@ Screenshots are **model-only** and never auto-delivered to the chat channel. Tre
 
 ### macOS app-owned daemon
 
-The signed macOS app bundles the pinned universal `cua-driver` and offers **CUA** in the Computer Control provider picker. The app starts the driver as its own child process on a private owner-only socket, so it shares OpenClaw's macOS permission identity. CUA readiness is advertised only after the socket accepts connections. Permission changes restart the daemon. Changing providers, disabling Computer Control, quitting the app, or an unexpected driver exit removes the CUA commands until the driver is ready again.
+The signed macOS app bundles the pinned universal `cua-driver` and offers **CUA** in the Computer Control provider picker. The app starts the driver as its own child process on a private owner-only socket, so it shares NightClaw's macOS permission identity. CUA readiness is advertised only after the socket accepts connections. Permission changes restart the daemon. Changing providers, disabling Computer Control, quitting the app, or an unexpected driver exit removes the CUA commands until the driver is ready again.
 
 #### Trust model
 
-The Gateway is the authorization point; the driver only executes. OpenClaw authorizes computer use through tool exposure, the dangerous-command allowlist, device and command pairing approval, node-local provider enablement, and OS permissions. This is the same boundary used by Peekaboo. Because OpenClaw drives applications and windows discovered at run time, the app starts the CUA daemon in unrestricted mode with driver approvals bypassed.
+The Gateway is the authorization point; the driver only executes. NightClaw authorizes computer use through tool exposure, the dangerous-command allowlist, device and command pairing approval, node-local provider enablement, and OS permissions. This is the same boundary used by Peekaboo. Because NightClaw drives applications and windows discovered at run time, the app starts the CUA daemon in unrestricted mode with driver approvals bypassed.
 
 `computer.act` classifies forced app termination, browser navigation, browser downloads, browser file inputs, recording start, trajectory replay, and desktop-scope escalation as separate high-risk families. Classification adds no per-action prompt: every action still requires the exposed tool, approved pairing, enabled provider, and OS permissions.
 
@@ -144,7 +144,7 @@ To enable the experimental non-MSIX Windows or Linux node fulfiller:
    openclaw doctor --lint --only cua-computer/driver-artifacts
    ```
 
-   A clean check prints `no findings`. If it reports a `COMPUTER_DRIVER_*` error, reinstall or update OpenClaw on this node host and run the check again. Do not download a standalone `cua-driver` executable or add one to `PATH`.
+   A clean check prints `no findings`. If it reports a `COMPUTER_DRIVER_*` error, reinstall or update NightClaw on this node host and run the check again. Do not download a standalone `cua-driver` executable or add one to `PATH`.
 
 3. Start `openclaw node run` from the intended desktop session (for the Windows MSIX alias, see the [MSIX exception](#windows-msix-desktop-exception)).
 
@@ -162,7 +162,7 @@ To enable the experimental non-MSIX Windows or Linux node fulfiller:
 
 This fulfiller controls only the primary display; prefer a stable single-display session. `hold_key`, `left_mouse_down`, and `left_mouse_up` are unavailable, and modifier-held clicks, scrolling, and dragging are rejected. The `key` action accepts named keys, letters, and modifier combos (for example `cmd+c` or `Return`); send digits and punctuation through `type` instead.
 
-Updating OpenClaw updates the pinned driver with it. To roll back, install the previous known-good OpenClaw package, then rerun the focused doctor check before restarting the node. Updates preserve desktop configuration, plugin enablement, and node pairing.
+Updating NightClaw updates the pinned driver with it. To roll back, install the previous known-good NightClaw package, then rerun the focused doctor check before restarting the node. Updates preserve desktop configuration, plugin enablement, and node pairing.
 
 ## The `computer.act` node command
 
@@ -203,7 +203,7 @@ On macOS, default-on means a paired gateway can drive pointer and keyboard input
 
 ## Safety
 
-OpenClaw hides its native macOS approval panels from Peekaboo screen snapshots and refuses native computer input while an approval is pending. Human clicks and **Command-Return** still work. These guards do not cover browser automation, the CUA driver, or third-party automation on the same machine. Do not combine ask-mode exec with unrestricted computer use for a model you do not trust.
+NightClaw hides its native macOS approval panels from Peekaboo screen snapshots and refuses native computer input while an approval is pending. Human clicks and **Command-Return** still work. These guards do not cover browser automation, the CUA driver, or third-party automation on the same machine. Do not combine ask-mode exec with unrestricted computer use for a model you do not trust.
 
 - Tool policy, local provider enablement, and platform permissions must agree. Node targets also require Gateway command policy, pairing, and node-app settings. There is no per-action confirmation.
 - Cancellation, disconnect, pause, or disable stops macOS text input before the next character.
@@ -224,10 +224,10 @@ To control a paired desktop instead, select `target: "node"` and its `node` expl
 
 | Code                                                 | Cause                                                                                                                                                         | Fix                                                                                                                                                                                                                                                                   |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `COMPUTER_DRIVER_UNAVAILABLE`                        | The CUA runtime cannot initialize, the macOS app-owned endpoint is absent, or the desktop permissions/session are unavailable.                                | On macOS, verify CUA is selected and the bundled driver is ready. On Linux or non-MSIX Windows, start the node in the intended desktop session. For MSIX, see the [desktop exception](#windows-msix-desktop-exception). Reinstall OpenClaw if the runtime is missing. |
-| `COMPUTER_DRIVER_PACKAGE_MISSING`                    | The pinned SDK package, OS/CPU native package, native library, or Node runtime is absent or unreadable.                                                       | Reinstall OpenClaw on the node host, rerun `openclaw doctor --lint --only cua-computer/driver-artifacts`, then restart the node.                                                                                                                                      |
-| `COMPUTER_DRIVER_VERSION_MISMATCH`                   | The SDK package or selected native package does not match the pinned version.                                                                                 | Update or reinstall OpenClaw so both packages come from the same release; rerun the focused doctor check.                                                                                                                                                             |
-| `COMPUTER_DRIVER_DIGEST_MISMATCH`                    | A native SDK library or Node runtime is not a regular package file or does not match its pinned SHA-256 digest.                                               | Do not replace the file manually. Reinstall OpenClaw, rerun the focused doctor check, then restart the node.                                                                                                                                                          |
+| `COMPUTER_DRIVER_UNAVAILABLE`                        | The CUA runtime cannot initialize, the macOS app-owned endpoint is absent, or the desktop permissions/session are unavailable.                                | On macOS, verify CUA is selected and the bundled driver is ready. On Linux or non-MSIX Windows, start the node in the intended desktop session. For MSIX, see the [desktop exception](#windows-msix-desktop-exception). Reinstall NightClaw if the runtime is missing. |
+| `COMPUTER_DRIVER_PACKAGE_MISSING`                    | The pinned SDK package, OS/CPU native package, native library, or Node runtime is absent or unreadable.                                                       | Reinstall NightClaw on the node host, rerun `openclaw doctor --lint --only cua-computer/driver-artifacts`, then restart the node.                                                                                                                                      |
+| `COMPUTER_DRIVER_VERSION_MISMATCH`                   | The SDK package or selected native package does not match the pinned version.                                                                                 | Update or reinstall NightClaw so both packages come from the same release; rerun the focused doctor check.                                                                                                                                                             |
+| `COMPUTER_DRIVER_DIGEST_MISMATCH`                    | A native SDK library or Node runtime is not a regular package file or does not match its pinned SHA-256 digest.                                               | Do not replace the file manually. Reinstall NightClaw, rerun the focused doctor check, then restart the node.                                                                                                                                                          |
 | `COMPUTER_DRIVER_PLATFORM_UNSUPPORTED`               | The node host has no native SDK package for the pinned version, such as musl Linux or an unsupported CPU architecture.                                        | Use Windows x64/ARM64 or glibc-based Linux x64/ARM64.                                                                                                                                                                                                                 |
 | `COMPUTER_REFUSED_<code>`                            | The driver refused the action with a structured code such as `background_unavailable`, `background_occluded`, or `foreground_unavailable` (KDE/KWin Wayland). | Bring the target window forward, switch to X11, or use a supported compositor.                                                                                                                                                                                        |
 | `COMPUTER_STALE_FRAME`                               | The coordinates referenced a screenshot that is no longer current (context compaction, a display geometry change, or a reference-width change).               | Take a fresh `screenshot` before the coordinate action.                                                                                                                                                                                                               |
@@ -249,7 +249,7 @@ If the Desktop panel reports **This Mac is locked** or an unknown lock state, ch
 
 Unlock the Mac through its normal login screen or locally, then start a new Computer execution; the old execution does not resume. If macOS omits its secure login controls from the viewer, use a supported local or remote login path.
 
-For a dedicated Mac that should stay awake between jobs, enable **Keep computer awake** in **Dashboard → Settings → This Mac**. Screen Sharing may still lock the Mac when its last viewer disconnects, and OpenClaw honors that lock. See [Desktop availability and keeping awake](/platforms/mac/permissions#desktop-availability-and-keeping-awake).
+For a dedicated Mac that should stay awake between jobs, enable **Keep computer awake** in **Dashboard → Settings → This Mac**. Screen Sharing may still lock the Mac when its last viewer disconnects, and NightClaw honors that lock. See [Desktop availability and keeping awake](/platforms/mac/permissions#desktop-availability-and-keeping-awake).
 
 <a id="macos-permission-troubleshooting" />
 
@@ -257,7 +257,7 @@ For a dedicated Mac that should stay awake between jobs, enable **Keep computer 
 
 The Computer Control status in **Dashboard → Settings → This Mac → Capabilities** checks Accessibility, Event Posting, and Screen Recording separately. Screen capture can work while input remains denied.
 
-If the status says **Accessibility grant may be stale**, macOS is rejecting an Accessibility entry pinned to an older app build. In **System Settings → Privacy & Security → Accessibility**, select OpenClaw, remove it with **−**, re-add `/Applications/OpenClaw.app`, then quit and reopen OpenClaw.
+If the status says **Accessibility grant may be stale**, macOS is rejecting an Accessibility entry pinned to an older app build. In **System Settings → Privacy & Security → Accessibility**, select NightClaw, remove it with **−**, re-add `/Applications/NightClaw.app`, then quit and reopen NightClaw.
 
 ## Relationship to other desktop-control paths
 

@@ -79,7 +79,7 @@ development layouts with session tables and a schema version below 8, the
 `session_transcript_files` cache, and the session-key-based transcript search
 index are no longer migrated. Doctor preserves those databases and refuses before
 repair. Preserve a complete copy of the state directory and configuration,
-including shared agent registration. Run `openclaw doctor --fix` with OpenClaw
+including shared agent registration. Run `openclaw doctor --fix` with NightClaw
 `2026.9.7` against that copy. If Doctor holds a store because its ownership cannot
 be verified, follow the explicit agent-restoration instructions it reports, then
 rerun Doctor before upgrading the copy. Schema-8 and later session migrations
@@ -120,7 +120,7 @@ The migration creates empty archive metadata tables and indexes. It does not sca
 
 ### Agent schema 46
 
-If PostgreSQL cannot fit a message into its full-text search index, OpenClaw now saves
+If PostgreSQL cannot fit a message into its full-text search index, NightClaw now saves
 the whole message. You can read it in chat history, but transcript full-text search won’t
 find it. Other messages remain searchable, even equally large ones whose search entries fit.
 If a note failed to save before the upgrade, send it again; the migration cannot recover it.

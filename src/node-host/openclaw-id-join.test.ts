@@ -31,7 +31,7 @@ vi.mock("./openclaw-id-enrollment.js", () => ({ enrollNode: mocks.enroll }));
 vi.mock("./openclaw-id-transport.js", () => ({ loadNodeTunnelKey: mocks.key }));
 // mock-isolation: never install a real OS service from this suite.
 vi.mock("../cli/node-cli/daemon.js", () => ({ runNodeDaemonInstall: mocks.install }));
-// mock-isolation: keep the host's real OpenClaw config out of this suite.
+// mock-isolation: keep the host's real NightClaw config out of this suite.
 vi.mock("../config/config.js", () => ({ captureRuntimeConfigAsyncReader: () => async () => ({}) }));
 // mock-isolation: no real state database is opened.
 vi.mock("./startup-state-readiness.js", () => ({ ensureNodeHostStateReady: vi.fn() }));

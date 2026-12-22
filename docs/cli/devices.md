@@ -63,7 +63,7 @@ For a pending request on an already-paired device, the output shows requested ac
 
 Paired device display names use this precedence: operator label (`operatorLabel` from `devices rename`), then client `displayName`, then `clientId`, then `deviceId`. Node approval notices printed by `devices` commands use the operator label when one is set.
 
-Browsers that connect through [OpenClaw ID](/concepts/experimental-features#openclaw-id-remote-access) are marked `(OpenClaw ID)` (`managedBy: "openclaw-id"` in `--json`). Their access belongs to OpenClaw ID membership, so manage them on the **Access** page instead.
+Browsers that connect through [NightClaw ID](/concepts/experimental-features#openclaw-id-remote-access) are marked `(NightClaw ID)` (`managedBy: "openclaw-id"` in `--json`). Their access belongs to NightClaw ID membership, so manage them on the **Access** page instead.
 
 ### `openclaw devices approve [requestId] [--latest]`
 
@@ -78,12 +78,12 @@ openclaw devices approve --latest
 ```
 
 <Note>
-If a device retries pairing with changed auth details (role, scopes, or public key), OpenClaw supersedes the previous pending entry with a new `requestId`. Run `openclaw devices list` right before approval to get the current id.
+If a device retries pairing with changed auth details (role, scopes, or public key), NightClaw supersedes the previous pending entry with a new `requestId`. Run `openclaw devices list` right before approval to get the current id.
 </Note>
 
 Approval behavior:
 
-- If the device is already paired and requests broader scopes or role, OpenClaw keeps the existing approval and creates a new pending upgrade request. Compare `Requested` vs `Approved` in `openclaw devices list`, or preview with `--latest`, before approving.
+- If the device is already paired and requests broader scopes or role, NightClaw keeps the existing approval and creates a new pending upgrade request. Compare `Requested` vs `Approved` in `openclaw devices list`, or preview with `--latest`, before approving.
 - Approving a `node` role or other non-operator role requires `operator.admin`. `operator.pairing` is enough for operator-device approvals, but only when the requested operator scopes stay within the caller's own scopes. See [Operator scopes](/gateway/operator-scopes).
 - If `gateway.nodes.pairing.autoApproveCidrs` is configured, first-time `role: node` requests from matching client IPs can be auto-approved before they appear in this list. Disabled by default; never applies to operator/browser clients or upgrade requests.
 - `gateway.nodes.pairing.sshVerify` (on by default) auto-approves first-time `role: node` requests when the gateway verifies the device key over SSH to the node host. Requests may therefore resolve to approved shortly after appearing. Set `sshVerify: false` to disable SSH verification; this is independent of `autoApproveCidrs`, so unset that too for manual-only pairing.
@@ -115,14 +115,14 @@ openclaw devices join-code --json
 ```
 
 The URL is a short-lived bearer credential. The command writes it and its
-pasteable installation commands directly to stdout, outside OpenClaw file logs.
+pasteable installation commands directly to stdout, outside NightClaw file logs.
 
 The npm version comes from the Gateway that minted the URL, not the invoking
 CLI. Source checkouts and unpublished versions use a matching npm channel tag
 when it resolves, otherwise unpinned `openclaw`, with a matching-build note.
 Registry checks take at most two seconds.
 
-Already have OpenClaw installed? Run: `openclaw connect <join-url> --service --session-host`.
+Already have NightClaw installed? Run: `openclaw connect <join-url> --service --session-host`.
 
 JSON preserves `joinUrl` and `command` (the default service/session-host command),
 and adds `serviceCommand` (command-only node service), `installedCommand` (uses
@@ -243,7 +243,7 @@ A non-admin paired-device caller can revoke only its **own** device token. Revok
 - Removing a device or revoking its node token also clears node runtime state. A worker cleanup error does not keep affected connections authorized or open.
 - For operator tokens, the CLI first reads the pairing list, then requests pairing plus the target token's scopes (or explicit rotate scopes). If the target is not visible, it requests admin access for cross-device management. A narrowed token does not inherit a broader device approval baseline; the caller must already be authorized for the requested scopes.
 - For paired-device token sessions, cross-device management (`remove`, `rename`, `rotate`, `revoke`) is self-only unless the caller has `operator.admin`.
-- While OpenClaw ID is on, `remove` and `revoke` refuse a browser that connects through OpenClaw ID, including one that signed out: "This browser connects through OpenClaw ID. Manage access on the Access page." Removing it as a device would be undone by its next sign-in. Remove the person on the **Access** page, or your own owner browser under **Signed-in devices** in the account menu, to end its access. `clear` keeps these browsers and reports how many it kept. Nodes, local browsers and every other pairing are unaffected. With OpenClaw ID off, these browsers are ordinary devices again.
+- While NightClaw ID is on, `remove` and `revoke` refuse a browser that connects through NightClaw ID, including one that signed out: "This browser connects through NightClaw ID. Manage access on the Access page." Removing it as a device would be undone by its next sign-in. Remove the person on the **Access** page, or your own owner browser under **Signed-in devices** in the account menu, to end its access. `clear` keeps these browsers and reports how many it kept. Nodes, local browsers and every other pairing are unaffected. With NightClaw ID off, these browsers are ordinary devices again.
 - Token rotation returns a new token (sensitive) — treat it like a secret.
 - If pairing scope is unavailable on local loopback and no explicit `--url` is passed, `list` can read local pairing state. Approval never writes around a running Gateway: use an authorized device or shared Gateway credentials, or stop the Gateway through its service owner and rerun the exact approval command. When the local Gateway is stopped, `list` reads the existing state and `approve` holds exclusive offline ownership through the write and cleanup. Neither offline command needs a Gateway token or password. Explicit URLs and uncertain request outcomes never replay locally.
 

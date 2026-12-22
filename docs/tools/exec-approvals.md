@@ -60,8 +60,8 @@ headless node host) on a **Node host**.
 - Approvals reduce accidental execution risk. They are **not** a per-user auth boundary or a read-only filesystem policy; an approved command can mutate files within host or sandbox permissions.
 - Approved node-host runs bind cwd, exact argv, env when present, and the pinned executable path when applicable.
 - Approval-backed commands bind every resolved command-segment executable and re-check it before launch. A changed resolution, including a new executable earlier on `PATH`, denies the run. See [Interpreter/runtime commands](/tools/exec-approvals#interpreter%2Fruntime-commands).
-- Shell scripts and direct interpreter file invocations also bind one concrete local file operand; if it changes before execution, the run is denied. This is best-effort: if exactly one file cannot be identified, OpenClaw refuses to mint an approval-backed run.
-- An **Allow Always** approval tied to a directory matches commands started there, but after a step such as `cd` OpenClaw no longer assumes later chain steps run in that directory, so the chain may prompt again or be denied. For unattended jobs, set the working directory on the exec request and run the command directly.
+- Shell scripts and direct interpreter file invocations also bind one concrete local file operand; if it changes before execution, the run is denied. This is best-effort: if exactly one file cannot be identified, NightClaw refuses to mint an approval-backed run.
+- An **Allow Always** approval tied to a directory matches commands started there, but after a step such as `cd` NightClaw no longer assumes later chain steps run in that directory, so the chain may prompt again or be denied. For unattended jobs, set the working directory on the exec request and run the command directly.
 
 ### macOS split
 
@@ -336,8 +336,8 @@ Omitted `askFallback` is `deny`, so set it to `full` explicitly.
 
 </Warning>
 
-OpenClaw launches managed Claude sessions in Claude Code's `default` permission
-mode; OpenClaw's exec policy stays authoritative through native hooks even if
+NightClaw launches managed Claude sessions in Claude Code's `default` permission
+mode; NightClaw's exec policy stays authoritative through native hooks even if
 raw backend args request `bypassPermissions`. To be more conservative, return
 to `allowlist` / `on-miss` or `deny`.
 
@@ -641,7 +641,7 @@ call; otherwise Codex's native behavior applies.
 Grants apply when the server's `codex.defaultToolsApprovalMode` is `auto` or
 unset. Explicit `prompt` keeps asking; explicit `approve` already bypasses
 per-call approval. See [Codex tool approvals](/cli/mcp#codex-tool-approvals).
-Grants are read when OpenClaw next prepares the Codex thread (new session or
+Grants are read when NightClaw next prepares the Codex thread (new session or
 restart); the current session keeps Codex's remembered decision.
 
 Inspect with `openclaw approvals get --gateway`. To revoke, edit the entry out
@@ -675,7 +675,7 @@ describing what the grant covers.
 
 Discord and Slack cards shorten long commands with a hidden-character marker.
 With `gateway.publicOrigin` set and the Control UI enabled, they link to
-**Review in OpenClaw** for the full command. Display limits never affect grant
+**Review in NightClaw** for the full command. Display limits never affect grant
 binding.
 
 ### What a grant covers, and when it stops
@@ -763,7 +763,7 @@ includes visible escapes for control and invisible characters. The host may be
 remote from the Mac. **Allow Once** or **Command-Return** approves; Return alone
 does not. **Escape** denies when **Don't Allow** is available, otherwise closes.
 **Always Allow Here** appears only when policy permits durable approval. Before
-execution, OpenClaw rechecks policy and records the decision; a revocation,
+execution, NightClaw rechecks policy and records the decision; a revocation,
 agent deletion, or failed save denies. The app then confirms the request is
 live and rechecks executable and cwd. A cancelled or disconnected request cannot
 be revived.
@@ -804,7 +804,7 @@ direct chat. Subagent and cron denials are not posted back.
 
 ### Followup delivery behavior
 
-After an approved async exec, OpenClaw sends a followup `agent` turn to the same
+After an approved async exec, NightClaw sends a followup `agent` turn to the same
 session. It uses a valid external target (channel plus `to`) when present, and
 stays session-only (`deliver: false`) otherwise. Strict external delivery with
 no resolvable channel fails with `INVALID_REQUEST`, unless `bestEffortDeliver`
@@ -886,7 +886,7 @@ reactions (`✅` allow once, `♾️` allow always, `❌` deny) and keeps `/appr
 text as a fallback. When native cards are available, the agent should not echo
 a duplicate `/approve` unless the tool result says chat approvals are
 unavailable. If no native runtime is active for the origin channel, the local
-`/approve` prompt stays visible; if delivery reaches no target, OpenClaw posts a
+`/approve` prompt stays visible; if delivery reaches no target, NightClaw posts a
 same-chat fallback with the exact `/approve <id> <decision>` command.
 
 Host exec policy decides whether approval is needed. `approvals.exec` forwards
@@ -913,7 +913,7 @@ Discord and Slack need explicit enablement; Telegram treats unset as `"auto"`.
 - Slack plugin approvals use Slack's native client when the request comes from Slack and plugin approvers resolve from `allowFrom` and account default routing; `approvals.plugin` can route them even with Slack exec approvals disabled. Native buttons keep the id kind, so `plugin:` ids resolve directly.
 - Google Chat cards handle exec and plugin approvals from spaces or threads when stable `users/<id>` approvers resolve. Buttons carry only opaque tokens, the `/approve` text fallback stays, and reactions are not used.
 - WhatsApp and Signal reaction approvals handle both kinds only when the matching top-level forwarding family routes there. Direct same-chat Signal exec approvals can suppress the `/approve` fallback without explicit approvers, but reaction resolution needs approvers from `channels.signal.allowFrom` or `defaultTo`.
-- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.openclaw.approval` content for OpenClaw-aware clients.
+- Matrix routing and reactions handle both kinds; plugin authorization comes from `channels.matrix.dm.allowFrom`. The first prompt event carries `com.openclaw.approval` content for NightClaw-aware clients.
 - Native Discord and Telegram buttons resolve only their own kind. Older kindless `/approve` controls try only kinds the actor may approve, continue only after approval-not-found, and never infer kind from the ID.
 - The requester need not be an approver. With no surface able to accept, the prompt falls back to `askFallback`.
 
@@ -984,7 +984,7 @@ account is used; without `threadId` the prompt goes to the top level.
 No. Session delivery controls where the prompt appears, not who may approve.
 
 On external channels without an approval adapter, such as LINE, same-chat
-`/approve` requires OpenClaw to recognize the sender as a command owner, and the
+`/approve` requires NightClaw to recognize the sender as a command owner, and the
 channel and account must be eligible to receive the request. Command access
 alone is not enough; non-owners should ask an owner.
 

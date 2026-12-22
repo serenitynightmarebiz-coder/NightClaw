@@ -1,5 +1,5 @@
 ---
-summary: "Index of the OpenClaw sub-agent documentation, one page per reader job"
+summary: "Index of the NightClaw sub-agent documentation, one page per reader job"
 read_when:
   - You want background or parallel work via the agent
   - You are changing sessions_spawn or sub-agent tool policy
@@ -19,7 +19,7 @@ Give your agent the material it needs and ask for a specific result. For example
 
 If your agent has permission to start sub-agents, it can split the work. Each helper needs access to the relevant information and uses additional model tokens. If your agent can’t delegate, ask it to do the comparison itself.
 
-In the original chat, open **Panels** → **Subagents** in the OpenClaw App UI. Select a working or finished helper to read its progress. In chat, you can also use `/subagents list` where commands are available.
+In the original chat, open **Panels** → **Subagents** in the NightClaw App UI. Select a working or finished helper to read its progress. In chat, you can also use `/subagents list` where commands are available.
 
 A finished helper has stopped working. Your agent may still be waiting for another result or preparing the recommendation. Look for the combined answer in the original chat. If it’s missing, ask your agent which results it received before starting over.
 

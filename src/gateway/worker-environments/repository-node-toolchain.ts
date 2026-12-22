@@ -82,7 +82,7 @@ export const PREPARE_REPOSITORY_NODE_JS = `async (workspaceDir, homeDir, machine
     fs.rmSync(copy, { recursive: true, force: true });
     fs.cpSync(root, copy, { recursive: true });
     // System packages are read-only; cpSync keeps their modes, which would block these rewrites and the next refresh.
-    // This bootstrap runs on a remote machine without OpenClaw modules. Keep its bounded
+    // This bootstrap runs on a remote machine without NightClaw modules. Keep its bounded
     // Dirent traversal local, and never chmod a symlink (chmod follows its target).
     const pending = [{ directory: copy, depth: 0 }];
     let count = 0;

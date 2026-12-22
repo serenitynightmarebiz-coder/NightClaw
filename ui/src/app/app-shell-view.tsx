@@ -4,6 +4,7 @@ import { createMemo, createSignal, lazy, onSettled, Show } from "solid-js";
 import { registerModalSurface } from "../components/overlay-registry.ts";
 import { LazySettingsFeedback, LazySettingsSidebar } from "../components/settings-sidebar-lazy.tsx";
 import { GatewayConnectionView } from "../components/solid/gateway-connection-view.tsx";
+import { YieldDeskControls } from "../components/yield-desk-controls.tsx";
 import { GatewayStatus, gatewayStatusLabel } from "../components/solid/gateway-status.tsx";
 import { Icon } from "../components/solid/icon.tsx";
 import { InlineAlert } from "../components/solid/inline-alert.tsx";
@@ -307,6 +308,11 @@ export function ApplicationShell(props: {
             prop:onBack={view().floatingBack}
             prop:pageTitle={view().pageTitle}
             prop:registerPageActions={props.host.shellLayout.registerHeaderActions}
+            prop:yieldDeskControl={() =>
+              view().gatewayConnected ? (
+                <YieldDeskControls client={view().gatewaySnapshot.client ?? null} />
+              ) : null
+            }
             prop:newSessionAction={() => (
               <Show
                 when={

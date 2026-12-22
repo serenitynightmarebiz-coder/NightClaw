@@ -1,14 +1,14 @@
 ---
 summary: "Image, video, music, speech, and media-understanding capabilities at a glance"
 read_when:
-  - Looking for an overview of OpenClaw's media capabilities
+  - Looking for an overview of NightClaw's media capabilities
   - Deciding which media provider to configure
   - Understanding how async media generation works
 title: "Media overview"
 sidebarTitle: "Media overview"
 ---
 
-OpenClaw generates images, videos, and music, understands inbound media
+NightClaw generates images, videos, and music, understands inbound media
 (images, audio, video), and speaks replies aloud with text-to-speech. All
 media capabilities are tool-driven: the agent decides when to use them based
 on the conversation, and each tool only appears when at least one backing
@@ -93,12 +93,12 @@ These repository plugins serve realtime transcription, and availability on your 
 
 | Provider id  | Plugin                                      | Availability                                                  |
 | ------------ | ------------------------------------------- | ------------------------------------------------------------- |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in OpenClaw                                          |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in OpenClaw                                          |
-| `google`     | [google](/plugins/reference/google)         | Included in OpenClaw                                          |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in NightClaw                                          |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in NightClaw                                          |
+| `google`     | [google](/plugins/reference/google)         | Included in NightClaw                                          |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution) |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in OpenClaw                                          |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in OpenClaw                                          |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in NightClaw                                          |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in NightClaw                                          |
 
 <!-- openclaw-plugin-inventory:realtime-transcription-end -->
 
@@ -112,12 +112,12 @@ These repository plugins serve realtime voice, and availability on your host dep
 
 | Provider id          | Plugin                              | Availability         |
 | -------------------- | ----------------------------------- | -------------------- |
-| `google`             | [google](/plugins/reference/google) | Included in OpenClaw |
-| `grok-voice`         | [xai](/plugins/reference/xai)       | Included in OpenClaw |
-| `openai`             | [openai](/plugins/reference/openai) | Included in OpenClaw |
-| `vllm-omni-duplex`   | [vllm](/plugins/reference/vllm)     | Included in OpenClaw |
-| `xai`                | [xai](/plugins/reference/xai)       | Included in OpenClaw |
-| `xai-realtime-voice` | [xai](/plugins/reference/xai)       | Included in OpenClaw |
+| `google`             | [google](/plugins/reference/google) | Included in NightClaw |
+| `grok-voice`         | [xai](/plugins/reference/xai)       | Included in NightClaw |
+| `openai`             | [openai](/plugins/reference/openai) | Included in NightClaw |
+| `vllm-omni-duplex`   | [vllm](/plugins/reference/vllm)     | Included in NightClaw |
+| `xai`                | [xai](/plugins/reference/xai)       | Included in NightClaw |
+| `xai-realtime-voice` | [xai](/plugins/reference/xai)       | Included in NightClaw |
 
 <!-- openclaw-plugin-inventory:realtime-voice-end -->
 
@@ -133,20 +133,20 @@ Realtime transcription is one-way audio-to-text, including Voice Call streaming 
 | Video          | Asynchronous | Provider processing takes 30 s to several minutes; slow queues can run up to the configured timeout. |
 | Music          | Asynchronous | Same provider-processing characteristic as video.                                                    |
 
-For async tools, OpenClaw submits the request to the provider, returns a task
+For async tools, NightClaw submits the request to the provider, returns a task
 id immediately, and tracks the job in the media runtime. The agent continues
 responding to other messages while the job runs. When the provider finishes,
-OpenClaw wakes the agent with the generated media paths so it can tell the
+NightClaw wakes the agent with the generated media paths so it can tell the
 user through the session's normal visible-reply mode: automatic final reply
 delivery when configured, or `message(action="send")` when the session requires
 the message tool. If the requester session is inactive or its active wake
 fails, and some generated media is still missing from the completion reply,
-OpenClaw sends a direct fallback with only the missing media, without duplicate
+NightClaw sends a direct fallback with only the missing media, without duplicate
 sends on retries. Media
 already delivered by the completion reply is not posted again.
 
 If completion delivery cannot be confirmed and the original session still exists,
-OpenClaw tries to retain the generated media references in that session's history.
+NightClaw tries to retain the generated media references in that session's history.
 Completion stays bound to the original session and storage location; a replacement
 session never receives it. Transient queue admission failures use a bounded retry.
 If both queue admission and history storage remain unavailable, the completion

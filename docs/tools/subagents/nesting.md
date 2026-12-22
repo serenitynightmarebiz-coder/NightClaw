@@ -117,7 +117,7 @@ A child does not inherit its parent's selected account. See
 
 ### Memory audience inheritance
 
-OpenClaw `sessions_spawn` (including ACP runtimes) and realtime voice consults
+NightClaw `sessions_spawn` (including ACP runtimes) and realtime voice consults
 record the immediate parent key (`spawnedBy`), exact parent session id
 (`spawnedBySessionId`), parent lifecycle revision
 (`parentSessionLifecycleRevision`), and the spawning invocation's trusted owner
@@ -127,7 +127,7 @@ synthetic launch authority; voice consults take it only from the caller's
 ingress authentication. Missing or false owner status does not grant owner
 access.
 
-For memory access, OpenClaw checks that every recorded parent still exists and
+For memory access, NightClaw checks that every recorded parent still exists and
 was not recreated or assigned to another owner after its child was created. A
 parent reset keeps the parent's session and owner, so its children keep their
 memory audience and resolve it against the parent's current incarnation. It then
@@ -153,6 +153,6 @@ be allowed by `subagents.allowAgents` and the requester's operator role. Childre
 of group, channel, or non-owner conversations in another agent receive no memory
 audience.
 
-This contract covers OpenClaw-created child sessions. Native runtime child threads
+This contract covers NightClaw-created child sessions. Native runtime child threads
 also need their runtime's tool bridge to provide a live authorized invocation;
 lineage metadata alone does not add that bridge.

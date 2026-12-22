@@ -1,16 +1,16 @@
 ---
 summary: "Enable worker session hosting on a paired node, choose a device, and isolate workers in containers"
 read_when:
-  - Enabling isolated OpenClaw session hosting on a paired node
+  - Enabling isolated NightClaw session hosting on a paired node
   - Choosing a device or Auto placement in New Session
   - Isolating hosted worker sessions in containers
-title: "Host OpenClaw sessions on a node"
+title: "Host NightClaw sessions on a node"
 sidebarTitle: "Session hosting"
 ---
 
-## Host OpenClaw sessions
+## Host NightClaw sessions
 
-The macOS menu bar app and the headless node host can opt into full OpenClaw
+The macOS menu bar app and the headless node host can opt into full NightClaw
 session hosting with the same node-local setting:
 
 ```json5
@@ -70,7 +70,7 @@ when the host uses umask `0002`.
 | Devices shows the node needs an update | Update and reconnect it to restore requester-scoped background-process Stop.      |
 
 Update the node and Gateway to the same release where you can. The Gateway does
-not fall back to the node's local OpenClaw package. Some newer behavior, such as
+not fall back to the node's local NightClaw package. Some newer behavior, such as
 newer local tools, cut-off reply warnings, and idle worker reuse, needs an
 updated Gateway, node host, and worker bundle; older combinations keep working
 without it.
@@ -80,7 +80,7 @@ without it.
 In Control UI New Session, a write-scoped operator chooses either a specific
 paired device or **Auto**. Without a project or folder selection, **New
 workspace** starts an empty isolated workspace. A GitHub repository or Gateway
-Git checkout is an optional source. OpenClaw creates a session-owned managed
+Git checkout is an optional source. NightClaw creates a session-owned managed
 workspace, dispatches it with the exact `deviceId` or `autoDevice: true`, and
 sends the first turn after the placement becomes active. New Session does not
 bind `execNode` or browse the device filesystem.
@@ -99,12 +99,12 @@ before restarting. Approve the node's updated command surface on the Gateway;
 approval refreshes session hosting without another restart.
 The picker keeps the device unavailable for Codex until the node advertises the
 command in its effective `invocableCommands` and approval is complete.
-Alternatively, choose a model using the OpenClaw harness; OpenClaw does not
+Alternatively, choose a model using the NightClaw harness; NightClaw does not
 switch harnesses or install Codex for you.
 
 The picker derives every device row from `environments.list`. A device is
-selectable when it is connected, paired, and hosting sessions; OpenClaw also
-needs sandbox exec support. Neither OpenClaw nor Codex uses a worker slot. Other
+selectable when it is connected, paired, and hosting sessions; NightClaw also
+needs sandbox exec support. Neither NightClaw nor Codex uses a worker slot. Other
 devices stay visible with a warning
 icon and **Unavailable**; focus or tap the row to read the reason. While node
 inventory refreshes or after a refresh fails, remote rows are disabled; Local
@@ -112,7 +112,7 @@ stays selectable.
 
 **Auto** picks an eligible connected session host. A runtime that uses worker
 slots prefers the host with the least admitted work relative to capacity, then
-the most free or reclaimable slots, then the lowest device ID. OpenClaw and
+the most free or reclaimable slots, then the lowest device ID. NightClaw and
 Codex choose the eligible host with the lowest device ID. If a host
 becomes ineligible before workspace preparation starts, Auto tries the next
 host, up to three hosts. If no host is eligible, the error says whether no
@@ -130,10 +130,10 @@ agent-specific `tools.fs.workspaceOnly`, `tools.exec.applyPatch.enabled`, and
 `tools.exec.applyPatch.allowModels`, plus the agent's exec timeout, background
 delay, and cleanup interval.
 
-OpenClaw device sessions run each turn on the Gateway; only `exec`, `process`,
+NightClaw device sessions run each turn on the Gateway; only `exec`, `process`,
 and file tools run on the device, in its managed workspace, through the `node`
 sandbox backend (SSH backend for SSH environments). The device needs a current
-OpenClaw, `/bin/sh`, and `python3`; Windows can't host them. Commands are
+NightClaw, `/bin/sh`, and `python3`; Windows can't host them. Commands are
 reviewed like `exec host=node` on that device: the allowlist is checked against
 the device, and Ask mode prompts for a one-time decision before the command
 runs. The device's own exec approvals also apply, including in Full access, so a
@@ -142,7 +142,7 @@ review is refused, so use Full access. A device with `tools.exec.security:
 "deny"` refuses commands and file tools in device sessions. An older node
 updates on reconnect; if that fails, tool calls say it needs an update.
 
-In an OpenClaw device session, `exec` and `process` run on the hosting device
+In an NightClaw device session, `exec` and `process` run on the hosting device
 when the effective exec host is `auto`, `gateway` or `sandbox`. `exec host=node`
 with another `node=` runs on that node under the normal `host=node` policy, as
 in a Gateway-local chat. Codex sessions keep their own exec routing.
@@ -165,7 +165,7 @@ node; relative and absolute `MEDIA:` paths work. Paths outside the workspace
 produce a remote-file attachment error.
 
 Worker slots and idle workers apply only to runtimes that launch a worker process
-on the node. OpenClaw and Codex sessions don't: OpenClaw turns run on the Gateway
+on the node. NightClaw and Codex sessions don't: NightClaw turns run on the Gateway
 with commands in the device's managed workspace.
 
 ### Capacity and idle workers
@@ -272,18 +272,18 @@ choose **Existing folder on** _device_ in the workspace picker. Operators with
 other operators enter an absolute path. The listing is not limited to `folders`
 roots; the device validates the chosen folder when the session is created. This
 option is not available for **Auto**, cloud workers, runtimes other
-than OpenClaw, or devices without the capability.
+than NightClaw, or devices without the capability.
 
 The session records `deviceFolder: { deviceId, path }` and dispatches to that
 exact device. Do not combine `deviceFolder` with a project, repository, managed
-worktree, or Gateway `cwd`. The worker uses the folder in place: OpenClaw does
+worktree, or Gateway `cwd`. The worker uses the folder in place: NightClaw does
 not create a worktree, transfer a workspace, or reconcile files back to the
 Gateway. Back up important files before giving an agent write access. Deleting
 the session does not remove the folder.
 
 Device-folder sessions cannot move to another device or continue on the Gateway.
 In an open session you can paste, drop, or attach images; the model receives
-them directly, and OpenClaw never writes them into the folder. Images need a
+them directly, and NightClaw never writes them into the folder. Images need a
 model with image input, must fit the Gateway's attachment limits, and all
 images in one message must fit the worker's 25 MiB input frame. Other file
 attachments are refused; refer to files in the folder by path, or use a managed
@@ -297,7 +297,7 @@ are unavailable for device-folder sessions.
 
 ### Restrict Linux worker filesystem access
 
-OpenClaw-runtime sessions don't run on nodes with `"filesystem"` or
+NightClaw-runtime sessions don't run on nodes with `"filesystem"` or
 `"container"` isolation yet; the Gateway refuses the placement and names this
 setting. Codex sessions are unaffected.
 
@@ -323,7 +323,7 @@ boundaries.
 ### Isolate hosted worker sessions in containers
 
 Set `nodeHost.workerRuns.isolation` to `"container"` on the node to run each
-worker in its own container. OpenClaw-runtime sessions don't run on
+worker in its own container. NightClaw-runtime sessions don't run on
 container-isolated nodes yet; run those sessions on another approved device or
 on the Gateway.
 
@@ -356,7 +356,7 @@ forbid Gateway-local execution, set
 to a device profile for this node; turns then fail with an actionable error.
 
 Container isolation is supported on Linux and macOS node hosts, not Windows.
-The node needs a working Docker-compatible engine: OpenClaw tries the `docker`
+The node needs a working Docker-compatible engine: NightClaw tries the `docker`
 CLI first (including Docker-backed OrbStack), then `podman`. If neither works,
 the launch fails visibly. Install or start the engine, verify `docker version`
 or `podman version`, and restart the node host. Daemon checks before each
@@ -366,14 +366,14 @@ example, `docker info`).
 The engine pulls the default image on first use. Node.js 24.24.0+ or 26.15.1+
 is strongly recommended for security. If the image cannot be pulled or lacks a
 suitable Node.js on its search path, the launch fails. The default image can
-change when OpenClaw updates; before upgrading an offline node, preload the new
+change when NightClaw updates; before upgrading an offline node, preload the new
 default image or set `containerImage` to a supported cached image (for example,
 `node:26.15.1-slim`). Replace unsupported explicit images before upgrading.
 
 Each container mounts the worker bundle read-only, the session workspace
 read-write, and, when different, the worker's private HOME read-write, all at
 their original host paths. For existing-folder sessions, this HOME is
-OpenClaw-owned storage, not the node user's home directory. OpenClaw passes only
+NightClaw-owned storage, not the node user's home directory. NightClaw passes only
 a fixed non-secret environment allowlist and adds no other host mounts. The
 worker can still modify its workspace and private HOME and connect to the
 Gateway.
@@ -386,7 +386,7 @@ Gateway worker WebSocket. A Gateway address such as `127.0.0.1` or `localhost`
 points back into the container; configure an address reachable from the
 container network.
 
-On Linux, OpenClaw mounts the selected system CA bundle read-only when
+On Linux, NightClaw mounts the selected system CA bundle read-only when
 `NODE_EXTRA_CA_CERTS` names `/etc/ssl/certs/ca-certificates.crt`,
 `/etc/pki/tls/certs/ca-bundle.crt`, or `/etc/ssl/ca-bundle.pem`. For another
 custom certificate authority, `NODE_EXTRA_CA_CERTS` must point to a certificate

@@ -140,7 +140,7 @@ Unused-skill cleanup and the skill diet run only in `auto` mode.
 
 ## Unused-skill cleanup
 
-When learning is on, OpenClaw archives a learned skill with no activity for 30
+When learning is on, NightClaw archives a learned skill with no activity for 30
 days, with the reason `unused for 30 days` and actor `curator` in the change
 feed. Activity is the latest of: a recorded read of its `SKILL.md`, a
 foreground `skill_workshop` `view`, and its last change (create, patch,
@@ -148,8 +148,8 @@ restore). A skill younger than 30 days is never archived. The check runs at
 most once a day per agent, after a finished turn. Restore an archived skill any
 time.
 
-Cleanup runs only for agents on the embedded OpenClaw harness. Codex app-server
-agents read skills through their native shell, which OpenClaw cannot track, so
+Cleanup runs only for agents on the embedded NightClaw harness. Codex app-server
+agents read skills through their native shell, which NightClaw cannot track, so
 cleanup is off for them.
 
 ## Skill diet
@@ -370,7 +370,7 @@ with `/learn drafts`. Proposals that an earlier Doctor exported to
 The `skills.proposals.*` and `skills.curator.*` Gateway methods return an error
 that points to the methods above. For removed plugin hooks, see
 [Removed surfaces](/plugins/sdk-migration/removed-surfaces#skill-workshop-proposal-hooks).
-OpenClaw does not read or restore backups under
+NightClaw does not read or restore backups under
 `<agentDir>/skill-workshop/collection-backups/`; copy any files you need by hand.
 
 ## Troubleshooting

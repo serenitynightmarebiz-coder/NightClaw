@@ -58,7 +58,7 @@ from the current session, that does not rule out earlier work. Retry with a few
 distinctive topic words, or use `sessions_list` to find a likely session and
 `sessions_history` to read it.
 
-If OpenClaw can't confirm that the index is up to date quickly, the tool returns
+If NightClaw can't confirm that the index is up to date quickly, the tool returns
 the matches it has with a completeness warning. Retry shortly to check again.
 
 Each transcript search request allows up to 90 seconds, leaving dispatch and
@@ -105,7 +105,7 @@ on a later pass; pending cleanup does not expose archived hits.
 
 ## Index lifecycle
 
-OpenClaw stores a full-text index with the transcript rows in each agent's database.
+NightClaw stores a full-text index with the transcript rows in each agent's database.
 New user and assistant messages are indexed in the same transaction that persists them, so the
 index never lags live conversations; tool results, reasoning blocks, and images are excluded.
 Only the transcript's active branch is searchable.

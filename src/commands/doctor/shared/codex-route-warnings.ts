@@ -45,8 +45,15 @@ export function resolveKnownModelRefMigrationTarget(
   if (isBlockedLegacyCodexModelRef({ modelRef: ref, blockedModelIdentities })) {
     return undefined;
   }
-  const providerRef =
-    migrateLegacyRuntimeModelRef(ref)?.ref ?? toCanonicalOpenAIModelRef(ref) ?? ref;
+  const legacy = migrateLegacyRuntimeModelRef(ref);
+  if (legacy && legacy.ref !== ref) {
+    const canonical = rewriteKnownModelRefs(legacy.ref, "model", []).value;
+    const target = typeof canonical === "string" ? canonical : legacy.ref;
+    if (target !== ref) {
+      return target;
+    }
+  }
+  const providerRef = toCanonicalOpenAIModelRef(ref) ?? ref;
   const migrated = rewriteKnownModelRefs(providerRef, "model", []).value;
   return typeof migrated === "string" && migrated !== ref ? migrated : undefined;
 }

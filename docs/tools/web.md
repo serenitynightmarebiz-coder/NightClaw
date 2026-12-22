@@ -10,7 +10,7 @@ read_when:
 ---
 
 `web_search` searches the web with your configured provider and returns
-normalized results, cached by query for 15 minutes (configurable). OpenClaw
+normalized results, cached by query for 15 minutes (configurable). NightClaw
 also bundles `x_search` for X (formerly Twitter) posts and `web_fetch` for
 lightweight URL fetching. `web_fetch` always runs locally; `web_search` routes
 through xAI Responses when Grok is the provider, and `x_search` always uses
@@ -39,13 +39,13 @@ xAI Responses.
     ```
     For API-backed providers you can instead set the provider's env var (for
     example `BRAVE_API_KEY`). You can also say `configure web search` to
-    [OpenClaw](/cli/openclaw) in `openclaw setup` or **Settings → Ask
-    OpenClaw**; API keys are entered in a masked wizard.
+    [NightClaw](/cli/openclaw) in `openclaw setup` or **Settings → Ask
+    NightClaw**; API keys are entered in a masked wizard.
 
   </Step>
   <Step title="Use it">
     ```javascript
-    await web_search({ query: "OpenClaw plugin SDK" });
+    await web_search({ query: "NightClaw plugin SDK" });
     ```
 
     For X posts:
@@ -145,18 +145,18 @@ Run `openclaw infer web providers` to see providers on this host.
 | Provider id      | Plugin                                      | Availability                                                     |
 | ---------------- | ------------------------------------------- | ---------------------------------------------------------------- |
 | `brave`          | [brave](/plugins/reference/brave)           | [Install separately](/plugins/reference/brave#distribution)      |
-| `clawrouter`     | [clawrouter](/plugins/reference/clawrouter) | Included in OpenClaw                                             |
+| `clawrouter`     | [clawrouter](/plugins/reference/clawrouter) | Included in NightClaw                                             |
 | `codex`          | [codex](/plugins/reference/codex)           | [Install separately](/plugins/reference/codex#distribution)      |
 | `deepseek`       | [deepseek](/plugins/reference/deepseek)     | [Install separately](/plugins/reference/deepseek#distribution)   |
 | `duckduckgo`     | [duckduckgo](/plugins/reference/duckduckgo) | [Install separately](/plugins/reference/duckduckgo#distribution) |
 | `exa`            | [exa](/plugins/reference/exa)               | [Install separately](/plugins/reference/exa#distribution)        |
 | `firecrawl`      | [firecrawl](/plugins/reference/firecrawl)   | [Install separately](/plugins/reference/firecrawl#distribution)  |
 | `firecrawl-free` | [firecrawl](/plugins/reference/firecrawl)   | [Install separately](/plugins/reference/firecrawl#distribution)  |
-| `gemini`         | [google](/plugins/reference/google)         | Included in OpenClaw                                             |
-| `grok`           | [xai](/plugins/reference/xai)               | Included in OpenClaw                                             |
+| `gemini`         | [google](/plugins/reference/google)         | Included in NightClaw                                             |
+| `grok`           | [xai](/plugins/reference/xai)               | Included in NightClaw                                             |
 | `kimi`           | [moonshot](/plugins/reference/moonshot)     | [Install separately](/plugins/reference/moonshot#distribution)   |
-| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in OpenClaw                                             |
-| `ollama`         | [ollama](/plugins/reference/ollama)         | Included in OpenClaw                                             |
+| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in NightClaw                                             |
+| `ollama`         | [ollama](/plugins/reference/ollama)         | Included in NightClaw                                             |
 | `parallel`       | [parallel](/tools/parallel-search)          | [Install separately](/tools/parallel-search)                     |
 | `parallel-free`  | [parallel](/tools/parallel-search)          | [Install separately](/tools/parallel-search)                     |
 | `perplexity`     | [perplexity](/plugins/reference/perplexity) | [Install separately](/plugins/reference/perplexity#distribution) |
@@ -251,7 +251,7 @@ send `/login <id>` from a private chat or Control UI session, or run
 
 ## Auto-detection
 
-If no `provider` is set, OpenClaw checks providers in this fixed order and uses
+If no `provider` is set, NightClaw checks providers in this fixed order and uses
 the first one that is ready (its credential or endpoint is configured):
 
 API-backed providers first:
@@ -273,7 +273,7 @@ Configured endpoint providers after that:
 
 12. **SearXNG** -- `SEARXNG_BASE_URL` or `plugins.entries.searxng.config.webSearch.baseUrl` (order 200)
 
-If an auto-detected provider fails, OpenClaw tries the next one and, if all
+If an auto-detected provider fails, NightClaw tries the next one and, if all
 fail, reports the first provider's error. An explicitly selected provider never
 falls back.
 
@@ -297,7 +297,7 @@ credential such as a Google key is configured. Set `tools.web.search.provider`
 
 Direct OpenAI Responses models (`api: "openai-responses"`, provider `openai`,
 no base URL or an official OpenAI API base URL) use OpenAI's hosted
-`web_search` tool automatically when OpenClaw web search is enabled and no
+`web_search` tool automatically when NightClaw web search is enabled and no
 managed provider is pinned. It does not apply to OpenAI-compatible proxy base
 URLs or Azure routes. Set `tools.web.search.provider` (for example `brave`) to
 use managed search for OpenAI models, or `tools.web.search.enabled: false` to
@@ -322,7 +322,7 @@ A provider timeout is reported as a search timeout with its limit when known.
 
 The Codex app-server runtime uses Codex's hosted `web_search` tool automatically
 when web search is enabled and no managed provider is selected. Hosted search and
-OpenClaw's managed `web_search` are never offered together, so managed search
+NightClaw's managed `web_search` are never offered together, so managed search
 cannot bypass native domain restrictions. Codex's standalone `web.run` extension
 stays disabled (`features.standalone_web_search: false`).
 
@@ -379,9 +379,9 @@ through Codex; the parent agent can use any model.
 
 ## CLI harness search
 
-OpenClaw's Claude Code, Codex CLI, and Gemini CLI adapters disable their native
+NightClaw's Claude Code, Codex CLI, and Gemini CLI adapters disable their native
 search when `tools.web.search.provider` selects a managed provider, which is then
-offered through OpenClaw's MCP connection under normal tool policy. If that is
+offered through NightClaw's MCP connection under normal tool policy. If that is
 unavailable, native search is not restored. Omit `tools.web.search.provider` to
 keep native search (not `"auto"` or `"openai"`; provider IDs must be declared by
 a search plugin). `tools.web.search.enabled: false` disables search, including
@@ -402,7 +402,7 @@ not mean they use it.
 
 ## Network safety
 
-Managed HTTP `web_search` provider calls use OpenClaw's guarded fetch. For the
+Managed HTTP `web_search` provider calls use NightClaw's guarded fetch. For the
 provider's own hostname only, Surge, Clash, and sing-box fake-IP DNS answers in
 `198.18.0.0/15` and `fc00::/7` are allowed; other private, loopback, link-local,
 and metadata destinations stay blocked. Codex Hosted Search uses Codex's own
@@ -449,7 +449,7 @@ Ultra plan sign-in; both can reuse `models.providers.google.baseUrl` (see
 as the fallback.
 
 `web_fetch` provider selection is separate: set `tools.web.fetch.provider` or let
-OpenClaw auto-detect the first ready [fetch provider](/tools/web-fetch).
+NightClaw auto-detect the first ready [fetch provider](/tools/web-fetch).
 
 Sandboxed agents need [permission to use each tool](/gateway/config-tools/tool-policy).
 Once allowed, `web_search` and `web_fetch` use the same provider selection and
@@ -632,7 +632,7 @@ await x_search({
 
 ```javascript
 // Basic search
-await web_search({ query: "OpenClaw plugin SDK" });
+await web_search({ query: "NightClaw plugin SDK" });
 
 // German-specific search
 await web_search({ query: "TV online schauen", country: "DE", language: "de" });

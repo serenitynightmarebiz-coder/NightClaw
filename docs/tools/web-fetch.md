@@ -222,7 +222,7 @@ reports that it cannot read the document. CSV files served as
 Provider selection:
 
 - `tools.web.fetch.provider` selects the provider explicitly.
-- Without it, OpenClaw uses the first ready provider from configured
+- Without it, NightClaw uses the first ready provider from configured
   credentials. Enabled plugins such as Firecrawl provide one by declaring
   `contracts.webFetchProviders`.
 - If sandbox tool policy allows `web_fetch`, the same providers are eligible.
@@ -279,7 +279,7 @@ as a routing header for a gateway you control.
 ## Trusted env proxy
 
 To send `web_fetch` through a trusted outbound HTTP(S) proxy, set
-`tools.web.fetch.useTrustedEnvProxy: true`. OpenClaw still applies hostname SSRF
+`tools.web.fetch.useTrustedEnvProxy: true`. NightClaw still applies hostname SSRF
 checks, but lets the proxy resolve DNS instead of pinning it locally. Enable this
 only when the proxy is operator-controlled and enforces outbound policy after DNS
 resolution.
@@ -311,7 +311,7 @@ without it, the result says full output is unavailable.
   32000-10000000) before parsing; oversized responses are truncated with a warning
 - Private/internal hostnames are blocked
 - `tools.web.fetch.ssrfPolicy.allowedHostnames` allows exact trusted hosts while leaving other private/internal targets blocked
-- `tools.web.fetch.ssrfPolicy.blockedHostnames` denies exact hosts and wildcard subdomains before DNS and allow rules, including on redirects and with private-network access enabled. For example, `["tracker.example.com", "*.ads.example.com"]` blocks those hosts without requiring a full allowlist. Wildcards do not match the apex; add `ads.example.com` separately to block it. Matching ignores case and trailing dots; use ASCII/Punycode for internationalized domains. Empty or unset adds no denials. The same deny list also applies when OpenClaw downloads remote media to send to a channel, including `message` tool attachments and sends and channel reply media; the other `ssrfPolicy` settings do not
+- `tools.web.fetch.ssrfPolicy.blockedHostnames` denies exact hosts and wildcard subdomains before DNS and allow rules, including on redirects and with private-network access enabled. For example, `["tracker.example.com", "*.ads.example.com"]` blocks those hosts without requiring a full allowlist. Wildcards do not match the apex; add `ads.example.com` separately to block it. Matching ignores case and trailing dots; use ASCII/Punycode for internationalized domains. Empty or unset adds no denials. The same deny list also applies when NightClaw downloads remote media to send to a channel, including `message` tool attachments and sends and channel reply media; the other `ssrfPolicy` settings do not
 - `tools.web.fetch.ssrfPolicy.dangerouslyAllowPrivateNetwork` broadly permits private-network targets; enable it only when model-selected URLs are trusted in this deployment
 - `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange` and
   `tools.web.fetch.ssrfPolicy.allowIpv6UniqueLocalRange` are narrow opt-ins

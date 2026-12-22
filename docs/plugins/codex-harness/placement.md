@@ -63,7 +63,7 @@ reconnecting under a new pairing, changing the workspace, or reaching the
 the exact placement authority, it offers only **Allow once**. Deny starts no
 process.
 
-If the launch approval expires or is denied, OpenClaw shows the execution-approval
+If the launch approval expires or is denied, NightClaw shows the execution-approval
 message and keeps the model's auth profile healthy. Retry the action and approve
 the new request to continue; signing in again does not resolve a launch refusal.
 
@@ -76,7 +76,7 @@ by local policy, use an ordinary session permission mode to request approval,
 or deliberately change the node's local policy and reconnect it.
 Policy tightening during launch preparation refuses the stale launch.
 
-Codex launches its node exec-server directly rather than starting an OpenClaw
+Codex launches its node exec-server directly rather than starting an NightClaw
 worker, so a paired host remains eligible when all worker slots are occupied.
 The command must still be effectively invocable: declaring it without the
 approved pairing surface and Gateway allowlist is insufficient.
@@ -102,7 +102,7 @@ cold disk startup does not consume Codex's initialize-handshake budget. Startup
 remains cancellable through the existing attempt lifecycle. The Gateway
 relays complete Codex JSON-RPC messages through the existing authenticated,
 approval-gated duplex node channel, with a 64 MiB limit per message. It does not
-start an OpenClaw worker child, open a reverse tunnel, or copy provider, cloud,
+start an NightClaw worker child, open a reverse tunnel, or copy provider, cloud,
 or GitHub credentials to the device. Authenticated remote HTTP is unavailable:
 the Gateway rejects requests containing bearer/OAuth authorization, cookies,
 API keys, or other sensitive authentication headers before sending them to the
@@ -130,7 +130,7 @@ See [Cloud workers and paired-device placement](/gateway/cloud-workers) and
 
 ## Run Codex on a cloud worker
 
-OpenClaw and Codex both run cloud sessions in `remote-exec` mode, so one
+NightClaw and Codex both run cloud sessions in `remote-exec` mode, so one
 configured Crabbox cloud-worker profile is selectable for either harness. Choose the same **Cloud · profile** destination in New Session or
 Move Session after selecting a Codex model. Profile placement requires
 `operator.admin`. Start from a GitHub repository URL and optional ref without a
@@ -155,7 +155,7 @@ placement-scoped approval or explicitly selected Full access rules apply,
 including the cloud node's local exec policy and approvals floors.
 
 Codex runs its managed exec-server over the enrolled node's authenticated
-outbound connection without starting an OpenClaw worker child or consuming a
+outbound connection without starting an NightClaw worker child or consuming a
 worker slot. Its app-server, model connection, provider authentication, and
 transcript remain Gateway-owned. Process and filesystem access still have the
 node operating-system account's permissions, and only credential-free HTTP is

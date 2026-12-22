@@ -18,7 +18,7 @@ Use a **node host** when your Gateway runs on one machine and you want commands 
 | Node host    | Executes `system.run`/`system.which` on the node machine.                                |
 | Approvals    | Enforced on the node host via `~/.openclaw/state/openclaw.sqlite#exec_approvals_config`. |
 
-An approved node run executes the exact command, working directory, and session the approval covered. For interpreter or runtime commands, OpenClaw also binds one concrete local script file and denies the run if that file changes before execution. If it cannot identify exactly one such file, approval-backed execution is denied; use sandboxing, separate hosts, or an explicit trusted allowlist/full workflow for broader interpreter use.
+An approved node run executes the exact command, working directory, and session the approval covered. For interpreter or runtime commands, NightClaw also binds one concrete local script file and denies the run if that file changes before execution. If it cannot identify exactly one such file, approval-backed execution is denied; use sandboxing, separate hosts, or an explicit trusted allowlist/full workflow for broader interpreter use.
 
 ### Gateway deployments that cannot host nodes
 
@@ -27,7 +27,7 @@ A Gateway can remain healthy for browser users while node hosting is unavailable
 - **Machine authentication:** Tailscale identity headers do not authenticate node-role connections. In `gateway.auth.mode: "trusted-proxy"`, a new node also cannot supply the proxy's user identity headers. To use a shared token, switch to token mode and configure `gateway.auth.token` with a SecretRef; trusted-proxy mode rejects mixed token configuration. A trusted-proxy Gateway can use `gateway.auth.password` only for clean loopback/direct callers. See [trusted-proxy mixed token configuration](/gateway/trusted-proxy-auth#mixed-token-configuration).
 - **Node onboarding URL:** With only the default `gateway.bind: "loopback"` and no advertised endpoint, `openclaw devices join-code` reports that the Gateway is only bound to loopback and recommends `gateway.publicOrigin`. For public HTTPS ingress, set it to the proxy's reachable origin. Tailscale Serve, `gateway.remote.url`, bind-derived addresses, and `plugins.entries.device-pair.config.publicUrl` take precedence; `publicOrigin` is the loopback fallback. Remote join URLs require TLS; LAN bind alone does not enable plaintext remote join URLs. Explicit loopback endpoints can produce HTTP join URLs that the joining machine must reach, for example through a local tunnel. Plaintext LAN pairing can use a setup code directly.
 - **Node onboarding support:** Join codes and `/j` redemption are core Gateway features and do not require the `device-pair` plugin. See [Join codes](/cli/devices#openclaw-devices-join-code) for the printed `npx -y openclaw connect <url> --service --session-host` command and the command-only alternative.
-- **Device session runtime:** Paired-device runners support the embedded OpenClaw runtime and explicitly authorized Codex `remote-exec`; ACPX routes cannot dispatch to a paired device. Codex requires `codex.exec-server.stdio.v1` in `gateway.nodes.commands.allow` plus its normal pairing and invocation approvals. Set runtime policy on provider/model routes, not whole-agent runtime keys. Multi-agent rosters must also set `agents.ownership: "explicit"`. See [Codex paired-device placement](/plugins/codex-harness/placement#run-codex-on-a-paired-device) and [runtime policy](/gateway/config-agents/runtime-and-cli-backends#runtime-policy).
+- **Device session runtime:** Paired-device runners support the embedded NightClaw runtime and explicitly authorized Codex `remote-exec`; ACPX routes cannot dispatch to a paired device. Codex requires `codex.exec-server.stdio.v1` in `gateway.nodes.commands.allow` plus its normal pairing and invocation approvals. Set runtime policy on provider/model routes, not whole-agent runtime keys. Multi-agent rosters must also set `agents.ownership: "explicit"`. See [Codex paired-device placement](/plugins/codex-harness/placement#run-codex-on-a-paired-device) and [runtime policy](/gateway/config-agents/runtime-and-cli-backends#runtime-policy).
 - **Edge routing:** When a reverse proxy or access edge fronts the Gateway, the node must satisfy edge auth on the join request, its main Gateway WebSocket, and the worker WebSocket. Keep WebSocket upgrade enabled for `/__openclaw__/worker`. You can instead exempt `/j/*` and `/__openclaw__/worker` from edge identity auth because both routes enforce their own short-lived credentials. See [worker protocol](/gateway/protocol/handshake#worker-role-and-closed-protocol).
 
 For a Cloudflare Access-fronted Gateway:
@@ -137,12 +137,12 @@ openclaw node restart
 
 Use `openclaw --profile <name> node install` to run a separate node service for a
 named profile. Its service name is `ai.openclaw.node.<name>` on macOS,
-`openclaw-node-<name>.service` on Linux, or `OpenClaw Node (<name>)` on Windows.
+`openclaw-node-<name>.service` on Linux, or `NightClaw Node (<name>)` on Windows.
 Use the same `--profile` for status and lifecycle commands. The default profile
 keeps its existing service name.
 
 For `npx openclaw node install` or `npx openclaw connect <join-url> --service`,
-OpenClaw installs the selected release into `<state-dir>/npm` (respecting
+NightClaw installs the selected release into `<state-dir>/npm` (respecting
 `OPENCLAW_STATE_DIR` and profiles) so the service survives npm cache cleanup.
 Installation prints the package version, runtime, service command, and a node
 update command:
@@ -268,7 +268,7 @@ Notes:
 
 ## Headless node host (cross-platform)
 
-OpenClaw can run a **headless node host** (no UI) that connects to the Gateway WebSocket and exposes `system.run` / `system.which`. This is useful on Linux/Windows or for running a minimal node alongside a server.
+NightClaw can run a **headless node host** (no UI) that connects to the Gateway WebSocket and exposes `system.run` / `system.which`. This is useful on Linux/Windows or for running a minimal node alongside a server.
 
 Start it:
 

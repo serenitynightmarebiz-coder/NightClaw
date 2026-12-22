@@ -22,7 +22,7 @@ agent. `openclaw agents add` still maps a new display name to a fresh id.
 
 ## Reserved agent IDs
 
-`openclaw` and `crestodian` are reserved system-agent IDs (case-insensitive). A display name such as `OpenClaw` is fine when the agent's ID is different.
+`openclaw` and `crestodian` are reserved system-agent IDs (case-insensitive). A display name such as `NightClaw` is fine when the agent's ID is different.
 
 A configured agent with a reserved ID conflicts with managed setup, and for the `openclaw` ID the setup helper is omitted. Full Access and tool allowlists do not resolve the conflict. To fix it, move the agent to a non-reserved ID while preserving its workspace, sessions, database, channel bindings, and credentials. There is no automatic rename: changing only the config key or deleting and recreating the agent does not keep history. Back up the affected state first.
 
@@ -90,7 +90,7 @@ program in `workspace/AGENTS.md`. Available roles:
 
 A role seeds `AGENTS.md`, `SOUL.md`, and a complete `IDENTITY.md`; `USER.md` uses the standard template. Existing workspace files are kept. The role's name, emoji, theme, and delegation settings are saved in agent config, no `BOOTSTRAP.md` is created, and skills are unchanged. A standalone chief of staff targets the standard specialist ids; use `agents team create` to create and wire all four.
 
-- An explicit display name (for example “QA Writer” with id `qa-writer` through Ask OpenClaw) replaces the role's default name and keeps its emoji, theme, and instructions.
+- An explicit display name (for example “QA Writer” with id `qa-writer` through Ask NightClaw) replaces the role's default name and keeps its emoji, theme, and instructions.
 - Unknown roles are rejected with the available role names.
 - A workspace with an unfinished bootstrap cannot adopt a role; files and config stay unchanged. Complete its bootstrap or choose a new workspace.
 
@@ -137,7 +137,7 @@ Options: `--agent <id>`, `--workspace <dir>`, `--identity-file <path>`, `--from-
 
 Options: `--out <path>` (required, `.svg` or `.png`), `--json`.
 
-Validates a versioned Blobster design JSON file (or `-` for standard input) against OpenClaw's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-blobster` skill uses this command to preview and apply custom Blobster avatars for agents and [Templates](/cli/templates).
+Validates a versioned Blobster design JSON file (or `-` for standard input) against NightClaw's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-blobster` skill uses this command to preview and apply custom Blobster avatars for agents and [Templates](/cli/templates).
 
 ### `agents delete <id>`
 
@@ -185,9 +185,9 @@ You can also add bindings when creating an agent:
 openclaw agents add work --workspace ~/.openclaw/workspace-work --bind telegram:* --bind discord:*
 ```
 
-If you omit `accountId` (`--bind <channel>`), OpenClaw resolves it from plugin setup hooks, forced account binding, or the channel's configured account count.
+If you omit `accountId` (`--bind <channel>`), NightClaw resolves it from plugin setup hooks, forced account binding, or the channel's configured account count.
 
-If you omit `--agent` for `bind` or `unbind`, OpenClaw targets the current default agent.
+If you omit `--agent` for `bind` or `unbind`, NightClaw targets the current default agent.
 
 ### `--bind` format
 
@@ -202,7 +202,7 @@ If you omit `--agent` for `bind` or `unbind`, OpenClaw targets the current defau
 - A stored binding without `accountId` matches the literal `default` account key only.
 - `accountId: "*"` is the channel-wide fallback (all accounts) and is less specific than an explicit account binding.
 - Binding conflicts, duplicate detection, and removal compare normalized account IDs, just like message routing; account ID casing does not create a separate route.
-- If the same agent already has a matching channel binding without `accountId`, and you later bind with an explicit or resolved `accountId`, OpenClaw upgrades that existing binding in place instead of adding a duplicate.
+- If the same agent already has a matching channel binding without `accountId`, and you later bind with an explicit or resolved `accountId`, NightClaw upgrades that existing binding in place instead of adding a duplicate.
 
 Examples:
 
@@ -259,7 +259,7 @@ openclaw agents set-identity --workspace ~/.openclaw/workspace --from-identity
 Override fields explicitly:
 
 ```bash
-openclaw agents set-identity --agent main --name "OpenClaw" --emoji "🦞" --avatar avatars/openclaw.png
+openclaw agents set-identity --agent main --name "NightClaw" --emoji "🦞" --avatar avatars/openclaw.png
 ```
 
 Relocate the stored workspace:
@@ -277,7 +277,7 @@ Config sample:
     entries: {
       main: {
         identity: {
-          name: "OpenClaw",
+          name: "NightClaw",
           theme: "space lobster",
           emoji: "🦞",
           avatar: "avatars/openclaw.png",

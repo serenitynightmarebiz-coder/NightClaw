@@ -15,7 +15,7 @@ export const TRIAL_BUDGET_MS = 20 * 60 * 1000;
 const POST_UPGRADE_BUDGET_MS = 10 * 60 * 1000;
 
 const UNSIGNED_LAUNCHER = String.raw`#!/usr/bin/env node
-// OpenClaw launcher format: ${LAUNCHER_FORMAT}
+// NightClaw launcher format: ${LAUNCHER_FORMAT}
 import fs from "node:fs";
 import path from "node:path";
 import { fork, spawn } from "node:child_process";

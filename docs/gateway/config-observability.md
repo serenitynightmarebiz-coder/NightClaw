@@ -89,11 +89,11 @@ writer is best-effort, not a lossless compliance archive.
 }
 ```
 
-- Default log file: `<stateDir>/logs/openclaw-YYYY-MM-DD.log`; named profiles use their own state directory and `openclaw-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), OpenClaw uses `tmp/openclaw-<uid>` under the same state directory, or `tmp/openclaw` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
+- Default log file: `<stateDir>/logs/openclaw-YYYY-MM-DD.log`; named profiles use their own state directory and `openclaw-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), NightClaw uses `tmp/openclaw-<uid>` under the same state directory, or `tmp/openclaw` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
 - Set `logging.file` for a stable path.
 - `consoleLevel` bumps to `debug` when `--verbose`.
 - `consoleStyle`: `"pretty"` or `"json"`. The earlier `"compact"` value is retired; [`openclaw doctor --fix`](/cli/doctor) maps it to `"pretty"`.
-- `maxFileBytes`: maximum active log file size in bytes before rotation (positive integer; default: `104857600` = 100 MB). OpenClaw keeps up to five numbered archives beside the active file.
+- `maxFileBytes`: maximum active log file size in bytes before rotation (positive integer; default: `104857600` = 100 MB). NightClaw keeps up to five numbered archives beside the active file.
 - File logs store raw records with owner-only (`0600`) permissions. Direct file reads bypass redaction; protect them like the agent/state databases.
 - `redactPatterns`: regexes for best-effort masking of console output, log tails, diagnostic exports, and OTLP log records. Setting this **replaces** only the default string regex list for log output. Built-in form-body, structured auth-header, and bare AWS key protections always apply. Diagnostic helpers merge your patterns with the default string list. Tool arguments, tool results, and session transcript text are not secret-masked.
 - Egress log and diagnostic redaction is always on and is no longer configurable. [`openclaw doctor --fix`](/cli/doctor) removes the retired switch from older config files. Configuration snapshots, audit output, command-line diagnostics, and credential-bearing URLs retain their masking.
@@ -147,7 +147,7 @@ writer is best-effort, not a lossless compliance archive.
 - `otel.flushIntervalMs`: periodic telemetry flush interval in ms.
 - `otel.captureContent`: opt-in content capture for OTEL span attributes. Defaults to off. `true` captures non-system visible message, tool, and tool-definition content plus OTLP log bodies; provider-internal thinking payloads remain excluded.
 - `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`: environment toggle for latest experimental GenAI inference span shape, including `{gen_ai.operation.name} {gen_ai.request.model}` span names, `CLIENT` span kind, and `gen_ai.provider.name` instead of legacy `gen_ai.system`. By default spans keep `openclaw.model.call` and `gen_ai.system` for compatibility; GenAI metrics use bounded semantic attributes.
-- `OPENCLAW_OTEL_PRELOADED=1`: environment toggle for hosts that already registered a global OpenTelemetry SDK. OpenClaw then skips plugin-owned SDK startup/shutdown while keeping diagnostic listeners active.
+- `OPENCLAW_OTEL_PRELOADED=1`: environment toggle for hosts that already registered a global OpenTelemetry SDK. NightClaw then skips plugin-owned SDK startup/shutdown while keeping diagnostic listeners active.
 - `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`: signal-specific endpoint env vars used when the matching config key is unset.
 - `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL`, `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`, and `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL`: signal-specific protocol fallbacks used when `otel.protocol` is unset. Each overrides `OTEL_EXPORTER_OTLP_PROTOCOL` for its signal.
 - `OTEL_EXPORTER_OTLP_PROTOCOL`: shared protocol fallback used when neither `otel.protocol` nor the matching signal-specific variable is set. Only `http/protobuf` is supported. Protocol validation is isolated per signal, so an unsupported resolved value disables that signal's OTLP exporter without blocking supported sibling signals. Doctor does not rewrite environment variables.

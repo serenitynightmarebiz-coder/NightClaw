@@ -1,5 +1,5 @@
 ---
-summary: "Install and use the OpenClaw macOS menu bar app"
+summary: "Install and use the NightClaw macOS menu bar app"
 read_when:
   - Installing the macOS app
   - Deciding between local and remote Gateway mode on macOS
@@ -7,7 +7,7 @@ read_when:
 title: "macOS app"
 ---
 
-The macOS app is the OpenClaw **menu bar companion**: native tray UI, macOS
+The macOS app is the NightClaw **menu bar companion**: native tray UI, macOS
 permission prompts, notifications, WebChat, voice input, a hosted-widget panel,
 and Mac-hosted node tools such as `system.run`.
 
@@ -20,7 +20,7 @@ Only need the CLI and Gateway? Start with [Getting started](/start/getting-start
 
 ## Requirements
 
-**OpenClaw.app requires macOS 26.2 (Tahoe) or later starting with 2026.10.10**
+**NightClaw.app requires macOS 26.2 (Tahoe) or later starting with 2026.10.10**
 (including builds from `main`). This also applies to its native `openclaw-mac`
 helper. Releases **2026.10.3** through **2026.10.9** (including the pinned
 **2026.10.3** installers below) declare a minimum of macOS 15.0 for both.
@@ -44,26 +44,26 @@ Download a macOS installer from the published **2026.10.3** release (declared mi
 
 | Your Mac                              | Installer                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Apple Silicon                         | [Apple Silicon DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/OpenClaw-2026.10.3-arm64.dmg) |
-| Intel                                 | [Intel DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/OpenClaw-2026.10.3-x86_64.dmg)        |
-| Either architecture, or you're unsure | [Universal DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/OpenClaw-2026.10.3.dmg)           |
+| Apple Silicon                         | [Apple Silicon DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/NightClaw-2026.10.3-arm64.dmg) |
+| Intel                                 | [Intel DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/NightClaw-2026.10.3-x86_64.dmg)        |
+| Either architecture, or you're unsure | [Universal DMG](https://github.com/openclaw/openclaw/releases/download/v2026.10.3/NightClaw-2026.10.3.dmg)           |
 
 These download links are pinned to **2026.10.3**; **2026.10.9** is the last
 macOS app release that declares macOS 15.0. For newer builds (starting with
 **2026.10.10**, macOS 26.2 or later is required) or ZIP archives, see
-[OpenClaw GitHub releases](https://github.com/openclaw/openclaw/releases).
+[NightClaw GitHub releases](https://github.com/openclaw/openclaw/releases).
 Some releases only ship CLI, evidence, or Windows assets. If the newest release
 has no macOS app asset, use the newest one that does, or build from source with
 [macOS dev setup](https://github.com/openclaw/openclaw/blob/main/contributing/platforms/mac/dev-setup.md).
 
-If the app reports **OpenClaw app update required**, its bundled runtime cannot
+If the app reports **NightClaw app update required**, its bundled runtime cannot
 read the local state schema. Choose **Open Downloads** and install a compatible
 app for your Gateway's release channel, or wait for one; keep your state and
 credentials intact. The older app's Doctor cannot downgrade the schema.
 
 ## First run
 
-Install and launch **OpenClaw.app**. On a fresh installation with no saved
+Install and launch **NightClaw.app**. On a fresh installation with no saved
 Gateway or configuration, a progress window prepares the bundled runtime, starts
 a Gateway on **This Mac**, and opens the dashboard's onboarding conversation. It
 never joins a discovered Gateway automatically. Choose **Set up manually** to use
@@ -71,7 +71,7 @@ native setup instead.
 
 The dashboard connects your AI, shows what it selected, and offers alternatives.
 From the setup card you can choose another Gateway or review this Mac's
-permissions. OpenClaw then guides memory import, channels, and permissions in the
+permissions. NightClaw then guides memory import, channels, and permissions in the
 same conversation. Grant macOS permissions any time from
 **Dashboard → Settings → This Mac → Permissions**.
 
@@ -82,11 +82,11 @@ is also available from the menu: choose **This Mac** or enter an existing
 Gateway's address, then select an AI connection to run its live model check.
 
 Existing installations and remote connections keep their saved setup. After
-verifying a primary model, OpenClaw opens agent chat in your chosen view (native
-or dashboard). A utility-only model opens **Ask OpenClaw** to add a primary model.
+verifying a primary model, NightClaw opens agent chat in your chosen view (native
+or dashboard). A utility-only model opens **Ask NightClaw** to add a primary model.
 
 Automatic setup preserves an existing configured model. Otherwise it tries saved
-OpenClaw auth profiles, a stored Codex login, a Claude CLI login, `OPENAI_API_KEY`,
+NightClaw auth profiles, a stored Codex login, a Claude CLI login, `OPENAI_API_KEY`,
 `ANTHROPIC_API_KEY`, then eligible local models in Llama, Ollama, LM Studio,
 or llama.cpp. It activates the first connection that passes a live completion. If
 none works, it installs or enables the official Codex plugin and uses its login
@@ -95,9 +95,9 @@ as the primary model, and native Claude/Codex conversation discovery stays off.
 
 When setup reuses Codex, the card says **Using your existing Codex login ·
 sessions shared with Codex**. Codex owns authentication and token refresh in the
-Gateway user's `CODEX_HOME` (or `~/.codex`); OpenClaw does not copy the OAuth
+Gateway user's `CODEX_HOME` (or `~/.codex`); NightClaw does not copy the OAuth
 tokens. Choose **Use a separate login** on the card to sign in to an isolated
-OpenClaw agent home. You can also change providers or sign in separately through
+NightClaw agent home. You can also change providers or sign in separately through
 **Model Setup**. See [Codex login and isolation](/start/onboarding#codex-login-and-isolation).
 
 For the CLI/Gateway setup path, use [Getting started](/start/getting-started).
@@ -136,7 +136,7 @@ is unreachable. Its **Connection** tab contains local Gateway status, remote/SSH
 options, Tailscale, and discovery; **Gateways** manages saved Gateway profiles.
 The developer toggle in **This Mac → Developer** adds a **Debug** tab and enables
 **Inspect Element** in the Dashboard and widget panel context menus.
-**About OpenClaw** opens the **About** tab with version and build information;
+**About NightClaw** opens the **About** tab with version and build information;
 **Copy Build Info** copies the version, commit, and build timestamp.
 
 If the app-managed local Gateway is missing, outdated, or broken, the Connection
@@ -239,7 +239,7 @@ you enable the Browser panel link preference.
 
 ## Import browser logins
 
-Choose **Import browser logins** in **Dashboard → Settings → This Mac → Browser** to discover Chrome-family profiles. OpenClaw does not read other apps' browser data until you request this; macOS may ask for access. Choose a profile from the banner's **Import** control (Touch ID may be required). Only cookies are copied, into an isolated managed profile; passwords never leave the source browser. See [Browser](/cli/browser) for the import flow and the `browser.allowSystemProfileImport` gate.
+Choose **Import browser logins** in **Dashboard → Settings → This Mac → Browser** to discover Chrome-family profiles. NightClaw does not read other apps' browser data until you request this; macOS may ask for access. Choose a profile from the banner's **Import** control (Touch ID may be required). Only cookies are copied, into an isolated managed profile; passwords never leave the source browser. See [Browser](/cli/browser) for the import flow and the `browser.allowSystemProfileImport` gate.
 
 Import is available in Local mode. Switching modes does not undo cookies already copied.
 

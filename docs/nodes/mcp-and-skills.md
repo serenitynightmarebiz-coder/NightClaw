@@ -46,7 +46,7 @@ call admitted tools directly.
 
 For a remote server protected by OAuth, supply an externally obtained bearer
 token through the `Authorization` header, as in `internalApi`. The node host
-skips server entries that request an OpenClaw-managed OAuth flow by setting
+skips server entries that request an NightClaw-managed OAuth flow by setting
 `auth: "oauth"` or an `oauth` block.
 
 A node-hosted tool can ask the user a question during a call. Enable
@@ -82,7 +82,7 @@ including node-hosted MCP tools, with
 
 ## Node-hosted skills
 
-Install skills under the node machine's active OpenClaw skills directory,
+Install skills under the node machine's active NightClaw skills directory,
 `~/.openclaw/skills` by default. `OPENCLAW_HOME`, `OPENCLAW_STATE_DIR`, and
 `OPENCLAW_CONFIG_PATH` move that active profile. `OPENCLAW_STATE_DIR` takes
 precedence for skills; otherwise, `skills/` is beside the path printed by

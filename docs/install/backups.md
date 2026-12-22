@@ -1,16 +1,16 @@
 ---
 doc-schema-version: 1
-summary: "Back up OpenClaw state: archives, per-database snapshots, scheduling, offsite copies, and continuous replication"
+summary: "Back up NightClaw state: archives, per-database snapshots, scheduling, offsite copies, and continuous replication"
 read_when:
-  - You want a backup routine for an OpenClaw install instead of a one-off archive
+  - You want a backup routine for an NightClaw install instead of a one-off archive
   - You want scheduled, offsite, or continuous backups without copying the whole database every time
-  - You need to restore OpenClaw state from a backup
+  - You need to restore NightClaw state from a backup
 title: "Backups"
 ---
 
 <a id="backups" />
 
-OpenClaw uses SQLite by default: one global control-plane
+NightClaw uses SQLite by default: one global control-plane
 database under the state directory (usually `~/.openclaw`), plus one database
 per configured agent at `<agentDir>/openclaw-agent.sqlite`. Agent directories
 default to locations under the state directory but can be configured outside
@@ -88,7 +88,7 @@ This writes a timestamped `.tar.gz` covering state, config, credentials, every
 configured agent directory, and (by default) workspaces, then validates the
 archive manifest and payload. Agent directories remain included when
 `--no-include-workspace` is set, even if their configured locations are outside
-the state directory. OpenClaw-owned SQLite databases, including agent databases
+the state directory. NightClaw-owned SQLite databases, including agent databases
 inside workspace or managed-state assets, are captured with SQLite's online
 backup API, owner-verified, sanitized, and compacted. Other SQLite files in
 workspaces remain ordinary workspace files. [Backup CLI](/cli/backup)
@@ -176,7 +176,7 @@ immutable `cold/` directory under each agent's session artifact directory,
 even if automatic archival is disabled. Capture the database first, then the
 files, and retain every file referenced by that database
 snapshot. A database replica without its referenced cold files is incomplete.
-Prefer the supported OpenClaw snapshot commands when you need one portable
+Prefer the supported NightClaw snapshot commands when you need one portable
 recovery artifact.
 
 ## Schedule backups
@@ -312,7 +312,7 @@ openclaw backup restore --from offsite --namespace gateway latest --target ./res
 
 The first upload claims the namespace for the installation's durable Gateway
 device identity. Its `owner.json` contains the device ID, hostname, and claim
-time, and uses the location's encryption settings. OpenClaw checks ownership
+time, and uses the location's encryption settings. NightClaw checks ownership
 before archiving, at archive publication, and before each retention deletion.
 A different device identity causes a failed attempt with the owner's hostname and abbreviated device ID, even if
 both machines use the same hostname.
@@ -370,7 +370,7 @@ recovery is confirmed.
 For SQLite, Git-backed backups dump each selected database into consistently ordered `schema.sql`,
 `manifest.json`, and per-table JSONL files, then create one commit for the
 whole run. Unchanged database content produces no commit, so Git stores and
-pushes only content changes by construction. OpenClaw stages only the
+pushes only content changes by construction. NightClaw stages only the
 backup-owned `global`, `agents`, and `stores` paths, not unrelated files elsewhere in the
 repository.
 
@@ -380,9 +380,9 @@ openclaw backup git create --repository ~/Backups/openclaw-git --all --push
 openclaw backup git log --repository ~/Backups/openclaw-git
 ```
 
-Use a repository dedicated to OpenClaw backups. Existing `global/` and
+Use a repository dedicated to NightClaw backups. Existing `global/` and
 `agents/<agentId>/` scopes must be empty or contain a valid schema-version-1
-OpenClaw backup manifest. OpenClaw refuses to replace any other scope, and an
+NightClaw backup manifest. NightClaw refuses to replace any other scope, and an
 `--all` run validates every existing agent scope before deleting stale
 backup-owned entries.
 
@@ -422,8 +422,8 @@ logs or cold transcript files. Use [Git backups](#versioned-backups-to-a-git-rep
 for incremental protection of trajectories and referenced cold transcripts.
 Use [full archives](#full-archives) for detached cold history.
 
-Litestream's one hard requirement is WAL mode, which OpenClaw uses on local
-filesystems; on network-backed storage such as NFS or SMB, OpenClaw falls
+Litestream's one hard requirement is WAL mode, which NightClaw uses on local
+filesystems; on network-backed storage such as NFS or SMB, NightClaw falls
 back to rollback journaling, so verify with `PRAGMA journal_mode;` first.
 A minimal `litestream.yml` replicating the control-plane
 database and one agent database to an S3-compatible bucket:
@@ -463,7 +463,7 @@ consistent database replica, but excludes trajectory logs and cold files.
 [Git backups](#versioned-backups-to-a-git-repository) include trajectories and
 referenced cold transcripts. [Full archives](#full-archives) also keep detached history.
 
-The origin requires WAL mode. OpenClaw uses WAL locally but rollback journaling
+The origin requires WAL mode. NightClaw uses WAL locally but rollback journaling
 on network-backed storage such as NFS or SMB. Check before relying on this path:
 
 ```bash
@@ -511,7 +511,7 @@ openclaw backup restore "$ARCHIVE" --target ./restored-openclaw
 ```
 
 The target must not exist or must be empty, and it must not be inside the live
-state directory or any configured live agent directory. OpenClaw verifies
+state directory or any configured live agent directory. NightClaw verifies
 archive structure, the manifest, hardlinks, symbolic-link entries, and the root
 SQLite snapshot, its durably registered agent snapshots, and declared PostgreSQL
 capsules before it writes the target. PostgreSQL recovery imports those capsules
@@ -597,9 +597,9 @@ check `openclaw health` and `openclaw doctor` after restarting.
 
 Litestream and `sqlite3_rsync` replicas omit file-backed history. Restore only
 with matching trajectory logs and referenced cold files from the same stopped
-capture. Without them, use a complete OpenClaw backup instead.
+capture. Without them, use a complete NightClaw backup instead.
 
-After restoring onto a different OpenClaw version, preflight the database
+After restoring onto a different NightClaw version, preflight the database
 first with `openclaw database preflight`; see
 [Database schemas](/reference/database-schemas#preflight-a-target-release).
 

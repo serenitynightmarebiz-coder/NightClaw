@@ -375,7 +375,7 @@ Memory manager implementations should provide `statusAsync` (optional on the leg
 | Question-dispatcher `authority.assertCurrent` as the database-reading preparation step          | Await `authority.assertCurrentAsync`, retaining the SQL-free `assertCurrent` at the effect                       |
 | `buildWatchedSessionsHarnessContext`                                                            | `await prepareWatchedSessionsHarnessContext(...)`                                                                |
 | `listSkillCommandsForAgents`, `listSkillCommandsForWorkspace`                                   | Await `listSkillCommandsForAgentsAsync`, `listSkillCommandsForWorkspaceAsync`                                    |
-| `createToolSurface`, `createOpenClawCodingTools`                                                | Await `createToolSurfaceAsync`, `createOpenClawCodingToolsAsync`                                                 |
+| `createToolSurface`, `createNightClawCodingTools`                                                | Await `createToolSurfaceAsync`, `createNightClawCodingToolsAsync`                                                 |
 | `createAgentHarnessToolSurfaceRuntime`                                                          | `await createAgentHarnessToolSurfaceRuntimeAsync(...)`; returned `compactTools` and `cleanup` remain synchronous |
 | `getOpenRouterModelCapabilities`                                                                | `await loadOpenRouterModelCapabilities(modelId)`, then SQL-free `getLoadedOpenRouterModelCapabilities(modelId)`  |
 
@@ -390,7 +390,7 @@ Memory manager implementations should provide `statusAsync` (optional on the leg
 | Personal GitHub `cancelAuthorization`, `disconnect`                                            | Await `cancelAuthorizationAsync`, `disconnectAsync`                                                          |
 | `getRuntimeConfig` on `runtime-config-snapshot` / `memory-core-host-runtime-core`              | Prepared `readRuntimeConfig()`; for cold preparation, `await captureRuntimeConfigAsyncReader()()`            |
 | `resolveCronStorePath`                                                                         | `await resolveCronStorePathAsync(...)`                                                                       |
-| `OpenClawPluginNodeHostCommandContext.acquireManagedWorkspace`                                 | `await context.acquireManagedWorkspaceAsync(...)`; release the lease in `finally`                            |
+| `NightClawPluginNodeHostCommandContext.acquireManagedWorkspace`                                 | `await context.acquireManagedWorkspaceAsync(...)`; release the lease in `finally`                            |
 | `ensureAgentWorkspace.beforePersistentApply`                                                   | Await owner preparation before the call and use the SQL-free `guard.assertHost` at the effect                |
 | Unprepared `resolveTtsPrefsPath`                                                               | `await resolveTtsPrefsPathAsync(...)`, or pass `preparedTtsPreferences`                                      |
 | Unprepared `buildTtsSystemPromptHint`                                                          | `await api.runtime.tts.buildSystemPromptHintAsync(...)`                                                      |
@@ -401,7 +401,7 @@ const hint = buildTtsSystemPromptHint(config, agentId);
 // After
 const prepareHint = api.runtime.tts.buildSystemPromptHintAsync;
 if (!prepareHint) {
-  throw new Error("Update OpenClaw to use async TTS prompt preparation.");
+  throw new Error("Update NightClaw to use async TTS prompt preparation.");
 }
 const hint = await prepareHint(config, agentId);
 ```
@@ -420,13 +420,13 @@ Bundled plugins can call private `prepareTtsPreferences` once per turn and pass 
 | `captureWsEvent`, capture context `captureWsEvent`                                     | `await captureWsEventAsync(...)`                                                                                   |
 | `finalizeDebugProxyCapture`                                                            | `await finalizeDebugProxyCaptureAsync(...)`                                                                        |
 
-These `sqlite-runtime` operations have no async SQL wrapper. Use `openOpenClawAgentSqliteWorkerStoreV2` with data-only commands, and move native code into the paired worker backend using `sqlite-worker-runtime`:
+These `sqlite-runtime` operations have no async SQL wrapper. Use `openNightClawAgentSqliteWorkerStoreV2` with data-only commands, and move native code into the paired worker backend using `sqlite-worker-runtime`:
 
 | Before                                                                                                                                 | After                                                                   |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Writable `openNodeSqliteDatabase`, `openOpenClawAgentDatabase`, `borrowOpenClawAgentDatabase`                                          | Worker store acquisition, preparation, and data-only commands           |
-| `openOpenClawAgentSqliteWorkerStore` with a native database publication source                                                         | Await `openOpenClawAgentSqliteWorkerStoreV2` with retained V2 authority |
-| `withOpenClawAgentDatabaseAsync`, `withOpenClawAgentDatabaseWrite`, `runOpenClawAgentWriteAdmission`                                   | Await V2 worker-store commands; do not pass native host callbacks       |
+| Writable `openNodeSqliteDatabase`, `openNightClawAgentDatabase`, `borrowNightClawAgentDatabase`                                          | Worker store acquisition, preparation, and data-only commands           |
+| `openNightClawAgentSqliteWorkerStore` with a native database publication source                                                         | Await `openNightClawAgentSqliteWorkerStoreV2` with retained V2 authority |
+| `withNightClawAgentDatabaseAsync`, `withNightClawAgentDatabaseWrite`, `runNightClawAgentWriteAdmission`                                   | Await V2 worker-store commands; do not pass native host callbacks       |
 | `runSqliteImmediateTransaction`, `runSqliteImmediateTransactionSync`                                                                   | Transaction inside the worker backend                                   |
 | `executeSqliteQuerySync`, `executeSqliteQueryTakeFirstSync`, `iterateSqliteQuerySync`, `prepareSqliteQuerySync`, `getNodeSqliteKysely` | Worker-local primitives; expose a data-only operation to the host       |
 

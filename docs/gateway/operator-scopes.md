@@ -251,7 +251,7 @@ identity, then `gateway.roles.default`.
   duplicate normalized logins are rejected. Every mapped role must exist.
   Profiles without a cached GitHub identity never match.
 
-Without a default, roles govern only current OpenClaw ID members through their
+Without a default, roles govern only current NightClaw ID members through their
 canonical linked profile. Others keep the access of a Gateway without `roles`;
 `users.setRole` can still save assignments that take effect once a default is
 set.
@@ -390,7 +390,7 @@ The defaults are `read`, `write`, `edit`, `apply_patch`, `ls`, `exec`,
   creator.
 - Plugin JavaScript, MCP servers, desktop access, and channel credentials are
   not sandboxed by the tool list.
-- Participant turns require Gateway-local **OpenClaw** execution, not a
+- Participant turns require Gateway-local **NightClaw** execution, not a
   native/CLI harness or remote worker.
 - Tool policy belongs to the role. To give one person different tools,
   duplicate the role and assign them to it.
@@ -505,9 +505,9 @@ is a restriction, not a grant: approval scopes and reviewer/device bindings
 still apply. Creators, administrators, role-wide teammates, and device-based
 approvers are unaffected.
 
-### OpenClaw ID member roles
+### NightClaw ID member roles
 
-A member's linked Gateway profile role is the single authority across OpenClaw
+A member's linked Gateway profile role is the single authority across NightClaw
 ID, trusted proxy, Tailscale, and other identified sign-in routes. Invite
 approval assigns the invite's role; an owner or `operator.admin` administrator
 can change it with `users.setRole` or **Settings → Team → Roles**. The
@@ -518,10 +518,10 @@ unassigned profile once and keeps explicit assignments.
 Role changes disconnect the person, including tunnels, and revoke their
 active, queued, child, and resumed runs.
 
-Enabling OpenClaw ID installs missing presets, keeping existing definitions,
+Enabling NightClaw ID installs missing presets, keeping existing definitions,
 defaults, and assignments. Installing presets rewrites the config file as JSON
 and removes JSON5 comments, even with `gateway.reload.mode: "off"`. If the
-saved activation cannot apply at runtime, OpenClaw ID service status asks for a
+saved activation cannot apply at runtime, NightClaw ID service status asks for a
 Gateway restart.
 
 | Preset     | Scopes                                                           | Agents | Other sessions                                  |
@@ -543,13 +543,13 @@ sandboxing but Docker or Podman is unavailable; set up
 [sandboxing](/gateway/sandboxing). Before inviting someone you do not trust
 with the machine, review the [sandbox exclusions](#sandbox-exclusions).
 
-Missing role definitions deny member admission everywhere. With OpenClaw ID
+Missing role definitions deny member admission everywhere. With NightClaw ID
 enabled and a role catalog present, `openclaw doctor` reports missing member
 definitions, missing presets, unavailable Docker or Podman backends, and stored
 assignments with no effect because the default is absent. Preset repair needs
 confirmation (or `--fix`/`--yes`) and never sets a default or assignments.
 Queued GitHub publication rechecks the member's role before later writes. See
-[OpenClaw ID remote access](/concepts/experimental-features#member-roles).
+[NightClaw ID remote access](/concepts/experimental-features#member-roles).
 
 ### Access program grants
 
@@ -605,7 +605,7 @@ agent's text models. With `allow`, every model must match `allow`, for example
   filtered; an empty result is an error. Removing a model cancels its active
   requests.
 - Uncertified plugin runtimes, including Codex, refuse restricted requests with
-  a compatible-runtime error; the built-in OpenClaw runtime is certified.
+  a compatible-runtime error; the built-in NightClaw runtime is certified.
 - Talk sessions (`talk.client.create`, and `talk.session.create` in realtime or
   streaming transcription mode) refuse a denied model before opening a provider
   session. `image_generate`, `video_generate`, and `music_generate` refuse
@@ -626,13 +626,13 @@ while guests use a per-person sandbox.
 
 Required sandboxes are per authenticated creator: different guests get separate
 environments and workspaces, and one guest's sessions share theirs. If the agent
-sets `workspaceAccess: "rw"`, OpenClaw reduces it to `"ro"` for these sessions
+sets `workspaceAccess: "rw"`, NightClaw reduces it to `"ro"` for these sessions
 and logs an `agent/sandbox` warning.
 
-Creating an OpenClaw ID invite for the role, or changing a member to it, fails
+Creating an NightClaw ID invite for the role, or changing a member to it, fails
 with `sandbox_unavailable` unless every allowed agent has a reachable Docker or
 Podman backend and sandbox image. The **Access** page disables unready roles;
-**Ask OpenClaw to set it up** starts a setup chat, then choose **Check again**.
+**Ask NightClaw to set it up** starts a setup chat, then choose **Check again**.
 SSH and plugin backends do not block. An advisory notice names agents whose
 guests would run without Code Mode; **Turn on for guests…** shows the config
 change and rechecks readiness after saving. `openclaw doctor` reports a missing

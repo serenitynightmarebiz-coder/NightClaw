@@ -20,7 +20,7 @@ openclaw security audit --fix
 openclaw security audit --json
 ```
 
-The `runtime.node_security_patch` warning reports when the **Node running the audit** is below the recommended 24.24.0/26.15.1 security patch levels. It appears in normal and JSON reports without a deep probe, does not block compatible Node from running or updating OpenClaw, and does not apply to Bun. If your Gateway runs under another executable, upgrade and refresh that service separately; this local finding is not a remote Gateway runtime inventory.
+The `runtime.node_security_patch` warning reports when the **Node running the audit** is below the recommended 24.24.0/26.15.1 security patch levels. It appears in normal and JSON reports without a deep probe, does not block compatible Node from running or updating NightClaw, and does not apply to Bun. If your Gateway runs under another executable, upgrade and refresh that service separately; this local finding is not a remote Gateway runtime inventory.
 
 ## Audit modes
 
@@ -36,7 +36,7 @@ If Gateway password auth is supplied only at startup, pass the same value with `
 
 - Warns when multiple DM senders share the main session and recommends secure DM mode: `session.dmScope="per-channel-peer"` (or `per-account-channel-peer` for multi-account channels) for shared inboxes. This is cooperative/shared-inbox hardening, not isolation for mutually untrusted operators; split trust boundaries with separate gateways (or separate OS users/hosts) for that.
 - Emits `security.trust_model.group_scope_main` when global `session.groupScope="main"` or a binding override merges group/channel rooms into the main session. Every member of each matched room shares that context, so reserve this for trusted rooms (see [Groups](/channels/groups#session-keys)).
-- Emits `security.trust_model.multi_user_heuristic` when config suggests likely shared-user ingress (for example open DM/group policy, configured group targets, or wildcard sender rules) — OpenClaw's default trust model is personal-assistant (one operator), not hostile multi-tenant isolation. For intentional shared-user setups: sandbox all sessions, keep filesystem access workspace-scoped, and keep personal/private identities or credentials off that runtime.
+- Emits `security.trust_model.multi_user_heuristic` when config suggests likely shared-user ingress (for example open DM/group policy, configured group targets, or wildcard sender rules) — NightClaw's default trust model is personal-assistant (one operator), not hostile multi-tenant isolation. For intentional shared-user setups: sandbox all sessions, keep filesystem access workspace-scoped, and keep personal/private identities or credentials off that runtime.
 - Emits `security.trust_model.cross_agent_session_access_default` for cross-agent session reach that no config narrows.
   - Condition: two or more agents have `tools.sessions.visibility` resolving to `all` and agent-to-agent access enabled with an omitted or empty `tools.agentToAgent.allow` list, provided at least one agent retains a session tool in an unclamped context (unsandboxed sessions or `agents.defaults.sandbox.sessionToolsVisibility: "all"`). No finding is emitted if every agent is clamped or has no session tools.
   - Severity: `info` for plain multi-agent setups, escalating to `warn` when an agent is sandboxed, has agent-level tool restrictions, or shared-user ingress signals suggest different trust levels.
@@ -151,7 +151,7 @@ Applies safe, fixed repairs:
 - also tightens config include files referenced from `openclaw.json`
 - uses `chmod` on POSIX hosts and `icacls` resets on Windows
 
-If OpenClaw can't confirm a write, it reports the affected group policy paths. If your settings are invalid, `--fix` skips policy changes and can still repair file permissions. Correct the settings and rerun the audit so it can check nested policies in third-party plugins.
+If NightClaw can't confirm a write, it reports the affected group policy paths. If your settings are invalid, `--fix` skips policy changes and can still repair file permissions. Correct the settings and rerun the audit so it can check nested policies in third-party plugins.
 
 For a configured `agentDir` outside the state directory, `--fix` skips the store if the directory or an ancestor is a symlink, isn't trusted, or is writable by others. Inspect skip reasons with `--fix --json`. On macOS, the standard root-owned `/tmp` and `/var` system aliases are checked at their `/private` destinations; a shared writable destination still causes a skip. The audit reports a writable external store directory even when its database file has private permissions.
 

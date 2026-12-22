@@ -32,15 +32,15 @@ The request's provider, endpoint, and authentication determine where it runs.
 ### Direct Anthropic API-key requests
 
 For provider `anthropic` with the `anthropic-messages` API, API-key authentication,
-and the default endpoint or `api.anthropic.com`, OpenClaw delegates pruning to
+and the default endpoint or `api.anthropic.com`, NightClaw delegates pruning to
 Anthropic's [server-side tool-result clearing](https://platform.claude.com/docs/en/build-with-claude/context-editing).
-OpenClaw opens no new client-side pruning rounds, and the server clears old
+NightClaw opens no new client-side pruning rounds, and the server clears old
 results before the model sees them. Projections made earlier in the same session
 (for example on a proxy route, or restored from the transcript marker) still
 replay unchanged. Full local history is retained. `ttl` does
 not gate this path.
 
-OpenClaw derives the request parameters without adding config options:
+NightClaw derives the request parameters without adding config options:
 
 | Parameter           | Value                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
@@ -58,7 +58,7 @@ settings do not change the server's clearing policy.
 
 Clearing invalidates the prompt cache from the first cleared result;
 `clear_at_least` prevents a clearing event that would remove too few tokens to
-justify the new cache write. When clearing occurs, OpenClaw logs this info line:
+justify the new cache write. When clearing occurs, NightClaw logs this info line:
 
 ```text
 [anthropic] server-side context edit: cleared N tool results (M input tokens)

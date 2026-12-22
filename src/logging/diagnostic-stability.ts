@@ -287,10 +287,6 @@ function sanitizeDiagnosticEvent(event: DiagnosticEventPayload): DiagnosticStabi
         }
       }
       break;
-    case "talk.event":
-      copy(event, "talkEventType", "mode", "transport", "brain", "provider", "final", "durationMs");
-      record.bytes = event.byteLength;
-      break;
     case "session.state":
       record.outcome = event.state;
       assignReasonCode(record, event.reason);

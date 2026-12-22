@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <title>OpenClaw Control</title>
+    <title>NightClaw Control</title>
     <meta name="color-scheme" content="dark light" />
     <meta
       id="openclaw-theme-color-light"
@@ -1599,7 +1599,7 @@
       class="mount-fallback"
       data-openclaw-mount-timeout-ms="12000"
       role="alert"
-      aria-labelledby="openclaw-mount-fallback-title"
+      aria-labelledby="nightclaw-mount-fallback-title"
       hidden
     >
       <aside id="openclaw-status-sidebar" class="status-sidebar" aria-hidden="true">
@@ -1610,7 +1610,7 @@
           <svg
             class="mount-fallback__wordmark"
             role="img"
-            aria-label="OpenClaw"
+            aria-label="NightClaw"
             focusable="false"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="203 12 567 142"
@@ -1667,7 +1667,7 @@
                   </g>
                 </g></svg
             ></span>
-            <h1 id="openclaw-mount-fallback-title">OpenClaw didn’t start</h1>
+            <h1 id="nightclaw-mount-fallback-title">NightClaw didn’t start</h1>
             <p id="openclaw-mount-fallback-summary">
               The page loaded, but the app didn’t start. Trying again automatically.
             </p>
@@ -1711,7 +1711,7 @@
         if (!app || !fallback) return;
 
         var panel = fallback.querySelector(".mount-fallback__panel");
-        var title = document.getElementById("openclaw-mount-fallback-title");
+        var title = document.getElementById("nightclaw-mount-fallback-title");
         var summary = document.getElementById("openclaw-mount-fallback-summary");
         var failureSummary = summary.textContent;
         var retry = document.getElementById("openclaw-mount-retry");

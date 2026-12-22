@@ -2,16 +2,16 @@
 summary: "Inline audio and video playback across the Control UI and native apps"
 read_when:
   - Playing or troubleshooting audio and video attachments in chat
-  - Comparing media format support across OpenClaw clients
+  - Comparing media format support across NightClaw clients
   - Debugging playback metadata, transcoding, or codec availability
 title: "Media playback"
 ---
 
-OpenClaw chat clients play audio clips and assistant video attachments inline.
+NightClaw chat clients play audio clips and assistant video attachments inline.
 The Gateway serves them with session-scoped access and seekable byte ranges, and
 can prepare a portable playback copy of formats that not every client plays.
 
-This page covers playback in OpenClaw clients. Channel delivery, inbound media
+This page covers playback in NightClaw clients. Channel delivery, inbound media
 understanding, and live voice conversations use separate paths; see
 [Image and media support](/nodes/images),
 [Media understanding](/nodes/media-understanding), and [Talk mode](/nodes/talk).
@@ -54,7 +54,7 @@ browser, Apple players, and Android Media3:
 
 The Linux companion can also play formats supplied by its installed GStreamer
 plugins. Browser and operating-system updates may add native formats, but the
-table above is the cross-client contract OpenClaw targets.
+table above is the cross-client contract NightClaw targets.
 
 ## Lazy playback renditions
 
@@ -132,7 +132,7 @@ ticket from the authenticated Gateway when needed.
 ## Metadata and limits
 
 Chat attachments may include `sizeBytes`, `durationMs`, `width`, and `height`.
-OpenClaw uses `ffprobe`, when available, to fill audio duration and video
+NightClaw uses `ffprobe`, when available, to fill audio duration and video
 duration/dimensions, including for the Control UI `?meta=1` check. Video
 dimensions account for non-square pixels and rotation; image dimensions account
 for EXIF orientation. This is best-effort: a failed check leaves fields absent
@@ -176,7 +176,7 @@ ffprobe -version
 ```
 
 `ffprobe` classifies codecs and duration; `ffmpeg` creates the portable
-rendition. If either step cannot safely handle the source, OpenClaw serves the
+rendition. If either step cannot safely handle the source, NightClaw serves the
 original file and the client keeps its fallback/download path.
 
 ### Playback stays in preparing state

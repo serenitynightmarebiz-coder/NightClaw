@@ -1,14 +1,14 @@
 ---
 summary: "Read-only model and MCP catalogs a harness reports from its own native runtime"
 read_when:
-  - You are reporting native models to the OpenClaw model picker
+  - You are reporting native models to the NightClaw model picker
   - You own MCP connections outside the in-process MCP runtime
   - You are implementing catalog readiness or cleanup joins
 title: "Agent harness native inventories"
 sidebarTitle: "Native inventories"
 ---
 
-The read-only catalogs a harness exposes to OpenClaw control surfaces: native model rows with their readiness, and MCP tool inventory owned outside the in-process MCP runtime. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
+The read-only catalogs a harness exposes to NightClaw control surfaces: native model rows with their readiness, and MCP tool inventory owned outside the in-process MCP runtime. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
 
 ## Native model inventory
 
@@ -20,7 +20,7 @@ these rows with transport or capabilities from a host route.
 Set `modelCatalogProviderIds` when the providers listed by a harness differ from
 its configured execution providers. Provider-scoped refreshes use this declaration
 to select catalog owners without invoking unrelated runtimes. Without a declaration,
-OpenClaw infers providers from configured routes and probes unconfigured harnesses.
+NightClaw infers providers from configured routes and probes unconfigured harnesses.
 
 When `params.providerIds` is present, restrict discovery to those providers before
 resolving credentials or contacting native services. An omitted scope requests the
@@ -63,7 +63,7 @@ the harness runtime:
 
 ```ts
 filterModelServiceTiers(params: {
-  config: OpenClawConfig;
+  config: NightClawConfig;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -84,12 +84,12 @@ metadata only; the harness must still enforce its policy when executing a turn.
 
 ## Native MCP inventory
 
-A harness that owns MCP connections outside OpenClaw's in-process MCP runtime
+A harness that owns MCP connections outside NightClaw's in-process MCP runtime
 can implement `loadMcpToolCatalog(params)`. The callback is used by read-only
 control surfaces such as the composer Tool access view. It receives the
 authoritative session identity, runtime config, workspace, and sparse session
-MCP overrides. `mcpServerNames` is the bounded set of OpenClaw-configured
-servers whose session policy the harness may represent. Return OpenClaw's
+MCP overrides. `mcpServerNames` is the bounded set of NightClaw-configured
+servers whose session policy the harness may represent. Return NightClaw's
 `McpToolCatalog` shape for only that set.
 
 Use only an already-bound native process and thread. Returning `undefined`
@@ -97,7 +97,7 @@ means no live catalog is available; do not start a new harness process merely
 to answer inventory. Preserve raw server/tool names, assign collision-safe
 server names with `assignMcpCatalogSafeServerNames(...)`, and retain tools
 hidden only by a session denial in `sessionDeniedTools`. Core still applies the
-final OpenClaw tool policy and schema compatibility checks before exposing the
+final NightClaw tool policy and schema compatibility checks before exposing the
 rows.
 
 `SessionMcpRuntime` implementations used by materialized tool views should

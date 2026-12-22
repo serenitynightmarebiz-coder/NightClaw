@@ -120,7 +120,7 @@ short commands exit. Large backlogs are pruned over bounded passes; see the
 
 ## OpenAI-compatible endpoints
 
-OpenClaw supports these widely used API endpoints:
+NightClaw supports these widely used API endpoints:
 
 - `GET /v1/models`
 - `GET /v1/models/{id}`
@@ -192,7 +192,7 @@ openclaw gateway probe
 What to expect:
 
 - `gateway status --deep` can report `Other gateway-like services detected (best effort)` and print cleanup hints when stale launchd/systemd/schtasks installs are still around.
-- `gateway probe` can warn about `multiple reachable gateway identities` when distinct gateways answer, or when OpenClaw cannot prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
+- `gateway probe` can warn about `multiple reachable gateway identities` when distinct gateways answer, or when NightClaw cannot prove reachable targets are the same gateway. An SSH tunnel, proxy URL, or configured remote URL to the same gateway is one gateway with multiple transports, even when transport ports differ.
 - If that is intentional, isolate ports, config/state, and workspace roots per gateway.
 
 Checklist per instance:
@@ -262,7 +262,7 @@ On macOS, service restarts preserve multiline environment values, including PEM 
 
 ### Existing system LaunchDaemons
 
-OpenClaw installs and manages a per-user LaunchAgent. It does not install or manage system LaunchDaemons. If a custom LaunchDaemon already uses the same gateway label, OpenClaw refuses to write, start, restart, or repair a user LaunchAgent because two `KeepAlive` managers can repeatedly restart the same gateway.
+NightClaw installs and manages a per-user LaunchAgent. It does not install or manage system LaunchDaemons. If a custom LaunchDaemon already uses the same gateway label, NightClaw refuses to write, start, restart, or repair a user LaunchAgent because two `KeepAlive` managers can repeatedly restart the same gateway.
 
 The ownership check reads `launchctl print system/<label>` and also checks installed plists under `/Library/LaunchDaemons`. It rejects the operation when system ownership cannot be verified, and `--force` does not bypass it. `openclaw gateway status` reports a loaded same-label system job; add `--deep` to scan installed system service files.
 
@@ -309,7 +309,7 @@ Manual user-unit example when you need a custom install path:
 
 ```ini
 [Unit]
-Description=OpenClaw Gateway
+Description=NightClaw Gateway
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=10
@@ -343,9 +343,9 @@ openclaw gateway restart
 openclaw gateway stop
 ```
 
-Native Windows managed startup uses a Scheduled Task named `OpenClaw Gateway`
-(or `OpenClaw Gateway (<profile>)` for named profiles). If Scheduled Task
-creation is denied, OpenClaw falls back to a per-user Startup-folder launcher
+Native Windows managed startup uses a Scheduled Task named `NightClaw Gateway`
+(or `NightClaw Gateway (<profile>)` for named profiles). If Scheduled Task
+creation is denied, NightClaw falls back to a per-user Startup-folder launcher
 that points at `gateway.cmd` inside the state directory. New installs use a hidden VBS launcher.
 Reinstalling an older generated CMD login item keeps that file, so the Gateway
 can still start at sign-in when Windows Script Host is disabled. If a CMD and VBS already exist for the same Gateway
@@ -367,19 +367,19 @@ its `[Service]` section:
 User=<user>
 ```
 
-Replace `<user>` with the non-root account that owns the OpenClaw state and
+Replace `<user>` with the non-root account that owns the NightClaw state and
 configuration. A system unit without `User=` runs as root. Running the Gateway
 and its agent commands as root is unsafe and unsupported for this setup.
 
 When `Group=` is omitted, systemd uses the selected account's primary group.
-By default, `User=` also supplies that account's `HOME`, which OpenClaw uses
+By default, `User=` also supplies that account's `HOME`, which NightClaw uses
 for normal state and configuration lookup. For intentional custom locations,
 set `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH` in the unit environment.
 Do not copy configuration into root's home as a workaround. On a single-user
 host, the user unit above with `loginctl enable-linger` is the supported way
 to keep the Gateway running without a login session.
 
-Do not also let `openclaw doctor --fix` install a user-level gateway service for the same profile/port. Doctor refuses that automatic install when it finds a system-level OpenClaw gateway service; use `OPENCLAW_SERVICE_REPAIR_POLICY=external` when the system unit owns the lifecycle.
+Do not also let `openclaw doctor --fix` install a user-level gateway service for the same profile/port. Doctor refuses that automatic install when it finds a system-level NightClaw gateway service; use `OPENCLAW_SERVICE_REPAIR_POLICY=external` when the system unit owns the lifecycle.
 
 `openclaw gateway status --deep` inspects the installed system unit and reports
 `systemd system`. Run Doctor from the non-root `User=` account with the same state
@@ -401,7 +401,7 @@ sudo systemctl enable --now openclaw-gateway[-<profile>].service
 
 Invalid configuration errors exit with code `78`. Direct-Gateway Linux systemd units use `RestartPreventExitStatus=78` to stop relaunching until the config is fixed. For launcher-managed installs outside a trial, exit `78` restarts the child with crash backoff (1, 2, 5, 10, then 30 seconds indefinitely). launchd and Windows Task Scheduler do not have an equivalent per-exit-code stop rule, so the Gateway also persists rapid unclean boot history and suppresses channel/provider account auto-start after repeated startup failures. In that safe mode the control plane still starts for inspection and repair, config hot reloads and `secrets.reload` refuse automatic channel restarts, and an explicit operator `channels.start` request can override the suppression. Step-by-step recovery lives in [Restart recovery](/gateway/restart-recovery#safety-valves-and-observability).
 
-When a systemd service starts on state that needs migration while another OpenClaw process holds that state, the Gateway waits for it and then exits with code `1`, not `78`, so systemd retries instead of leaving the service down.
+When a systemd service starts on state that needs migration while another NightClaw process holds that state, the Gateway waits for it and then exits with code `1`, not `78`, so systemd retries instead of leaving the service down.
 
 ## Dev profile quick path
 

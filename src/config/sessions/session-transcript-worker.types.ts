@@ -8,7 +8,6 @@ import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-tur
 import type { SkillCommandSpec } from "../../skills/types.js";
 import type { AgentCreationClaimWitness } from "../../state/agent-creation-claim.js";
 import type { OpenClawAgentDatabaseReadValidation } from "../../state/openclaw-agent-db-validation-cache.js";
-import type { VoiceSessionMatch } from "../../talk/client-voice-session-store.js";
 import type { SqliteTrajectoryRuntimeReadScope } from "../../trajectory/runtime-store.contract.js";
 import type { TrajectoryEvent } from "../../trajectory/types.js";
 import type {
@@ -181,7 +180,6 @@ import type {
   SessionTranscriptLatestAssistantWorkerInput,
   SessionMemoryCaptureWorkerInput,
   SessionProgressCardWorkerInput,
-  VoiceSessionsWorkerInput,
 } from "./session-transcript-worker-read.types.js";
 import type {
   ConversationDeliveryWorkerInput,
@@ -415,7 +413,6 @@ export type SessionHistoryWorkerInput =
   | SessionTargetInventoryWorkerInput
   | CombinedSessionStoreTopologyWorkerInput
   | SessionIdentityEvidenceWorkerInput
-  | VoiceSessionsWorkerInput
   | SessionTranscriptSearchWorkerInput
   | SessionTranscriptMatchWorkerInput;
 
@@ -596,7 +593,6 @@ export type SessionTranscriptWorkerValues = SessionTranscriptInventoryWorkerValu
     };
     "agent-tool-usage": { kind: "agent-tool-usage"; status: AgentToolUsageStatus };
     "agent-tool-usage-import": { kind: "agent-tool-usage-import"; scan: AgentToolUsageImportScan };
-    "voice-sessions": { kind: "voice-sessions"; matches: VoiceSessionMatch[] };
     "model-context": ReturnType<typeof readSessionTranscriptModelContext>;
     "context-messages": import("./session-history-read.types.js").SessionTranscriptContextSnapshot;
     "session-reset-recall": {
@@ -743,5 +739,4 @@ export type SessionHistoryWorkerDatabase = SessionTranscriptInventoryReaders &
     readPendingInputHistory: SessionHistoryReader<"session-pending-input-history", "snapshot">;
     readPendingInputOrphans: SessionHistoryReader<"session-pending-input-orphans", "targets">;
     readPendingInputReceipts: SessionHistoryReader<"session-pending-input-receipts", "receipts">;
-    readVoiceSessions: SessionHistoryReader<"voice-sessions">;
   };

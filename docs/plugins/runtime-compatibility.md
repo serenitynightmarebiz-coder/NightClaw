@@ -6,7 +6,7 @@ read_when:
   - An install reports a runtime compatibility warning
 ---
 
-OpenClaw reports runtime compatibility hazards after a code plugin's production
+NightClaw reports runtime compatibility hazards after a code plugin's production
 dependencies have been materialized and before activation. The same static
 inspection is available to plugin authors without importing or running their
 plugin:
@@ -30,7 +30,7 @@ Missing required dependencies or peers and malformed dependency metadata make
 coverage incomplete. Optional dependencies and peers explicitly marked optional
 can be absent. An absent `openclaw` dependency does not produce a missing-dependency
 warning: the host-link owner supplies it after install checks. Existing
-OpenClaw dependency directories still undergo the normal admission checks.
+NightClaw dependency directories still undergo the normal admission checks.
 
 ## What the warnings mean
 

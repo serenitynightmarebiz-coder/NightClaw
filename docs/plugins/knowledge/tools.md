@@ -315,9 +315,9 @@ single revision-fenced publication:
   "expectedOntologyFingerprint": "<ontology fingerprint>",
   "source": { "id": "<page ID>", "expectedRevision": 89, "expectedHash": "<hash>" },
   "sectionStart": 41230,
-  "destination": { "title": "OpenClaw release process", "type": "project" },
+  "destination": { "title": "NightClaw release process", "type": "project" },
   "summary": "Releases are cut weekly from main; details moved to their own page.",
-  "reason": "OpenClaw is over its page budget."
+  "reason": "NightClaw is over its page budget."
 }
 ```
 

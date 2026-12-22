@@ -8,7 +8,7 @@ title: "Video generation"
 sidebarTitle: "Video generation"
 ---
 
-OpenClaw agents generate videos from text prompts, reference images, or
+NightClaw agents generate videos from text prompts, reference images, or
 existing videos through `video_generate`. Eighteen provider backends are
 supported; the agent picks the right one automatically based on config and
 available API keys. The 18 provider IDs span 17 plugins; MiniMax registers
@@ -67,13 +67,13 @@ active mode before submission and reports supported modes in `action=list`.
 
 Video generation is asynchronous:
 
-1. OpenClaw submits the request to the provider and immediately returns a task id.
+1. NightClaw submits the request to the provider and immediately returns a task id.
 2. The provider processes the job in the background (typically 30 seconds to several minutes depending on the provider and resolution; slow queue-backed providers can run up to the configured timeout).
-3. When the video is ready, OpenClaw wakes the same session with an internal completion event.
+3. When the video is ready, NightClaw wakes the same session with an internal completion event.
 4. The agent reports it through the session's normal visible-reply mode:
    automatic final reply, or `message(action="send")` when the session requires
    the message tool. If the requester session is inactive, or its wake fails and
-   generated media is still missing from the completion reply, OpenClaw sends
+   generated media is still missing from the completion reply, NightClaw sends
    a direct fallback with the media, without duplicate sends on retries.
 
 While a job is in flight, duplicate `video_generate` calls in the same
@@ -89,10 +89,10 @@ Outside of session-backed agent runs (for example, direct tool invocations),
 the tool falls back to inline generation and returns the final media path
 in the same turn.
 
-Generated video files save under OpenClaw-managed media storage when the
+Generated video files save under NightClaw-managed media storage when the
 provider returns bytes. The default cap is 16MB (the shared video media
 limit); `agents.defaults.mediaMaxMb` raises it for larger renders. When a
-provider also returns a hosted output URL, OpenClaw delivers that URL instead
+provider also returns a hosted output URL, NightClaw delivers that URL instead
 of failing the task if local persistence rejects an oversized file.
 
 ### Task lifecycle
@@ -115,23 +115,23 @@ Run `openclaw infer video providers` to see providers on this host.
 
 | Provider id      | Plugin                                      | Availability                                                    |
 | ---------------- | ------------------------------------------- | --------------------------------------------------------------- |
-| `alibaba`        | [alibaba](/plugins/reference/alibaba)       | Included in OpenClaw                                            |
+| `alibaba`        | [alibaba](/plugins/reference/alibaba)       | Included in NightClaw                                            |
 | `byteplus`       | [byteplus](/plugins/reference/byteplus)     | [Install separately](/plugins/reference/byteplus#distribution)  |
 | `comfy`          | [comfy](/plugins/reference/comfy)           | [Install separately](/plugins/reference/comfy#distribution)     |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) |
-| `fal`            | [fal](/plugins/reference/fal)               | Included in OpenClaw                                            |
-| `google`         | [google](/plugins/reference/google)         | Included in OpenClaw                                            |
-| `kie`            | [kie](/plugins/reference/kie)               | Included in OpenClaw                                            |
-| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in OpenClaw                                            |
-| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in OpenClaw                                            |
+| `fal`            | [fal](/plugins/reference/fal)               | Included in NightClaw                                            |
+| `google`         | [google](/plugins/reference/google)         | Included in NightClaw                                            |
+| `kie`            | [kie](/plugins/reference/kie)               | Included in NightClaw                                            |
+| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in NightClaw                                            |
+| `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in NightClaw                                            |
 | `novita`         | [novita](/plugins/reference/novita)         | [Install separately](/plugins/reference/novita#distribution)    |
-| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in OpenClaw                                            |
+| `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in NightClaw                                            |
 | `pixverse`       | [pixverse](/plugins/reference/pixverse)     | [Install separately](/plugins/reference/pixverse#distribution)  |
 | `qwen`           | [qwen](/plugins/reference/qwen)             | [Install separately](/plugins/reference/qwen#distribution)      |
-| `runway`         | [runway](/plugins/reference/runway)         | Included in OpenClaw                                            |
-| `together`       | [together](/plugins/reference/together)     | Included in OpenClaw                                            |
+| `runway`         | [runway](/plugins/reference/runway)         | Included in NightClaw                                            |
+| `together`       | [together](/plugins/reference/together)     | Included in NightClaw                                            |
 | `vydra`          | [vydra](/plugins/reference/vydra)           | [Install separately](/plugins/reference/vydra#distribution)     |
-| `xai`            | [xai](/plugins/reference/xai)               | Included in OpenClaw                                            |
+| `xai`            | [xai](/plugins/reference/xai)               | Included in NightClaw                                            |
 | `zai`            | [zai](/plugins/reference/zai)               | [Install separately](/plugins/reference/zai#distribution)       |
 
 <!-- openclaw-plugin-inventory:video-end -->
@@ -197,9 +197,9 @@ Repeated references keep their positions, so the same image can supply both
 ### Style controls
 
 <ParamField path="aspectRatio" type="string">
-  Aspect-ratio hint such as `1:1`, `16:9`, `9:16`, `adaptive`, or a provider-specific value. OpenClaw normalizes or ignores unsupported values per provider.
+  Aspect-ratio hint such as `1:1`, `16:9`, `9:16`, `adaptive`, or a provider-specific value. NightClaw normalizes or ignores unsupported values per provider.
 </ParamField>
-<ParamField path="resolution" type="string">Resolution hint such as `360P`, `480P`, `540P`, `720P`, `768P`, `1080P`, `4K`, or a provider-specific value. OpenClaw normalizes or ignores unsupported values per provider.</ParamField>
+<ParamField path="resolution" type="string">Resolution hint such as `360P`, `480P`, `540P`, `720P`, `768P`, `1080P`, `4K`, or a provider-specific value. NightClaw normalizes or ignores unsupported values per provider.</ParamField>
 <ParamField path="durationSeconds" type="number">
   Target duration in seconds (rounded to nearest provider-supported value).
   Explicit values must round to a positive safe integer (1–9007199254740991 seconds);
@@ -225,7 +225,7 @@ dimensions). Providers that do not declare it surface the value via
 </ParamField>
 <ParamField path="model" type="string">Provider/model override (e.g. `runway/gen4.5`).</ParamField>
 <ParamField path="filename" type="string">Output filename hint.</ParamField>
-<ParamField path="timeoutMs" type="number">Optional provider operation timeout in milliseconds. When omitted, OpenClaw uses `agents.defaults.mediaModels.video.timeoutMs` if configured, otherwise the plugin-authored provider default when one exists.</ParamField>
+<ParamField path="timeoutMs" type="number">Optional provider operation timeout in milliseconds. When omitted, NightClaw uses `agents.defaults.mediaModels.video.timeoutMs` if configured, otherwise the plugin-authored provider default when one exists.</ParamField>
 
 For Runway and Together, an explicit timeout covers submission, polling, and
 downloading together. Individual HTTP requests retain a 120-second limit.
@@ -247,13 +247,13 @@ granting task-specific private-network access to result URLs.
 </ParamField>
 
 <Note>
-Not all providers support all parameters. OpenClaw normalizes duration to
+Not all providers support all parameters. NightClaw normalizes duration to
 the closest provider-supported value, and remaps translated geometry hints
 such as size-to-aspect-ratio when a fallback provider exposes a different
 control surface. Truly unsupported overrides are ignored on a best-effort
 basis and reported as warnings in the tool result. Hard capability limits
 (such as too many reference inputs) fail before submission. Tool results
-report applied settings. If OpenClaw uses a different aspect ratio than you
+report applied settings. If NightClaw uses a different aspect ratio than you
 requested, the result names both ratios. `details.normalization` captures any
 requested-to-applied translation.
 </Note>
@@ -308,11 +308,11 @@ If a candidate fails during generation, its provider, model, and error log at
 Exact retries reuse active or recently completed tasks. Local image, video, and
 audio references are loaded before duplicate detection, so replacing a file at
 the same path starts new work. Remote reference URLs are passed to the provider
-and remain URL-based identities; OpenClaw does not download them to detect changes.
+and remain URL-based identities; NightClaw does not download them to detect changes.
 
 ## Model selection
 
-For `video_generate`, OpenClaw resolves the model in this order:
+For `video_generate`, NightClaw resolves the model in this order:
 
 1. **`model` tool parameter** - when set, only this model is tried.
 2. **`agents.defaults.mediaModels.video.primary`** from config.
@@ -325,7 +325,7 @@ If a provider fails, the next candidate is tried automatically. If all
 candidates fail, the error includes details from each attempt.
 
 Explicit video model configuration limits fallback to the configured list;
-OpenClaw does not append auto-detected providers.
+NightClaw does not append auto-detected providers.
 
 ```json5
 {
@@ -415,7 +415,7 @@ OpenClaw does not append auto-detected providers.
   <Accordion title="Google (Gemini Omni Flash)">
     Uses Gemini Omni Flash through the Interactions API and needs a Gemini API
     key on a paid-tier project. Supports one local image. With the default
-    `first_frame` role, OpenClaw asks Omni to start from the image, but the
+    `first_frame` role, NightClaw asks Omni to start from the image, but the
     model decides how to use it; `reference_image` sends it as a guide. Other image roles such as `last_frame`,
     remote image URLs, and video inputs are rejected. Durations run from 3 to 15 seconds. Omni always
     generates audio, so the `audio` toggle is reported as ignored. Retired
@@ -449,7 +449,7 @@ OpenClaw does not append auto-detected providers.
     See [NovitaAI](/providers/novita) for model IDs and provider options.
   </Accordion>
   <Accordion title="OpenRouter">
-    Uses OpenRouter's asynchronous `/videos` API. OpenClaw submits the
+    Uses OpenRouter's asynchronous `/videos` API. NightClaw submits the
     job, polls `polling_url`, and downloads either `unsigned_urls` or the
     documented job content endpoint. The bundled `google/veo-3.1-fast` default
     advertises 4/6/8 second durations, `720P`/`1080P` resolutions, and
@@ -469,7 +469,7 @@ OpenClaw does not append auto-detected providers.
   </Accordion>
   <Accordion title="Together">
     Single first-frame image only with `Wan-AI/wan2.7-i2v`. Wan 2.7 requests
-    use 2-10 seconds in OpenClaw. See [Together AI](/providers/together) for
+    use 2-10 seconds in NightClaw. See [Together AI](/providers/together) for
     supported sizes and request parameters.
   </Accordion>
   <Accordion title="Vydra">
@@ -589,7 +589,7 @@ In the shared sweep, buffer-backed `videoToVideo` runs for `runway` only with
 
 ## Configuration
 
-Set the default video-generation model in your OpenClaw config:
+Set the default video-generation model in your NightClaw config:
 
 ```json5
 {

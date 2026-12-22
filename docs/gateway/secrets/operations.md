@@ -71,7 +71,7 @@ Activation contract:
 
 ## Degraded and recovered signals
 
-When reload-time activation fails after a healthy state, OpenClaw enters degraded secrets state, emitting one-shot system events and log codes:
+When reload-time activation fails after a healthy state, NightClaw enters degraded secrets state, emitting one-shot system events and log codes:
 
 - `SECRETS_RELOADER_DEGRADED`
 - `SECRETS_RELOADER_RECOVERED`
@@ -204,7 +204,7 @@ If you save a plan instead of applying during `configure`, apply that saved plan
 ## One-way safety policy
 
 <Warning>
-Before applying a secrets plan, OpenClaw warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` copies that still contain the keys being moved. It never prints key values and leaves existing copies unchanged. Restoring one can bring the old key back into use. Rotate the affected keys with your provider and update the referenced secrets.
+Before applying a secrets plan, NightClaw warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` copies that still contain the keys being moved. It never prints key values and leaves existing copies unchanged. Restoring one can bring the old key back into use. Rotate the affected keys with your provider and update the referenced secrets.
 </Warning>
 
 Safety model:

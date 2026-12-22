@@ -1,18 +1,18 @@
 ---
 summary: "Dynamic tools, web search, image loading, turn liveness, and runtime boundaries"
 read_when:
-  - You want to know which OpenClaw tools reach a Codex turn
+  - You want to know which NightClaw tools reach a Codex turn
   - You are debugging turn liveness or parallel chats
-  - You need the ownership split between OpenClaw and Codex
+  - You need the ownership split between NightClaw and Codex
 title: "Codex runtime behavior"
 sidebarTitle: "Runtime behavior"
 ---
 
-What the Codex harness owns during a turn, and what stays with OpenClaw. Part of the [Codex harness](/plugins/codex-harness) guide.
+What the Codex harness owns during a turn, and what stays with NightClaw. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Dynamic tools and web search
 
-OpenClaw exposes `skills_search` and `skills_read` as host-owned dynamic tools
+NightClaw exposes `skills_search` and `skills_read` as host-owned dynamic tools
 when eligible installed skills and tool policy permit them. Search includes
 skills omitted from the bounded prompt directory. Reads take an exact installed
 name and return complete instructions, or an explicit refusal if the turn's
@@ -21,35 +21,35 @@ dynamic-tool output budget cannot hold them. They do not change Codex's native
 [installed skill search](/tools/skills#search-installed-skills).
 
 Codex dynamic tools default to `searchable` loading when the native surface is
-enabled. When it is disabled, OpenClaw publishes allowed dynamic tools directly,
+enabled. When it is disabled, NightClaw publishes allowed dynamic tools directly,
 including session UI tools and managed shell paths; tool policy, argument
 validation, session authority, and effect ownership still apply. Dashboard and
 widget actions use these session-bound tools; a shell CLI connection or device
 pairing does not replace them.
 
-OpenClaw does not expose dynamic tools that duplicate Codex-native workspace
+NightClaw does not expose dynamic tools that duplicate Codex-native workspace
 operations: `read`, `write`, `edit`, `apply_patch`, `exec`, `process`,
 `get_goal`, `create_goal`, `update_goal`, `dispatch_action`, `tool_describe`,
-and `tool_search`. Goals stay native to Codex. Most other OpenClaw tools, such
+and `tool_search`. Goals stay native to Codex. Most other NightClaw tools, such
 as messaging, media, cron, browser, nodes, gateway, and `progress_card`, are
 found through Codex tool search under the `openclaw` namespace. Exceptions:
 
 - The restricted-turn shell fallback exposes `exec` and `process` when a finite
   allowlist disables native Code Mode; runtime allowlists and
   `codexDynamicToolsExclude` still apply.
-- Strict [`agent exec`](/cli/agent#agent-exec) runs use OpenClaw's tools so
+- Strict [`agent exec`](/cli/agent#agent-exec) runs use NightClaw's tools so
   process cleanup stays with the one-shot run owner.
 - When native shell stays active and Gateway access is policy-eligible,
-  OpenClaw publishes `gateway_exec` and `gateway_process` so the two shell
+  NightClaw publishes `gateway_exec` and `gateway_process` so the two shell
   paths cannot be confused.
 - Tools marked `catalogMode: "direct-only"`, including `computer`, use the
   `openclaw_direct` namespace. Codex treats it as `DirectModelOnly`, so those
   tools stay model-visible rather than crossing nested Code Mode `tools.*` calls.
 
 Web search uses Codex's hosted `web_search` tool by default when search is
-enabled and no managed provider is selected. Hosted search and OpenClaw's
+enabled and no managed provider is selected. Hosted search and NightClaw's
 managed `web_search` tool are mutually exclusive, so managed search cannot
-bypass native domain restrictions. OpenClaw uses the managed tool when hosted
+bypass native domain restrictions. NightClaw uses the managed tool when hosted
 search is unavailable, disabled, or replaced by a selected managed provider;
 automatic managed fallback is blocked when native `allowedDomains` are set. A
 custom provider can use Codex's standalone `web.run` extension when it is the
@@ -64,7 +64,7 @@ paths. Codex resolves `"cached"` to live access on unrestricted turns.
 Persistent search-policy changes rotate the bound thread before the next turn;
 transient per-turn restrictions use a temporary restricted thread and keep the
 binding. Revoking or reassigning the requester before native dispatch rejects
-the operation, including `/btw`. OpenClaw admits the search-enabled turn; it
+the operation, including `/btw`. NightClaw admits the search-enabled turn; it
 gets no callback per hosted search. Pending native supervision without a
 selected model, or a missing prepared policy, has no hosted search; retry after
 the session selects a model.
@@ -79,8 +79,8 @@ reasoning capabilities.
 `sessions_yield`, `sessions_spawn`, and message-tool-only source replies stay
 direct because they are turn-control or delegation contracts. Native
 multi-agent stays at Codex's default on unrestricted threads; native children
-cannot run OpenClaw tools, so use `sessions_spawn` for that work. See
-[dynamic tools](/plugins/codex-harness/dynamic-tools). In Code Mode, OpenClaw
+cannot run NightClaw tools, so use `sessions_spawn` for that work. See
+[dynamic tools](/plugins/codex-harness/dynamic-tools). In Code Mode, NightClaw
 dynamic-tool results are JSON text, so parse them before reading fields. Codex
 serializes nested dynamic calls: submit several `sessions_spawn` calls in a
 bounded loop rather than `Promise.all`; accepted children can still overlap.
@@ -99,7 +99,7 @@ text is not secret-masked. Inspection requests up to 2,000,000 characters per
 text field; a result still capped is marked unavailable. A preview limit does
 not mean Codex truncated the model's input.
 
-OpenClaw keeps the complete tool-response text from Codex's
+NightClaw keeps the complete tool-response text from Codex's
 `rawResponseItem/completed` notification, including whitespace and Codex's own
 truncation notices. Structured responses keep text blocks as JSON; non-text
 payloads are marked omitted. The response is tied to its tool-call ID before
@@ -114,7 +114,7 @@ wrappers and unknown responses remain outer `exec` evidence.
 
 Neither event proves the final model input: Codex can truncate and normalize
 history afterward, and the app-server does not expose that request. Older
-records with the `OpenClaw truncated Codex native tool output` notice, or with
+records with the `NightClaw truncated Codex native tool output` notice, or with
 only a bounded execution stream, lost the omitted text and show it as
 unavailable.
 
@@ -129,7 +129,7 @@ stay active. Private completions support directly executable launchers and Node
 script wrappers; inline shell/eval commands and ambiguous launcher arguments
 fail with an isolation error.
 
-User-home mode keeps the native Codex account, even when an OpenClaw auth
+User-home mode keeps the native Codex account, even when an NightClaw auth
 profile exists. Stdio proxies and remote transports keep their configured
 server and restricted completion behavior, and reject managed hooks when
 isolation cannot be verified. Managed requirements that force a conflicting
@@ -138,8 +138,8 @@ tool capability still reject the completion.
 ## Image loader ownership
 
 For image-capable models with native tools enabled, Codex owns `view_image`
-(one local `path`) and OpenClaw suppresses its duplicate. For text-only models,
-or with the native tool surface disabled, OpenClaw supplies `view_image` with
+(one local `path`) and NightClaw suppresses its duplicate. For text-only models,
+or with the native tool surface disabled, NightClaw supplies `view_image` with
 its `path`/`paths` schema and delegated vision route. Use the schema advertised
 for the active run.
 
@@ -154,18 +154,18 @@ that are still on the creating session's active branch.
 
 Images Codex opens for inspection stay out of replies. To share one, put
 `MEDIA:<path>` on its own line in a visible reply or use the `message` tool.
-OpenClaw still delivers images Codex generates, even on `NO_REPLY`, and omits a
+NightClaw still delivers images Codex generates, even on `NO_REPLY`, and omits a
 generated image only when it can match confirmed delivery to the reply
 destination. Uncertain partial delivery can leave a duplicate rather than lose
 an image.
 
 ## Turn liveness and timeouts
 
-Codex owns provider-stream liveness and turn completion. OpenClaw waits for the
+Codex owns provider-stream liveness and turn completion. NightClaw waits for the
 exact `turn/completed` outcome rather than interrupting a quiet turn, treating
 assistant output as completion, or inventing missing items from malformed
 payloads. `agents.defaults.timeoutSeconds` is an elapsed budget per attempt:
-progress does not reset it, and `0` means unlimited. OpenClaw still bounds its
+progress does not reset it, and `0` means unlimited. NightClaw still bounds its
 own requests, dynamic tools, cancellation, and settlement; see
 [Timeouts](/plugins/codex-harness/timeouts#timeouts) for those budgets, Stop
 and replay, and Doctor migration of retired idle settings.
@@ -186,7 +186,7 @@ after the idle grace. Isolated startup stays caller-owned. See
 capability, native-hook, and tool-catalog probes wait for their isolated
 app-server to close; probes on a shared connection release their lease.
 
-OpenClaw keeps assistant text from the initial native item and reasoning from a
+NightClaw keeps assistant text from the initial native item and reasoning from a
 completed item, even without deltas. Completed items, including empty messages,
 reconcile the transcript with Codex's final content; raw provider copies cannot
 restore removed text. Messages marked for asynchronous delivery stay separate
@@ -231,7 +231,7 @@ disable it.
   the retry. Doctor removes the retired `cyberFailover.model` and keeps `mode`
   and `cooloffMs`.
 
-Before `turn/start`, OpenClaw checks the native client's authenticated
+Before `turn/start`, NightClaw checks the native client's authenticated
 ChatGPT or API-key account and the model's `availableAccessPrograms`. Unknown
 or absent Blue capability leaves the refusal intact. A server authorization
 denial is remembered per workspace and model for `cooloffMs`, so sibling
@@ -243,24 +243,24 @@ result and receipts.
 
 Independent chats can share an app-server and run concurrently. Resuming an
 idle chat does not wait for unrelated chats, model discovery, or tool-catalog
-reads. OpenClaw coordinates lifecycle operations per native thread and keeps
+reads. NightClaw coordinates lifecycle operations per native thread and keeps
 thread identity across resumes; a closed, replaced, or retired client cannot
 complete a stale handoff. Once interruption and unsubscription are confirmed,
 stopping one chat leaves others running, and a follow-up can resume it.
 
 If native children are still running when their parent stops or calls
-`sessions_yield`, OpenClaw keeps the parent subscribed for their results. The
+`sessions_yield`, NightClaw keeps the parent subscribed for their results. The
 conversation accepts another message once Codex confirms that parent turn
 ended. A reset, replaced binding, or revoked source cannot inherit the
 children's retained authority. When child delivery exhausts its retry budget or
-requester recovery blocks it, OpenClaw retires the pending assignment and
+requester recovery blocks it, NightClaw retires the pending assignment and
 follow-up receipt together, so restarts do not resume delivery, and writes a
 bounded note to the parent transcript with the child, status, and result
 session key.
 
 If a chat's previous client was retired while other chats use it, the next turn
 waits for its thread to close or the client to exit. If a plugin reload missed
-the close notification, OpenClaw reads the old client's thread status once; a
+the close notification, NightClaw reads the old client's thread status once; a
 `notLoaded` status allows the handoff. Native resume keeps its exclusive
 persistence writer lock. Stopping the waiting turn cancels only that wait; a
 startup deadline also ends it and retires the startup client.
@@ -290,7 +290,7 @@ After a provider failure, you can continue in the same chat, including
 without a native retry; the cyber fallback above is a separate attempt, and a
 later message does not confirm a policy override. With app-server `0.153.4`,
 adopting or reconfiguring a loaded failed thread still requires native
-unloading; OpenClaw reports missing confirmation instead of assuming it took
+unloading; NightClaw reports missing confirmation instead of assuming it took
 effect. Configuration replacement is not atomic against Codex-internal
 controllers such as native subagent reloads, so avoid reconfiguring one thread
 through several controllers.
@@ -298,25 +298,25 @@ through several controllers.
 ## Runtime boundaries
 
 Codex owns the native model loop, native thread resume, native tool
-continuation, and native compaction. OpenClaw owns channel routing, session
-files, visible message delivery, OpenClaw dynamic tools, approvals, media
+continuation, and native compaction. NightClaw owns channel routing, session
+files, visible message delivery, NightClaw dynamic tools, approvals, media
 delivery, and a transcript mirror around that boundary. Native throttling and
-overload keep their structured status and use OpenClaw's shared retry and
+overload keep their structured status and use NightClaw's shared retry and
 failure guidance; temporary throttling does not inherit a usage-limit cooldown.
 
-- Codex asks OpenClaw to run OpenClaw dynamic tools, so OpenClaw stays in that
+- Codex asks NightClaw to run NightClaw dynamic tools, so NightClaw stays in that
   execution path.
-- Codex owns native shell, patch, MCP, and app tools. OpenClaw can observe or
+- Codex owns native shell, patch, MCP, and app tools. NightClaw can observe or
   block selected events through the relay. A `before_tool_call` rewrite reaches
   Codex only for native shell and `apply_patch` `command` and MCP arguments;
   any other rewrite blocks the call.
 - `gateway_exec` and `gateway_process` re-enter Gateway exec preparation for
   agent-readable Secret Store environment and protected egress; those values
   never reach native shell.
-- OpenClaw's transcript mirror serves channel history, search, `/new`,
+- NightClaw's transcript mirror serves channel history, search, `/new`,
   `/reset`, and harness switching, but does not replace Codex compaction.
   Completed commentary and tool activity are saved during the turn.
-- `tool_result_persist` applies to OpenClaw-owned tool results, not
+- `tool_result_persist` applies to NightClaw-owned tool results, not
   Codex-native records.
 
 See also [hook boundaries](/plugins/codex-harness/hooks),

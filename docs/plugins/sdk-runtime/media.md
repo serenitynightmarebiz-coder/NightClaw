@@ -25,13 +25,13 @@ unavailable.
     ```typescript
     // Standard TTS
     const clip = await api.runtime.tts.textToSpeech({
-      text: "Hello from OpenClaw",
+      text: "Hello from NightClaw",
       cfg: api.config,
     });
 
     // Telephony-optimized TTS
     const telephonyClip = await api.runtime.tts.textToSpeechTelephony({
-      text: "Hello from OpenClaw",
+      text: "Hello from NightClaw",
       cfg: api.config,
     });
 
@@ -173,7 +173,7 @@ unavailable.
 
     const result = await api.runtime.webSearch.search({
       config: api.config,
-      args: { query: "OpenClaw plugin SDK", count: 5 },
+      args: { query: "NightClaw plugin SDK", count: 5 },
     });
     ```
 
@@ -205,7 +205,7 @@ unavailable.
     QR helpers are exported by `openclaw/plugin-sdk/media-runtime`:
 
     ```typescript
-    import { resolvePreferredOpenClawTmpDir } from "openclaw/plugin-sdk/temp-path";
+    import { resolvePreferredNightClawTmpDir } from "openclaw/plugin-sdk/temp-path";
 
     const qr = await import("openclaw/plugin-sdk/media-runtime");
     const terminalQr = await qr.renderQrTerminal("https://openclaw.ai");
@@ -214,7 +214,7 @@ unavailable.
       marginModules: 4, // 0-16
     });
     const pngQrDataUrl = await qr.renderQrPngDataUrl("https://openclaw.ai");
-    const tmpRoot = resolvePreferredOpenClawTmpDir();
+    const tmpRoot = resolvePreferredNightClawTmpDir();
     const pngQrFile = await qr.writeQrPngTempFile("https://openclaw.ai", {
       tmpRoot,
       dirPrefix: "my-plugin-qr-",

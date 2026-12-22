@@ -619,10 +619,15 @@ export async function runUiCli(argv: string[] = process.argv.slice(2)): Promise<
       return [signal, handler] as const;
     });
     try {
-      const result = await withDistArtifactOwnership(
-        repoRoot,
-        () => buildAndPublishUi(toolCall, env, cancellation.signal),
-        cancellation.signal,
+      const { getNightclawResourceGuard } = await import("../src/infra/nightclaw-resource-guard.ts");
+      const result = await getNightclawResourceGuard().runHeavyJob(
+        { kind: "build", priority: "owner" },
+        () =>
+          withDistArtifactOwnership(
+            repoRoot,
+            () => buildAndPublishUi(toolCall, env, cancellation.signal),
+            cancellation.signal,
+          ),
       );
       process.exitCode = result.status ?? 1;
     } catch (error) {

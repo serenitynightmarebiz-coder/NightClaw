@@ -1,7 +1,7 @@
 ---
 summary: "Share native Codex threads, supervise sessions, and enable native plugins and Computer Use"
 read_when:
-  - You want OpenClaw to share the native Codex home
+  - You want NightClaw to share the native Codex home
   - You want to use your existing local Codex config.toml and login
   - You are enabling Codex supervision
   - You are enabling native Codex plugins or Computer Use
@@ -9,11 +9,11 @@ title: "Native Codex state and features"
 sidebarTitle: "Native state and features"
 ---
 
-Opt-in features that connect an OpenClaw agent to native Codex state and Codex-owned capabilities. Part of the [Codex harness](/plugins/codex-harness) guide.
+Opt-in features that connect an NightClaw agent to native Codex state and Codex-owned capabilities. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Share threads with Codex Desktop and CLI
 
-The default `appServer.homeScope: "agent"` isolates each OpenClaw agent from
+The default `appServer.homeScope: "agent"` isolates each NightClaw agent from
 the operator's native Codex state. To let an owner inspect and manage the
 same native threads shown by Codex Desktop and the Codex CLI, opt into the
 user Codex home:
@@ -37,8 +37,8 @@ user Codex home:
 
 User-home mode supports a local managed stdio process or the shared Unix-socket
 transport. It uses `$CODEX_HOME` when set and `~/.codex` otherwise, including
-that home's native Codex auth, config, plugins, and thread store. OpenClaw does
-not inject an OpenClaw auth profile into this app-server, even when the agent's
+that home's native Codex auth, config, plugins, and thread store. NightClaw does
+not inject an NightClaw auth profile into this app-server, even when the agent's
 model route has a stored OpenAI profile. The native account is verified against
 the route instead, in both directions:
 
@@ -47,9 +47,9 @@ the route instead, in both directions:
 - A Platform (API-key) route refuses a native home signed in with a ChatGPT
   subscription, so an API-billed route never silently spends the plan. Sign that
   home in with `codex login --with-api-key`, or switch to `homeScope: "agent"`
-  and let OpenClaw inject the key it already holds.
+  and let NightClaw inject the key it already holds.
 
-A stored OpenAI profile is fine alongside `homeScope: "user"`; OpenClaw keeps it
+A stored OpenAI profile is fine alongside `homeScope: "user"`; NightClaw keeps it
 for agent-scoped connections and simply does not hand it to the native home. Use
 `openclaw models auth list --provider openai` to inspect stored profiles and
 `openclaw models auth logout <profileId> --yes` to remove one you no longer want.
@@ -58,7 +58,7 @@ The session retains the `codex_threads` declaration across owner and completion
 turns; only owner-authorized calls can list, search, read, fork, rename, archive,
 or restore native threads. Native plugin discovery and supervision tools keep
 the same declaration and execution boundary. Fork a thread to continue it in
-OpenClaw; the fork attaches to the current OpenClaw session and remains readable
+NightClaw; the fork attaches to the current NightClaw session and remains readable
 by ID from other native Codex clients. It appears in native thread lists after
 its first user turn. Archiving requires explicit
 confirmation that the thread is closed elsewhere. When supervision is also
@@ -72,7 +72,7 @@ user-home stdio sessions.
 
 `appServer.homeScope: "user"` alone does not control the fleet catalog. Native
 session discovery is enabled while the plugin is active; set
-`sessionCatalog.enabled: false` to remove it from the OpenClaw sidebar without
+`sessionCatalog.enabled: false` to remove it from the NightClaw sidebar without
 disabling Codex. The catalog uses a separate supervision connection; without
 explicit `appServer` connection settings, that connection defaults to managed
 user-home stdio while the ordinary harness stays agent-scoped. Explicit
@@ -87,7 +87,7 @@ Connect to the same local Codex App Server to reuse your existing
 `$CODEX_HOME/config.toml` (`~/.codex/config.toml` by default), login, and native
 threads. Codex owns loading that file, trusted project configuration, and its
 normal configuration precedence. You do not need to copy the TOML into
-OpenClaw or sign in again through OpenClaw.
+NightClaw or sign in again through NightClaw.
 
 On macOS or Linux, keep the existing Codex daemon running. If you use Codex's
 standalone managed installation and its daemon is not running, start it with:
@@ -101,7 +101,7 @@ For other installations, use the existing local App Server's Unix socket;
 do not start another App Server against a thread already owned by a different
 process.
 
-Merge these plugin settings into your OpenClaw configuration:
+Merge these plugin settings into your NightClaw configuration:
 
 ```json5
 {
@@ -124,21 +124,21 @@ Merge these plugin settings into your OpenClaw configuration:
 }
 ```
 
-Without `url`, OpenClaw connects to
+Without `url`, NightClaw connects to
 `$CODEX_HOME/app-server-control/app-server-control.sock`. The Gateway and native
 daemon must resolve the same Codex home. For a custom socket, set
-`appServer.url` to `"unix:///absolute/path/to/codex.sock"`. OpenClaw connects to
+`appServer.url` to `"unix:///absolute/path/to/codex.sock"`. NightClaw connects to
 the running server; it does not start or stop that daemon.
 
 To let native Codex select the model and provider, open a stored or idle session
 from the **Codex** sidebar and send a message from its session viewer. The resulting
 model-locked Chat uses native configuration for its initial selection and
 preserves native ownership on later turns. Check `/codex binding` in that Chat
-to inspect the actual selection. Ordinary OpenClaw chats still use their
-OpenClaw model route; `homeScope: "user"` by itself does not make every chat
+to inspect the actual selection. Ordinary NightClaw chats still use their
+NightClaw model route; `homeScope: "user"` by itself does not make every chat
 inherit the TOML model. See [branching behavior](/plugins/codex-supervision#branch-from-a-local-session).
 
-OpenClaw still applies its session tools, instructions, and execution policy
+NightClaw still applies its session tools, instructions, and execution policy
 without rewriting your TOML. Once that policy is established, ordinary
 follow-ups reuse it. Initial attachment or a changed policy can require Codex
 to unload an idle thread first. If a turn reports a session policy handoff
@@ -150,44 +150,44 @@ after an update. If native search was disabled when the conversation was
 created, newly advertised provider support does not enable it in that thread.
 Open another stored or idle native session from the **Codex** sidebar and send
 a message to create a new branch with the current native search capability and
-OpenClaw tool policy.
+NightClaw tool policy.
 
 ### Credentials and account ownership
 
 Connecting to the shared daemon reuses its native login; it does not import that
-login into an OpenClaw auth profile. For a ChatGPT login, both paths below use
+login into an NightClaw auth profile. For a ChatGPT login, both paths below use
 OAuth and Codex App Server. The difference is who owns the credentials.
 
-| Aspect                | Shared native daemon: Unix transport and user home                                                                                   | OpenClaw-managed OAuth: managed stdio and agent home                                                                                                                               |
+| Aspect                | Shared native daemon: Unix transport and user home                                                                                   | NightClaw-managed OAuth: managed stdio and agent home                                                                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login source          | The native Codex account in the selected `CODEX_HOME`. No second OpenClaw sign-in is required.                                       | The selected OpenClaw OAuth profile.                                                                                                                                               |
-| Handoff to Codex      | OpenClaw attaches without sending an OpenClaw profile to `account/login/start` or replacing the daemon's login.                      | OpenClaw sends an access token, ChatGPT account ID, and plan type through `account/login/start`. It does not send the refresh token.                                               |
-| Credential storage    | Codex keeps its configured native credential store, such as a file or keyring.                                                       | OpenClaw keeps durable credentials in its credential store. Codex holds the handed-off tokens in memory, not in `auth.json`. The agent's Codex config and threads still persist.   |
-| Token refresh         | Codex refreshes its native ChatGPT login. Attaching does not create another refresh owner in OpenClaw.                               | Codex requests fresh access tokens from OpenClaw. OpenClaw refreshes the original profile; the refresh token stays with that owner.                                                |
-| Later turns           | Turns keep using native authentication. Retaining a thread subscription does not copy or pin an OpenClaw credential.                 | A reused client keeps its original profile and refresh owner. Changing the account under a profile selects a new client rather than redirecting the old client's refresh requests. |
+| Login source          | The native Codex account in the selected `CODEX_HOME`. No second NightClaw sign-in is required.                                       | The selected NightClaw OAuth profile.                                                                                                                                               |
+| Handoff to Codex      | NightClaw attaches without sending an NightClaw profile to `account/login/start` or replacing the daemon's login.                      | NightClaw sends an access token, ChatGPT account ID, and plan type through `account/login/start`. It does not send the refresh token.                                               |
+| Credential storage    | Codex keeps its configured native credential store, such as a file or keyring.                                                       | NightClaw keeps durable credentials in its credential store. Codex holds the handed-off tokens in memory, not in `auth.json`. The agent's Codex config and threads still persist.   |
+| Token refresh         | Codex refreshes its native ChatGPT login. Attaching does not create another refresh owner in NightClaw.                               | Codex requests fresh access tokens from NightClaw. NightClaw refreshes the original profile; the refresh token stays with that owner.                                                |
+| Later turns           | Turns keep using native authentication. Retaining a thread subscription does not copy or pin an NightClaw credential.                 | A reused client keeps its original profile and refresh owner. Changing the account under a profile selects a new client rather than redirecting the old client's refresh requests. |
 | Gateway environment   | Attaching does not change the already-running daemon's environment. Its own launch environment and native configuration still apply. | Prepared managed launches clear `CODEX_API_KEY`, `OPENAI_API_KEY`, and `CODEX_ACCESS_TOKEN` so inherited values do not replace the selected handoff.                               |
-| CLI and Desktop login | The connection uses native authentication without logging that home into an OpenClaw-selected account.                               | The default `<agentDir>/codex-home` is separate from the native home; the handoff does not overwrite the CLI or Desktop login.                                                     |
+| CLI and Desktop login | The connection uses native authentication without logging that home into an NightClaw-selected account.                               | The default `<agentDir>/codex-home` is separate from the native home; the handoff does not overwrite the CLI or Desktop login.                                                     |
 
-A stored OpenClaw profile can coexist with a native login, but it is not a
+A stored NightClaw profile can coexist with a native login, but it is not a
 fallback credential for a supervised native Chat. Native authentication failures
-must be resolved in the native connection; OpenClaw does not borrow its ordinary
+must be resolved in the native connection; NightClaw does not borrow its ordinary
 profile or API-key fallback to change that Chat's account.
 
 **A model-locked Chat is not an account-locked Chat.** Consumers of the same
 native daemon share its authentication boundary. Changing its login can affect
-other threads and native clients using that daemon; OpenClaw does not create a
+other threads and native clients using that daemon; NightClaw does not create a
 separate OpenAI account for each supervised Chat. Verify the intended native
 account before sending more work after an account change. Do not assume that
-signing out of an OpenClaw profile signs out native Codex, or vice versa.
+signing out of an NightClaw profile signs out native Codex, or vice versa.
 
-Use ordinary agent-scoped sessions with explicit OpenClaw account selection when
+Use ordinary agent-scoped sessions with explicit NightClaw account selection when
 you need separate account ownership. Agent scope alone does not mean one login
 per person: shared profiles remain shared, and OAuth refresh credentials are not
 copied between agents by default. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability)
 and [Per-person model accounts](/concepts/multi-user#per-person-model-accounts).
 
 These rules describe the Codex connection's authentication, not credentials used
-by shell subprocesses or separately configured OpenClaw tools. For those
+by shell subprocesses or separately configured NightClaw tools. For those
 boundaries, refresh failure handling, and explicit credential imports, see
 [Codex auth and environment isolation](/plugins/codex-harness/auth).
 
@@ -200,7 +200,7 @@ history. Its private binding uses the supervision connection for the native
 snapshot, primary branch, and later turns while ordinary Codex sessions remain
 agent-scoped. The first primary-thread start uses exactly the model and provider that
 Codex returns for the snapshot fork. Later resumes leave selection to Codex's
-native configuration; the outer OpenClaw model and fallback chain never replace
+native configuration; the outer NightClaw model and fallback chain never replace
 it. Stored and idle local rows can be archived after explicit no-other-runner
 confirmation. Active sources cannot create a branch or be archived; an existing
 supervised Chat can still be opened. Paired-node sessions expose bounded,
@@ -216,8 +216,8 @@ rules, paired-node limits, metadata exposure, and troubleshooting.
 ## Native Codex plugins
 
 Native Codex plugin support uses Codex app-server's own app and plugin
-capabilities in the same Codex thread as the OpenClaw harness turn. OpenClaw
-does not translate Codex plugins into synthetic `codex_plugin_*` OpenClaw
+capabilities in the same Codex thread as the NightClaw harness turn. NightClaw
+does not translate Codex plugins into synthetic `codex_plugin_*` NightClaw
 dynamic tools.
 
 `codexPlugins` affects only sessions that select the native Codex harness.
@@ -251,7 +251,7 @@ Minimal migrated config:
 }
 ```
 
-Thread app config is computed when OpenClaw establishes a Codex harness
+Thread app config is computed when NightClaw establishes a Codex harness
 session or replaces a stale Codex thread binding; it is not recomputed on
 every turn. After changing `codexPlugins`, use `/new`, `/reset`, or restart
 the gateway so future Codex harness sessions start with the updated app
@@ -272,13 +272,13 @@ for OpenAI's account and workspace-control overview.
 Computer Use has its own setup guide:
 [Codex Computer Use](/plugins/codex-computer-use).
 
-Short version: OpenClaw does not vendor the desktop-control app or execute
+Short version: NightClaw does not vendor the desktop-control app or execute
 desktop actions itself. It prepares Codex app-server, verifies that the
 `computer-use` MCP server is available, and then lets Codex own the native
 MCP tool calls during Codex-mode turns.
 
 To turn Computer Use off for an agent or conversation, deny `computer` in the
-OpenClaw tool policy (`tools.deny: ["computer"]`). From the next turn, OpenClaw
+NightClaw tool policy (`tools.deny: ["computer"]`). From the next turn, NightClaw
 skips Computer Use setup and disables the installed Computer Use plugins for the
 thread. Shell, `view_image`, and browser tools stay, and the turn is not
 restricted. A legacy managed config that pins a Computer Use plugin on makes the
@@ -287,16 +287,16 @@ affected. See [Restricted turns](/plugins/codex-harness/restricted-turns).
 
 ## Rich MCP forms
 
-OpenClaw accepts Codex's `openaiForm` elicitation variant for the
+NightClaw accepts Codex's `openaiForm` elicitation variant for the
 `openai/elicitation/create` extension and retains the legacy
 `openai/form` variant. Ordinary MCP form and URL requests keep their own
 protocol semantics; opening a URL is not confirmation that the step is complete.
 
 Codex applies its native approval policy before forwarding a form. For manual
-Apps in OpenClaw-created threads, use a prompting permission mode such as Guarded
+Apps in NightClaw-created threads, use a prompting permission mode such as Guarded
 or Workspace when a tool requires interactive input. Full access maps to the
-native `never` approval policy, which can decline these forms before OpenClaw
-receives them. OpenClaw does not open a second MCP connection to bypass that policy.
+native `never` approval policy, which can decline these forms before NightClaw
+receives them. NightClaw does not open a second MCP connection to bypass that policy.
 
 The Control UI displays option descriptions and base64 image thumbnails,
 including a fallback tile when only some choices have an image. HTTPS thumbnails

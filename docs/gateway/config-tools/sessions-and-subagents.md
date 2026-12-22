@@ -124,7 +124,7 @@ the sender's mode:
   that exact tool set and no native tools, so its tool list differs for that
   turn; a CLI backend that cannot limit its tools to an exact set refuses the
   request and the turn reports the error.
-- An ACP target's OpenClaw tools are held to that same set. The ACP agent's own
+- An ACP target's NightClaw tools are held to that same set. The ACP agent's own
   native tools follow that agent's settings, as they do for any ACP session; see
   [Permission modes](/gateway/permission-modes).
 - `mode: "steer"` arrives as a separate queued turn instead of joining the

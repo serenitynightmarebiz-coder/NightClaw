@@ -20,7 +20,7 @@ session keys for troubleshooting. A linked session stays on its card after the
 session is archived.
 
 Workboard is intentionally small: it tracks local operating work for one
-OpenClaw Gateway. It is not a replacement for GitHub Issues, Linear, Jira, or
+NightClaw Gateway. It is not a replacement for GitHub Issues, Linear, Jira, or
 other team project management systems.
 
 ## Enable it
@@ -31,7 +31,7 @@ Workboard is bundled but disabled by default:
    configured Control UI base path. For example, a base path of `/openclaw`
    uses `/openclaw/plugins`.
 2. Open the **Workboard** plugin, select **Lifecycle**, and turn on the enabled
-   switch. Because Workboard is included with OpenClaw, it does not need an
+   switch. Because Workboard is included with NightClaw, it does not need an
    **Install** action.
 3. Wait for the lifecycle action to finish, then open the Workboard tab.
 
@@ -457,7 +457,7 @@ select **Unlink** beside the automation's name, and save. With
 the field keeps the link. The automation keeps its own schedule.
 
 Cards are stored in the plugin's own Gateway state and move with the rest of
-that Gateway's OpenClaw state (see [Storage](#storage)).
+that Gateway's NightClaw state (see [Storage](#storage)).
 
 ## Starting work from a card
 
@@ -611,7 +611,7 @@ the field and may drop it on their next write to the card.
 ## Dispatch
 
 Dispatch is Gateway-local: it does not spawn arbitrary OS processes. Normal
-OpenClaw subagent sessions still own execution. One dispatch pass:
+NightClaw subagent sessions still own execution. One dispatch pass:
 
 1. Promotes dependency-ready cards.
 2. Blocks expired claims or timed-out runs.
@@ -749,7 +749,7 @@ failure when an explicit `--url`/`--token` target was given.
 
 Board metadata can set `autoDecompose`, `autoDecomposePerDispatch`,
 `defaultAssignee`, `orchestratorProfile`, and `maxActivePerOwner` (see
-[Worker selection](#worker-selection)). OpenClaw records the first four as
+[Worker selection](#worker-selection)). NightClaw records the first four as
 intent and exposes them in worker context. Actual specification/decomposition
 still runs through the normal Workboard tools.
 
@@ -965,7 +965,7 @@ widens accepted Workboard host paths. It does not change the methods available.
 ## Storage
 
 Workboard stores durable data in a plugin-owned relational SQLite database
-under the OpenClaw state directory: boards, cards, labels, lifecycle events,
+under the NightClaw state directory: boards, cards, labels, lifecycle events,
 run attempts, comments, dependency links, proof, artifact references,
 attachment metadata and blobs, diagnostics, notifications, worker logs,
 protocol state, and subscriptions all live in Workboard tables (not
@@ -994,7 +994,7 @@ reply fails after a possible commit, the owner discards cached facts and rereads
 them on the next use without replaying the mutation.
 
 Installations with retained pre-July 2026 Workboard plugin-state KV data must
-upgrade through OpenClaw `2026.9.7` and run `openclaw doctor --fix` before upgrading
+upgrade through NightClaw `2026.9.7` and run `openclaw doctor --fix` before upgrading
 to the latest version. Current Doctor reports this requirement without changing
 the legacy rows; current relational SQLite stores remain supported.
 

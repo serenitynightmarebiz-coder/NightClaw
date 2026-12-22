@@ -9,7 +9,7 @@ title: "LLM task"
 `llm-task` is a bundled **optional plugin tool** that runs a single JSON-only
 LLM call and returns structured output, optionally validated against a JSON
 Schema. It gives workflow engines like Lobster an LLM step without custom
-OpenClaw code per workflow.
+NightClaw code per workflow.
 
 ## Enable
 
@@ -97,7 +97,7 @@ and `details.model` naming what actually ran.
 
 Each call starts a fresh prompt-only inference operation. It does not reuse the
 calling agent's transcript or native runtime session, run agent lifecycle hooks,
-or deliver model output to a channel. OpenClaw uses the selected provider,
+or deliver model output to a channel. NightClaw uses the selected provider,
 model, auth profile, and runtime without falling back to another
 route when that owner cannot provide isolated completion.
 A native-schema rejection may cause one prompt-constrained retry on that same
@@ -113,11 +113,11 @@ fails before inference with a `does not support isolated completion` error.
 Rejecting the call prevents a JSON task from silently becoming a normal
 tool-capable agent turn.
 
-When the selected harness supports native structured output, OpenClaw forwards
+When the selected harness supports native structured output, NightClaw forwards
 the schema by reference when its JSON encoding fits within 1 KiB. Callers must
 not mutate it after handoff. Larger or non-serializable schemas are not
 forwarded natively. If Codex explicitly rejects the
-schema dialect, OpenClaw retries the isolated turn once with a user-level schema
+schema dialect, NightClaw retries the isolated turn once with a user-level schema
 constraint. `llm-task` always validates the parsed result, and the
 retry remains a fresh zero-tool turn rather than a normal tool-capable agent
 turn.
@@ -139,7 +139,7 @@ fail before inference because Gemini CLI has no literal raw-input mode.
 The example below assumes the **standalone Lobster CLI** is running where
 `openclaw.invoke` already has the correct gateway URL/auth context.
 
-For the bundled **embedded** Lobster runner inside OpenClaw, this nested CLI
+For the bundled **embedded** Lobster runner inside NightClaw, this nested CLI
 pattern is **not currently reliable**:
 
 ```lobster
@@ -179,7 +179,7 @@ openclaw.invoke --tool llm-task --action json --args-json '{
   fences, no commentary.
 - **No supplied tools**: runtimes enforce a literal empty model-callable tool
   surface except for the documented Agents API native-helper limitation.
-  OpenClaw rejects tool-shaped results instead of treating them as task output.
+  NightClaw rejects tool-shaped results instead of treating them as task output.
 - **Isolated**: the run has no agent transcript, session reuse, lifecycle hooks,
   channel delivery, or provider fallback.
 - Treat output as untrusted unless you validate it with `schema`.

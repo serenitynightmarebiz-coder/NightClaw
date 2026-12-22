@@ -13,7 +13,7 @@ each entry shape: `defineToolPlugin`, `definePluginEntry`,
 `defineChannelPluginEntry`, `defineSetupPluginEntry`.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability),
-including these entry helpers. Pin and test the OpenClaw host versions your
+including these entry helpers. Pin and test the NightClaw host versions your
 plugin supports.
 
 `openclaw/plugin-sdk/plugin-entry` also exports the named
@@ -57,7 +57,7 @@ resolve here.
 
 ## Plugin shapes
 
-OpenClaw classifies loaded plugins by their registration behavior:
+NightClaw classifies loaded plugins by their registration behavior:
 
 | Shape                 | Description                                        |
 | --------------------- | -------------------------------------------------- |
@@ -84,7 +84,7 @@ the typed public Plugin SDK. Bundled backend authors should follow the
 ## Offline worker runtime artifacts
 
 Image-preparation tools can import `openclaw/runtime-artifacts` to export the
-canonical node runtime and worker archives from a built OpenClaw installation:
+canonical node runtime and worker archives from a built NightClaw installation:
 
 ```ts
 import {
@@ -186,7 +186,7 @@ An agent harness that owns MCP connections can implement `acquireMcpAppRuntime` 
 
 For a cold session, call the optional lazy `prepareSession` callback. Core returns a versioned session-preparation envelope (`version: 1`, `purpose: "mcp-app"`), whose `params` carry required admitted host capabilities, prepared credentials, environment and session facts. Execute the existing native session/thread lifecycle inside its `run` callback, then borrow the resulting thread-owned connection. This is a session preparation operation, not a model attempt: it has no prompt or transcript artifact and must not submit a model turn. Warm sessions do not call the preparer. Retained callbacks must honor the source and host closure; return `undefined` only when no supported preparation or existing native binding is available.
 
-The current Codex app-server `mcpServer/resource/read` contract does not accept `_meta`. Native remote MCP resource reads therefore cannot request metadata-selected representations; OpenClaw reports that limitation rather than sending unsupported wire fields. Managed MCP clients still forward resource `_meta`, and host-file representations remain available through the local host-file owner.
+The current Codex app-server `mcpServer/resource/read` contract does not accept `_meta`. Native remote MCP resource reads therefore cannot request metadata-selected representations; NightClaw reports that limitation rather than sending unsupported wire fields. Managed MCP clients still forward resource `_meta`, and host-file representations remain available through the local host-file owner.
 
 The runtime retains the native connection and thread subscription for each App view, exposes `assertOwnerCurrent` to revalidate its exact thread/client binding, and preserves server, tool, and connector boundaries. `callTool` accepts optional `_meta` and `assertCurrent`; run the guard immediately before upstream I/O after any preparation awaits. The host separately enforces session sharing, requester identity, effective tool policy, and approval policy. Metadata does not grant permission.
 
@@ -203,9 +203,9 @@ const { mcpStdioRuntime } = await import("openclaw/plugin-sdk/agent-harness-runt
 const { createMcpStdioClient } = await mcpStdioRuntime.load();
 ```
 
-Use `createMcpStdioClient(params)` for a caller-owned MCP proxy subprocess fronting a stateful driver. OpenClaw owns the subprocess and its descendants, newline framing and JSON-RPC validation, initialization, request admission, deadlines, and shutdown. The client starts connecting when the factory returns. Keep this runtime out of plugin registration and paths that do not open MCP connections.
+Use `createMcpStdioClient(params)` for a caller-owned MCP proxy subprocess fronting a stateful driver. NightClaw owns the subprocess and its descendants, newline framing and JSON-RPC validation, initialization, request admission, deadlines, and shutdown. The client starts connecting when the factory returns. Keep this runtime out of plugin registration and paths that do not open MCP connections.
 
-Supply `command`, optional `args`, and an exact `env`. The child inherits no other environment variables. Set `clientInfo` (`name` and `version`), the required `protocolVersion`, `startupTimeoutMs`, `maxPendingRequests`, and `maxFrameBytes`. The server must return exactly the requested protocol version. OpenClaw retains a fixed 32 KiB stderr tail for unexpected-exit diagnostics. The decoder applies `maxFrameBytes` to each message, including its terminating newline, so a single stdout chunk can contain several valid messages. It rejects an oversized frame before retaining any bytes from that chunk, preserves fragmented UTF-8, skips empty lines, and requires safe integer response IDs.
+Supply `command`, optional `args`, and an exact `env`. The child inherits no other environment variables. Set `clientInfo` (`name` and `version`), the required `protocolVersion`, `startupTimeoutMs`, `maxPendingRequests`, and `maxFrameBytes`. The server must return exactly the requested protocol version. NightClaw retains a fixed 32 KiB stderr tail for unexpected-exit diagnostics. The decoder applies `maxFrameBytes` to each message, including its terminating newline, so a single stdout chunk can contain several valid messages. It rejects an oversized frame before retaining any bytes from that chunk, preserves fragmented UTF-8, skips empty lines, and requires safe integer response IDs.
 
 The caller supplies `errors.unavailable(message, cause?)` and `errors.protocol(message, cause?)`, each returning an `Error`. The first classifies process, lifecycle, admission, deadline, and cancellation failures. The second classifies malformed frames, non-timeout JSON-RPC errors, and handshake contract violations. Plugin-specific tool-result normalization stays with the caller.
 
@@ -332,7 +332,7 @@ launcher uses `resolveWorkspaceWorkerArgv("memory" | "skills")` from
 `agent-workspace-runtime`, then appends the operation arguments. Worker-thread
 callers use `resolveWorkspaceWorkerUrl` and `resolveWorkspaceWorkerExecArgv` from
 the same owner to keep the declared target separate from loader flags. Use the same
-OpenClaw version on Gateway and node.
+NightClaw version on Gateway and node.
 
 This adapter does not implement remote Skill source install/update/remove or
 ClawHub lifecycle operations; those remain tracked in
@@ -397,7 +397,7 @@ should pass their actual worker/thread ID, not infer a session ID from a path.
 (`main`, `orchestrator`, or `leaf`), and control scope (`children` or `none`).
 Native harnesses can pass a captured session's spawn depth and the current
 `agents.defaults.subagents.maxSpawnDepth` to enforce the same depth cap as
-OpenClaw subagent tools. Omit `maxSpawnDepth` to use the host default.
+NightClaw subagent tools. Omit `maxSpawnDepth` to use the host default.
 Do not substitute a stored role or scope for the current configured depth policy.
 
 ## Tool failure diagnostics

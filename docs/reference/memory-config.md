@@ -10,7 +10,7 @@ read_when:
   - You see a memory file-watching pressure warning
 ---
 
-This page lists every configuration knob for OpenClaw memory search. For conceptual overviews, see:
+This page lists every configuration knob for NightClaw memory search. For conceptual overviews, see:
 
 <CardGroup cols={2}>
   <Card title="Memory overview" href="/concepts/memory">
@@ -72,7 +72,7 @@ override. Any configured DM isolation defaults it off. An explicit `true` or
 `false` always wins. Enabling it implies session transcript indexing and adds
 `sessions` to the agent's resolved memory sources.
 
-OpenClaw's built-in memory provider supports this protected path. Alternate memory providers can keep using their own
+NightClaw's built-in memory provider supports this protected path. Alternate memory providers can keep using their own
 recall hooks and advanced Active Memory tools, but this setting is skipped
 unless the current provider supports protected private transcript recall.
 `openclaw doctor` reports an unsupported provider or an explicit Active Memory
@@ -112,7 +112,7 @@ models; see [interactive memory setup](/cli/configure#memory-section).
 | `model`    | `string`  | provider default | Embedding model name                                                                                                                                                                                                                                            |
 | `fallback` | `string`  | `"none"`         | Fallback adapter ID when the primary fails                                                                                                                                                                                                                      |
 
-When `provider` is not set, OpenClaw uses OpenAI embeddings. Set `provider`
+When `provider` is not set, NightClaw uses OpenAI embeddings. Set `provider`
 explicitly to select another [embedding provider](/concepts/memory-builtin#supported-embedding-providers)
 or an OpenAI-compatible `/v1/embeddings` endpoint.
 Legacy configs that still say `provider: "auto"` resolve to `openai`.
@@ -164,7 +164,7 @@ to Azure OpenAI and Azure AI Foundry hosts move that header into the URL query;
 an existing non-empty `api-version` query value takes precedence. Other
 OpenAI-compatible hosts keep the configured header unchanged.
 
-`memory.search.provider` can point at a custom `models.providers.<id>` entry for memory-specific provider adapters such as `ollama`, or for OpenAI-compatible model APIs such as `openai-responses` / `openai-completions`. OpenClaw resolves that provider's `api` owner for the embedding adapter while preserving the custom provider id for endpoint, auth, and model-prefix handling. This lets multi-GPU or multi-host setups dedicate memory embeddings to a specific local endpoint:
+`memory.search.provider` can point at a custom `models.providers.<id>` entry for memory-specific provider adapters such as `ollama`, or for OpenAI-compatible model APIs such as `openai-responses` / `openai-completions`. NightClaw resolves that provider's `api` owner for the embedding adapter while preserving the custom provider id for endpoint, auth, and model-prefix handling. This lets multi-GPU or multi-host setups dedicate memory embeddings to a specific local endpoint:
 
 ```json5
 {
@@ -274,7 +274,7 @@ authentication.
 
 Set `memory.search.queryInstruction` when your embedding model requires a text
 prefix for retrieval queries, especially when a local server exposes the model
-under an alias that OpenClaw cannot recognize:
+under an alias that NightClaw cannot recognize:
 
 ```json5
 {
@@ -290,7 +290,7 @@ under an alias that OpenClaw cannot recognize:
 ```
 
 The instruction is prepended literally to query text. Include any required
-spaces or newlines; OpenClaw does not trim it, add a separator, or expand
+spaces or newlines; NightClaw does not trim it, add a separator, or expand
 placeholders. This changes query embeddings only. Document text, stored
 embeddings, and index identity stay unchanged, so changing the instruction does
 not require reindexing. The `queryInputType` setting is separate: it sends an
@@ -305,7 +305,7 @@ an inherited instruction.
 
 ## Query and document prefixes
 
-OpenClaw automatically formats text for EmbeddingGemma and the Nemotron-3-Embed
+NightClaw automatically formats text for EmbeddingGemma and the Nemotron-3-Embed
 and Nemotron-3.5-Embed families when their model names are recognizable. NVIDIA's
 [Nemotron-3 model card](https://huggingface.co/nvidia/Nemotron-3-Embed-8B-BF16#usage)
 and [Nemotron-3.5 saved prompts](https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16/blob/main/config_sentence_transformers.json)
@@ -327,7 +327,7 @@ runs under an alias or needs a different text format:
 }
 ```
 
-Both strings are required. OpenClaw prepends them literally, preserving spaces
+Both strings are required. NightClaw prepends them literally, preserving spaces
 and newlines without adding a separator. An empty string selects raw text and
 disables automatic formatting for that side. A non-empty `queryInstruction`
 still takes precedence over `inputFormat.query`. A per-agent `inputFormat`
@@ -351,7 +351,7 @@ The old index cannot establish whether an alias changed before that first
 observation; reset memory before indexing if it did.
 An already-open provider must reopen to detect an alias's new target. If the
 server does not expose tags or a digest, as with some embedding-only proxies,
-OpenClaw retains the configured model and endpoint identity. Run
+NightClaw retains the configured model and endpoint identity. Run
 `openclaw memory reset` after retargeting an alias on those servers, then index
 again to avoid reusing vectors from the previous model.
 Connection failures, timeouts, and server errors from `/api/tags` instead report
@@ -377,7 +377,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     migration to the stable model.
 
     <Warning>
-    Changing model or `outputDimensionality` changes the index identity. OpenClaw
+    Changing model or `outputDimensionality` changes the index identity. NightClaw
     pauses vector search until you explicitly rebuild the memory index.
 
     Upgrading any existing configuration that already uses
@@ -444,7 +444,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     }
     ```
 
-    These endpoints must return vectors of the requested size. Otherwise OpenClaw fails with `expected <requested> dimensions, got <returned>` without storing them, retrying, or splitting the batch. If the server ignores `dimensions`, omit the setting for native vectors or use a runtime that honors it. The `local` and `ollama` providers truncate and L2-normalize native vectors instead. Use a model that supports this projection; requests above its native size fail.
+    These endpoints must return vectors of the requested size. Otherwise NightClaw fails with `expected <requested> dimensions, got <returned>` without storing them, retrying, or splitting the batch. If the server ignores `dimensions`, omit the setting for native vectors or use a runtime that honors it. The `local` and `ollama` providers truncate and L2-normalize native vectors instead. Use a model that supports this projection; requests above its native size fail.
 
     The `lmstudio` provider warns at initialization and keeps native vectors; changing or removing the setting needs no rebuild. For providers that apply `outputDimensionality`, it changes index identity: rebuild with `openclaw memory index --force --agent <id>` after changing or removing it. Also rebuild managed-local indexes that kept native vectors despite this setting.
 
@@ -452,7 +452,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
   <Accordion title="Bedrock">
     ### Bedrock embedding config
 
-    Bedrock uses the AWS SDK default credential chain plus an OpenClaw-checked bearer token, so no API keys are stored in config. If OpenClaw runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
+    Bedrock uses the AWS SDK default credential chain plus an NightClaw-checked bearer token, so no API keys are stored in config. If NightClaw runs on EC2 with a Bedrock-enabled instance role, just set the provider and model:
 
     ```json5
     {
@@ -492,7 +492,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
 
     **Region** follows `memory.search.remote.baseUrl`, `models.providers.amazon-bedrock.baseUrl`, `AWS_REGION`, `AWS_DEFAULT_REGION`, then `us-east-1`.
 
-    **Authentication:** OpenClaw checks for `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` or `AWS_BEARER_TOKEN_BEDROCK` first, then falls through to the standard AWS SDK default credential provider chain:
+    **Authentication:** NightClaw checks for `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` or `AWS_BEARER_TOKEN_BEDROCK` first, then falls through to the standard AWS SDK default credential provider chain:
 
     1. Environment variables (`AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY`), unless `AWS_PROFILE` is also set
     2. SSO (only when SSO fields are configured)
@@ -524,7 +524,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
     | `local.modelPath` | `string` | auto-downloaded | Path to GGUF model file |
 
     Install the official [llama.cpp provider](/plugins/llama-cpp), then choose llama.cpp once in
-    interactive setup. OpenClaw installs a pinned, verified `llama-server` and
+    interactive setup. NightClaw installs a pinned, verified `llama-server` and
     writes its loopback `localService` configuration. Fresh setup saves the default
     model explicitly:
     `embeddinggemma-2-Q8_0.gguf` (~0.3 GB, auto-downloaded, text-only).
@@ -554,7 +554,7 @@ The error shows the server origin and `/api/tags`, not credentials or private pr
 ## Indexing behavior
 
 Memory engines own synchronization, batching, watch, and post-compaction
-indexing heuristics. OpenClaw keeps these behaviors enabled with maintained
+indexing heuristics. NightClaw keeps these behaviors enabled with maintained
 defaults rather than exposing per-install timing switches.
 
 ### File-watcher pressure
@@ -764,7 +764,7 @@ more batches."), fall back to halving the rejected batch. Successful slices
 retain their input order and cache entries. A single input that still exceeds a
 per-input limit fails the pass and is reported.
 
-If an ordinary indexing request reaches its embedding watchdog timeout, OpenClaw
+If an ordinary indexing request reaches its embedding watchdog timeout, NightClaw
 halves the batch instead of resending the same request. Smaller successful slices
 retain their input order and cache entries. A single input that still times out
 fails the pass and is reported. Provider-owned timeout budgets stay unchanged.
@@ -833,7 +833,7 @@ separate runtime-only authorization limited to same-agent private
 transcripts during the bounded Active Memory pass.
 
 An explicit `memory_search` request for the `sessions` corpus requires session
-search to be enabled for that agent. If it is unavailable, OpenClaw explains
+search to be enabled for that agent. If it is unavailable, NightClaw explains
 how to enable session indexing instead of silently searching memory files.
 
 The examples below place these settings under top-level `memory.search`. You can also
@@ -868,13 +868,13 @@ default `all`:
 
 For Bun on macOS, install Homebrew SQLite to enable extension loading; see [Bun SQLite setup](/install/bun-compatibility#sqlite-library-selection) for automatic discovery and the `OPENCLAW_SQLITE_LIBRARY` library override.
 
-When sqlite-vec is unavailable, OpenClaw falls back to in-process cosine similarity automatically.
+When sqlite-vec is unavailable, NightClaw falls back to in-process cosine similarity automatically.
 
 ---
 
 ## Index storage
 
-Built-in memory indexes live in each agent's OpenClaw SQLite database at
+Built-in memory indexes live in each agent's NightClaw SQLite database at
 `agents/<agentId>/agent/openclaw-agent.sqlite`.
 
 | Key                   | Type     | Default     | Description                               |

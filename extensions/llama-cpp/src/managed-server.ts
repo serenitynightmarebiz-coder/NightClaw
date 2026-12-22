@@ -396,14 +396,20 @@ export async function ensureLlamaCppModel(params: {
           : `Model is not cached at ${destination}.`;
         throw new Error(`${problem}${repair}`);
       }
-      await downloadVerifiedFile({
-        url: artifact.url,
-        destination,
-        expectedSha256: artifact.expectedSha256,
-        expectedSize: artifact.expectedSize,
-        requireServerDigest: !artifact.expectedSha256,
-        onProgress: params.onProgress,
-      });
+      const { getNightclawResourceGuard } = await import("openclaw/plugin-sdk/nightclaw-runtime");
+      await getNightclawResourceGuard().runHeavyJob(
+        { kind: "model-download", priority: "owner" },
+        async () => {
+          await downloadVerifiedFile({
+            url: artifact.url,
+            destination,
+            expectedSha256: artifact.expectedSha256,
+            expectedSize: artifact.expectedSize,
+            requireServerDigest: !artifact.expectedSha256,
+            onProgress: params.onProgress,
+          });
+        },
+      );
       await assertGguf(destination);
       return destination;
     })();
@@ -920,7 +926,11 @@ export async function ensureManagedLlamaServerForChat(params: {
       },
     ));
   const port = Number(new URL(params.provider.baseUrl).port);
-  const managed = await prepareManagedLlamaServer({
+  const { getNightclawResourceGuard } = await import("openclaw/plugin-sdk/nightclaw-runtime");
+  const managed = await getNightclawResourceGuard().runHeavyJob(
+    { kind: "model-load", priority: "owner" },
+    async () =>
+      await prepareManagedLlamaServer({
     chatModel: {
       mode: "configure",
       id: params.model.id,
@@ -946,6 +956,7 @@ export async function ensureManagedLlamaServerForChat(params: {
     reconcileBaseUrl: params.provider.baseUrl,
     localService: params.provider.localService,
     signal: params.signal,
-  });
+      }),
+  );
   return managed.disableDraft;
 }

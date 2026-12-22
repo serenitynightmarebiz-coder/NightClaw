@@ -35,8 +35,6 @@ for (const group of Object.values(runtimeProcessSealedManifest)) {
 const workerScriptNames = new Set(workerScripts.values());
 const linuxQualifiedWorkerRoles = (
   [
-    [pluginRuntimeProcessManifest.logbookStore, "logbook-store"],
-    [pluginRuntimeProcessManifest.teamReportsStore, "team-reports"],
     [pluginRuntimeProcessManifest.workboardSqlite, "workboard-store"],
   ] as const
 ).map(([entry, name]) => ({

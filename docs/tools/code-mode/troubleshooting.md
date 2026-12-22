@@ -23,7 +23,7 @@ type CodeModeErrorCode =
 | Code                      | Meaning                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `invalid_input`           | Bad `exec`/`wait` arguments (including retired `language` and `typecheck`), module access, JavaScript syntax errors, unknown/expired/wrong-scope `runId`, too many suspended runs, an uncaught nested call rejected as invalid input (the error names the bad arguments), or session-store key and capacity errors (`TypeError` or `RangeError`). |
-| `runtime_unavailable`     | The executor is unavailable, or its worker failed to start, exited, or ran out of heap. Check `tools.codeMode.executor` and plugin policy; `quickjs` needs the bundled `code-mode-quickjs` runtime, which an explicit deny or disabled entry blocks. OpenClaw never switches executors.                                                           |
+| `runtime_unavailable`     | The executor is unavailable, or its worker failed to start, exited, or ran out of heap. Check `tools.codeMode.executor` and plugin policy; `quickjs` needs the bundled `code-mode-quickjs` runtime, which an explicit deny or disabled entry blocks. NightClaw never switches executors.                                                           |
 | `aborted`                 | The caller cancelled an active `exec` or `wait`. The `runId` cannot be resumed.                                                                                                                                                                                                                                                                   |
 | `timeout`                 | An execution deadline was exceeded.                                                                                                                                                                                                                                                                                                               |
 | `output_limit_exceeded`   | A result could not be serialized into the bounded projection. Ordinary oversized results are truncated and stay successful.                                                                                                                                                                                                                       |
@@ -33,7 +33,7 @@ type CodeModeErrorCode =
 Codes the guest assigns to `error.code` never change the terminal code.
 
 Syntax errors are rejected before any nested tool runs, with a one-based line
-and column. Correct the source and submit a new `exec`; OpenClaw does not
+and column. Correct the source and submit a new `exec`; NightClaw does not
 repair or replay it. Exceptions thrown by valid code, including `SyntaxError`,
 are runtime failures. Errors reach the guest as plain data, not host `Error`
 objects.
@@ -120,6 +120,6 @@ openclaw gateway
 `OPENCLAW_DEBUG_MODEL_PAYLOAD=full-redacted` logs request shape and the full
 tool-name list without prompt, message, or tool content.
 `OPENCLAW_DEBUG_SSE=events` or `peek` gives stream timing without SSE event
-bodies. Once Code Mode is active, OpenClaw rejects a final provider payload that
+bodies. Once Code Mode is active, NightClaw rejects a final provider payload that
 does not contain exactly one `exec`, one `wait`, and only approved direct-only
 tools.

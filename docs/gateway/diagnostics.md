@@ -7,7 +7,7 @@ read_when:
   - Reviewing what diagnostics data is recorded or redacted
 ---
 
-OpenClaw can build a local diagnostics `.zip` for bug reports: sanitized Gateway
+NightClaw can build a local diagnostics `.zip` for bug reports: sanitized Gateway
 status, health, logs, config shape, and recent payload-free stability events.
 
 Treat diagnostics bundles like secrets until reviewed. Payloads and credentials
@@ -38,20 +38,20 @@ Owners can run `/diagnostics [note]` in any conversation to request a local
 Gateway export as one copy-pasteable support report:
 
 1. Send `/diagnostics`, optionally with a short note (`/diagnostics bad tool choice`).
-2. OpenClaw asks for one explicit exec approval, which runs
+2. NightClaw asks for one explicit exec approval, which runs
    `openclaw gateway diagnostics export --json`. Do not approve diagnostics via
    an allow-all rule.
-3. After approval, OpenClaw replies with the local bundle path, manifest
+3. After approval, NightClaw replies with the local bundle path, manifest
    summary, privacy notes, and relevant session ids.
 
-In group chats, OpenClaw sends the export result, approval prompts, and Codex
+In group chats, NightClaw sends the export result, approval prompts, and Codex
 session/thread breakdown to the owner privately. The group sees only a short
 status notice. If no private owner route exists, the command asks the owner to
 run it from a DM.
 
 When the active session uses the native OpenAI Codex harness, the same approval
-also covers an OpenAI feedback upload for the Codex threads OpenClaw knows about.
-The approval prompt says so. After approval, the reply lists channels, OpenClaw
+also covers an OpenAI feedback upload for the Codex threads NightClaw knows about.
+The approval prompt says so. After approval, the reply lists channels, NightClaw
 session ids, Codex thread ids, and local `codex resume <thread-id>` commands for
 the threads sent to OpenAI. Denying or ignoring the approval skips the export and
 the upload. See [Codex harness](/plugins/codex-harness/commands#inspect-codex-threads-locally).
@@ -308,7 +308,7 @@ To see what fills one worker's heap, take a
 
 ## Linux worker thread names
 
-On Linux with Node.js, OpenClaw names known worker threads by role. Use
+On Linux with Node.js, NightClaw names known worker threads by role. Use
 `top -H -p <pid>` or read `/proc/<pid>/task/<tid>/comm` to identify threads such
 as `sqlite-store`, `sess-transcript`, `git-operation`, and `state-read` (up to 15
 ASCII bytes). Workers started by dependencies keep their own names.
@@ -426,7 +426,7 @@ inspector environment flags to the AOT launch configuration.
 ## CPU profile
 
 An operator with `operator.admin` can request a CPU profile of the Gateway's
-main JavaScript isolate on Node or OpenClaw's Bun runtime:
+main JavaScript isolate on Node or NightClaw's Bun runtime:
 
 ```bash
 openclaw gateway call diagnostics.cpuProfile --params '{}' --timeout 30000 --json
@@ -462,7 +462,7 @@ limited to 64 MiB (`profile-too-large` otherwise), and the RPC checks for 64 MiB
 of free disk space before starting. Files stay until you delete them; failed
 captures remove partial files and report `cleanupFailed`.
 
-Code locations inside OpenClaw use `openclaw:` paths and Node builtins use `node:`
+Code locations inside NightClaw use `openclaw:` paths and Node builtins use `node:`
 paths. External paths and eval labels are redacted. Review the profile before
 sharing it.
 
@@ -497,7 +497,7 @@ isolate, including objects allocated before the request:
 openclaw gateway call diagnostics.heapSnapshot --params '{"reason":"retention baseline"}' --timeout 180000 --json
 ```
 
-The RPC works on Node and OpenClaw's Bun runtime. It accepts an optional
+The RPC works on Node and NightClaw's Bun runtime. It accepts an optional
 `reason` (at most 256 characters) and `threadId` (see
 [Worker heap snapshot](#worker-heap-snapshot)). It writes
 `<state>/diagnostics/heap-<timestamp>.heapsnapshot` with owner-only file modes on
@@ -642,7 +642,7 @@ removed). Summary entries combine identical stacks (up to 32 leaf-first frames;
 `totalBytes`, and `count`, ordered by `totalBytes`. Inclusive totals overlap
 across callers; start with large `selfBytes`.
 
-Heap and CPU profiles keep safe function names for OpenClaw code with URLs such
+Heap and CPU profiles keep safe function names for NightClaw code with URLs such
 as `openclaw:src/...`, `openclaw:dist/...`, and `openclaw:packages/<name>/...`.
 Dependency frames are labeled `[dep:<pkg>]` with URL `node_modules/<pkg>`; only
 first-party `@openclaw/*` packages keep function symbols. Engine frames keep V8

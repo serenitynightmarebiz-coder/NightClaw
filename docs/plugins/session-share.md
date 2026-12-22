@@ -1,19 +1,19 @@
 ---
-summary: "Share selected OpenClaw sessions through paired nodes or outbound Gateway reads"
+summary: "Share selected NightClaw sessions through paired nodes or outbound Gateway reads"
 read_when:
-  - Sharing personal OpenClaw sessions with a team Gateway
+  - Sharing personal NightClaw sessions with a team Gateway
   - Pairing a node that exposes only session listings and transcripts
   - Configuring attribution for sessions from another Gateway
 title: "Session Share plugin"
 ---
 
-The bundled `session-share` plugin lets teammates read selected sessions from another OpenClaw Gateway in the Control UI. The source operator chooses session groups to publish and can narrow them by person. A node host on the source machine reads those sessions and connects to the receiver Gateway as a paired device.
+The bundled `session-share` plugin lets teammates read selected sessions from another NightClaw Gateway in the Control UI. The source operator chooses session groups to publish and can narrow them by person. A node host on the source machine reads those sessions and connects to the receiver Gateway as a paired device.
 
-Session Share is disabled by default. It publishes a read-only **OpenClaw sessions** catalog, not a second way to run agents on the source machine. For sanitized snapshots of external coding sessions without a paired node, see [Beam](/plugins/beam).
+Session Share is disabled by default. It publishes a read-only **NightClaw sessions** catalog, not a second way to run agents on the source machine. For sanitized snapshots of external coding sessions without a paired node, see [Beam](/plugins/beam).
 
 ## Before you begin
 
-Both machines need OpenClaw with the Session Share plugin. Run the source node host as the same OS user and with the same `OPENCLAW_STATE_DIR` and configuration as the source Gateway. Set `OPENCLAW_CONFIG_PATH` too when the source uses a custom config location. The node reads the configured `session.store`, including custom paths and per-agent templates. The receiver needs a reachable, authenticated Gateway endpoint and permission to approve device pairing.
+Both machines need NightClaw with the Session Share plugin. Run the source node host as the same OS user and with the same `OPENCLAW_STATE_DIR` and configuration as the source Gateway. Set `OPENCLAW_CONFIG_PATH` too when the source uses a custom config location. The node reads the configured `session.store`, including custom paths and per-agent templates. The receiver needs a reachable, authenticated Gateway endpoint and permission to approve device pairing.
 
 Use the command allowlist below for a sessions-only connection. Without an allowlist, a normal node host can advertise other capabilities.
 
@@ -157,7 +157,7 @@ the device store keeps one token per role.
 store. Missing identities fail closed; this feature creates no identities,
 pairing requests, or credentials and never falls back to the primary identity or
 cached operator token. A Cloudflare service token admits the WSS connection at
-the edge; it does not authorize OpenClaw session access. Both layers must succeed.
+the edge; it does not authorize NightClaw session access. Both layers must succeed.
 
 Changing the source URL, identity selector, credential references or their provider
 configuration retires that outbound connection until the service restarts.
@@ -208,7 +208,7 @@ advertising both legacy commands; the optional pair enables links and relationsh
 
 ## Read shared sessions
 
-Open the receiver Control UI. Shared rows appear under the source node's heading in **OpenClaw sessions**. Selecting a row opens its transcript view-only. Only user and assistant conversation text is shared. Thinking, tool calls, and tool results are omitted. The receiver cannot continue, archive, or open a terminal for that session.
+Open the receiver Control UI. Shared rows appear under the source node's heading in **NightClaw sessions**. Selecting a row opens its transcript view-only. Only user and assistant conversation text is shared. Thinking, tool calls, and tool results are omitted. The receiver cannot continue, archive, or open a terminal for that session.
 
 Publication is shared with the receiver's permitted viewers, not just the named owner. Viewers need `operator.read`; on role-restricted Gateways, their profile's role must also permit viewing others' sessions (`sessions.others: "view"`, `"suggest"`, or `"write"`). Owner-only and unprofiled restricted viewers cannot see published rows. See [Operator scopes](/gateway/operator-scopes).
 
@@ -356,7 +356,7 @@ To undo the sessions-only setup, use `openclaw node run --all-commands` in the f
 
 Enable `session-share` on the source, set a non-empty `share.groups` and optionally an exact `share.involvingProfileId`, restart the node host, and check the exact command IDs. Unknown or unavailable commands are not advertised.
 
-**The node connects but no OpenClaw sessions host appears**
+**The node connects but no NightClaw sessions host appears**
 
 Enable the plugin on the receiver and confirm that it applied. In `openclaw nodes list`, the source must declare both session commands and be approved for them.
 

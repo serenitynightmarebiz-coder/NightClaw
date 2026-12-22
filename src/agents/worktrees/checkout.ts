@@ -116,7 +116,7 @@ const templateCacheKey = (
     .digest("hex");
 
 // Templates are Gateway-owned, read-only snapshot sources. Accepted: a template modified on
-// disk outside OpenClaw produces a wrong checkout until background refresh replaces it.
+// disk outside NightClaw produces a wrong checkout until background refresh replaces it.
 export async function readReadyManagedTemplate(
   options: Pick<
     CheckoutOptions,

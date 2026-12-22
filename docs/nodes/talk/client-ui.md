@@ -77,7 +77,7 @@ background audio; an unfinished startup stops if backgrounded. See [Watch setup 
   navigation prompt, Talk pauses the microphone and lowers or mutes its speech.
   A phone call, ringtone, or VoIP call taking over ends Talk.
 - Realtime **Thinking** shows while the provider generates a response or an
-  OpenClaw consult runs; buffered audio stays **Speaking** until playback
+  NightClaw consult runs; buffered audio stays **Speaking** until playback
   drains.
 - Dictation and voice-note recording stop when the app leaves the foreground or
   the user leaves Chat.

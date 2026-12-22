@@ -41,7 +41,7 @@ Practical prompts:
 
 - **Web comparison:** _"Run deep research comparing the 2026 river restoration
   totals across state and federal reports, and call out any conflicting numbers."_
-- **Domain-scoped check:** _"Use deep research to summarize OpenClaw's latest
+- **Domain-scoped check:** _"Use deep research to summarize NightClaw's latest
   release notes, restricting sources to `docs.openclaw.ai` and `github.com`."_
 - **Local document synthesis:** _"Run deep research over these three vendor
   proposals I'm pasting below and highlight unresolved pricing gaps."_ (When you

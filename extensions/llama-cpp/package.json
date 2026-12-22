@@ -7,6 +7,11 @@
     "url": "https://github.com/openclaw/openclaw"
   },
   "type": "module",
+  "exports": {
+    "./heretic": "./src/heretic.ts",
+    "./heretic-runner": "./src/heretic-runner.ts",
+    "./abliterate-job": "./src/abliterate-job.ts"
+  },
   "devDependencies": {
     "@openclaw/plugin-sdk": "workspace:*"
   },

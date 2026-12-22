@@ -11,10 +11,10 @@ Agent-scoped configuration keys under `agents.*`, `multiAgent.*`, `session.*`,
 `messages.*`, and `talk.*`. For channels, tools, gateway runtime, and other
 top-level keys, see [Configuration reference](/gateway/configuration-reference).
 
-OpenClaw stamps `agents.ownership: "explicit"` when creating a multi-agent fleet. Such fleets have no default: channels and ambient services need bindings or surface-specific `agentId` targets. Doctor materializes legacy owners during upgrade; sole-agent configs need no marker.
+NightClaw stamps `agents.ownership: "explicit"` when creating a multi-agent fleet. Such fleets have no default: channels and ambient services need bindings or surface-specific `agentId` targets. Doctor materializes legacy owners during upgrade; sole-agent configs need no marker.
 
 On a fresh install, interactive onboarding creates a single agent with ID
-`main` without asking for a name. When you open the first chat, OpenClaw names
+`main` without asking for a name. When you open the first chat, NightClaw names
 that agent Molty and gives it the lobster avatar. Pass `--agent-name <name>`
 during setup to choose your own name instead. Automated onboarding keeps the historical
 `main` default unless you pass `openclaw onboard --non-interactive --agent-name

@@ -55,12 +55,6 @@ export const AUTH_ASYNC_COMPAT_RECORD = {
     "MusicGenerationProvider.isConfigured",
     "VideoGenerationProvider.isConfigured",
     "SpeechProviderPlugin.isConfigured",
-    "RealtimeTranscriptionProviderPlugin.isConfigured",
-    "RealtimeVoiceProviderPlugin.isConfigured",
-    "RealtimeVoiceProviderPlugin.resolveConfig",
-    "InternalRealtimeVoiceProviderApi.isBrowserSessionConfigured",
-    "InternalRealtimeVoiceProviderApi.isGatewayRelayConfigured",
-    "InternalRealtimeVoiceProviderApi.resolveBrowserSessionCapabilities",
   ],
   diagnostics: [
     "TypeScript @deprecated annotations and migration documentation",

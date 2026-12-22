@@ -10,7 +10,7 @@ read_when:
   - You need the show_widget input, security, or retention contract
 ---
 
-`show_widget` is a core tool that shows a self-contained HTML widget on the user's current surface. OpenClaw renders it inline in the Control UI and in iOS, Android, macOS, and Linux Quick Chat transcripts. The Linux dashboard uses the browser Control UI. In a Discord session with [Activities](/channels/discord-activities) enabled, the Discord plugin posts an **Open widget** button that launches it as an Activity.
+`show_widget` is a core tool that shows a self-contained HTML widget on the user's current surface. NightClaw renders it inline in the Control UI and in iOS, Android, macOS, and Linux Quick Chat transcripts. The Linux dashboard uses the browser Control UI. In a Discord session with [Activities](/channels/discord-activities) enabled, the Discord plugin posts an **Open widget** button that launches it as an Activity.
 
 For a pinned data report, provide a structured `report` with `pin: true`. Reports render directly in the Control UI dashboard using its native typography and layout, without a document frame. Use HTML for arbitrary interactive content or an inline preview. See [Native dashboard reports](#native-dashboard-reports).
 
@@ -22,7 +22,7 @@ non-code visualizations that belong together.
 
 ## How widgets work
 
-For HTML widgets, OpenClaw parses every inline JavaScript `<script>` (classic and module; scripts with `src` or a non-JavaScript `type` are skipped) and wraps the code in a standard HTML document. A syntax error rejects the call with the line and column of the first error, so a broken script is never hosted.
+For HTML widgets, NightClaw parses every inline JavaScript `<script>` (classic and module; scripts with `src` or a non-JavaScript `type` are skipped) and wraps the code in a standard HTML document. A syntax error rejects the call with the line and column of the first error, so a broken script is never hosted.
 
 The Control UI renders the document in a sandboxed, dedicated-origin iframe. Conversation readers, including guests, can view saved inline widgets, and [public conversation links](/web/urls#public-session-transcripts) show them read-only without prompts or host APIs. iOS, Android, macOS, and Linux Quick Chat use isolated web views. Full chat clients restore widgets after history reload; Quick Chat keeps the widget for its active reply.
 
@@ -43,7 +43,7 @@ The wrapper document adds host bridges for the widget:
 
 Widget scripts cannot reach the Control UI or Gateway directly. The document runs in an opaque origin with a restrictive Content Security Policy.
 
-OpenClaw exposes `show_widget` only when the originating Gateway client declares the `inline-widgets` capability, or exactly one current-channel presenter (such as Discord with Activities configured) matches the run. The Control UI and supported native apps declare the capability automatically. Linux Quick Chat stays text-only for Gateway connections that require a custom TLS leaf pin. Other channel runs do not receive the tool.
+NightClaw exposes `show_widget` only when the originating Gateway client declares the `inline-widgets` capability, or exactly one current-channel presenter (such as Discord with Activities configured) matches the run. The Control UI and supported native apps declare the capability automatically. Linux Quick Chat stays text-only for Gateway connections that require a custom TLS leaf pin. Other channel runs do not receive the tool.
 
 An agent-turn automation bound to a persistent session with an explicit scheduled tool policy may allow `show_widget` without an inline client. Every call there requires `pin: true`, writes to the bound session dashboard, and cannot set `presentation.target`. Detached cron-run sessions and scheduled jobs without an explicit tool cap cannot use the tool.
 
@@ -102,7 +102,7 @@ Author widgets with four rules:
 ## Libraries and fonts
 
 Send an HTML/SVG fragment in `widget_code`, with optional `<style>`, `<link>`, and
-`<script>` tags. OpenClaw supplies the document shell. The default widget policy
+`<script>` tags. NightClaw supplies the document shell. The default widget policy
 allows scripts, ES module imports, stylesheets, and fonts from:
 
 - `https://cdnjs.cloudflare.com`
@@ -152,7 +152,7 @@ The core tool requires `title` and one content input: `widget_code` for HTML or 
 </ParamField>
 
 <ParamField path="widget_code" type="string">
-  Required for HTML or SVG. Omit when providing `report`. For HTML, core parses every inline JavaScript `<script>` (classic and module), skipping scripts with `src` or a non-JavaScript `type`. The call is rejected with the line and column of the first syntax error, so a widget with a broken script is never hosted. For inline-widget clients, input beginning with `<svg` after trimming is rendered in SVG mode. HTML and SVG accept up to 10 MiB of UTF-8 data, including OpenClaw's wrapper in the final document. The Discord presenter accepts HTML source up to 48 KiB.
+  Required for HTML or SVG. Omit when providing `report`. For HTML, core parses every inline JavaScript `<script>` (classic and module), skipping scripts with `src` or a non-JavaScript `type`. The call is rejected with the line and column of the first syntax error, so a widget with a broken script is never hosted. For inline-widget clients, input beginning with `<svg` after trimming is rendered in SVG mode. HTML and SVG accept up to 10 MiB of UTF-8 data, including NightClaw's wrapper in the final document. The Discord presenter accepts HTML source up to 48 KiB.
 </ParamField>
 
 <ParamField path="report" type="object">
@@ -227,9 +227,9 @@ Reuse the same `name` and `pin: true` with a new `report` object to replace a re
 
 ## Show on a device
 
-When a widget presenter plugin is active, `presentation.target` also offers `node_panel`. OpenClaw creates the same hosted widget document, selects a connected widget-panel-capable Mac, and opens its native panel at that document. The tool result names the selected Mac.
+When a widget presenter plugin is active, `presentation.target` also offers `node_panel`. NightClaw creates the same hosted widget document, selects a connected widget-panel-capable Mac, and opens its native panel at that document. The tool result names the selected Mac.
 
-If no eligible Mac is connected or the node command fails, the widget still appears inline in chat and the result explains how to recover. Pair a Mac running OpenClaw or open the macOS app, then retry. Widgets shown in a native panel are render-only. Widget actions are disabled there.
+If no eligible Mac is connected or the node command fails, the widget still appears inline in chat and the result explains how to recover. Pair a Mac running NightClaw or open the macOS app, then retry. Widgets shown in a native panel are render-only. Widget actions are disabled there.
 
 ## Audio and video
 

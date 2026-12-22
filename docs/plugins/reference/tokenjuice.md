@@ -25,8 +25,8 @@ Compacts exec and bash tool results with tokenjuice reducers.
 
 ## Compaction scope
 
-Tokenjuice compacts OpenClaw `exec` and `bash` results in embedded runs and
-OpenClaw dynamic tools in the Codex app-server harness. Native codex-rs shell
+Tokenjuice compacts NightClaw `exec` and `bash` results in embedded runs and
+NightClaw dynamic tools in the Codex app-server harness. Native codex-rs shell
 results returned to the model stay unchanged.
 
 <!-- openclaw-plugin-reference:manual-end -->

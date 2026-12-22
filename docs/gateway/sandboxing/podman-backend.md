@@ -23,7 +23,7 @@ manager and its bus must be available to the Gateway. Keep `Delegate=yes`,
 the cgroup manager or clearing `INVOCATION_ID` does not repair this boundary.
 
 Dependency-template builders stop before their installed files become reusable.
-On native Linux with cgroup v2 and systemd, OpenClaw captures the builder's exact
+On native Linux with cgroup v2 and systemd, NightClaw captures the builder's exact
 engine-reported cgroup at startup and checks kernel population after killing its
 immutable container ID. This avoids waiting for Podman's physical cleanup on the
 preparation path; registry housekeeping still owns removal and crash recovery.
@@ -61,10 +61,10 @@ podman build -t openclaw-sandbox:trixie-slim -f scripts/docker/sandbox/Dockerfil
 
 ## Changing connections and upgrading existing sandboxes
 
-OpenClaw follows the installed Podman **client** when both environment selectors are set:
+NightClaw follows the installed Podman **client** when both environment selectors are set:
 Podman 4.8 and newer prefer a nonempty `CONTAINER_CONNECTION`; Podman 4.7 prefers
 `CONTAINER_HOST` when it is present. The engine's server version does not decide
-this precedence. If OpenClaw cannot identify the client version with both selectors
+this precedence. If NightClaw cannot identify the client version with both selectors
 set, it refuses the ambiguous selection. Unset the unused selector or repair the
 client's `podman --version` command.
 
@@ -80,14 +80,14 @@ or replacing the Podman executable during a run is not supported; finish active
 runs before changing the engine. Restart the Gateway after changing the Podman
 connection, engine mode, or executable so it discovers the new runtime.
 
-Earlier OpenClaw versions could pin `CONTAINER_HOST` even when the client selected
+Earlier NightClaw versions could pin `CONTAINER_HOST` even when the client selected
 `CONTAINER_CONNECTION`. After upgrading, those existing sandboxes can report
-"The active Podman connection changed." OpenClaw preserves the old sandbox and
+"The active Podman connection changed." NightClaw preserves the old sandbox and
 registry entry rather than removing a container on the newly selected engine.
 
 Retire the old sandbox through its recorded endpoint before switching:
 
-1. Pause runs that use the affected sandbox. Use the same OS user, OpenClaw profile,
+1. Pause runs that use the affected sandbox. Use the same OS user, NightClaw profile,
    config, and state directory as the Gateway for the commands below.
 2. Restore the original `CONTAINER_HOST` and, for Podman Machine, the original
    `CONTAINER_SSHKEY`. Unset `CONTAINER_CONNECTION` in that command environment.
@@ -113,7 +113,7 @@ it does not bypass endpoint validation.
 
 ## Host init prerequisite
 
-OpenClaw creates Podman sandboxes with `--init` so orphaned tool processes are reaped. The Podman engine host needs its init executable, normally `catatonit`. Installing it only inside the sandbox image does not satisfy this requirement. For Podman Machine, the executable belongs inside the machine, not on the client host.
+NightClaw creates Podman sandboxes with `--init` so orphaned tool processes are reaped. The Podman engine host needs its init executable, normally `catatonit`. Installing it only inside the sandbox image does not satisfy this requirement. For Podman Machine, the executable belongs inside the machine, not on the client host.
 
 On Debian or Ubuntu, minimal installs using `--no-install-recommends` can omit the helper. Include it explicitly when provisioning the engine host:
 
@@ -127,7 +127,7 @@ Podman notes:
 
 - Browser sandboxing is not supported by Podman; keep `sandbox.browser.enabled` off, or install Docker and select `backend: "docker"`.
 - Local Podman engines and Podman Machine are supported. Podman Machine bind sources must be under the host home directory, which is its default shared volume. Arbitrary remote Podman connections are rejected; use the SSH backend for remote execution.
-- Custom `tmpfs` or bind mounts must not cover `/run/podman-init`; OpenClaw rejects them so sandbox cleanup continues to work.
+- Custom `tmpfs` or bind mounts must not cover `/run/podman-init`; NightClaw rejects them so sandbox cleanup continues to work.
 
 <Warning>
 **Podman-outside-of-Podman constraints**
@@ -140,4 +140,4 @@ A containerized Gateway creates sibling sandboxes through the host's local Podma
 
 </Warning>
 
-Each running rootless Podman container holds a session keyring charged to the engine host user's kernel key quota. Busy hosts can exhaust the default quota and fail with `create keyring: Disk quota exceeded` even with free disk space. On the engine host, use `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000` and persist both values in a file under `/etc/sysctl.d/`. OpenClaw retries a quota failure once after stopping at most one least-recently-used inactive sandbox; active contexts, live or uncertain exec processes, and persistent Docker exec custody prevent reclamation. Stopping preserves the writable layer but ends processes and clears `tmpfs`; regular idle and age removal policies are unchanged.
+Each running rootless Podman container holds a session keyring charged to the engine host user's kernel key quota. Busy hosts can exhaust the default quota and fail with `create keyring: Disk quota exceeded` even with free disk space. On the engine host, use `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000` and persist both values in a file under `/etc/sysctl.d/`. NightClaw retries a quota failure once after stopping at most one least-recently-used inactive sandbox; active contexts, live or uncertain exec processes, and persistent Docker exec custody prevent reclamation. Stopping preserves the writable layer but ends processes and clears `tmpfs`; regular idle and age removal policies are unchanged.

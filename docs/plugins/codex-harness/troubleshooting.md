@@ -17,12 +17,12 @@ configs. Select an `openai/gpt-*` model, enable
 `plugins.entries.codex.enabled`, and check whether `plugins.allow` excludes
 `codex`.
 
-**OpenClaw uses the built-in harness instead of Codex:** confirm the effective
+**NightClaw uses the built-in harness instead of Codex:** confirm the effective
 route is an exact official HTTPS Platform Responses or ChatGPT Responses route,
 has no authored provider request override, and that the Codex plugin is installed
 and enabled. Affirmative reasoning support and native reasoning-effort metadata
 do not count as request overrides. Headers, request parameters, timeouts, and
-payload compatibility switches still do: Codex declares an OpenClaw fallback
+payload compatibility switches still do: Codex declares an NightClaw fallback
 that preserves the exact request, including for explicit runtime selections.
 Other unsupported routes/authentication and missing explicit harnesses
 stop execution with an error. The `openai/gpt-*` prefix and `agentRuntime.id: "codex"` alone are not
@@ -32,7 +32,7 @@ execution proof; inspect the actual harness in the completed result. See
 **OpenAI Codex runtime falls back to the API-key path:** collect a redacted
 gateway excerpt that shows the model, runtime, selected provider, and
 failure. Ask affected collaborators to run this read-only command on their
-OpenClaw host:
+NightClaw host:
 
 ```bash
 (
@@ -67,7 +67,7 @@ whole-agent runtime pins, and preserves existing auth-profile overrides.
 **The app-server is rejected:** use Codex `0.149.0` or newer. Older, malformed,
 and unversioned servers are rejected. Newer semantic versions continue with a
 compatibility warning and normal runtime validation against the Codex version
-OpenClaw ships. Update or remove custom, remote, or desktop
+NightClaw ships. Update or remove custom, remote, or desktop
 binary overrides that select another version.
 
 **`/codex status` cannot connect:** check that the `codex` plugin
@@ -75,7 +75,7 @@ is enabled, that `plugins.allow` includes it when an allowlist is
 configured, and that any custom `appServer.command`, `url`, `authToken`, or
 headers are valid.
 
-**An app-server message cannot be parsed:** OpenClaw recovers raw newlines inside
+**An app-server message cannot be parsed:** NightClaw recovers raw newlines inside
 otherwise valid JSON strings. Invalid escapes or unescaped control characters
 produce a redacted warning, then decoding resumes with the next message on both
 Node and Bun. These invalid fragments do not consume the following valid message.
@@ -91,7 +91,7 @@ failed executable. Disabling the
 plugin through config reload retires its catalog refresh loop.
 
 Managed passive catalogs use the plugin's installed Codex package and do not fall back
-to macOS desktop app bundles. OpenClaw runs
+to macOS desktop app bundles. NightClaw runs
 its launcher with the Gateway's interpreter so Codex selects the platform
 package matching that interpreter's architecture without a `node` PATH lookup.
 At debug or trace log level, `Codex app-server spawn` records the executable,
@@ -101,14 +101,14 @@ Check the managed native binary with
 `openclaw doctor --lint --only codex/managed-app-server --json`, including when
 Codex is enabled only for its session catalog.
 
-Directories named `openclaw-model-catalog-*` contain OpenClaw plugin source
+Directories named `openclaw-model-catalog-*` contain NightClaw plugin source
 captures, not native Codex sessions. Current captures are bounded by worker
 generations and retired with their workers. Doctor reports older captures
 outside managed custody with an offline cleanup command; it does not delete
 those legacy directories automatically.
 
 **The Codex app-server uses too much memory:** distinguish the two processes
-first. OpenClaw runs the local Codex app-server as a separate Rust child.
+first. NightClaw runs the local Codex app-server as a separate Rust child.
 `NODE_OPTIONS=--max-old-space-size=...` changes only the Gateway's Node.js V8
 heap; it does not cap or enlarge Codex. Managed Gateway installs already choose
 an adaptive V8 heap, and raising it can leave less host memory for Codex. Use
@@ -116,7 +116,7 @@ an adaptive V8 heap, and raising it can leave less host memory for Codex. Use
 for Gateway pressure, and inspect host or container memory for the Codex child.
 
 Large catalog replies use a decoder worker in the Gateway. After a complete
-reply, OpenClaw releases that worker after one minute without further worker
+reply, NightClaw releases that worker after one minute without further worker
 decoding. The native app-server connection and its warm conversation threads stay
 connected. A later large reply starts a new decoder, so its first response can
 take longer; small replies do not require a worker. Incomplete replies retain
@@ -127,7 +127,7 @@ inspection before model inference. For a deadline error, retry after host
 responsiveness recovers. For a permissions error, check access to `/proc` on
 Linux or `ps` on macOS.
 
-**A new turn fails during cleanup after a Gateway restart:** OpenClaw checks
+**A new turn fails during cleanup after a Gateway restart:** NightClaw checks
 registered Codex processes before starting a replacement. Registrations for
 processes that have exited or whose PID has been reused are removed automatically,
 without scanning unrelated processes. Boot cleanup and new connections serialize
@@ -138,7 +138,7 @@ do not delete process registrations to bypass recovery.
 
 The bundled Codex has no heap or RSS limit and no configurable idle-unload
 delay. After the last client unsubscribes, an inactive thread can remain loaded
-for up to 30 minutes. OpenClaw independently keeps up to 64 idle conversation
+for up to 30 minutes. NightClaw independently keeps up to 64 idle conversation
 threads subscribed on each Codex app-server for 30 minutes after their last
 activity. This preserves warm sessions and session-scoped approvals when several
 conversations alternate. Active turns and parents with unfinished native
@@ -180,7 +180,7 @@ override can interrupt that fallback and make native models unavailable.
 See [Codex model discovery](/plugins/codex-harness/model-discovery#model-discovery).
 
 **Codex plugin state has reached its row limit:** run `openclaw doctor` to
-check for bindings left behind by deleted or expired OpenClaw sessions. Stop
+check for bindings left behind by deleted or expired NightClaw sessions. Stop
 the Gateway, then run `openclaw doctor --fix` to remove proven orphaned session
 bindings after session repair. Doctor preserves supervised bindings, active
 leases, ambiguous ownership, and bindings whose session store cannot be read.
@@ -194,16 +194,16 @@ and unsupported; prefer managed stdio or the local Unix control socket.
 
 **Native shell or patch tools are blocked with `Native hook relay
 unavailable`:** the Codex thread is still trying to use a native hook relay
-id that OpenClaw no longer has registered. This is a native Codex hook
+id that NightClaw no longer has registered. This is a native Codex hook
 transport problem, not an ACP backend, provider, GitHub, or shell-command
 failure. Start a fresh session in the affected chat with `/new` or `/reset`,
 then retry a harmless command. If that works once but the next native tool
 call fails again, treat `/new` as a temporary workaround only: copy the
 prompt into a fresh session after restarting the Codex app-server or
-OpenClaw Gateway so old threads are dropped and native hook registrations
+NightClaw Gateway so old threads are dropped and native hook registrations
 are recreated.
 
-**Codex tool calls create too many short-lived hook processes:** OpenClaw
+**Codex tool calls create too many short-lived hook processes:** NightClaw
 installs the Codex `PreToolUse` relay only for `before_tool_call` hooks,
 trusted-tool policy and native execution custody. The retired
 `appServer.loopDetectionPreToolUseRelay` setting has no effect;
@@ -233,7 +233,7 @@ request's retained images fit the relay limit.
 
 Retrying unchanged history, restarting the Gateway, or deleting downloaded image
 files does not shrink inline image data already in the native conversation. The
-OpenClaw `maxActiveTranscriptBytes` setting limits the size of the stored native
+NightClaw `maxActiveTranscriptBytes` setting limits the size of the stored native
 transcript, which is checked when the thread is bound at startup; it is not a
 budget for a single inference request body. See
 [compaction ownership](/plugins/codex-harness/compaction#compaction-and-transcript-mirror).

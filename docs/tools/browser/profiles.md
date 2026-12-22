@@ -11,10 +11,10 @@ read_when:
 - `openclaw`: managed, isolated browser (no extension required).
 - `user`: built-in Chrome DevTools MCP attach profile for your **real
   signed-in Chrome** session. Chrome shows a blocking "Allow remote debugging?"
-  prompt the first time OpenClaw attaches, so someone must be at the computer.
+  prompt the first time NightClaw attaches, so someone must be at the computer.
 - `chrome`: built-in [Chrome extension](/tools/chrome-extension) profile for
   your **real signed-in Chrome** session. Works from a phone with nobody at the
-  desk because it drives tabs through the OpenClaw browser extension instead of
+  desk because it drives tabs through the NightClaw browser extension instead of
   the remote-debugging port, so there is no "Allow remote debugging?" prompt.
 
 For agent browser tool calls:
@@ -86,12 +86,12 @@ switching between headed and headless modes of the same full browser. Do not use
 ### Passkeys in headless browsers
 
 Chrome's invisible passkey dialog can block clicks and key presses in headless
-mode. OpenClaw dismisses modal passkey requests in headless Chromium so the site
+mode. NightClaw dismisses modal passkey requests in headless Chromium so the site
 can offer another sign-in method, such as a password or one-time code. Passkey
 autofill requests and headed browsers keep Chrome's normal behavior.
 
 Use a headed profile to sign in with a passkey or security key. If a page already
-requested a passkey before OpenClaw connected, navigate to the same URL to reload
+requested a passkey before NightClaw connected, navigate to the same URL to reload
 it. Attached and remote browsers must report their headless launch flags; a
 failed detection is logged. `existing-session` profiles are unchanged.
 
@@ -129,7 +129,7 @@ the configured default routing.
 
 The chat side panel shows only this session's tabs: tabs its agent or panel
 opened, plus tabs its conversation used. Other sessions' tabs and tabs opened
-outside OpenClaw stay hidden. The Browser dock outside a chat session lists
+outside NightClaw stay hidden. The Browser dock outside a chat session lists
 every tab. Tabs opened from a session's panel belong to that session and follow
 the existing session tab cleanup: they close when the session is reset or
 deleted, with idle and per-session limits controlled by `browser.tabCleanup`.
@@ -141,7 +141,7 @@ In managed Chromium with Playwright, tabs the agent opens start muted. Tabs
 you open in the panel start unmuted. Select the speaker to change a tab’s sound
 without switching tabs. It replaces the site icon while the tab is muted or
 playing audio or video. On a quiet tab, hover over the icon or use the keyboard
-to reveal the control. Tabs already open when OpenClaw connects keep their own
+to reveal the control. Tabs already open when NightClaw connects keep their own
 sound controls.
 
 The panel fits the viewport of an isolated, locally managed browser to its size.
@@ -235,7 +235,7 @@ Other text, such as words with spaces or a single word like `openclaw`,
 opens a Google search. For a single name such as `devbox`, the address bar
 also offers **Go to `https://devbox/`** to open it as an address instead. None
 of the browsers the panel drives exposes its own default search engine to
-OpenClaw. Addresses without a scheme open over
+NightClaw. Addresses without a scheme open over
 `https://`; other schemes such as `javascript:` or `file:` are not opened,
 and the address bar says so.
 
@@ -249,7 +249,7 @@ launch cannot contain that tab. The panel shows **Start browser** instead.
 Click **Start browser** to launch the browser and show its current tabs.
 
 For local `attachOnly` CDP profiles on macOS and Linux, direct preview screenshots
-preserve the active Chrome tab when OpenClaw can verify that the attached browser
+preserve the active Chrome tab when NightClaw can verify that the attached browser
 is running with a visible window. Headless browsers and browsers whose mode cannot
 be verified keep the existing activation behavior so screenshots remain reliable.
 Explicit tab-focus actions still activate the requested tab.

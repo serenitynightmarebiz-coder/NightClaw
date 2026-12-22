@@ -9,7 +9,6 @@ type MediaProviderRegistryKey =
   | "imageGenerationProviders"
   | "videoGenerationProviders"
   | "musicGenerationProviders"
-  | "realtimeTranscriptionProviders"
   | "transcriptSourceProviders";
 
 export function createMediaProviderRegistry<TKey extends MediaProviderRegistryKey>(

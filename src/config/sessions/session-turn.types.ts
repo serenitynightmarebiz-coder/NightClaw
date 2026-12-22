@@ -1,7 +1,3 @@
-import type {
-  ClientVoiceRunBinding,
-  ClientVoiceSessionRecord,
-} from "../../talk/client-voice-session-store.js";
 import type { OpenClawConfig } from "../types.openclaw.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import type {
@@ -29,7 +25,6 @@ import type {
 import type { SessionEntry } from "./types.js";
 export type SqliteExpectedSessionTranscriptTurnResult = {
   runtimeTarget?: ResolvedSessionTranscriptRuntimeTarget;
-  voiceSession?: ClientVoiceSessionRecord;
   transcriptVersion?: SessionTranscriptContextVersion;
   appendedMessages: TranscriptMessageAppendResult<unknown>[];
   rejectedReason?: "session-rebound";
@@ -40,7 +35,6 @@ export type SqliteExpectedSessionTranscriptTurnResult = {
 
 export type SqliteSessionTurnOptions = {
   resolveRuntimeTarget?: true;
-  voiceTranscript?: ClientVoiceRunBinding & { failureKey: string; role: "user" | "assistant" };
   ownerSource?: PreparedSessionSourceAuthority;
   workerPrepared?: true;
   assertCurrent?: () => void;

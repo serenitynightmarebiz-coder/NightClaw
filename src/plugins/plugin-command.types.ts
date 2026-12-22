@@ -51,7 +51,7 @@ export type PluginCommandContext = {
   sessionId?: string;
   sessionTarget?: SessionTranscriptRuntimeTarget;
   /**
-   * Deprecated transcript locator for the active OpenClaw session when available.
+   * Deprecated transcript locator for the active NightClaw session when available.
    *
    * SQLite-backed sessions use a `sqlite:<agentId>:<sessionId>:<storePath>`
    * marker, not a filesystem path. Use session id/key plus transcript-runtime

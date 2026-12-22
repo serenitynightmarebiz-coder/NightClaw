@@ -193,7 +193,7 @@ Tab completes a name, and Escape returns to **Browse**.
 If **Current checkout** is unavailable for the selected agent and a managed
 checkout is allowed, New session selects **New worktree** and shows why. When Git
 discovery fails with a permission denial, the message names the required access
-and directs you to the person who manages OpenClaw.
+and directs you to the person who manages NightClaw.
 
 A custom worktree **Name** applies only to the submitted session and is cleared
 after the start is accepted. If clearing it cannot be confirmed, a warning asks you
@@ -469,7 +469,7 @@ Ctrl-click, or middle-click opens a new tab. Each agent's **+** opens
 **Destination.** Connections with `operator.write` can choose **Local** (the Gateway
 host), **Auto** (least-busy device), or a paired device from `environments.list`.
 Administrators also see configured cloud profiles and **Connect a device**. A cloud
-profile is selectable when it supports the selected runtime. OpenClaw needs a
+profile is selectable when it supports the selected runtime. NightClaw needs a
 current session host that supports sandbox exec, so Windows hosts and hosts that
 need an update stay unavailable; Codex needs an authorized exec-server command.
 Neither uses a worker slot. Unavailable destinations stay
@@ -528,7 +528,7 @@ profile, normally `CODEX_HOME` or `~/.codex`. On a node, enter an existing absol
 directory. Native starts do not support cloud or **Auto** placement, attachments,
 model controls, or Incognito. Errors never fall back to another host or a Chat.
 
-### OpenClaw Chat workspace startup
+### NightClaw Chat workspace startup
 
 After you send, the message shows **Starting** while the Gateway creates the
 session, then the chat opens. If creation is rejected, your prompt and attachments

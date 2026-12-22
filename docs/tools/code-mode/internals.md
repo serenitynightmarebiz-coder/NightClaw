@@ -15,7 +15,7 @@ read_when:
 | Executors           | Node (`node:vm`, default), QuickJS-WASI (bundled plugin)                         |
 | Default state       | Auto for catalog-preferred models; explicit agent/model settings take precedence |
 | Stability           | Graduated from Labs; Codex Code Mode is a separate harness surface               |
-| Target surface      | generic OpenClaw agent runs                                                      |
+| Target surface      | generic NightClaw agent runs                                                      |
 | Security posture    | Node is trusted host execution; QuickJS provides hardened guest isolation        |
 | User-facing promise | enabling code mode never silently falls back to broad direct tool exposure       |
 
@@ -39,7 +39,7 @@ sandboxes are separate; see [Code execution](/tools/code-execution).
 - **Executor**: the component that evaluates JavaScript and owns its
   continuation. Node is built in; QuickJS is a bundled plugin.
 - **Guest runtime**: the Node VM context or QuickJS-WASI VM running model code.
-- **Host bridge**: the JSON-only callback surface from guest code into OpenClaw.
+- **Host bridge**: the JSON-only callback surface from guest code into NightClaw.
 - **Catalog**: the run-scoped list of effective tools after policy, plugin,
   MCP, and client-tool resolution.
 - **Nested tool call**: a tool call made from guest code through the bridge.
@@ -49,7 +49,7 @@ sandboxes are separate; see [Code execution](/tools/code-execution).
 
 ## Nested tool execution
 
-Every nested call re-enters OpenClaw with the active agent, session, sender and
+Every nested call re-enters NightClaw with the active agent, session, sender and
 channel context, sandbox and approval policy, `before_tool_call` hooks, abort
 signal, streaming updates where available, and trajectory/audit events.
 

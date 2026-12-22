@@ -1,14 +1,14 @@
 ---
-summary: "Export redacted trajectory bundles for debugging an OpenClaw agent session"
+summary: "Export redacted trajectory bundles for debugging an NightClaw agent session"
 read_when:
   - Debugging why an agent answered, failed, or called tools a certain way
-  - Exporting a support bundle for an OpenClaw session
+  - Exporting a support bundle for an NightClaw session
   - Investigating prompt context, tool calls, runtime errors, or usage metadata
   - Disabling trajectory capture
 title: "Trajectory bundles"
 ---
 
-Trajectory capture is OpenClaw's per-session flight recorder. It records a
+Trajectory capture is NightClaw's per-session flight recorder. It records a
 structured timeline for each agent run, then `/export-trajectory` packages the
 current session into a redacted support bundle covering:
 
@@ -32,7 +32,7 @@ Send in the active session (alias `/trajectory`):
 /export-trajectory
 ```
 
-OpenClaw writes the bundle under the workspace:
+NightClaw writes the bundle under the workspace:
 
 ```text
 .openclaw/trajectory-exports/openclaw-trajectory-<session>-<timestamp>/
@@ -50,7 +50,7 @@ The name resolves inside `.openclaw/trajectory-exports/`. Absolute paths and
 Trajectory bundles can contain prompts, model messages, tool schemas, tool
 results, runtime events, and local paths, so the chat command always runs
 through exec approval. Approve the export once when you intend to create the
-bundle; do not use allow-all. In group chats, OpenClaw sends the approval
+bundle; do not use allow-all. In group chats, NightClaw sends the approval
 prompt and export result to the owner privately instead of posting trajectory
 details back to the shared room. The room receives only a status notice that
 distinguishes confirmed, pending, and suppressed private delivery.
@@ -103,7 +103,7 @@ authorization checks plus the owner check for the channel.
 
 ## What gets recorded
 
-Trajectory capture is on by default for OpenClaw agent runs.
+Trajectory capture is on by default for NightClaw agent runs.
 This includes conversations that stay entirely on a CLI backend, such as Claude
 Code: their runtime timeline records the session lifecycle, submitted prompt,
 observed tool calls and results, model completion, and usage without requiring a
@@ -146,7 +146,7 @@ Events are written as JSON Lines with this schema marker:
 | `manifest.json`       | Bundle schema, source files, event counts, and generated file list                             |
 | `events.jsonl`        | Ordered runtime and transcript timeline                                                        |
 | `session-branch.json` | Redacted active transcript branch and session header                                           |
-| `metadata.json`       | OpenClaw version, OS/runtime, model, config snapshot, plugins, skills, and prompt metadata     |
+| `metadata.json`       | NightClaw version, OS/runtime, model, config snapshot, plugins, skills, and prompt metadata     |
 | `artifacts.json`      | Final status, errors, usage, prompt cache, compaction count, assistant text, and tool metadata |
 | `prompts.json`        | Submitted prompts and selected prompt-building details                                         |
 | `system-prompt.txt`   | Latest compiled system prompt, when captured                                                   |
@@ -157,10 +157,10 @@ omitted when the session did not capture the corresponding runtime data.
 
 ## Capture storage
 
-With SQLite, OpenClaw writes a private log for each session next to the agent
+With SQLite, NightClaw writes a private log for each session next to the agent
 database, under `openclaw-agent.sqlite.trajectories/` for the default store.
 The directory follows the database name for custom and shared stores. File names
-use a hash of the session ID. OpenClaw uses its shared file writer but keeps
+use a hash of the session ID. NightClaw uses its shared file writer but keeps
 trajectory events out of the Gateway log and its OpenTelemetry log export.
 Trajectory files contain unredacted data and can include binary Brotli records.
 Use the export command to inspect or share a session.
@@ -187,7 +187,7 @@ to a fresh location for the older installation. It will only show history
 through the time of that backup. Do not open a newer database with an older
 build unless that build supports its schema.
 
-OpenClaw writes trajectory events at turn cleanup, after 32 pending events,
+NightClaw writes trajectory events at turn cleanup, after 32 pending events,
 or when the queue exceeds the rolling limit. A crash can lose recent events
 even after a turn finishes.
 
@@ -209,29 +209,29 @@ can be removed after retaining any needed diagnostic data.
 export OPENCLAW_TRAJECTORY=0
 ```
 
-This disables runtime trajectory capture before starting OpenClaw.
+This disables runtime trajectory capture before starting NightClaw.
 `/export-trajectory` can still export the transcript branch, but runtime-only
 data such as compiled context, provider artifacts, and prompt metadata may be
 missing.
 
 ## Tune flush timeout
 
-OpenClaw drains any pending runtime trajectory rows during agent cleanup. The
+NightClaw drains any pending runtime trajectory rows during agent cleanup. The
 default cleanup timeout is 10,000 ms. On slow disks or large stores, set
-`OPENCLAW_TRAJECTORY_FLUSH_TIMEOUT_MS` before starting OpenClaw:
+`OPENCLAW_TRAJECTORY_FLUSH_TIMEOUT_MS` before starting NightClaw:
 
 ```bash
 export OPENCLAW_TRAJECTORY_FLUSH_TIMEOUT_MS=30000
 ```
 
-This controls when OpenClaw logs an `openclaw-trajectory-flush` timeout and
+This controls when NightClaw logs an `openclaw-trajectory-flush` timeout and
 continues; it does not change the trajectory size caps. To tune all agent
 cleanup steps that do not pass an explicit timeout, set
 `OPENCLAW_AGENT_CLEANUP_TIMEOUT_MS`.
 
 ## Privacy and limits
 
-Trajectory bundles are for support and debugging, not public posting. OpenClaw
+Trajectory bundles are for support and debugging, not public posting. NightClaw
 redacts sensitive values before writing export files:
 
 - credentials and known secret-like payload fields
@@ -290,7 +290,7 @@ and cannot know every application-specific secret.
 
 If the export has no runtime events:
 
-- confirm OpenClaw was started without `OPENCLAW_TRAJECTORY=0`
+- confirm NightClaw was started without `OPENCLAW_TRAJECTORY=0`
 - run another message in the session, then export again
 - inspect `manifest.json` for `runtimeEventCount`
 

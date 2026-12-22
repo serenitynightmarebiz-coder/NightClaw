@@ -39,11 +39,11 @@ export default definePluginEntry({
 | `name`                    | `string`                                                         | Yes      | -                   |
 | `description`             | `string`                                                         | Yes      | -                   |
 | `kind`                    | `string` (deprecated, see below)                                 | No       | -                   |
-| `configSchema`            | `OpenClawPluginConfigSchema \| () => OpenClawPluginConfigSchema` | No       | Empty object schema |
-| `reload`                  | `OpenClawPluginReloadRegistration`                               | No       | -                   |
-| `nodeHostCommands`        | `OpenClawPluginNodeHostCommand[]`                                | No       | -                   |
-| `securityAuditCollectors` | `OpenClawPluginSecurityAuditCollector[]`                         | No       | -                   |
-| `register`                | `(api: OpenClawPluginApi) => void`                               | Yes      | -                   |
+| `configSchema`            | `NightClawPluginConfigSchema \| () => NightClawPluginConfigSchema` | No       | Empty object schema |
+| `reload`                  | `NightClawPluginReloadRegistration`                               | No       | -                   |
+| `nodeHostCommands`        | `NightClawPluginNodeHostCommand[]`                                | No       | -                   |
+| `securityAuditCollectors` | `NightClawPluginSecurityAuditCollector[]`                         | No       | -                   |
+| `register`                | `(api: NightClawPluginApi) => void`                               | Yes      | -                   |
 
 - `id` must match your `openclaw.plugin.json` manifest.
 - External session catalogs use
@@ -294,7 +294,7 @@ export default definePluginEntry({
   validation messages into `parseReadParams(...)` and `parseListParams(...)`.
 
   `resolveCreateSession({ agentId })` must return a config-derived model/runtime
-  target before OpenClaw advertises model-chat creation. Native terminal readiness
+  target before NightClaw advertises model-chat creation. Native terminal readiness
   is independent of this target.
   Use
   [`api.runtime.agent.resolveSessionCatalogCreateTarget(...)`](/plugins/sdk-runtime#api-runtime-agent)
@@ -350,12 +350,12 @@ export default definePluginEntry({
   `"context-engine"`) in the `openclaw.plugin.json` manifest `kind` field
   instead. Runtime-entry `kind` remains only as a compatibility fallback for
   older plugins.
-- `configSchema` can be a function for lazy evaluation. OpenClaw resolves and
+- `configSchema` can be a function for lazy evaluation. NightClaw resolves and
   memoizes the schema on first access, so expensive schema builders only run
   once.
 - A `nodeHostCommands` descriptor can define `isAvailable({ config, env })`.
   Returning `false` omits that command and its capability from the headless
-  node's Gateway declaration. OpenClaw evaluates it against the node-local
+  node's Gateway declaration. NightClaw evaluates it against the node-local
   startup config; command handlers should still validate availability when
   invoked.
 

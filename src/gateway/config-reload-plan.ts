@@ -275,7 +275,6 @@ const DEFAULT_RELOAD_POLICIES: ReloadPolicy[] = [
       "routing",
       "messages",
       "session",
-      "talk",
       "skills",
       "secrets",
       "tui",

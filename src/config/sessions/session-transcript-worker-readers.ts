@@ -407,10 +407,6 @@ const readers: Readers & ThisType<ReaderContext> = {
     (input) => ({ kind: "latest-active-message", ...input }),
     (value) => value.message,
   ),
-  readVoiceSessions: reader(
-    (input) => ({ kind: "voice-sessions", ...input }),
-    (value) => value,
-  ),
   readMembershipFacts: reader(
     (input) => ({ kind: "session-membership-facts", ...input }),
     (value) => value,

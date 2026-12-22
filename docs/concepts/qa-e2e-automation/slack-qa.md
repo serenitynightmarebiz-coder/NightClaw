@@ -14,7 +14,7 @@ pnpm openclaw qa slack
 ```
 
 Targets one real private Slack channel with two distinct bots: a driver bot
-controlled by the harness and a SUT bot started by the child OpenClaw gateway
+controlled by the harness and a SUT bot started by the child NightClaw gateway
 through the bundled Slack plugin.
 
 Once the Slack QA adapter loads, it requires async proxy capture support so write
@@ -202,12 +202,12 @@ then _Install to Workspace_:
 ```json
 {
   "display_information": {
-    "name": "OpenClaw QA Driver",
-    "description": "Test driver bot for OpenClaw QA Slack live lane"
+    "name": "NightClaw QA Driver",
+    "description": "Test driver bot for NightClaw QA Slack live lane"
   },
   "features": {
     "bot_user": {
-      "display_name": "OpenClaw QA Driver",
+      "display_name": "NightClaw QA Driver",
       "always_online": true
     }
   },
@@ -246,12 +246,12 @@ reaction handling yet.
 ```json
 {
   "display_information": {
-    "name": "OpenClaw QA SUT",
-    "description": "OpenClaw QA SUT app for OpenClaw"
+    "name": "NightClaw QA SUT",
+    "description": "NightClaw QA SUT app for NightClaw"
   },
   "features": {
     "bot_user": {
-      "display_name": "OpenClaw QA SUT",
+      "display_name": "NightClaw QA SUT",
       "always_online": true
     },
     "app_home": {
@@ -326,8 +326,8 @@ In the QA workspace, create a channel (e.g. `#openclaw-qa`) and invite both
 bots from inside the channel:
 
 ```text
-/invite @OpenClaw QA Driver
-/invite @OpenClaw QA SUT
+/invite @NightClaw QA Driver
+/invite @NightClaw QA SUT
 ```
 
 Copy the `Cxxxxxxxxxx` id from _channel info → About → Channel ID_ - that

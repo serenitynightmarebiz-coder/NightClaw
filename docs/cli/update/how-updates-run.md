@@ -175,14 +175,14 @@ staging and names the service Node path, version, and required range. Run
 `openclaw doctor --fix` under a supported Node, or replace a saved pin with
 `openclaw gateway install --force --runtime node --runtime-path /path/to/supported/node`.
 A package update that refreshes the service and allows a restart can reuse a
-security-patched Node that OpenClaw's private installer already selected, when
+security-patched Node that NightClaw's private installer already selected, when
 the updater runs it from the same installation and major version as the
 service. Explicit runtime pins, user-managed Node, previews, and `--no-restart`
 are unchanged. If a compatible Node is below the recommended patch level,
-upgrade it and restart affected processes; OpenClaw does not download a runtime
+upgrade it and restart affected processes; NightClaw does not download a runtime
 just to clear the warning.
 Inspect drop-ins with `systemctl --user cat`. When a package install's Linux user
-unit has a description or directives OpenClaw does not manage, staging changes
+unit has a description or directives NightClaw does not manage, staging changes
 only `ExecStart` and the warning lists the kept settings.
 
 ### When restart is skipped or fails
@@ -193,7 +193,7 @@ still replaced but the Gateway is not stopped; a package Gateway can restart
 itself when it sees new files. Git updates leave the new release pending for
 the next start.
 
-If another OpenClaw process holds state or an agent database, update Doctor
+If another NightClaw process holds state or an agent database, update Doctor
 waits and prints the holder PID every 30 seconds. At the deadline it stops with
 `agent-database-lease-active` or a deferred-maintenance warning; let the process
 finish, then run `openclaw update repair`.
@@ -303,7 +303,7 @@ for the same version within the update deadline; other npm failures are not
 repeated.
 
 On Linux, a package service still starting the old package is staged onto the
-release launcher without a restart. If the user unit has settings OpenClaw does
+release launcher without a restart. If the user unit has settings NightClaw does
 not manage, staging changes only `ExecStart` and the warning lists the kept
 settings.
 
@@ -336,7 +336,7 @@ A retained backup link the filesystem refuses to remove records
 `package-backup-retention`. Remove the link only: `rm <link>` without a trailing
 slash, or `rmdir <link>` on Windows.
 
-### Release directories on OpenClaw-owned prefixes
+### Release directories on NightClaw-owned prefixes
 
 On macOS and Linux, the `install-cli.sh` prefix (`<prefix>/tools/node-v<version>`)
 and the service copy at `<state dir>/npm` keep each release in

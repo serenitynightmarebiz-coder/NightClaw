@@ -74,7 +74,7 @@ function restoreCredentialConfigMutation(params: {
   before: OpenClawConfig;
   after: OpenClawConfig;
 }): OpenClawConfig {
-  // SAFETY: Restoration selects or rebuilds fields from three validated OpenClawConfig values.
+  // SAFETY: Restoration selects or rebuilds fields from three validated NightClawConfig values.
   return restoreConfigMutationValue(params.current, params.before, params.after) as OpenClawConfig;
 }
 

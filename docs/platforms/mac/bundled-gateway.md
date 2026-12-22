@@ -2,13 +2,13 @@
 summary: "Run, update, and troubleshoot the Gateway included with the macOS app"
 doc-schema-version: 1
 read_when:
-  - Running the Gateway included with OpenClaw.app
+  - Running the Gateway included with NightClaw.app
   - Debugging the macOS gateway launchd service
   - Installing the gateway CLI for macOS
 title: "Gateway on macOS"
 ---
 
-OpenClaw.app includes everything needed to run a Gateway on your Mac. You do
+NightClaw.app includes everything needed to run a Gateway on your Mac. You do
 not need to install Node, Bun, or a global CLI.
 
 On a fresh setup, the Gateway starts and stops with the app. You can also
@@ -79,25 +79,25 @@ Unbundled DEBUG builds use a separate installer and channel chooser. See
 In the dashboard, choose **Settings → This Mac → Set up Chrome on this device**.
 This also works on remote-only and attach-only Macs. Use the same action to retry.
 
-You approve Chrome's permissions. Opening OpenClaw alone does not inspect or
+You approve Chrome's permissions. Opening NightClaw alone does not inspect or
 change Chrome data. For setup and troubleshooting, see
 [Chrome extension](/tools/chrome-extension).
 
 ## Manual recovery
 
-**OpenClaw couldn’t repair your saved startup settings.** If you see this alert
+**NightClaw couldn’t repair your saved startup settings.** If you see this alert
 at startup, run `openclaw gateway status --deep` in Terminal. Use the
 [command for the affected profile](/platforms/mac/bundled-gateway#terminal-commands).
 
-- If OpenClaw can't verify the saved startup command, the app leaves the service
+- If NightClaw can't verify the saved startup command, the app leaves the service
   alone. Don't force a reinstall. Ask whoever set up that Gateway to check the
   command and restore the original settings.
 - If the command matches the service this app manages for that profile, run
   `openclaw gateway install --force`. This can restart the Gateway. Reopen
-  OpenClaw after the repair succeeds.
+  NightClaw after the repair succeeds.
 
 Use **Retry setup** after a failed bundled setup. If the bundled runtime is
-missing or incompatible, reinstall OpenClaw.app. Installing a global CLI does
+missing or incompatible, reinstall NightClaw.app. Installing a global CLI does
 not repair the app's runtime.
 
 The app automatically restarts a crashed Gateway, including an illegal instruction
@@ -117,10 +117,10 @@ An independently managed [Node Gateway](/install/node) is an alternative to the
 bundled Gateway. Connect the app to it after installation. This is also an option
 for unbundled development setups.
 
-1. Find the app version in **About OpenClaw**, or run
+1. Find the app version in **About NightClaw**, or run
    `openclaw-mac status --json` to see its version and build.
 2. Use Node 26.15.1+ (recommended) or Node 24.24.0+.
-3. Install the matching OpenClaw version:
+3. Install the matching NightClaw version:
 
    ```bash
    npm install -g openclaw@<version> --allow-scripts=openclaw
@@ -132,7 +132,7 @@ for unbundled development setups.
 ## Launchd (Gateway as LaunchAgent)
 
 The macOS app can manage the Gateway as a background service instead of a
-child process. Turn on **Keep OpenClaw running when the app is closed** next to
+child process. Turn on **Keep NightClaw running when the app is closed** next to
 **Launch at login** in Dashboard device settings, or during bundled onboarding.
 It is off for fresh setups. Enabling it stops the child and starts the background
 service; disabling it removes the service and starts an app-owned child. The
@@ -175,7 +175,7 @@ competing `openclaw` beside the pinned runtime. If the service selects your
 own CLI instead, plugins use that command. Relative CLI directories are
 resolved from the service’s working directory.
 
-To restore CLI lookup on an older service, **update OpenClaw.app first**.
+To restore CLI lookup on an older service, **update NightClaw.app first**.
 Reopen the affected profile so the app can refresh its launcher. Reinstalling
 the service alone can leave the old launcher in place. If the app can’t verify
 the saved startup command, follow [Manual recovery](#manual-recovery) instead.
@@ -188,7 +188,7 @@ cli=~/.openclaw/bin/openclaw
 if grep -Fq 'OPENCLAW_RELEASE_LAUNCHER_FORWARDED=1' "$cli"; then
   "$cli" --profile default gateway install --force
 else
-  echo "Launcher not refreshed. Check the profile and retry setup in OpenClaw.app."
+  echo "Launcher not refreshed. Check the profile and retry setup in NightClaw.app."
 fi
 ```
 
@@ -197,7 +197,7 @@ launcher you installed yourself. The app leaves those files alone.
 
 In service mode:
 
-- **OpenClaw Active** enables or disables the LaunchAgent.
+- **NightClaw Active** enables or disables the LaunchAgent.
 - Quitting the app does **not** stop the Gateway; launchd keeps it alive.
 - Other listeners are left running. Resolve port conflicts through the process
   or service that owns them. If the app cannot determine service ownership, it
@@ -294,7 +294,7 @@ still reports unfinished repair work.
 
 ## App-hosted lifecycle and updates
 
-Update OpenClaw.app to update its bundled Gateway. Bundled installations do not
+Update NightClaw.app to update its bundled Gateway. Bundled installations do not
 run npm self-update. Rebuilds with the same public version also replace the
 runtime.
 
@@ -372,7 +372,7 @@ made by the operator is preserved and reported, not overwritten or retried.
 
 Rollback restores the retained runtime and does not require the failed Gateway
 to be running. If the app's bundled runtime is missing or incompatible,
-reinstall OpenClaw.app before retrying recovery.
+reinstall NightClaw.app before retrying recovery.
 
 #### Installations that stay on their current runtime
 
@@ -411,7 +411,7 @@ a global CLI does not repair this private payload. Unbundled Swift development
 builds can use the checkout's freshness-aware source runner instead.
 
 If a Gateway update advances the shared state database schema beyond the private
-worker's supported version, update and relaunch OpenClaw.app too. Restarting the
+worker's supported version, update and relaunch NightClaw.app too. Restarting the
 external Gateway does not replace the app-owned worker. A schema-version error
 from that older reader does not mean the upgraded Gateway's database is corrupt.
 
@@ -432,7 +432,7 @@ the app. A healthy compatible newer Gateway does not offer a downgrade.
 
 ## State directory on macOS
 
-Keep OpenClaw state on a local, non-synced disk. Avoid iCloud Drive and other
+Keep NightClaw state on a local, non-synced disk. Avoid iCloud Drive and other
 cloud-synced folders; sync latency and file locks can affect sessions,
 credentials, and Gateway state.
 
@@ -465,7 +465,7 @@ openclaw-mac gateway list --json
 
 The app's CLI installer links `openclaw-mac` beside its profile-managed
 `openclaw` command. You can also run
-`/Applications/OpenClaw.app/Contents/MacOS/openclaw-mac` directly. See
+`/Applications/NightClaw.app/Contents/MacOS/openclaw-mac` directly. See
 [remote control](/platforms/mac/remote#macos-app-setup) for `primary set`,
 saved-Gateway commands, profiles, and credential input.
 
@@ -529,9 +529,9 @@ Local connections prefer configured `gateway.auth.token` or
 matching Gateway startup. Environment credentials are fallbacks when no
 configured credential resolves. Remote connections keep environment overrides.
 
-For a remote connection, OpenClaw reads `gateway.remote.password` or
+For a remote connection, NightClaw reads `gateway.remote.password` or
 `gateway.remote.token` [SecretRefs](/gateway/secrets/secretref-contract) on
-this Mac. If OpenClaw can’t read the saved sign-in details, check that the
+this Mac. If NightClaw can’t read the saved sign-in details, check that the
 provider is available to the app and that your vault is unlocked. Choose
 **Reload** in Dashboard after restoring access. Leave the sign-in fields blank when
 editing other settings for the same destination to keep the reference.
@@ -568,7 +568,7 @@ settles. Releases run on the stable
 `runtime/service/bun`, which follows the newest app, and keep the SQLite library
 the service was converted with; the app retains that build's library while the
 service uses it.
-If the app’s separate identity directory contains an older OpenClaw shared SQLite
+If the app’s separate identity directory contains an older NightClaw shared SQLite
 database, the bundled Doctor verifies and migrates that database before the app
 opens its control socket. Native credential-only databases keep their read-only
 import path. Unsupported or inconsistent state still requires recovery.

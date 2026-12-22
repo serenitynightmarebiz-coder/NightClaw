@@ -123,7 +123,7 @@ command. Save files that must synchronize outside that scratch directory.
 
 Project names and Git ignore rules are not proof that files are disposable. In
 particular, `.NET` projects may contain authored files or admitted inputs under
-`bin/` and `obj/`, and MSBuild can customize its output locations. OpenClaw does
+`bin/` and `obj/`, and MSBuild can customize its output locations. NightClaw does
 not automatically exclude those directories, including for guest-created projects.
 Direct disposable build output into checkout-root `.openclaw/tmp/` where possible;
 otherwise explicitly select files for recovery. Other edits and unselected guest

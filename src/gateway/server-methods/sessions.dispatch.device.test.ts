@@ -54,7 +54,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 
 const SLOT_RUNTIME_ID = "slot-runtime";
 
-// OpenClaw device placements run their turn on the Gateway and consume no worker slot; a plugin
+// NightClaw device placements run their turn on the Gateway and consume no worker slot; a plugin
 // harness that declares slot use keeps capacity-aware Auto selection reachable.
 function useSlotDeviceSession(sessionId = dispatchTestSessionId): void {
   registerAgentHarness({

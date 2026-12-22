@@ -1,13 +1,13 @@
 ---
-summary: "Build a standalone OpenClaw executable with Bun and a companion runtime directory"
+summary: "Build a standalone NightClaw executable with Bun and a companion runtime directory"
 read_when:
-  - You want to build or package OpenClaw as a standalone executable
+  - You want to build or package NightClaw as a standalone executable
   - You need the standalone output or macOS signing contract
   - You are comparing JIT, bytecode, and experimental AOT builds
 title: "Standalone builds"
 ---
 
-The standalone builder packages OpenClaw and Bun into one executable, with a
+The standalone builder packages NightClaw and Bun into one executable, with a
 companion `runtime/` directory for native libraries, plugins, and other resources.
 This is also called a **fat binary** build. It runs without a separate Node or Bun
 installation, but the executable and its sidecar must stay together.
@@ -40,7 +40,7 @@ where the result will run; choose a matching pinned Bun artifact. The staging he
 verifies the download's checksums and Bun identity. Use a fresh output directory
 for each build so an earlier runtime snapshot cannot leak into the result.
 
-The manifest reads the OpenClaw version and commit from `dist/build-info.json`.
+The manifest reads the NightClaw version and commit from `dist/build-info.json`.
 Rerun `pnpm build` after source changes; changing the checkout alone does not update
 the identity of an existing runtime build.
 
@@ -119,7 +119,7 @@ interpreted plugins; virtual SDK paths do not contain readable source files.
 AOT builds enable `compile.allowCodeFromDisk` so installed plugins, their disk workers, and dynamic sibling imports can run interpreted.
 Missing runtime modules and
 builds with `--disallow-code-generation-from-strings=strict` still report actionable
-guidance. Guest runtimes keep their own qualification requirements; OpenClaw
+guidance. Guest runtimes keep their own qualification requirements; NightClaw
 does not silently switch executors.
 
 The sidecar retains the canonical worker deployment archive for transfer to paired
@@ -178,7 +178,7 @@ do not match their declared types. Type errors still stop compilation.
 AOT-only options apply to either input mode:
 
 - Every AOT build keeps Bun's script runner, its interpreter, and the password,
-  TOML, YAML, JSON5, and JSONC APIs. OpenClaw re-runs its own executable for the
+  TOML, YAML, JSON5, and JSONC APIs. NightClaw re-runs its own executable for the
   SQLite check, npm, and transferred workers, and Bun leaves that runner out of AOT
   executables unless it is named in `compile.trim.allow`. Code loaded after
   compilation, such as fetched plugins, cannot keep these features itself. Bun
@@ -360,7 +360,7 @@ runtime in `runtime/npm/` is retained regardless of the plugin selection.
 | `mode`          | `jit`, `bytecode`, or `aot`.                                                                                                                     |
 | `target`        | `platform` and `arch` for the compiled executable.                                                                                               |
 | `bun`           | Compiler `version`, `revision`, `commit`, and `executableSha256`.                                                                                |
-| `openclaw`      | OpenClaw `version` and source `commit`.                                                                                                          |
+| `openclaw`      | NightClaw `version` and source `commit`.                                                                                                          |
 | `executable`    | Relative `path`, `sizeBytes`, and `sha256`.                                                                                                      |
 | `runtime`       | Relative `path`, `sizeBytes`, `sha256`, `fileCount`, `symlinkCount`, resource `categories`, and `sidecarPlugins`.                                |
 | `embedded`      | Counts for `workers`, `plugins`, `modules`, and `inlineWorkers`.                                                                                 |
@@ -444,14 +444,14 @@ This command packages a macOS Tauri app. Linux builds use `--bundles deb,appimag
 with the [AppImage preparation steps](https://github.com/openclaw/openclaw/blob/main/apps/linux/README.md#packaging).
 The normal app workflow never builds the AOT compiler. Produce and qualify the
 standalone artifact separately, then supply the directory containing its
-`manifest.json`, executable, and `runtime/` sidecar. Its OpenClaw version and
+`manifest.json`, executable, and `runtime/` sidecar. Its NightClaw version and
 target must match the app build. Keep the recorded source and compiler identity;
 a matching version number alone does not establish qualification.
 
 The desktop manifest embeds the standalone facts alongside `runtime.flavor` and
 an inventory of the staged files. Seeding verifies those bytes; launch selection,
 CLI installation, and Gateway activation follow that manifest. Changing the
-input back to `jit` packages the pinned Bun and matching OpenClaw package. After
+input back to `jit` packages the pinned Bun and matching NightClaw package. After
 updating an existing app, use **Use bundled runtime…** to activate its runtime.
 The service and CLI retain their current selection until that action succeeds.
 
@@ -621,7 +621,7 @@ Private `docs/internal/` content and the root documentation authoring instructio
 
 Bundled hook handlers and plugin helper programs use the executable's embedded
 child entrypoints. Browser scripts and HTML export scripts remain physical assets
-because they run in the browser rather than the OpenClaw process.
+because they run in the browser rather than the NightClaw process.
 
 The resource policy is declarative and derived from the compiled dependency
 graph. Runtime traces verify the exercised paths; they are not a frozen list of
@@ -636,12 +636,12 @@ Native dependencies must match the target platform and architecture. A
 standalone build does not make an arbitrary plugin portable, provide a signing
 identity, install a service, or migrate user state during compilation.
 
-The executable is an OpenClaw launcher, not a general-purpose Bun CLI. The
+The executable is an NightClaw launcher, not a general-purpose Bun CLI. The
 builder embeds known worker and child programs. Plugins that use
 `process.execPath` to run arbitrary scripts or Bun flags need a separate runtime
 or their own standalone integration and qualification.
 
-The shared `cli-invocation.mjs` module owns OpenClaw CLI launch arguments for
+The shared `cli-invocation.mjs` module owns NightClaw CLI launch arguments for
 startup respawns, native hook relays, ACP and TUI launches, update helpers, and service launchers. A standalone invocation
 passes CLI arguments directly to the executable, including root options such as
 `--profile`; it does not prepend a script path or interpreter flags. A loose
@@ -660,7 +660,7 @@ are manual because their resource cost is too high for routine PR checks.
 
 For each production-pinned JIT and bytecode artifact:
 
-1. Record compiler revision and checksum, OpenClaw commit, output sizes and
+1. Record compiler revision and checksum, NightClaw commit, output sizes and
    hashes, and the mode-specific signing entitlements.
 2. Use isolated HOME, configuration, state, workspace, and temporary directories.
    Pass the same explicit `--profile <isolated-name>` on every CLI launch,
@@ -681,7 +681,7 @@ For each production-pinned JIT and bytecode artifact:
    Include a real Codex-backed reply and a tool-using turn. Verify the tool's
    result and observe the native hook child running `<executable> hooks relay`
    without a loose entry script. Reuse native Codex login with
-   `appServer.homeScope: "user"`; keep OpenClaw state isolated and do not copy
+   `appServer.homeScope: "user"`; keep NightClaw state isolated and do not copy
    credentials into the artifact or test state.
 4. Run the signed functional campaign with only the declared entitlements.
    Remove each declared entitlement in a separate negative control and record

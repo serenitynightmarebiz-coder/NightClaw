@@ -3,14 +3,14 @@ summary: "Use externally managed Lightpanda and Kitesurf browser engines"
 title: "Lightweight browsers"
 read_when:
   - You want browser tasks to use a lightweight engine instead of Chromium
-  - You run OpenClaw or its browser in Docker
+  - You run NightClaw or its browser in Docker
   - You need the limits of the Lightpanda browser profile
 ---
 
 # Lightweight browsers
 
 Lightpanda is an opt-in engine for text and DOM browser tasks. It uses the same
-OpenClaw `browser` tool through an explicitly configured profile. It is not a
+NightClaw `browser` tool through an explicitly configured profile. It is not a
 visual-browser replacement: keep a Chromium profile for screenshots, PDF output,
 and applications that require unsupported browser features.
 
@@ -42,7 +42,7 @@ Build and start a local engine using the upstream README, then select it explici
 }
 ```
 
-Use `profile: "kitesurf"` on browser calls. OpenClaw never launches or deploys
+Use `profile: "kitesurf"` on browser calls. NightClaw never launches or deploys
 Kitesurf. Each profile needs its own endpoint. Targets live only for the CDP
 connection; disconnecting loses them. Closing one Kitesurf tab preserves other
 tabs on that connection. Do not use this profile to preserve logins.
@@ -52,19 +52,19 @@ The initial adapter admits navigation, tabs, text, efficient AI snapshots with
 screenshots. Screenshot fidelity is experimental and may differ from Chromium.
 PDF, downloads, uploads, dialogs, emulation, logs, visual actions, scoped/native
 snapshots, and action batches are not exposed. Keep Chromium for those workflows.
-This is an OpenClaw qualification boundary, not a claim that upstream lacks every
+This is an NightClaw qualification boundary, not a claim that upstream lacks every
 unexposed feature.
 
 Cloudflare deployment requires the Workers Paid plan and Dynamic Workers.
-Deployment is optional and separate from OpenClaw. Protect a deployed endpoint
-with authentication; upstream has no built-in authentication. OpenClaw does not
+Deployment is optional and separate from NightClaw. Protect a deployed endpoint
+with authentication; upstream has no built-in authentication. NightClaw does not
 currently provide a Kitesurf-specific Cloudflare Access service-token setup flow.
 Do not put service-token secrets in a CDP URL. Local development needs no deployment.
 
 ### Compare engines
 
 The existing opt-in benchmark runs the same synthetic form workflow through
-OpenClaw's browser routes, including a checked, exactly-once submission:
+NightClaw's browser routes, including a checked, exactly-once submission:
 
 ```bash
 node --import ./scripts/tsx.mjs extensions/browser/scripts/bench-lightweight.ts --endpoint ws://127.0.0.1:8787/devtools/browser --engine kitesurf --iterations 10 --output kitesurf-benchmark.json
@@ -73,7 +73,7 @@ node --import ./scripts/tsx.mjs extensions/browser/scripts/bench-lightweight.ts 
 For local fixtures, start the **local test engine only** with Kitesurf's
 `KITESURF_ALLOW_PRIVATE_NETWORK=1` variable (for example pass
 `--var KITESURF_ALLOW_PRIVATE_NETWORK:1` to `wrangler dev`). Do not enable this on
-an exposed service. The benchmark separately scopes OpenClaw's navigation policy
+an exposed service. The benchmark separately scopes NightClaw's navigation policy
 to its fixture. See the Lightpanda benchmark below for native Chromium/Lightpanda
 comparisons. External endpoints report no engine memory or startup measurement;
 null means unavailable, not zero. Run engines serially with the same iteration
@@ -100,7 +100,7 @@ the Lightpanda engine. Existing profiles and engine configuration are unchanged.
 
 ## Licensing and distribution
 
-OpenClaw's adapter remains MIT-licensed. The optional Lightpanda engine is
+NightClaw's adapter remains MIT-licensed. The optional Lightpanda engine is
 **AGPL**, not MIT. Version 1.0.2 has inconsistent declarations: its
 [licensing document](https://github.com/lightpanda-io/browser/blob/c5f7bb29b127040c899d4e181b5709f76fc71a6f/LICENSING.md)
 says `AGPL-3.0-only`, while its
@@ -111,7 +111,7 @@ The existing Playwright client is Apache-2.0; the existing `ws` client is MIT.
 Their licenses and third-party notices still apply.
 
 These examples connect over CDP to an independently installed, unmodified engine.
-They do not bundle or relicense Lightpanda in OpenClaw's package or image.
+They do not bundle or relicense Lightpanda in NightClaw's package or image.
 The engine and its container dependencies are not an MIT-only distribution.
 If your deployment excludes copyleft software, do not select this engine.
 
@@ -126,7 +126,7 @@ for the verified pins and remaining limits.
 ## Alternatives reviewed
 
 The following is a licensing comparison as of **2026-09-21**, not a claim that
-these alternatives have passed OpenClaw integration or cross-platform tests.
+these alternatives have passed NightClaw integration or cross-platform tests.
 An MIT-compatible application and an entirely permissive engine distribution
 are different requirements.
 
@@ -167,22 +167,22 @@ before bundling or recommending an integrated deployment.
 
 ## Choose where the engine runs
 
-| OpenClaw location       | Lightpanda location                              | Profile CDP URL        |
+| NightClaw location       | Lightpanda location                              | Profile CDP URL        |
 | ----------------------- | ------------------------------------------------ | ---------------------- |
 | Host, including Windows | Docker/Podman with a loopback-published port     | `ws://127.0.0.1:9222`  |
 | Linux or macOS host     | Native binary on the same host                   | `ws://127.0.0.1:9222`  |
 | Docker Compose          | Sidecar in the same Compose project              | `ws://lightpanda:9222` |
 | WSL                     | Native Linux binary in the same WSL distribution | `ws://127.0.0.1:9222`  |
 
-`localhost` inside an OpenClaw container means that container, not the host and
+`localhost` inside an NightClaw container means that container, not the host and
 not the Lightpanda sidecar. Use the service name for container-to-container
 connections. On Windows, run Docker Desktop in **Linux container** mode, or run
-both OpenClaw and the Linux engine inside WSL. Lightpanda does not publish a native
+both NightClaw and the Linux engine inside WSL. Lightpanda does not publish a native
 Windows binary. macOS and Linux have official x86-64 and ARM64 release binaries;
 the official container image has Linux amd64 and arm64 variants.
 [Upstream installation information](https://github.com/lightpanda-io/browser#install).
 
-## Docker with OpenClaw on the host
+## Docker with NightClaw on the host
 
 From the repository root:
 
@@ -198,7 +198,7 @@ multi-platform digest, so Docker selects the host architecture without pulling a
 moving `latest` or `nightly` version.
 
 The healthcheck opens an independent local CDP WebSocket session and checks its
-handshake. This proves listener readiness, not successful browsing or OpenClaw
+handshake. This proves listener readiness, not successful browsing or NightClaw
 integration. The sample leaves memory, CPU, and PID limits unset. Set limits for
 your measured workload in your deployment's Compose configuration, or use
 [`docker update`](https://docs.docker.com/reference/cli/docker/container/update/)
@@ -222,7 +222,7 @@ To stop and remove only this sample's container and network:
 docker compose -f deploy/lightpanda/compose.yaml -f deploy/lightpanda/compose.host.yaml down
 ```
 
-## Docker Compose with OpenClaw in a container
+## Docker Compose with NightClaw in a container
 
 Merge the sidecar into the repository's existing Compose project:
 
@@ -230,14 +230,14 @@ Merge the sidecar into the repository's existing Compose project:
 docker compose -f docker-compose.yml -f deploy/lightpanda/compose.yaml up -d --wait lightpanda
 ```
 
-Configure the OpenClaw Gateway with `cdpUrl: "ws://lightpanda:9222"` in the profile
+Configure the NightClaw Gateway with `cdpUrl: "ws://lightpanda:9222"` in the profile
 below. Use the same Compose files and project name when starting the Gateway.
 No browser port is published to the host in this variant. The containers share
 the project's bridge network and retain outbound internet access; the network
 is not declared `internal: true` because that would prevent public-site browsing.
 
-Use your normal OpenClaw Docker setup for its state directory, authentication,
-and Gateway startup. The sidecar does not mount your OpenClaw state, browser
+Use your normal NightClaw Docker setup for its state directory, authentication,
+and Gateway startup. The sidecar does not mount your NightClaw state, browser
 cookies, or host Docker socket.
 
 For Podman, use an installed Compose provider and verify service-name DNS before
@@ -299,7 +299,7 @@ default. Preserve your Chromium profile and select it explicitly for visual or
 unsupported work. Restore the previous `defaultProfile` to undo the selection.
 
 `engine` declares the capability contract; a CDP endpoint alone does not imply
-Chromium compatibility. `attachOnly` means OpenClaw attaches to the service you
+Chromium compatibility. `attachOnly` means NightClaw attaches to the service you
 started instead of launching or taking ownership of a local Chrome process.
 Do not set `executablePath` to Lightpanda: its CLI is not Chrome's launch CLI.
 
@@ -354,7 +354,7 @@ This is **not native Lightpanda `judge()` support**. As inspected on October 24,
 [`page.judge()`](https://github.com/lightpanda-io/lightpanda-python/blob/7b17601189e49c0678e2914fa51994958c81a968/lightpanda/browser.py#L324-L349)
 on the experimental `page-classify` branch calls the MCP `classify` tool. The
 branch's [CDP LP dispatcher](https://github.com/lightpanda-io/browser/blob/e04f855dd202446828799ebdccab31116425ff31/src/server/cdp/domains/lp.zig#L34-L73)
-does not expose classification. OpenClaw's adapter uses CDP, so neither an engine
+does not expose classification. NightClaw's adapter uses CDP, so neither an engine
 version nor a successful connection establishes this capability. Opening a
 separate MCP session would not classify the existing CDP page and its login state.
 
@@ -364,45 +364,45 @@ builds URL/title/status plus at most 8,192 bytes of semantic-tree content, then
 It is not evidence of embedded model weights or offline inference. Native
 integration needs an upstream classification operation that targets the existing
 CDP session, with explicit capability discovery and inference configuration.
-Until then, do not guess `LP.classify`/`LP.judge` methods or forward OpenClaw
+Until then, do not guess `LP.classify`/`LP.judge` methods or forward NightClaw
 credentials into an external browser process.
 The released [Lightpanda 1.0.2](https://github.com/lightpanda-io/browser/tree/c5f7bb29b127040c899d4e181b5709f76fc71a6f)
 does not include the experimental classification tool. Python's feature branch
 also shortcuts HTTP failures into local flags; these are not model probabilities
-and OpenClaw does not fabricate those judgments.
+and NightClaw does not fabricate those judgments.
 
 ## Lightpanda 1.0.2 compatibility
 
-The normal OpenClaw snapshot, reference-based typing/clicking, wait, and text
+The normal NightClaw snapshot, reference-based typing/clicking, wait, and text
 workflow was verified with the Linux x86-64 release binary and Playwright 1.64.0.
 A successful click response is not proof that the task finished: wait for the
 expected page state and read it back before reporting success or retrying a
 submission.
 
-The release improves mouse events inside shadow DOM, but an OpenClaw fixture
+The release improves mouse events inside shadow DOM, but an NightClaw fixture
 with a button in an open shadow root still fails Playwright's hit-target check
 (`root.elementsFromPoint is not a function`). Use Chromium for affected sites;
 do not force clicks or replay submissions to hide this compatibility gap.
 
 Upstream's `fetch --dump structured_data` and `fetch --markdown-alternate` are
-standalone Lightpanda CLI features, not new OpenClaw browser-tool arguments.
+standalone Lightpanda CLI features, not new NightClaw browser-tool arguments.
 The upstream `LP.getPageStatus` CDP method reports page issues, including
 JavaScript errors and failed or skipped resources. It is not exposed as an
-OpenClaw browser action, and a clean issue summary alone does not prove task
+NightClaw browser action, and a clean issue summary alone does not prove task
 completion. The adapter's capability limits above remain unchanged.
 
 ## Verification and benchmarks
 
-Engine startup, CDP connectivity, task completion, and full OpenClaw integration
+Engine startup, CDP connectivity, task completion, and full NightClaw integration
 are separate checks. A running container or a successful `Browser.getVersion`
-does not prove that snapshots, references, and actions work through OpenClaw.
+does not prove that snapshots, references, and actions work through NightClaw.
 
 ### Chromium headless shell baseline
 
 For an alternative without Lightpanda's AGPL engine, first test Chromium's
 headless shell through the existing Chromium profile. It retains Chromium's
 third-party license obligations; this is not an MIT-only binary. It does not
-require another automation daemon or an OpenClaw engine adapter.
+require another automation daemon or an NightClaw engine adapter.
 
 Use the repository-pinned Playwright installer rather than an unpinned wrapper:
 
@@ -440,11 +440,11 @@ installing development dependencies:
 node --import ./scripts/tsx.mjs extensions/browser/scripts/bench-lightweight.ts --lightpanda /path/to/lightpanda --chromium /path/to/chrome --iterations 10 --output lightweight-benchmark.json
 ```
 
-Any binary flag can be used alone. The script creates isolated OpenClaw
+Any binary flag can be used alone. The script creates isolated NightClaw
 state and browser data, serves a local form, then verifies navigation, the default
 efficient AI snapshot, reference-based typing/clicking, exactly one form
 submission, waiting, and text extraction through the browser route dispatcher.
-The Chromium baseline uses OpenClaw's managed headless launch flags and disables
+The Chromium baseline uses NightClaw's managed headless launch flags and disables
 the sandbox for this isolated local fixture; it does not change production
 browser configuration. Minimal Linux hosts still need Chromium's shared
 libraries and fonts. A task-local installation can be selected using

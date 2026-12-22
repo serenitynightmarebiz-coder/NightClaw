@@ -2,8 +2,8 @@
 doc-schema-version: 1
 summary: "CLI reference for `openclaw backup` (local and offsite archives, SQLite snapshots, Git history, and schedules)"
 read_when:
-  - You want a first-class backup archive for local OpenClaw state
-  - You need a compact, verified snapshot of one OpenClaw SQLite database
+  - You want a first-class backup archive for local NightClaw state
+  - You need a compact, verified snapshot of one NightClaw SQLite database
   - You want scheduled, versioned database backups in an operator-owned Git repository
   - You want encrypted offsite archives, retention, or external backup status
   - You want to preview which paths would be included before reset or uninstall
@@ -13,7 +13,7 @@ title: "Backup"
 
 # `openclaw backup`
 
-Back up OpenClaw state, config, auth profiles, channel/provider credentials,
+Back up NightClaw state, config, auth profiles, channel/provider credentials,
 sessions, and optionally workspaces, locally or to a named
 [storage location](/concepts/storage-locations). SQLite snapshots and Git history
 are database-only alternatives. For recovery procedures, see
@@ -38,7 +38,7 @@ Archive `create`, `list`, `verify`, `restore`, `record`, and the `sqlite`
 subcommands accept `--json` for one machine-readable result on stdout. Text output
 escapes control characters (`\n`, `\t`, `\r`); paths, stored records, and JSON keep
 original values. Required paths must not be blank; `~/` expands from the
-effective OpenClaw home.
+effective NightClaw home.
 
 ## Create an archive
 
@@ -361,7 +361,7 @@ one commit `openclaw backup <ISO8601>` or prints `no changes`. A failed push is 
 warning.
 
 Use a dedicated repository owned by you and not writable by others
-(`chmod 700 <repository>`). OpenClaw commits only its own manifest, schema, and
+(`chmod 700 <repository>`). NightClaw commits only its own manifest, schema, and
 table files. A conflicting file or link, or an unfinished merge or rebase,
 refuses the backup. A hook that changes artifacts fails the run. With `--all`,
 removed agents are pruned, and a broken agent database is reported as degraded
@@ -472,6 +472,6 @@ manual removal after stopping old backup processes.
 
 - [Backups](/install/backups)
 - [CLI reference](/cli)
-- [Migrating an OpenClaw install](/install/migrating)
+- [Migrating an NightClaw install](/install/migrating)
 - [Storage locations](/concepts/storage-locations)
 - [Storage CLI](/cli/storage)

@@ -11,7 +11,7 @@ read_when:
 
 `USER.md` is the optional user-model artifact in an agent workspace. It stores stable preferences, communication style, relationships, and active-project context as directives that can guide future sessions.
 
-OpenClaw loads `USER.md` beside `MEMORY.md` at session start. It has its own small bootstrap budget, and edits are picked up on later turns. If the file is absent, startup continues without it.
+NightClaw loads `USER.md` beside `MEMORY.md` at session start. It has its own small bootstrap budget, and edits are picked up on later turns. If the file is absent, startup continues without it.
 
 ## One USER.md for several agents
 
@@ -76,7 +76,7 @@ or pasted ID. Worktree sessions load the same personal file.
 
 Each session selects **one personal `USER.md`**: the assigned human owner's file
 first, otherwise the authenticated human creator's file. For eligible external
-chat turns, OpenClaw loads the shared file first and the personal file second. The
+chat turns, NightClaw loads the shared file first and the personal file second. The
 personal file overrides conflicting shared user preferences, not project rules or
 security policy.
 
@@ -86,7 +86,7 @@ agents. See [Codex workspace bootstrap files](/plugins/codex-harness/workspace-b
 
 Reassigning the session changes personal context on the next new turn. Messages
 from other participants keep the session's selection. After a profile merge, move
-the preferences to the surviving profile's directory yourself; OpenClaw does not
+the preferences to the surviving profile's directory yourself; NightClaw does not
 merge files.
 
 Without a file or qualifying human identity, only shared defaults load. A human
@@ -153,7 +153,7 @@ execution, files, or credentials.
 
 Enterprise GitHub sign-in uses `gateway.github.host` to admit `github:<host>:<account-id>` principals from the trusted sign-in proxy (with the `x-factory-*` ingress headers). Set it to your enterprise hostname; the default `github.com` does not admit enterprise principals. Enterprise accounts stay separate from github.com accounts, even with matching numeric IDs, and do not match public-GitHub operator-role rules.
 
-For a new profile or an unset display name, OpenClaw uses the public name from the verified GitHub account, then the sign-in provider's name. A saved name is replaced only when it exactly matches the current GitHub login.
+For a new profile or an unset display name, NightClaw uses the public name from the verified GitHub account, then the sign-in provider's name. A saved name is replaced only when it exactly matches the current GitHub login.
 
 The **GitHub account** row is read-only. Generic trusted proxies, token, password, and unauthenticated connections cannot claim a GitHub account, and agent or tool GitHub credentials are never used for this identity. Public GitHub lookups use `gateway.controlUi.github.token`, or `GH_TOKEN` / `GITHUB_TOKEN` when none is configured, to avoid the anonymous API quota. The Cloudflare Access assertion is never persisted, logged, or exposed.
 
@@ -171,7 +171,7 @@ An administrator can link profiles belonging to the same person through `users.l
 
 **Linked emails** are for sign-in and profile linking, not Git co-author credit.
 
-**Git co-author credit** is one profile-wide preference, on by default for verified accounts. It adds the verified account's public GitHub noreply address to commits created from shared sessions. OpenClaw never requests or stores a private GitHub email for this. An unlinked GitHub account has its own profile and preference.
+**Git co-author credit** is one profile-wide preference, on by default for verified accounts. It adds the verified account's public GitHub noreply address to commits created from shared sessions. NightClaw never requests or stores a private GitHub email for this. An unlinked GitHub account has its own profile and preference.
 
 A shared Gateway behind Keycloak can identify users without a verified GitHub
 identity. An administrator can import a complete co-author name/email pair
@@ -195,19 +195,19 @@ The main session can route unrelated DMs, groups, and threads, so it credits onl
 
 The snapshot survives session resets and is deleted with the child session. Incognito sessions never carry credit.
 
-When a task session has someone to credit, its system prompt lists the exact trailers and tells the agent to add them to commits. The Codex runtime receives the same block. Main uses per-turn runtime context for the current requester instead. For task sessions, the Gateway publication broker adds the same credit to its commits and pull requests, and pull requests end with a link to the session when the Gateway has an external HTTPS session URL. Publishing directly from main adds no automatic human credit. OpenClaw does not wrap `git` or install hooks, so direct Git commands rely on the agent following the instruction.
+When a task session has someone to credit, its system prompt lists the exact trailers and tells the agent to add them to commits. The Codex runtime receives the same block. Main uses per-turn runtime context for the current requester instead. For task sessions, the Gateway publication broker adds the same credit to its commits and pull requests, and pull requests end with a link to the session when the Gateway has an external HTTPS session URL. Publishing directly from main adds no automatic human credit. NightClaw does not wrap `git` or install hooks, so direct Git commands rely on the agent following the instruction.
 
 Turning **Git co-author credit** off stops attribution for future runs. Gateway-managed publication checks consent before each commit, push, or pull request write and stops if eligibility changes. Existing commits are not rewritten.
 
-## Optional OpenClaw pull request attribution
+## Optional NightClaw pull request attribution
 
-Open **Settings → Profile → Identity** and enable **Add OpenClaw attribution to
+Open **Settings → Profile → Identity** and enable **Add NightClaw attribution to
 pull requests** to mark new PRs requested from your profile. It is off by default,
 separate from **Git co-author credit**, and needs no verified GitHub account.
 
 When enabled, new pull request descriptions include this footer:
 
-> 🦞 Made with [OpenClaw](https://openclaw.ai)
+> 🦞 Made with [NightClaw](https://openclaw.ai)
 
 The footer is added only when the Gateway publisher creates a PR, not when it
 edits or updates an existing PR. It does not share the session.
@@ -406,7 +406,7 @@ The account arrow beside **Publish PR** appears only when both shared and person
 
 An existing `gh` login in the Gateway's environment is supported; **My GitHub** is optional. A login on your browser's computer does not authenticate a remote Gateway. When no account is selectable, the row says whether credentials are missing, verification failed or was rate-limited, or the workspace is unsupported. Shared publication requires a session-owned worktree or repository workspace with a supported GitHub origin. Ordinary agent `git` and `gh` commands are separate.
 
-A local chat can publish a committed checkout with `github_publish` and `workspacePath`. If the conversation has no publication workspace and omits `workspacePath`, the error asks for the checkout's absolute path. OpenClaw creates one publication task per conversation and checkout, with its own managed checkout. Publishing the same checkout again, for example after fixing CI or a rebase, updates that task's branch and PR. If several tasks already use the checkout, publication lists them instead of choosing. The source checkout is never changed. Retries reuse the original snapshot. If the task is deleted, use the original request ID to inspect its receipt.
+A local chat can publish a committed checkout with `github_publish` and `workspacePath`. If the conversation has no publication workspace and omits `workspacePath`, the error asks for the checkout's absolute path. NightClaw creates one publication task per conversation and checkout, with its own managed checkout. Publishing the same checkout again, for example after fixing CI or a rebase, updates that task's branch and PR. If several tasks already use the checkout, publication lists them instead of choosing. The source checkout is never changed. Retries reuse the original snapshot. If the task is deleted, use the original request ID to inspect its receipt.
 
 The requesting turn keeps its permissions; publication grants no extra tool, host-path, or GitHub access. A new checkout must be inside an agent workspace, or, with `operator.write`, an unowned [managed worktree](/concepts/managed-worktrees) such as one made with `openclaw worktrees create`. Other Gateway paths require `operator.admin`. Publishing a checkout the conversation already owns does not. In a writable sandbox-backed conversation, select an existing PR with `prepare_pr`. For conversations adopted by an earlier version, see [managed workspace recovery](/concepts/managed-worktrees#session-worktrees).
 
@@ -428,9 +428,9 @@ Shared publication also works with `operator.sessions.write` for the session cre
 
 Personal publication and confirmation require `operator.write` and access to change the session.
 
-An invited **Participate** turn can publish through the shared publisher when its role allows `github_publish`, never through a personal connection. Without a shared publisher, publication is unavailable. It can publish only the invited conversation or its own task source. Shared PR creation includes `Requested by <participant name> via OpenClaw`, and later edits must keep it. Losing the invitation stops queued publication; a started publication may finish. Participants cannot select another publishing session, merge, or close PRs, and their `workspacePath` must be the conversation's exact permitted root.
+An invited **Participate** turn can publish through the shared publisher when its role allows `github_publish`, never through a personal connection. Without a shared publisher, publication is unavailable. It can publish only the invited conversation or its own task source. Shared PR creation includes `Requested by <participant name> via NightClaw`, and later edits must keep it. Losing the invitation stops queued publication; a started publication may finish. Participants cannot select another publishing session, merge, or close PRs, and their `workspacePath` must be the conversation's exact permitted root.
 
-Personal GitHub is a Gateway-brokered publication connection, not a shell identity. Agent `git`/`gh` commands and model-initiated publication keep their existing credentials. OpenClaw cloud workers use the shared execution identity. For a repository-only session, wait for the turn's accepted checkpoint; personal publication then works while the worker is idle or after Stop. Remote sessions sourced from a Gateway worktree need **Stop cloud device…** first. See [`tools.github`](/gateway/config-tools#tools-github) for shared agent execution.
+Personal GitHub is a Gateway-brokered publication connection, not a shell identity. Agent `git`/`gh` commands and model-initiated publication keep their existing credentials. NightClaw cloud workers use the shared execution identity. For a repository-only session, wait for the turn's accepted checkpoint; personal publication then works while the worker is idle or after Stop. Remote sessions sourced from a Gateway worktree need **Stop cloud device…** first. See [`tools.github`](/gateway/config-tools#tools-github) for shared agent execution.
 
 For repository-only publication, the worker's GitHub execution identity must be able to read the session repository and the PR base repository. Your personal account still performs the final branch and PR writes. If the execution identity is missing or lacks access, publication stops and keeps the request; it never forwards your token. Fix access, then use **Choose a new publication**.
 
@@ -448,7 +448,7 @@ Personal connections keep other participants from using your connection, but do 
 
 ## Profile appearance preferences
 
-When a Control UI connection has an authenticated profile, OpenClaw stores its theme, theme mode, and accent color per profile in the `user_preferences` table, so they follow that person across devices.
+When a Control UI connection has an authenticated profile, NightClaw stores its theme, theme mode, and accent color per profile in the `user_preferences` table, so they follow that person across devices.
 
 Profile theme settings override gateway-wide `ui.prefs` and otherwise use the active theme's defaults. Plugin themes use namespaced IDs such as `space-pack/xenovessel`. Personal themes created through the agent follow the profile. The `theme` tool and Appearance share one catalog. An unavailable plugin theme renders as Claw while the selection is kept. Legacy tweakcn imports stay in the browser that imported them. Accent precedence is the profile's `ui.accent`, then `ui.prefs.accent`, then `ui.seamColor`, then the theme default. Selecting a theme in Appearance clears profile font overrides and stores `ui.accent: "theme"`. Connections without a profile use gateway-wide appearance. Language and chat preferences use gateway configuration.
 

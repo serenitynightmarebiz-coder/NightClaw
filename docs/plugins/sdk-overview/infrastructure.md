@@ -39,11 +39,11 @@ background services, plus the SDK helpers those surfaces depend on. Part of the
 
 `api.registerLearnContribution(...)` adds a plugin to `/learn` turns. The
 contribution names its `medium` (`"skills"` or `"memory"`), the `toolNames` it
-writes with, and optional `requiredToolNames` that must all be allowed. OpenClaw
+writes with, and optional `requiredToolNames` that must all be allowed. NightClaw
 checks the tools against the turn's tool policy; when the contribution can
 learn, it calls `buildGuidance({ availableTools, media })` and adds the returned
 `lines` to the prompt and `appendix` blocks after the closing instruction.
-OpenClaw owns the prompt frame and the routing rule between media, and orders
+NightClaw owns the prompt frame and the routing rule between media, and orders
 contributions by medium and then plugin id. Only the selected memory slot owner
 can register a `"memory"` contribution. Optional `subcommands` handle
 `/learn <name> [args]`: `matchArgs` decides which arguments select the
@@ -53,7 +53,7 @@ learn, unless it is `direct`: a direct subcommand changes state without a model
 turn, so only owners can run it and gateway clients need `operator.admin`.
 Optional `unavailableText` is the reply when the contribution's subcommand was
 asked for but cannot run, or when `/learn` cannot learn and every registered
-contribution is in one medium with the same reply; otherwise OpenClaw replies
+contribution is in one medium with the same reply; otherwise NightClaw replies
 with a generic remedy.
 
 Gateway handlers can return a payload synchronously or asynchronously, for example
@@ -195,7 +195,7 @@ update warning; callers using only the existing synchronous guard remain support
 ### SQLite write admission
 
 For runtime storage, use the owning domain's awaited operations or
-`openOpenClawAgentSqliteWorkerStoreV2`; see
+`openNightClawAgentSqliteWorkerStoreV2`; see
 [native SQLite migration](/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
 The following `sqlite-runtime` callback helper is deprecated compatibility through
 2026-12-31. Awaiting admission does not move its SQL off the
@@ -318,7 +318,7 @@ Inside those workers, import `serveWorkerTasks` and the
 loading the host process and pool runtime. Both paths use the same task protocol.
 
 The shared implementation lives in the private `@openclaw/worker-runtime`
-workspace package. Plugins keep using these public SDK entrypoints; OpenClaw's
+workspace package. Plugins keep using these public SDK entrypoints; NightClaw's
 host adapter supplies worker creation, resource cleanup, and process accounting
 to the same scheduler.
 
@@ -403,7 +403,7 @@ have bounded inputs and must not wait for network, user input, or unbounded work
 
 ### SQLite worker stores
 
-For canonical agent databases, use `openOpenClawAgentSqliteWorkerStoreV2` with
+For canonical agent databases, use `openNightClawAgentSqliteWorkerStoreV2` with
 `{ version: 2, assertCurrent }`. It retains the existing agent execution owner,
 provides explicit worker-owned `prepare()` for creation, and checks live
 authority at transaction and commit admission. `executeExisting` leaves missing
@@ -420,7 +420,7 @@ returns the corresponding output promise. The host currently rejects calls from
 other application workers, which need a shared host-broker connection.
 
 This first host supports filesystem-backed databases only. Empty paths, SQLite
-URIs, `:memory:`, and OpenClaw's reserved incognito database basename are refused
+URIs, `:memory:`, and NightClaw's reserved incognito database basename are refused
 before normalization or worker admission. In-memory and incognito ownership
 remain pending; these locators must never become disk filenames.
 
@@ -749,7 +749,7 @@ Contract notes:
   senders change. Before any requester resolves, no scoped specs are advertised.
 - Unauthenticated requesters on a shared-thread harness still see the advertised
   scoped tools; calling one returns a clean not-connected tool error for that
-  requester. OpenClaw never falls back to another requester's credentials.
+  requester. NightClaw never falls back to another requester's credentials.
 
 Memory prompt supplement builders receive optional `agentId`,
 `agentSessionKey`, `sandboxed`, and `projectKey` context. `projectKey` is the
@@ -766,13 +766,13 @@ Use `registerMemoryPromptPreparation(...)` when prompt text depends on async
 plugin state. The callback runs once before each full agent prompt and receives
 the same tool, agent, session, and sandbox context as synchronous memory prompt
 builders. Validate the current storage-owner instance before loading persisted
-state, then return only lines for that run. OpenClaw freezes those lines and
+state, then return only lines for that run. NightClaw freezes those lines and
 hands the immutable result to synchronous prompt assembly. Keep persistence,
 atomic replacement, and owner-removal deletion inside the owning plugin; do not
 poll or read files from a prompt builder.
 
 Telegram interactive handlers can return `{ submitText }` to route text through
-Telegram's normal inbound agent path after the handler succeeds. OpenClaw keeps
+Telegram's normal inbound agent path after the handler succeeds. NightClaw keeps
 the callback button when inbound policy skips the text or processing fails, so
 the user can retry after the blocking condition changes. This result field is
 Telegram-specific; other channels keep their own interactive result contracts.

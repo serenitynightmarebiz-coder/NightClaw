@@ -230,6 +230,9 @@ const registrations = {
     register: async (program) =>
       (await import("../completion-cli.js")).registerCompletionCli(program),
   },
+  nightclaw: {
+    register: async (program) => (await import("../nightclaw-cli.js")).registerNightclawCli(program),
+  },
 } satisfies Record<SubCliCommandName, Pick<SubCliCommand, "register" | "machineOutput">>;
 
 export function getSubCliEntriesCore(): readonly SubCliCommand[] {

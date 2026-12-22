@@ -7,7 +7,7 @@ read_when:
 title: "Transcript hygiene"
 ---
 
-OpenClaw applies **provider-specific fixes** to transcripts before a run
+NightClaw applies **provider-specific fixes** to transcripts before a run
 (building model context). These are **in-memory** adjustments used to satisfy
 strict provider requirements. Runtime transcript state stays in SQLite;
 provider-specific
@@ -62,7 +62,7 @@ rows. `/btw` and `/side` remain ephemeral.
 
 Canonical `openclaw` / `automation-result` rows stay assistant rows in the
 transcript and in chat history. Model context gets each one as a labelled user
-message instead: an `[OpenClaw background result]` line says the agent sent the
+message instead: an `[NightClaw background result]` line says the agent sent the
 text to the user from a separate background run, the user saw it, and it is a
 record, not a new request. The original text follows the label. When the row
 records its source, the label names it as quoted data: the scheduled job id, a
@@ -114,9 +114,9 @@ requests. History limits count adjacent input rows as one turn on merging routes
 ## Global rule: runtime context is not user transcript
 
 Runtime/system context can be added to the model prompt for a turn, but it is
-not end-user-authored content. OpenClaw keeps a separate transcript-facing
+not end-user-authored content. NightClaw keeps a separate transcript-facing
 prompt body for Gateway replies, queued followups, ACP, CLI, and embedded
-OpenClaw runs. Stored visible user turns use that transcript body instead of
+NightClaw runs. Stored visible user turns use that transcript body instead of
 the runtime-enriched prompt.
 
 For a runtime-only turn with no user text, the embedded runner marks its synthetic
@@ -214,11 +214,11 @@ Implementation:
 
 ## Global rule: oversized saved tool arguments
 
-OpenClaw bounds each saved tool call's replayed arguments to 1,048,576 Unicode characters across model providers.
+NightClaw bounds each saved tool call's replayed arguments to 1,048,576 Unicode characters across model providers.
 This changes only the outbound model context. Saved chat history and call/result pairing stay intact.
 
 Responses replay first compacts oversized JSON formatting and string escapes, preserving number literals and whitespace inside strings.
-If the arguments still exceed the limit, OpenClaw replaces them with a visible `[Saved tool arguments omitted ...]` marker.
+If the arguments still exceed the limit, NightClaw replaces them with a visible `[Saved tool arguments omitted ...]` marker.
 The marker tells the model to use the paired tool result and avoid repeating completed actions.
 You can continue the same chat without resetting it. The original arguments remain in saved chat history.
 Rewritten Responses calls omit their immutable provider item ID while retaining the call ID and its result.
@@ -292,10 +292,10 @@ Implementation: `normalizeAssistantReplayContent` in
 ## Global rule: inter-session input provenance
 
 When an agent sends a prompt into another session via `sessions_send`
-(including a delayed reply delivered to the requester), OpenClaw persists the
+(including a delayed reply delivered to the requester), NightClaw persists the
 created user turn with `message.provenance.kind = "inter_session"`.
 
-OpenClaw also prepends a same-turn `[Inter-session message] ... isUser=false`
+NightClaw also prepends a same-turn `[Inter-session message] ... isUser=false`
 marker before the routed prompt text so the active model call can
 distinguish foreign session output from external end-user instructions. This
 marker includes the source session, channel, and tool when available. The
@@ -303,7 +303,7 @@ transcript still uses `role: "user"` for provider compatibility, but the
 visible text and provenance metadata both mark the turn as inter-session
 data.
 
-During context rebuild, OpenClaw applies the same marker to older persisted
+During context rebuild, NightClaw applies the same marker to older persisted
 inter-session user turns that only have provenance metadata.
 
 ---
@@ -397,7 +397,7 @@ inter-session user turns that only have provenance metadata.
   Every Claude model binds the prefix except a closed list of older generations
   (Claude 3, Claude 4.x, Opus 5, Sonnet 5, Fable 5, Mythos 5, Mythos Preview), so
   newly released Claude models, such as Fable 5.2, are prefix-binding without an
-  OpenClaw update.
+  NightClaw update.
   Carriers are excluded from chat history and compaction summarization. Those
   older Claude models and Anthropic-compatible models keep transient carriers, avoiding
   repeated cache-read charges and context use for old carriers when nothing binds
@@ -418,7 +418,7 @@ inter-session user turns that only have provenance metadata.
   in thinking block". Every later request replays those turns the same way.
 - Thinking blocks with missing, empty, or blank replay signatures are
   stripped before provider conversion. If that empties an assistant turn,
-  OpenClaw keeps turn shape with non-empty omitted-reasoning text.
+  NightClaw keeps turn shape with non-empty omitted-reasoning text.
 - Older thinking-only assistant turns that must be stripped are replaced
   with non-empty omitted-reasoning text so provider adapters do not drop
   the replay turn.
@@ -434,11 +434,11 @@ inter-session user turns that only have provenance metadata.
   session has been compacted, for the same reason as Anthropic above.
 - Claude thinking blocks with missing, empty, or blank replay signatures
   are stripped before Converse replay. If that empties an assistant turn,
-  OpenClaw keeps turn shape with non-empty omitted-reasoning text.
+  NightClaw keeps turn shape with non-empty omitted-reasoning text.
 - Older thinking-only assistant turns that must be stripped are replaced
   with non-empty omitted-reasoning text so the Converse replay keeps
   strict turn shape.
-- Replay filters OpenClaw delivery-mirror and gateway-injected assistant
+- Replay filters NightClaw delivery-mirror and gateway-injected assistant
   turns.
 - Image sanitization applies through the global rule.
 
@@ -467,7 +467,7 @@ inter-session user turns that only have provenance metadata.
 
 ## Historical behavior (pre-2026.1.22)
 
-Before the 2026.1.22 release, OpenClaw applied multiple layers of transcript
+Before the 2026.1.22 release, NightClaw applied multiple layers of transcript
 hygiene:
 
 - A **transcript-sanitize extension** ran on every context build and could:

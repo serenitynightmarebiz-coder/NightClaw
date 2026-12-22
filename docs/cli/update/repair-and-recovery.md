@@ -32,7 +32,7 @@ mkdir -p ~/Backups/openclaw
 openclaw backup create --output ~/Backups/openclaw --verify
 ```
 
-The archive manifest records the OpenClaw version and the source paths included in the backup. The archive can contain credentials, auth profiles, and channel state, so store it with owner-only permissions and the same protection as the live state directory. See [Backup](/cli/backup) for included and omitted files.
+The archive manifest records the NightClaw version and the source paths included in the backup. The archive can contain credentials, auth profiles, and channel state, so store it with owner-only permissions and the same protection as the live state directory. See [Backup](/cli/backup) for included and omitted files.
 
 For a byte-for-byte recovery point that includes volatile artifacts the portable archive omits (such as JSONL transcripts and logs on older file-backed installs), stop the Gateway and use a filesystem, volume, or VM snapshot.
 
@@ -42,9 +42,9 @@ When migrating large legacy histories, leave room for the original files, a temp
 
 Do not restore state as the first response to an update failure. First get known-good code running while preserving current state. Restore a verified pre-update backup only when older code cannot read the current config or database (see [Downgrade](#downgrade)).
 
-After a failed interactive update or repair, OpenClaw finishes cleanup and offers **Diagnose update failure**, **Report update failure**, or **Exit** (the default). Reporting previews the sanitized issue body and requires separate confirmation. Declining or cancelling keeps the failed update's nonzero exit status.
+After a failed interactive update or repair, NightClaw finishes cleanup and offers **Diagnose update failure**, **Report update failure**, or **Exit** (the default). Reporting previews the sanitized issue body and requires separate confirmation. Declining or cancelling keeps the failed update's nonzero exit status.
 
-Choosing **Diagnose update failure** opens [Triage](/cli/triage). Before launch, OpenClaw shows the agent, the saved prompt path when available, and that the agent uses your own account and tokens. Only an affirmative Yes proceeds; Enter, `n`, cancellation, or 30 seconds without an answer skips the launch, prints a manual recovery command, and preserves diagnostics. Triage starts the first directly launchable coding agent on `PATH`, in this order: Claude Code, Codex, OpenCode, then Pi. The agent keeps its existing authentication, sandbox, and approval settings, starts in your original working directory (or your home directory if that is not accessible), and stays pinned to the failed installation's state, config, and workspace paths.
+Choosing **Diagnose update failure** opens [Triage](/cli/triage). Before launch, NightClaw shows the agent, the saved prompt path when available, and that the agent uses your own account and tokens. Only an affirmative Yes proceeds; Enter, `n`, cancellation, or 30 seconds without an answer skips the launch, prints a manual recovery command, and preserves diagnostics. Triage starts the first directly launchable coding agent on `PATH`, in this order: Claude Code, Codex, OpenCode, then Pi. The agent keeps its existing authentication, sandbox, and approval settings, starts in your original working directory (or your home directory if that is not accessible), and stays pinned to the failed installation's state, config, and workspace paths.
 
 - After a verified rollback, `--json`, `--yes`, non-interactive, and managed-service handoff runs do not prompt or collect automatic diagnostics.
 - For other failures, updates using `--yes`, `--json`, or a non-interactive session (including piped input or output) save diagnostics and print `openclaw triage --run --update-result <path>` without starting an agent. With `--json`, triage output goes to stderr so stdout keeps the update result.
@@ -88,9 +88,9 @@ If service inspection times out, repair names the stalled probe. Stop the manage
 2. Open **View details** and address the recorded failing step. Use Gateway logs when you need more context.
 3. Select **Retry update** only after the cause is resolved. Running sessions are interrupted while the Gateway restarts.
 
-A failed attempt opens **Ask OpenClaw** with its recorded details. A lost connection or verification timeout appears as an unknown outcome until the expected version arrives or the attempt reports its final result. The tab remembers the latest 32 investigated attempts per Gateway and profile, so status checks and reloads do not resend them. **Diagnose update** asks OpenClaw to investigate the recorded failure; it never retries the update and never starts on load or reconnect.
+A failed attempt opens **Ask NightClaw** with its recorded details. A lost connection or verification timeout appears as an unknown outcome until the expected version arrives or the attempt reports its final result. The tab remembers the latest 32 investigated attempts per Gateway and profile, so status checks and reloads do not resend them. **Diagnose update** asks NightClaw to investigate the recorded failure; it never retries the update and never starts on load or reconnect.
 
-**Report update failure** previews a bounded report with the OpenClaw version, platform, update target, failed phase, sanitized diagnostics, and rollback outcome. It excludes secrets, tokens, chat content, raw logs, private absolute paths, and recovery commands. Nothing is submitted until an identified administrator confirms. Named administrators get a prefilled issue to submit with their own GitHub account in the browser; only the Gateway owner or an internal system administrator can authorize the host GitHub CLI issue flow. If the host `gh` is missing or not authenticated, you get a prefilled issue link. Each attempt can be reported once; reconnecting never reports automatically.
+**Report update failure** previews a bounded report with the NightClaw version, platform, update target, failed phase, sanitized diagnostics, and rollback outcome. It excludes secrets, tokens, chat content, raw logs, private absolute paths, and recovery commands. Nothing is submitted until an identified administrator confirms. Named administrators get a prefilled issue to submit with their own GitHub account in the browser; only the Gateway owner or an internal system administrator can authorize the host GitHub CLI issue flow. If the host `gh` is missing or not authenticated, you get a prefilled issue link. Each attempt can be reported once; reconnecting never reports automatically.
 
 The controls require a connected Gateway, support for the corresponding Gateway method, and administrator scope. Otherwise use the CLI on the Gateway host.
 
@@ -167,7 +167,7 @@ When both checks pass, the updater stops the new version and restores the previo
 
 Doctor migrations of the main config file and its `$include` files do not block rollback, but operator edits made after activation, or changed include paths, do. If the updater cannot capture the complete include graph, it warns that automatic config rollback is unavailable and leaves Doctor repairs in place if the update later fails.
 
-A successful rollback finishes the run as `rolled-back`, with `after.version` set to the previous version, and prints `↩️ OpenClaw update rolled back to <previous>: <reason>`. The command still exits nonzero. If the restored service fails its health check, the result records `recovery.service: "failed"`; health is reported as unverified only when verification could not run or complete. Both outcomes direct you to `openclaw gateway status --deep`. Use `openclaw update status` for the recorded reason.
+A successful rollback finishes the run as `rolled-back`, with `after.version` set to the previous version, and prints `↩️ NightClaw update rolled back to <previous>: <reason>`. The command still exits nonzero. If the restored service fails its health check, the result records `recovery.service: "failed"`; health is reported as unverified only when verification could not run or complete. Both outcomes direct you to `openclaw gateway status --deep`. Use `openclaw update status` for the recorded reason.
 
 Once the updater verifies that the target Gateway is serving, a late restart-health report stays a warning. An old CLI wrapper that cannot be removed after a switch from a Git checkout to a package install is also a warning: the package install is kept, and the warning names the path. Remove it, or it keeps starting the old checkout wherever it comes first on `PATH`. A wrapper owned by a system package still fails the update and rolls back.
 
@@ -189,7 +189,7 @@ An existing pending checkpoint-recovery record blocks further mutable updates. D
 
 ### Downgrade
 
-Downgrading the package does not reverse config or database migrations. Once state has migrated beyond an older release's supported format, the supported recovery is to restore a verified pre-update backup with its matching OpenClaw release. Verify the upgrade and your session history before retiring recovery originals with `openclaw update cleanup`.
+Downgrading the package does not reverse config or database migrations. Once state has migrated beyond an older release's supported format, the supported recovery is to restore a verified pre-update backup with its matching NightClaw release. Verify the upgrade and your session history before retiring recovery originals with `openclaw update cleanup`.
 
 Prefer `openclaw update` for downgrades. A raw `npm i -g` replacement does not keep the previous package or run recovery. For a target that can read the current state, preview and use the managed path:
 
@@ -200,7 +200,7 @@ openclaw update --tag <known-good-version>
 
 The updater checks compatibility and asks for downgrade confirmation. If the saved channel is `extended-stable`, add `--channel stable` for an exact one-off tag. Supported targets finalize the config writer stamp, restart the service, and verify the running version. Follow the printed recovery guidance if activation is refused; do not bypass a newer-schema or newer-config refusal.
 
-When an older Gateway service refuses newer-written config, run the newer OpenClaw binary or reinstall the service from that newer installation. Service startup ignores `OPENCLAW_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1`, including values in systemd's environment or unit drop-ins. That override is for intentional CLI recovery actions only; it does not reverse migrations or bypass database compatibility checks. Changing either version marker (the database schema or the config's `meta.lastTouchedVersion`) does not undo a migration. Repair the installed version with `openclaw doctor --fix --non-interactive`, or restore a backup.
+When an older Gateway service refuses newer-written config, run the newer NightClaw binary or reinstall the service from that newer installation. Service startup ignores `OPENCLAW_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1`, including values in systemd's environment or unit drop-ins. That override is for intentional CLI recovery actions only; it does not reverse migrations or bypass database compatibility checks. Changing either version marker (the database schema or the config's `meta.lastTouchedVersion`) does not undo a migration. Repair the installed version with `openclaw doctor --fix --non-interactive`, or restore a backup.
 
 <Warning>
 Fresh shared-state databases created after tenant-container management was retired omit `fleet_cells`. Older revisions that require this table can reject them even when the numeric schema version matches. Do not reconstruct the retired table or alter schema markers to bypass validation. Continue with the current release, or restore a complete verified backup with its matching older release.
@@ -212,7 +212,7 @@ When the update report identifies retained originals, use the [Doctor recovery c
 
 A complete recovery point covers these together, from one backup generation:
 
-- The matching OpenClaw package version or source revision and built runtime.
+- The matching NightClaw package version or source revision and built runtime.
 - `openclaw.json`, including `meta.lastTouchedVersion`.
 - `state/openclaw.sqlite` and every `agents/<id>/agent/openclaw-agent.sqlite`, including databases at configured paths outside the default layout.
 - The workspaces, credentials, and retained originals needed by that installation.
@@ -264,11 +264,11 @@ These refusals finish the update with a recorded warning when no data is at risk
 
 When state ownership is lost during Doctor or plugin finalization, update history keeps a `lease loss` reason when known: `expired`, `replaced`, or `missing`, plus `storage-failed` or `admission-failed` for heartbeat failures.
 
-On Windows, `windows-task-inspection-failed` means OpenClaw could not query Task Scheduler. Check Task Scheduler availability and the service account's query permissions, then run `openclaw gateway status --deep`. Reports include the failure category and, when available, the errno, HRESULT, exit code, or timeout; keep them when reporting the problem.
+On Windows, `windows-task-inspection-failed` means NightClaw could not query Task Scheduler. Check Task Scheduler availability and the service account's query permissions, then run `openclaw gateway status --deep`. Reports include the failure category and, when available, the errno, HRESULT, exit code, or timeout; keep them when reporting the problem.
 
 ### Node and global install permissions
 
-For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `openclaw.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible OpenClaw target. See [Node.js](/install/node).
+For `node-runtime-preflight`, upgrade the runtime named in the message to a version that satisfies both the candidate's engine range and the updater's supported Node range; the suggested version is the lowest release in that intersection. Follow the steps for your runtime manager (nvm, fnm, Volta, or system Node). The next step runs `update` through the original installation's absolute `openclaw.mjs` launcher with the selected Node. Extended-stable recovery uses `--channel extended-stable`; other package channels keep the inspected version with `--tag`. If an already-current service is stopped or its definition cannot be refreshed, have its deployment owner select the supported Node in that definition: switching the shell runtime does not change a service's pinned Node path. If the ranges do not overlap, install a supported Node and select a compatible NightClaw target. See [Node.js](/install/node).
 
 Keep the same service account, profile, and state/config overrides. Recovery restores the recorded service selectors, including overrides absent from your shell (not credentials). Containers redeploy the target image with the same state/config mounts.
 
@@ -276,7 +276,7 @@ Keep the same service account, profile, and state/config overrides. Recovery res
 
 For `global-install-permission-denied`, check the named directory and owner. If you own it, the message gives a scoped `chmod u+rwx` command. For an administrator-owned npm prefix, have that account perform the update or grant the updater write access. Do not run the whole updater with `sudo` (it can select a different home and service account) and do not recursively change ownership of a shared system prefix. A personal install can use a [user-writable npm prefix](/install/node#permission-errors-on-npm-install-g-linux). Inside a container, pull or build the target image and redeploy with the same mounts; package changes inside a running container are not durable.
 
-If an updater reports a receipt or journal with `nlink=2` (or higher), let updater workers finish, then run `openclaw doctor --fix` from the affected installation and retry. Do not weaken recovery permissions or delete the activation journal. If OpenClaw 2026.9.7 or 2026.9.8 reports `Package publication recovery permissions are unsafe`, Doctor cannot clear it: use the [manual procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.
+If an updater reports a receipt or journal with `nlink=2` (or higher), let updater workers finish, then run `openclaw doctor --fix` from the affected installation and retry. Do not weaken recovery permissions or delete the activation journal. If NightClaw 2026.9.7 or 2026.9.8 reports `Package publication recovery permissions are unsafe`, Doctor cannot clear it: use the [manual procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun) once.
 
 ### System-scope systemd services
 
@@ -300,7 +300,7 @@ For this update, set `logging.consoleLevel` to `"info"` and remove any `OPENCLAW
 
 Direct updates from **2026.9.33** and **2026.9.34** work when the target contains the fingerprint repair in [#184547](https://github.com/openclaw/openclaw/pull/184547). Older targets can fail activation with `SQLite migration source changed after update capture`; this alone does not mean another process changed the database. The failed update preserves databases and snapshots but may leave the Gateway stopped with the candidate installed.
 
-Create a [verified backup](#before-updating-create-a-verified-backup) and stop other OpenClaw processes using the same state. If the target predates the repair, go through **2026.10.5**, with console logging at `info` for both updates:
+Create a [verified backup](#before-updating-create-a-verified-backup) and stop other NightClaw processes using the same state. If the target predates the repair, go through **2026.10.5**, with console logging at `info` for both updates:
 
 ```bash
 openclaw update --channel stable --tag 2026.10.5
@@ -381,11 +381,11 @@ Missing configured `plugins.load.paths` produce `configured-plugin-path-unavaila
 
 An `ENOENT` path containing `openclaw-plugin-build-` means a runtime source capture is missing. Run `openclaw plugins reload <id>`, or reinstall the plugin if its payload also needs repair. On older releases that reject enable, uninstall, and reinstall for this, restart the Gateway through its service owner first. See [plugin source lifetime](/plugins/architecture#runtime-instance-and-source-lifetime).
 
-Older releases can keep large `openclaw-model-catalog-*` temporary directories. Upgrade, then run `openclaw doctor` to inspect them; on Linux and macOS, `openclaw doctor --fix` removes them when no other OpenClaw process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
+Older releases can keep large `openclaw-model-catalog-*` temporary directories. Upgrade, then run `openclaw doctor` to inspect them; on Linux and macOS, `openclaw doctor --fix` removes them when no other NightClaw process is running. Do not delete captures by age. Windows host-wide legacy capture cleanup is report-only.
 
 ### Agent schema markers disagree
 
-`Agent schema markers disagree for <path>` means the agent database's SQLite `user_version` and its ownership metadata's `schema_version` disagree. OpenClaw refuses migration because neither marker alone proves which data conversions ran. `openclaw doctor --fix` cannot safely reconcile this state. Do not edit either marker by hand.
+`Agent schema markers disagree for <path>` means the agent database's SQLite `user_version` and its ownership metadata's `schema_version` disagree. NightClaw refuses migration because neither marker alone proves which data conversions ran. `openclaw doctor --fix` cannot safely reconcile this state. Do not edit either marker by hand.
 
 1. Stop the Gateway through its service owner. Preserve the whole state directory, including the database at the reported path and its SQLite sidecars (`-wal`, `-shm`, and `-journal`, if present).
 2. If you have a verified backup from before the disagreement, restore it into a fresh directory:
@@ -400,7 +400,7 @@ Older releases can keep large `openclaw-model-catalog-*` temporary directories. 
 
 ### Interrupted state restore
 
-Update commands, including `update repair`, refuse with `Interrupted shared-database publication left <path>` when a `.openclaw-restore-<id>-<n>` directory sits beside the shared state database. A state restore moved the original database into that directory and stopped before publishing its replacement, so the directory may hold the only copy of your original state. OpenClaw does not finish this restore automatically, and update commands stay read-only.
+Update commands, including `update repair`, refuse with `Interrupted shared-database publication left <path>` when a `.openclaw-restore-<id>-<n>` directory sits beside the shared state database. A state restore moved the original database into that directory and stopped before publishing its replacement, so the directory may hold the only copy of your original state. NightClaw does not finish this restore automatically, and update commands stay read-only.
 
 Do not delete, rename, or move the directory. To continue:
 
@@ -426,7 +426,7 @@ Preserve the reported source, its sanitized companion (for example `logs/config-
 
 ### Retained updater runtime
 
-An update can keep its running code in an `openclaw-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `openclaw doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `openclaw update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that OpenClaw did not create is reported and never deleted. Run `openclaw doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
+An update can keep its running code in an `openclaw-update-runtime-*` directory beside the installation or in the system temporary directory, recorded as `Runtime retained at <path>: <reason>`. A later update or `openclaw doctor --fix` removes it once no process uses it ([Doctor checks](/cli/doctor/checks)). On a prepared-release install, `openclaw update` runs this cleanup first unless `--timeout` is under 20 minutes; the Gateway's `update.run` and automatic updates do not. Doctor also checks the managed service's `TMPDIR`, `TMP`, and `TEMP` directories. Inside a container, cleanup keeps runtimes because host processes are not visible. A directory with this name that NightClaw did not create is reported and never deleted. Run `openclaw doctor --fix` before uninstalling; manual removal on Windows needs the extended-length path prefix ([Uninstall](/install/uninstall#remove-the-cli)). If Doctor cannot verify ownership or process liveness, it preserves the directory and reports why.
 
 On Proxmox LXC and other containers that refuse file cloning (`FICLONE`), updaters using `@openclaw/fs-safe` 0.23.1 or later fall back to a guarded byte copy. Do not disable native filesystem support to bypass cloning: Doctor's state migrations require it. For the first hop from 2026.9.7 in an affected container, install a fixed release manually with npm.
 
@@ -538,13 +538,13 @@ With `--json`, stdout contains one JSON document; Doctor panels and diagnostics 
 
 - Repair JSON reports `coreUpdate: "completed"` only after required finalization, service restoration, and recovery reconciliation finish. Deferred maintenance or retained recovery reports `coreUpdate: "pending"`.
 - Plugin-only availability, installation, or load failures appear in `postUpdate.plugins.warnings`; nonfatal Doctor warnings appear in `postUpdate.doctor.warnings`. Finalization then reports `status: "warning"` and exits successfully.
-- A standalone `update repair` exits with code **2** when Doctor maintenance is deferred or cancelled update custody remains. When Doctor could not run, the run is `skipped` with reason `doctor-maintenance-pending`: stop the Gateway through its service owner (`openclaw gateway stop --force` for the managed service, with the same profile and state overrides), stop other OpenClaw processes using that state, and rerun `openclaw update repair`. Delegated finalization for an existing update keeps exit code **0**.
+- A standalone `update repair` exits with code **2** when Doctor maintenance is deferred or cancelled update custody remains. When Doctor could not run, the run is `skipped` with reason `doctor-maintenance-pending`: stop the Gateway through its service owner (`openclaw gateway stop --force` for the managed service, with the same profile and state overrides), stop other NightClaw processes using that state, and rerun `openclaw update repair`. Delegated finalization for an existing update keeps exit code **0**.
 - A standalone repair's generic failure is recorded as `repair-failed`. Errors after repair writes begin, a live or unverified Gateway, unreadable state, active migration writes, invalid configuration, and failed readiness checks exit nonzero.
 - A required phase that exceeds its deadline exits with code 1, with JSON `status: "failed"`, `stuckPhase`, `elapsedMs`, `error`, and `phaseTimings`. Repair restores and verifies the Gateway it stopped before exiting. When a fresh Doctor ran in that phase, `doctorOutput` includes its `phase` (`pre-plugin` or `post-plugin`) and per-stream `receivedBytes`, `lastOutputAgeMs`, and a redacted `excerpt` (capped at 256 bytes; `omitted: "capture-limit"` past 64 KiB). Stall diagnostics also include `childProcesses` (up to eight, with `pid`, `parentPid`, `command`), `childProcessesTruncated`, and `childProcessInspection: "unavailable"` when the process list could not be read. Keep these diagnostics when reporting a stalled update; they are not rollback authorization.
 
 Repair Doctor has no automatic wall-clock deadline. Other phase budgets scale with the shared SQLite database and agent databases; plugin updates keep a 20-minute allowance. An explicit `--timeout` overrides each phase. Finalization (including `update finalize`) records phase starts and finishes on stderr and in the update run ledger.
 
-After a failed finalization step, OpenClaw checks the installed Gateway, so a failure can report **verified serving** while keeping its original failure and repair guidance. This observation never restarts the Gateway.
+After a failed finalization step, NightClaw checks the installed Gateway, so a failure can report **verified serving** while keeping its original failure and repair guidance. This observation never restarts the Gateway.
 
 ### Plugins during repair
 
@@ -645,7 +645,7 @@ Database snapshot directories are listed with `kind: "database-snapshot"`, their
 - `protected` / `orphan-database-snapshot`: a snapshot-named directory no listed update recorded. `--include-unmanifested` does not select it.
 - `failed` / `database-snapshot-retirement-failed`: removal did not finish. With `database.postgres.recoveryCaptures: "server"`, cleanup first drops the snapshot's capture schemas on the PostgreSQL server through the configured connection and keeps the directory when the drop fails. Fix the connection, then run cleanup again.
 
-Older `doctor-*` directories classified as `candidate` are safe to delete by hand while OpenClaw is stopped, but prefer cleanup so the same checks run again. Never manually delete protected incomplete, unreadable, or recovery-referenced captures. `openclaw update status` uses the same inventory and points retained sets to `openclaw update cleanup --dry-run`, including an exact per-path command when explicit selection is required.
+Older `doctor-*` directories classified as `candidate` are safe to delete by hand while NightClaw is stopped, but prefer cleanup so the same checks run again. Never manually delete protected incomplete, unreadable, or recovery-referenced captures. `openclaw update status` uses the same inventory and points retained sets to `openclaw update cleanup --dry-run`, including an exact per-path command when explicit selection is required.
 
 ### Explicitly retire an unmanifested original
 
@@ -730,7 +730,7 @@ The updater refuses, keeps the recovery artifacts, and reports the reason when:
 - The installed package, a launcher, or the recovery directory no longer matches
   the journal. A manual reinstall supersedes the operation.
 - A rollback is in progress, or candidate verification fails.
-- A different OpenClaw build wrote the journal. Use its recovery command.
+- A different NightClaw build wrote the journal. Use its recovery command.
 
 ### Recover an unfinished publication after a remount
 
@@ -744,7 +744,7 @@ or newer with the [manual npm procedure](/install/updating/update-methods#altern
 then run `openclaw update repair --yes` from the new installation.
 
 If the installed updater cannot read the journal, a separately installed newer
-OpenClaw provides a settlement-only path:
+NightClaw provides a settlement-only path:
 
 ```bash
 node /path/to/recovery-openclaw/dist/package-update-activation-recovery.mjs \
@@ -767,7 +767,7 @@ the same command.
 
 An installed 2026.9.8 or 2026.9.9 updater can reject a completed `anchor-retired`
 receipt when saved device numbers change. From a separately installed newer
-OpenClaw, archive it while the Gateway keeps running:
+NightClaw, archive it while the Gateway keeps running:
 
 ```bash
 node /path/to/recovery-openclaw/dist/package-update-activation-recovery.mjs \
@@ -846,7 +846,7 @@ from the Control UI.
 `scripts/freebsd-service-inspect.mjs` reports which `openclaw` rc.d definitions
 the native configuration selects. It needs a root-owned Node, script, and shared
 discovery helper, but not the Ports service package. From a root shell, install
-it from a trusted OpenClaw package:
+it from a trusted NightClaw package:
 
 ```sh
 install -d -o root -g wheel -m 0755 /usr/local/libexec/lib
@@ -866,7 +866,7 @@ update.
 
 Collect the following without posting credentials, raw config, or unredacted process output:
 
-- OpenClaw version and install type
+- NightClaw version and install type
 - update timestamp, target, phase, and reason code from Settings → Updates
 - the bounded failure detail shown by **View details**
 - `openclaw update status --json`

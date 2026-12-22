@@ -20,6 +20,7 @@ import {
   resolveLlamaCppMediaModels,
 } from "./src/media-config.js";
 import { createLlamaCppMediaProvider } from "./src/media-provider.js";
+import { startAbliterationJob, getAbliterationStatus, cancelAbliterationJob } from "./src/abliterate-job.js";
 
 export default definePluginEntry({
   id: "llama-cpp",
@@ -192,5 +193,77 @@ export default definePluginEntry({
     );
     registerLlamaCppProvider(api, mediaProvider);
     registerLlamaAppProvider(api);
+
+    api.registerGatewayMethod(
+      "llama-cpp.abliterate.start",
+      async (opts) => {
+        const params = (opts?.params ?? {}) as Record<string, unknown>;
+        const model = String(params.model ?? "").trim();
+        const outputDir = String(params.outputDir ?? "").trim();
+        if (!model || !outputDir) {
+          return { ok: false, error: "model and outputDir are required" };
+        }
+        const nTrials =
+          typeof params.nTrials === "number" ? params.nTrials : undefined;
+        return await startAbliterationJob({ model, outputDir, nTrials });
+      },
+    );
+    api.registerGatewayMethod("llama-cpp.abliterate.status", async () => {
+      return { ok: true, job: getAbliterationStatus() };
+    });
+    api.registerGatewayMethod("llama-cpp.abliterate.cancel", async () => {
+      return cancelAbliterationJob();
+    });
+
+    api.registerCli(
+      (ctx) => {
+        const program = ctx.program;
+        const cmd = program
+          .command("abliterate")
+          .description("Run Heretic abliteration on a model")
+          .requiredOption("--model <id-or-path>", "Hugging Face model id or local path")
+          .requiredOption("--output-dir <dir>", "Output directory")
+          .option("--trials <n>", "Number of trials", (v: string) => Number(v));
+        cmd.action(async (options: { model: string; outputDir: string; trials?: number }) => {
+          const res = await startAbliterationJob({
+            model: options.model,
+            outputDir: options.outputDir,
+            nTrials: options.trials,
+          });
+          if (!res.ok) {
+            console.error(res.error);
+            process.exitCode = 1;
+            return;
+          }
+          const interval = setInterval(() => {
+            const s = getAbliterationStatus();
+            if (!s) return;
+            if (s.progress.length > 0) {
+              const last = s.progress[s.progress.length - 1];
+              if (last) console.log(`trial ${last.trial}/${last.total} (${last.percent}%)`);
+            }
+            if (s.state !== "running") {
+              clearInterval(interval);
+              if (s.state === "done") {
+                console.log(`saved model: ${s.outputPath} (${s.bytes} bytes)`);
+                for (const line of s.outputTail ?? []) console.log(line);
+              } else if (s.state === "cancelled") {
+                console.error(`cancelled: ${s.error}`);
+                process.exitCode = 130;
+              } else {
+                console.error(`failed: ${s.error}`);
+                for (const line of s.outputTail ?? []) console.error(line);
+                process.exitCode = 1;
+              }
+            }
+          }, 500);
+        });
+      },
+      {
+        descriptors: [
+          { name: "abliterate", description: "Run Heretic abliteration on a model", hasSubcommands: false },
+        ],
+      },
+    );
   },
 });

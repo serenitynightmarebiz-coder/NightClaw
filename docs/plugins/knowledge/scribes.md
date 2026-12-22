@@ -8,7 +8,7 @@ read_when:
   - You want Knowledge to learn from your Slack channels
   - You want Knowledge to learn from your Gmail through Composio
   - A scribe shows Failing or Session not found on the Scribes tab
-  - A scribe shows New run instructions after you update OpenClaw
+  - A scribe shows New run instructions after you update NightClaw
   - A scheduled Learn from Slack run fails because the automation has no recorded creator origin
 title: "Knowledge scribes"
 sidebarTitle: "Scribes"
@@ -106,7 +106,7 @@ title. If setup stopped before scheduling, choose **Turn on** next to
   saved time identifies the source, not the date of the event. **Start again**
   keeps the previous selection; after a file-only import, select **Include this
   agent’s saved memories** to copy them too. If a table has no agent
-  assignments, run `openclaw doctor --fix` and restart OpenClaw before
+  assignments, run `openclaw doctor --fix` and restart NightClaw before
   retrying.
 - **Learn from Notion** reads Notion pages, read-only, through the
   [Notion plugin](#the-notion-plugin) and saves the decisions, commitments, and
@@ -253,7 +253,7 @@ openclaw mcp login <name>
 
 The tool filter keeps Notion's other tools (about 90) out of every agent's
 catalog. Use letters, digits, `-` and `_`, starting with a letter, at most 30
-characters, unique among your MCP server names in any letter case; OpenClaw
+characters, unique among your MCP server names in any letter case; NightClaw
 cuts longer names and adds `-2` to a clash, and the scribe then no longer finds
 its tools. **Settings → MCP** can do the same (see
 [MCP](/tools/mcp#add-a-server-from-settings)). If a filter leaves out
@@ -400,7 +400,7 @@ history and the source scribes (Granola, Mail, Notion, Slack) also have
 **Change…** next to **Settings** to change what they read. Edit the
 run message on the Automations page to change anything else.
 
-## After updating OpenClaw
+## After updating NightClaw
 
 A newer Knowledge can generate a different run message. Automations that an
 agent created run with that turn's account authority, which cannot read channel
@@ -446,7 +446,7 @@ reply** notice) to cancel an import. With several imports active, **Stop**
 appears only when session history identifies the running one. **Stop** cancels
 only the import; if it was waiting behind a question, you see "Import stopped."
 and the question continues. To retry, choose
-**Start again…** with the same sources. If OpenClaw can't confirm the import
+**Start again…** with the same sources. If NightClaw can't confirm the import
 stopped, open the session to check.
 
 | State             | Meaning                                                                                                                                     |

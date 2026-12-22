@@ -58,20 +58,20 @@ Most skills configuration lives under `skills` in
 | Key                                    | Type                                 | Default | Description                                                                                                                          |
 | -------------------------------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `skills.install.preferBrew`            | `boolean`                            | `true`  | Prefer Homebrew installers when `brew` is available.                                                                                 |
-| `skills.install.nodeManager`           | `"npm" \| "pnpm" \| "yarn" \| "bun"` | `"npm"` | Package manager for skill installs only. It does not change the OpenClaw runtime.                                                    |
+| `skills.install.nodeManager`           | `"npm" \| "pnpm" \| "yarn" \| "bun"` | `"npm"` | Package manager for skill installs only. It does not change the NightClaw runtime.                                                    |
 | `skills.install.allowUploadedArchives` | `boolean`                            | `false` | Let trusted `operator.admin` Gateway clients install private zips staged through `skills.upload.*`. ClawHub installs do not need it. |
 
 `openclaw setup --node-manager` and `openclaw onboard --node-manager` accept
 `npm`, `pnpm`, or `bun`; set `"yarn"` directly in config. Setup keeps the
 existing preference unless you pass `--node-manager`. Node is the recommended
-OpenClaw runtime; Bun 1.4.4+ with WAL-reset-safe `node:sqlite` is an explicit
+NightClaw runtime; Bun 1.4.4+ with WAL-reset-safe `node:sqlite` is an explicit
 runtime opt-in.
 
 ## Operator Install Policy (`security.installPolicy`)
 
 Use `security.installPolicy` when operators need a trusted local command to
 approve or block skill and plugin installs with host-specific policy. The
-policy runs after OpenClaw has staged source material and before the install
+policy runs after NightClaw has staged source material and before the install
 or update continues. It applies to ClawHub skills, uploaded skills, Git/local
 skills, skill dependency installers, and plugin install/update sources.
 
@@ -108,7 +108,7 @@ skills, skill dependency installers, and plugin install/update sources.
 | `security.installPolicy.exec.noOutputTimeoutMs` | `number`                  | `timeoutMs` | Maximum time without stdout or stderr before the install is blocked.                 |
 | `security.installPolicy.exec.maxOutputBytes`    | `number`                  | `1048576`   | Maximum combined stdout and stderr bytes.                                            |
 | `security.installPolicy.exec.env`               | `Record<string, string>`  | —           | Literal environment variables for the policy process.                                |
-| `security.installPolicy.exec.passEnv`           | `string[]`                | —           | Variable names copied from the OpenClaw process. Only named variables pass.          |
+| `security.installPolicy.exec.passEnv`           | `string[]`                | —           | Variable names copied from the NightClaw process. Only named variables pass.          |
 | `security.installPolicy.exec.trustedDirs`       | `string[]`                | —           | Directories that may contain the policy executable.                                  |
 
 The policy command and interpreter script arguments must be direct regular
@@ -127,7 +127,7 @@ down and clamped to the safe-integer range from 1 through `Number.MAX_SAFE_INTEG
 Malformed finding entries are ignored, and
 invalid optional fields are omitted. A non-array `findings` value is treated as
 absent. Operator-facing reason and finding text are limited to 1,000 characters.
-OpenClaw retains at most 100 normalized findings for display. Only a `warn`
+NightClaw retains at most 100 normalized findings for display. Only a `warn`
 response with more than 100 valid findings blocks installation and cannot be
 acknowledged; `allow` and `block` retain the first 100. A warning stops the
 install before commit. A `warn` review whose fully rendered notice, including
@@ -153,7 +153,7 @@ non-zero exit, timeout, invalid JSON, non-object response, missing or invalid
 protocol version or decision, or missing or empty `warn`/`block` reason always
 blocks installation.
 
-OpenClaw does not execute install policy during normal Gateway startup.
+NightClaw does not execute install policy during normal Gateway startup.
 Installs and updates are blocked when policy is enabled but unavailable.
 `openclaw doctor` performs static validation; `openclaw doctor --deep`
 executes a synthetic install check against the configured command.
@@ -254,7 +254,7 @@ Keys under `entries` match the skill `name` by default. If a skill defines
 | `skills.entries.<key>.env`     | `Record<string, string>`             | Environment variables for the agent run. Injected only when not already set in the process.                                                                                           |
 | `skills.entries.<key>.config`  | `object`                             | Custom per-skill configuration fields.                                                                                                                                                |
 
-When a run starts, OpenClaw resolves the agent's eligible skills, applies `env`
+When a run starts, NightClaw resolves the agent's eligible skills, applies `env`
 and `apiKey` to `process.env` for the host run, and restores the original
 environment when the run ends.
 

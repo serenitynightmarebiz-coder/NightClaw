@@ -1,20 +1,20 @@
 ---
 summary: "Run GGUF chat with managed or existing llama.cpp servers and managed local embeddings"
 read_when:
-  - You want OpenClaw to install and manage a local llama.cpp server
+  - You want NightClaw to install and manage a local llama.cpp server
   - You want a local model recommendation for your Gateway hardware
-  - You want OpenClaw to connect to an existing llama-server
+  - You want NightClaw to connect to an existing llama-server
   - You want memory search embeddings from a local GGUF model
   - You are configuring memory.search.provider = "local"
 title: "llama.cpp Provider"
 sidebarTitle: "llama.cpp Provider"
 ---
 
-The `llama-cpp` plugin provides one `llama-cpp` model provider. OpenClaw can
+The `llama-cpp` plugin provides one `llama-cpp` model provider. NightClaw can
 manage a local `llama-server` or connect to one that you operate. Both choices
 use `llama-cpp/<model>` references and the OpenAI-compatible transport.
 
-The plugin ships with OpenClaw. Choose llama.cpp in onboarding:
+The plugin ships with NightClaw. Choose llama.cpp in onboarding:
 
 ```bash
 openclaw onboard
@@ -62,7 +62,7 @@ Llama or replaces a configured default.
 
 Choose **Llama** in provider setup. On a fresh machine, first get the app from
 [llama.app](https://llama.app/), choose and download a model inside Llama, and
-keep the app open. OpenClaw's setup explains this handoff; it does not install
+keep the app open. NightClaw's setup explains this handoff; it does not install
 the app, choose a download on your behalf, or adopt the app's cache or process.
 If the server is unavailable or has no usable models, setup stays incomplete
 and names what to do before retrying.
@@ -83,11 +83,11 @@ setup does not change firewall, proxy, or WSL networking settings.
 
 | Setup choice          | Process owner                 | Local embeddings |
 | --------------------- | ----------------------------- | ---------------- |
-| Managed local server  | OpenClaw                      | Yes              |
+| Managed local server  | NightClaw                      | Yes              |
 | Existing llama-server | You or an external supervisor | No               |
 
 `models.providers.llama-cpp.localService` is the ownership discriminator. If
-it exists, OpenClaw manages the process. Without it, `baseUrl` identifies an
+it exists, NightClaw manages the process. Without it, `baseUrl` identifies an
 existing endpoint. Switching choices rewrites ownership-specific state on the
 same provider. It never creates another provider namespace.
 
@@ -104,7 +104,7 @@ unset; the provider supplies its non-secret authentication marker at runtime.
 Existing configured credentials are preserved for Doctor and explicit secret
 migration, and external servers retain their own authentication requirements.
 
-Choose **Managed local server** when OpenClaw should install, start, and stop
+Choose **Managed local server** when NightClaw should install, start, and stop
 the server. Setup reads the **Gateway host's** hardware and recommends a model
 from its available memory, GPU capability, and free disk space. A browser
 connected to a remote Gateway installs and runs the model on that Gateway,
@@ -114,13 +114,13 @@ Review the named host, execution backend, model, and download size, then confirm
 the download. Setup verifies pinned model files and the llama.cpp build,
 prepares a loopback endpoint, and checks inference before saving the new
 default. Guided activation also asks the model to read a temporary file through
-an OpenClaw tool and return its contents. The tool check uses an isolated
+an NightClaw tool and return its contents. The tool check uses an isolated
 workspace without your agent's bootstrap instructions. A plain text reply alone
 does not pass that check. Each verification check has a 90-second deadline.
 Changing `agents.defaults.timeoutSeconds` does not extend setup verification.
 Failures identify whether the response check or tool-use check timed out.
 
-If the configured server executable is missing from OpenClaw's current managed
+If the configured server executable is missing from NightClaw's current managed
 installation, chat and local embeddings restore the same verified build before
 starting it. Custom server paths and installations from older releases still
 require manual repair or rerunning setup.
@@ -207,7 +207,7 @@ On Linux, llmman can serve on an NVIDIA (CUDA, llmman 0.1.694 or newer), AMD
 against the release digest. Stop any running llmman daemon, then start
 `llmman serve --runtime bin` before running `llmman pull`. Pulling first can
 start a daemon with the default runtime. Follow the
-[llmman provider setup](/providers/llmman#getting-started) to connect OpenClaw.
+[llmman provider setup](/providers/llmman#getting-started) to connect NightClaw.
 
 Runtime validation allows up to two minutes per executable version check so
 macOS security assessment and Metal initialization can finish after installation
@@ -237,7 +237,7 @@ update their owned settings while preserving the header, `[*]` defaults,
 comments, and additional options on retained models. Embedding-only setup uses
 a fresh preset.
 
-For managed chat, OpenClaw reads the total parameter count from the pinned
+For managed chat, NightClaw reads the total parameter count from the pinned
 recipe matching `params.modelPath`. A custom GGUF with the same display name
 doesn't inherit that count.
 
@@ -256,7 +256,7 @@ If an existing index contains native-size vectors despite a smaller configured
 size, rebuild it with `openclaw memory index --force --agent <id>`.
 
 Existing context, batch, and slot settings in the embedding section, `[*]`, or
-the managed service's arguments or environment remain authoritative. OpenClaw adds
+the managed service's arguments or environment remain authoritative. NightClaw adds
 the context bound only when no slot count or per-slot context is configured,
 because llama.cpp can divide total context across slots. If you choose a different
 slot count, size its context too. Long queries or direct embedding requests may
@@ -266,7 +266,7 @@ Missing defaults are added on the next managed preset preparation.
 ### Set up only local embeddings
 
 When `memory.search.provider` is `local` and chat setup cannot proceed or is
-declined, OpenClaw offers a separate embedding-only setup. It installs only the
+declined, NightClaw offers a separate embedding-only setup. It installs only the
 managed server and the configured embedding model after explicit consent. It
 does not add a llama.cpp chat model or change the current chat model. Setup discovery remains
 read-only and never installs or downloads anything.
@@ -285,18 +285,18 @@ If you use `--profile`, use the same profile for both commands.
 If the llama.cpp provider has any configured chat models, embedding-only setup
 leaves it unchanged. Move any chat routes to another provider and remove those
 model entries before retrying. An existing external llama.cpp server config
-must also be removed before OpenClaw can manage embeddings.
+must also be removed before NightClaw can manage embeddings.
 
 ### Use your own llama-server build
 
 Guided setup checks the verified installation, not the path in `localService.command`.
-To have OpenClaw start your own build on demand, configure the whole provider
+To have NightClaw start your own build on demand, configure the whole provider
 entry at once, not just the executable path.
 
 Use a build that supports router presets (`--models-preset`) and reloading them
 with `GET /models?reload=1`. Replace the paths with absolute paths on the Gateway
 host. Choose a free loopback port and a new, writable preset path. Set
-`contextTokens` to a context size your model and host can handle; OpenClaw uses
+`contextTokens` to a context size your model and host can handle; NightClaw uses
 it for both chat and the server preset.
 
 ```json5
@@ -416,13 +416,13 @@ the helper fit. Fresh setup recommends a model for the CPU runtime; to get the
 question, configure Muse Glimmer 30B as the managed model and run setup again.
 
 With the helper on, the whole model must stay on the graphics card. If it no
-longer fits there (for example, the card is busy), OpenClaw turns the helper
+longer fits there (for example, the card is busy), NightClaw turns the helper
 off, logs a warning, and answers with the model alone. It stays off until you
 turn it back on in setup. Running setup again on a machine that no longer
 qualifies says that the helper is now off.
 
 Custom pairs remain available through a separately configured
-[existing llama-server](/plugins/llama-cpp#existing-llama-server). OpenClaw does
+[existing llama-server](/plugins/llama-cpp#existing-llama-server). NightClaw does
 not guess compatibility from nearby filenames.
 
 ## Managed local OCR and vision
@@ -442,7 +442,7 @@ The initial automatic media setup scope is **Linux x64 with CPU execution**. Oth
 managed backends remain available for chat and embeddings, but automatic OCR and
 vision activation on those hosts waits for matching end-to-end verification.
 Use a Linux x64 Gateway for this setup, or configure another image provider.
-Updating OpenClaw never activates these routes; setup requires explicit consent.
+Updating NightClaw never activates these routes; setup requires explicit consent.
 
 The curated recipes use pinned repository revisions, sizes and SHA-256 checksums
 for **both** the model and multimodal projector. The existing managed installer
@@ -536,7 +536,7 @@ manager, or machine owns the process.
 Setup and guided detection look for a server at `http://127.0.0.1:9931`.
 Native llama.cpp builds use port 9931 by default starting with `b11521`.
 The official Docker image still listens on port 8080 inside the container.
-When OpenClaw runs on the Docker host, publish `-p 127.0.0.1:9931:8080` for
+When NightClaw runs on the Docker host, publish `-p 127.0.0.1:9931:8080` for
 automatic detection, or enter `localhost:8080` if you already publish host port 8080.
 
 <Steps>
@@ -552,7 +552,7 @@ automatic detection, or enter `localhost:8080` if you already publish host port 
     ```
 
   </Step>
-  <Step title="Configure OpenClaw">
+  <Step title="Configure NightClaw">
     Run `openclaw onboard`, choose **Existing llama-server**, and enter the
     endpoint. Enable API-key authentication only when the server or proxy
     requires it.
@@ -571,7 +571,7 @@ automatic detection, or enter `localhost:8080` if you already publish host port 
   </Step>
 </Steps>
 
-OpenClaw reads `/health`, `/models` (falling back to `/v1/models`), and
+NightClaw reads `/health`, `/models` (falling back to `/v1/models`), and
 `/props`. Router property checks use `autoload=false`. Discovery never loads,
 wakes, unloads, downloads, or reloads models.
 
@@ -589,13 +589,13 @@ support. Without it, a discovered template that directly switches a thinking
 marker with `enable_thinking` offers `off` (the default) and `low` (on).
 Configured model rows keep their existing controls and defaults.
 
-OpenClaw reads native capacity (`contextWindow`) from `context_length` or
+NightClaw reads native capacity (`contextWindow`) from `context_length` or
 `meta.n_ctx_train`. When both are missing, it accepts `context_window` or
 `context_size` from compatible servers. The serving limit (`contextTokens`)
 comes from `/props` or `meta.n_ctx`. A 40,960-token model can run in a
 4,096-token slot. Output budgets respect that slot and your overrides.
 
-Llama and llama.cpp report total parameters in `meta.n_params`. OpenClaw also
+Llama and llama.cpp report total parameters in `meta.n_params`. NightClaw also
 accepts `parameterCount` from compatible servers. The count stays in the live
 catalog. Standalone, loaded and sleeping models can supply it. Unloaded models
 have no verified serving limit or size.
@@ -687,13 +687,13 @@ declarations](/gateway/config-tools#custom-provider-capability-declarations).
 
 ## Requests and local embeddings
 
-Both ownership choices use OpenClaw's normal chat, image, streaming, and tool
+Both ownership choices use NightClaw's normal chat, image, streaming, and tool
 transport. The llama.cpp compatibility family cleans unsupported tool-schema
 constraints. Agent turns and standalone completions also map thinking-off
 requests to the server's chat-template flag and adapt JSON Schema requests
 for older llama-server builds.
 
-For tool continuations with an unchanged prompt prefix, OpenClaw uses the server's
+For tool continuations with an unchanged prompt prefix, NightClaw uses the server's
 measured context usage plus newly appended content to budget the next response.
 This avoids charging historical reasoning that the chat template discards.
 The first request of an attempt, a request with a changed prefix, or a request with
@@ -759,7 +759,7 @@ Its text-only download does not include a multimodal projector or enable image,
 audio, or video indexing. The operating context and physical batch remain 2,048
 tokens to preserve memory budgets and support explicitly configured older models.
 
-Normal OpenClaw updates run Doctor. For an existing managed router using
+Normal NightClaw updates run Doctor. For an existing managed router using
 `--models-preset`, Doctor makes an implicit legacy local-memory selection explicit
 as EmbeddingGemma 300M, preserving its embedding space and usable index without a
 rebuild. Explicit model selections and per-agent overrides remain authoritative.
@@ -781,7 +781,7 @@ does not replace a model selected by custom service arguments.
 
 An explicit `memory.search.local.modelPath`, including the previous 300M model
 or its cache path, remains authoritative. To opt into the new model, select the
-URI above and update any affected per-agent overrides. For an OpenClaw-managed
+URI above and update any affected per-agent overrides. For an NightClaw-managed
 runtime, rerun managed setup. If you manage the executable yourself, install a
 compatible build at your configured path instead. In the existing preset, the historical
 `embeddinggemma-300m-qat-q8_0` section name is a stable router address, not the
@@ -809,7 +809,7 @@ artifacts on the **Gateway host**:
 
 Access to a repository page alone does not prove access to its redirected model
 or release download. Check each failing stage from the Gateway host, including
-redirect destinations. Regional availability varies; OpenClaw does not automatically
+redirect destinations. Regional availability varies; NightClaw does not automatically
 select a regional mirror or disable TLS or checksum verification.
 
 For operator-managed routing, use the existing [Network Proxy](/security/network-proxy)
@@ -859,7 +859,7 @@ an ONNX model download.
   instead. It relaunches a dead backend on the next request, and the Gateway
   manages no child process.
 
-OpenClaw does not auto-select ROCm, SYCL, OpenVINO, or Vulkan archives.
+NightClaw does not auto-select ROCm, SYCL, OpenVINO, or Vulkan archives.
 
 ## Related
 

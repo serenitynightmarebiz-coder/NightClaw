@@ -20,7 +20,6 @@ import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { createDebugProxyWebSocketAgent, resolveDebugProxySettings } from "../proxy-capture/env.js";
 import { captureWsEvent, captureWsEventAsync } from "../proxy-capture/runtime.js";
-import { createRealtimeTranscriptionWebSocketSession } from "../realtime-transcription/websocket-session.js";
 import { createLazyRuntimeMethod, createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { resolveCompatibleRuntimePluginRegistry } from "./active-runtime-registry.js";
 import type { PluginCapabilityCatalogHostContext } from "./capability-catalog-context.types.js";
@@ -150,7 +149,6 @@ const loaderBindings: NativePluginLoadBindings = {
       isProviderAuthProfileConfigured: authAvailability.isProviderAuthProfileConfigured,
       isProviderAuthProfileConfiguredAsync: authAvailability.isProviderAuthProfileConfiguredAsync,
       resolveAgentDir,
-      createRealtimeTranscriptionWebSocketSession,
       resolveProviderRequestHeaders,
       resolveProviderAuthProfileApiKey: authAvailability.resolveProviderAuthProfileApiKey,
       resolveApiKeyForProvider: async (

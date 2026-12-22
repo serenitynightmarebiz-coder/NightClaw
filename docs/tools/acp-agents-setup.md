@@ -2,7 +2,7 @@
 summary: "Setting up ACP agents: acpx harness config, plugin setup, permissions"
 read_when:
   - Installing or configuring the acpx harness for Claude Code / Codex / Gemini CLI
-  - Enabling the plugin-tools or OpenClaw-tools MCP bridge
+  - Enabling the plugin-tools or NightClaw-tools MCP bridge
   - Configuring ACP permission modes
 title: "ACP agents — setup"
 ---
@@ -16,7 +16,7 @@ app-server runtime config, use [Codex harness](/plugins/codex-harness). For
 OpenAI API keys or Codex OAuth model-provider config, use
 [OpenAI](/providers/openai).
 
-Codex has two OpenClaw routes:
+Codex has two NightClaw routes:
 
 | Route                      | Config/command                                         | Setup page                              |
 | -------------------------- | ------------------------------------------------------ | --------------------------------------- |
@@ -27,10 +27,10 @@ Prefer the native route unless you explicitly need ACP/acpx behavior.
 
 ## Set up a coding app
 
-You can use a coding app’s models in OpenClaw chat without adding a separate
-provider account in OpenClaw.
+You can use a coding app’s models in NightClaw chat without adding a separate
+provider account in NightClaw.
 
-1. On **the computer that runs OpenClaw**, install the command-line version of an
+1. On **the computer that runs NightClaw**, install the command-line version of an
    app listed in **Settings → Models → Installed agents**. Use the app’s guide:
    [GitHub Copilot CLI](#github-copilot-cli-in-native-chat),
    [Google Antigravity](#google-antigravity-in-native-chat), [Grok Build](#grok-build-in-native-chat),
@@ -38,9 +38,9 @@ provider account in OpenClaw.
    [OpenCode](https://opencode.ai/docs/),
    [Pi](https://github.com/earendil-works/pi) with its [ACP adapter](https://github.com/svkozak/pi-acp),
    [Qoder CLI](#qoder-cli-in-native-chat), or [Qwen Code](https://github.com/QwenLM/qwen-code).
-2. Open the app as the OS user that runs OpenClaw and complete its sign-in or
+2. Open the app as the OS user that runs NightClaw and complete its sign-in or
    model setup. Installing it on the device you use to view the dashboard does
-   not help if OpenClaw runs on a different computer.
+   not help if NightClaw runs on a different computer.
 3. Return to **Installed agents** and select **Check again**. If the app is off,
    enable it and review its [permissions](#permissions-for-native-chat-runtimes).
    Once its models are available, choose one from the model picker in chat.
@@ -67,7 +67,7 @@ Built-in acpx harness aliases (from the pinned `acpx` dependency):
 | `mcode`       | MiniMax Code (`mcode acp`; install and authenticate its CLI on the Gateway host)                                           |
 | `mux`         | [Mux](https://mux.coder.com)                                                                                               |
 | `opencode`    | [OpenCode](https://opencode.ai)                                                                                            |
-| `openclaw`    | OpenClaw ACP bridge (native `openclaw acp`)                                                                                |
+| `openclaw`    | NightClaw ACP bridge (native `openclaw acp`)                                                                                |
 | `pi`          | [Pi Coding Agent](https://github.com/earendil-works/pi)                                                                    |
 | `pool`        | Pool (`pool acp`)                                                                                                          |
 | `qoder`       | [Qoder CLI](https://docs.qoder.com/cli/acp)                                                                                |
@@ -77,23 +77,23 @@ Built-in acpx harness aliases (from the pinned `acpx` dependency):
 
 `factory-droid` and `factorydroid` also resolve to the built-in `droid` adapter.
 
-When OpenClaw uses the acpx backend, prefer these values for `agentId` unless your acpx config defines custom agent aliases.
-`grok-build` is an ACPX agent target, not the xAI model id `xai/grok-build-0.1`. Use `agentId: "grok-build"` to launch the Grok Build CLI through ACP; use `xai/grok-build-0.1` only when selecting that model on OpenClaw's xAI provider route.
+When NightClaw uses the acpx backend, prefer these values for `agentId` unless your acpx config defines custom agent aliases.
+`grok-build` is an ACPX agent target, not the xAI model id `xai/grok-build-0.1`. Use `agentId: "grok-build"` to launch the Grok Build CLI through ACP; use `xai/grok-build-0.1` only when selecting that model on NightClaw's xAI provider route.
 If your local Cursor install still exposes ACP as `agent acp`, override the `cursor` agent command in your acpx config instead of changing the built-in default.
 
-Direct acpx CLI usage can also target arbitrary adapters via `--agent <command>`, but that raw escape hatch is an acpx CLI feature (not the normal OpenClaw `agentId` path).
+Direct acpx CLI usage can also target arbitrary adapters via `--agent <command>`, but that raw escape hatch is an acpx CLI feature (not the normal NightClaw `agentId` path).
 
 Model control is adapter-capability dependent. Codex ACP model refs are
-normalized by OpenClaw before startup. Other harnesses need an advertised model
+normalized by NightClaw before startup. Other harnesses need an advertised model
 config option with `session/set_config_option`, or legacy ACP `models` with
 `session/set_model`. Without supported ACP model control or an adapter-specific
-startup model flag, OpenClaw/acpx cannot force a model selection.
+startup model flag, NightClaw/acpx cannot force a model selection.
 
 ## GitHub Copilot CLI in native chat
 
-GitHub Copilot CLI can serve ordinary OpenClaw chat through the installed-agent
+GitHub Copilot CLI can serve ordinary NightClaw chat through the installed-agent
 model picker, including web chat and channels. This route uses the local
-`copilot --acp --stdio` process, not an OpenClaw API-provider credential.
+`copilot --acp --stdio` process, not an NightClaw API-provider credential.
 
 Install an ACP-capable CLI and sign in under the same OS account that runs the
 Gateway. Copilot CLI 1.0.86 supports model discovery and selection over ACP:
@@ -104,7 +104,7 @@ copilot --version
 copilot login
 ```
 
-Refresh the model catalog, then choose an `acp-copilot/<model-id>` entry. OpenClaw
+Refresh the model catalog, then choose an `acp-copilot/<model-id>` entry. NightClaw
 uses only the models advertised by that CLI; it does not supply a static model
 list. Installation detection alone does not prove authentication or model access.
 To prevent new native Copilot turns and catalog discovery, set
@@ -122,8 +122,8 @@ Copilot owns authentication and billing:
 - Explicit CLI BYOK configuration (`COPILOT_PROVIDER_*`,
   `COPILOT_PROVIDERS_CONFIG`, or the CLI's `providers.json`) can route model
   requests to a separately billed provider even when GitHub login is available.
-  Configure that route deliberately. OpenClaw does not choose it or copy an
-  OpenClaw API credential into the native harness.
+  Configure that route deliberately. NightClaw does not choose it or copy an
+  NightClaw API credential into the native harness.
 
 See GitHub's [CLI authentication guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli)
 and [Copilot billing guide](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing)
@@ -135,17 +135,17 @@ below still apply.
 Install [Grok Build](https://docs.x.ai/build/overview) on the Gateway host and run
 `grok login` under the Gateway's OS account. The native picker launches
 `grok agent stdio`, the vendor's [ACP command](https://docs.x.ai/build/cli/headless-scripting#acp).
-Grok owns authentication, model access, and billing; OpenClaw does not forward an
-OpenClaw xAI provider credential to it.
+Grok owns authentication, model access, and billing; NightClaw does not forward an
+NightClaw xAI provider credential to it.
 
 Refresh the model catalog, then choose an `acp-grok-build/<advertised-model-id>`
-entry. OpenClaw preserves the model IDs advertised by the installed CLI. The
+entry. NightClaw preserves the model IDs advertised by the installed CLI. The
 `grok-build` agent target is not a model ID, and the native picker does not use
-the OpenClaw xAI API provider's model list.
+the NightClaw xAI API provider's model list.
 
 Grok's [model-switch implementation](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/handlers/model_switch.rs)
 can reject a switch to an incompatible agent type after a turn has run. Start a
-new chat for that selection; OpenClaw does not discard the existing conversation
+new chat for that selection; NightClaw does not discard the existing conversation
 to retry it. Native chat permission and sandbox boundaries below still apply.
 
 To prevent new native Grok turns and catalog discovery, set
@@ -161,15 +161,15 @@ If it is missing, select **Check again** in **Settings → Models → Installed 
 
 For a standard `mistral/<model-id>` that Vibe also advertises, set
 `agents.defaults.models["mistral/<model-id>"].agentRuntime.id` to `"acp-vibe"`
-to use Vibe by default for that model. To keep the OpenClaw runtime as the
+to use Vibe by default for that model. To keep the NightClaw runtime as the
 default and offer Vibe in the picker instead, add `"acp-vibe"` to the model’s
 `pickerRuntimes`. Installing Vibe does not change standard Mistral routes. Vibe is offered only
 for the official Mistral endpoint; a custom provider or model endpoint keeps
-the OpenClaw runtime.
+the NightClaw runtime.
 Use the standalone `acp-vibe/<model-id>` route for models only Vibe advertises.
 
 Vibe manages its own credentials, tools, and model menu. Configuring the
-direct Mistral provider in OpenClaw does not sign you in to Vibe. Review
+direct Mistral provider in NightClaw does not sign you in to Vibe. Review
 Vibe's local shell, file, web, and subagent permissions before use.
 
 Set `plugins.entries.acpx.config.nativeAgents.vibe` to `false` to stop native
@@ -180,9 +180,9 @@ the default launcher.
 
 Install Qoder CLI and sign in under the OS account that runs the Gateway, then
 refresh the model catalog and choose an `acp-qoder/<model-id>` entry. Qoder CLI
-1.1.81 exposes its account model catalog and model selection over ACP. OpenClaw
+1.1.81 exposes its account model catalog and model selection over ACP. NightClaw
 uses each advertised ID unchanged, including any slashes;
-it does not supply a static model list or an OpenClaw API credential.
+it does not supply a static model list or an NightClaw API credential.
 
 The pinned acpx launcher is `qodercli --acp`. Make `qodercli` available on `PATH`
 for the OS account that runs the Gateway. Configure custom providers and billing
@@ -204,7 +204,7 @@ Install Google's [Antigravity CLI](https://antigravity.google/docs/cli/install/)
 (`agy`, version 1.5 or later) on the Gateway host and sign in to it as the OS
 account that runs the Gateway. The CLI serves ACP itself through `agy acp` and
 uses the CLI's own sign-in, so there is nothing else to download or configure.
-OpenClaw uses `agy acp` whenever `agy` is on that account's `PATH`. A CLI older
+NightClaw uses `agy acp` whenever `agy` is on that account's `PATH`. A CLI older
 than 1.5 has no `acp` command: the row then asks you to run `agy update`.
 
 If the CLI is installed but not signed in, **Models → Installed agents** shows
@@ -217,12 +217,12 @@ Gateway host, then choose **Check again**. Signing in needs an administrator
 connection.
 
 Choose an `acp-antigravity/<model-id>` entry. The CLI advertises the models of
-the signed-in account; OpenClaw uses each advertised ID unchanged and does not
-supply an OpenClaw API credential. OpenClaw stores no Antigravity credential:
+the signed-in account; NightClaw uses each advertised ID unchanged and does not
+supply an NightClaw API credential. NightClaw stores no Antigravity credential:
 the CLI keeps its own sign-in. Antigravity loads and resumes its own sessions,
 so a conversation continues after a Gateway restart.
 
-To list models and check sign-in, OpenClaw opens a short `agy acp` session in a
+To list models and check sign-in, NightClaw opens a short `agy acp` session in a
 temporary data directory that holds only a link to the CLI's sign-in token, then
 deletes it. Model list refreshes leave no empty conversations in
 `~/.gemini/antigravity-cli`. This applies to Antigravity CLI 1.5.25 and later
@@ -244,8 +244,8 @@ Antigravity's browser, scheduling, subagent and image tools.
 Antigravity reports Google backend failures as reply text, such as
 `⚠ NOT_FOUND (code 404): Requested entity was not found.`, and then ends the
 turn normally. When the agent identifies itself as Antigravity over ACP,
-OpenClaw keeps these notices out of the chat. After a temporary failure (HTTP
-429, a 5xx status, or a 404 partway through a turn) OpenClaw waits briefly and
+NightClaw keeps these notices out of the chat. After a temporary failure (HTTP
+429, a 5xx status, or a 404 partway through a turn) NightClaw waits briefly and
 sends `continue` once in the same Antigravity conversation, which still holds
 the earlier tool results. If the retry also fails,
 or the failure is not temporary, the turn fails with the provider error, and a
@@ -256,30 +256,30 @@ To use an installed agent for new chats, choose one of its `acp-…` models unde
 **Models → Defaults**. You do not need to select the runtime again in each chat.
 
 An installed agent's models accept image attachments when the agent advertises
-image prompts over ACP; otherwise OpenClaw saves the image and sends its path.
-OpenClaw uses the context window the agent reports during a turn for that chat's
+image prompts over ACP; otherwise NightClaw saves the image and sends its path.
+NightClaw uses the context window the agent reports during a turn for that chat's
 usage and compaction; a configured model context limit still takes precedence.
 
-When a native agent starts fresh or missed turns that ran elsewhere, OpenClaw
+When a native agent starts fresh or missed turns that ran elsewhere, NightClaw
 sends that earlier conversation as readable text ahead of the new message. It
 leaves out thinking and signatures and shortens long tool output. The history
 fits in what the model's context window leaves after the instructions and the
 new message. A compaction summary comes first, followed by the newest turns.
 When there is room, a short note marks anything left out. Google Antigravity
-also caps prompt text near 192 KB, so OpenClaw shortens history to keep
+also caps prompt text near 192 KB, so NightClaw shortens history to keep
 Antigravity prompt text within 160 KiB. The instructions and the new message are
 always sent whole, even when they alone exceed that limit or the context window;
 the history is then left out. Internal continuations, plugin refreshes and
 retries of the current turn keep their existing delivery.
 
 Installed native agents keep their own sign-in. During discovery, `/models` can
-report **Checking native agent** without requiring an OpenClaw API key. If
+report **Checking native agent** without requiring an NightClaw API key. If
 availability is unconfirmed, check the native app on the Gateway host and run
 `/models` again.
 
 ### Registry runtime fallback
 
-Without `agy` on the Gateway account's `PATH`, OpenClaw uses Antigravity's
+Without `agy` on the Gateway account's `PATH`, NightClaw uses Antigravity's
 standalone ACP runtime from the
 [ACP registry entry](https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json).
 Keep `agy_acp_server.par` (`agy_acp_server.exe` on Windows) and its
@@ -309,7 +309,7 @@ terminal app. The commands need an owner or an `operator.admin` connection:
   already found and says the search did not finish.
 - `/acpx resume <session-id>` attaches the current chat to that session right
   away and confirms it. Later messages continue it with the agent's own history.
-  OpenClaw does not resend this chat's earlier messages or its startup
+  NightClaw does not resend this chat's earlier messages or its startup
   instructions to the attached session, and does not import the agent's history
   into the chat transcript.
 - `/acpx resume <session-id> --fork` forks the session first and attaches the
@@ -322,9 +322,9 @@ continues while the chat uses that agent.
 
 `/acpx resume` refuses while a turn is running in the chat; run it again when
 the turn finishes. The commands use the chat's working directory: the session's
-own directory, else the OpenClaw agent's configured `cwd`, else its workspace.
+own directory, else the NightClaw agent's configured `cwd`, else its workspace.
 The configured `cwd` is read from the `agents.entries` key that matches the
-OpenClaw agent id exactly; a key that differs only in letter case falls back to
+NightClaw agent id exactly; a key that differs only in letter case falls back to
 `agents.defaults.cwd` or the workspace.
 
 Listing and forking use the agent's `session/list` and `session/fork` support;
@@ -332,7 +332,7 @@ an agent that does not advertise one replies that it does not support it.
 Attaching uses `session/resume` or `session/load`. `/new` and `/reset` start a
 fresh agent session as usual.
 
-When a chat's tool access is restricted, OpenClaw runs Antigravity in a private
+When a chat's tool access is restricted, NightClaw runs Antigravity in a private
 session store separate from the CLI's own sessions. Those turns continue their
 own private session rather than the attached one, and `/acpx` notes this.
 
@@ -341,37 +341,37 @@ own private session rather than the attached one, and `/acpx` notes this.
 ## Permissions for native chat runtimes
 
 Enable an installed agent from **Models → Installed agents**. For a runtime that
-uses its own native permissions, OpenClaw asks **Use {runtime}’s native permissions?**
-before enabling it. Accepting remembers consent for the selected OpenClaw agent
+uses its own native permissions, NightClaw asks **Use {runtime}’s native permissions?**
+before enabling it. Accepting remembers consent for the selected NightClaw agent
 in the same config update as enablement. New chats using that runtime then start
 with **Full access** and optional sandboxing off, without repeating the prompt.
 Enabling a native app does not sign you in to that app.
 
-A runtime without remembered consent, for example one OpenClaw enabled
+A runtime without remembered consent, for example one NightClaw enabled
 automatically because its CLI is on `PATH`, asks the same question once, as an
 approval with **Always allow** and **Deny**, at the start of the owner's first
 chat turn with it. This works on any channel that shows approvals. **Always allow**
-remembers consent for the OpenClaw agent, as enabling does, and the turn continues
+remembers consent for the NightClaw agent, as enabling does, and the turn continues
 with Full access. **Deny**, or no answer, remembers nothing: the chat keeps its
-current permission mode, and OpenClaw does not ask again in that chat until the
+current permission mode, and NightClaw does not ask again in that chat until the
 Gateway restarts. Scheduled runs and other senders never see the question.
 
 In a **Full access** chat, including a chat that runs with Full access through
-remembered consent, OpenClaw approves the agent's ACP tool permission requests
+remembered consent, NightClaw approves the agent's ACP tool permission requests
 without an approval prompt. When the agent's tool restrictions keep it in a contained workspace,
-OpenClaw still approves calls to its own `openclaw` MCP tools, matched by
+NightClaw still approves calls to its own `openclaw` MCP tools, matched by
 exact tool name, and denies the agent's native tools. Remembered consent also covers the owner's
 scheduled automations on that agent, unless the automation limits its tools.
-A request still becomes an OpenClaw approval when
+A request still becomes an NightClaw approval when
 the chat runs without Full access, or when the turn tightens exec with
 `/exec ask=...` or `/exec security=...` or the agent's own `tools.exec.ask` or
 `tools.exec.security`. If a request is denied, or nobody answers it, and the
 agent returns no answer, the turn fails with an error, and an automation run
 reports the failure.
 
-The native agent uses its own permissions on the Gateway host. OpenClaw does not
+The native agent uses its own permissions on the Gateway host. NightClaw does not
 claim to enforce its optional tool restrictions inside that agent. Other agents
-and their chats stay unchanged, and tools hosted by OpenClaw retain their policy.
+and their chats stay unchanged, and tools hosted by NightClaw retain their policy.
 Remove the runtime ID from `agents.entries.<agentId>.nativeRuntimeConsent` to
 revoke remembered consent. Disabling and re-enabling the app does not erase it.
 
@@ -392,15 +392,15 @@ Required sandboxes, required workspace boundaries, and incompatible remote
 execution placement cannot be waived by this confirmation. A restricted user
 must ask an administrator or choose a compatible runtime.
 
-## OpenClaw tools in native chat
+## NightClaw tools in native chat
 
 When a native agent advertises HTTP MCP servers in its ACP `initialize`
 response (`agentCapabilities.mcpCapabilities.http`), each chat turn also gives it
-that turn's OpenClaw tools, such as `message`, `sessions_spawn`, `cron` and
+that turn's NightClaw tools, such as `message`, `sessions_spawn`, `cron` and
 `show_widget`, as an MCP server named `openclaw`. Google Antigravity (`agy`)
 accepts HTTP MCP servers without advertising them, so its turns get this server
-too. OpenClaw serves the tools from the Gateway's local
-tool server with a fresh credential for each turn. Before each prompt, OpenClaw
+too. NightClaw serves the tools from the Gateway's local
+tool server with a fresh credential for each turn. Before each prompt, NightClaw
 restarts the agent process and reattaches the conversation (`session/resume`, or
 `session/load`), so the agent never keeps an earlier turn's credential.
 
@@ -416,17 +416,17 @@ instructions carry the tool directory. Agents that keep only part of a long
 tool list, such as `agy`, can reach every tool this way. Set
 `tools.toolSearch: false` to list every tool directly.
 
-OpenClaw's own tool policy and approvals apply inside these tools. When the agent
-asks for permission to call an `openclaw` tool, OpenClaw allows it without a
+NightClaw's own tool policy and approvals apply inside these tools. When the agent
+asks for permission to call an `openclaw` tool, NightClaw allows it without a
 prompt. `sessions_yield` is not offered. A message sent to the current
 conversation with `message` counts as the turn's reply.
 
 Agents that do not advertise HTTP MCP servers get no `openclaw` server. Your
 configured `plugins.entries.acpx.config.mcpServers` stay available next to it;
 a configured server named `openclaw` makes the turn fail until you rename it.
-When a tool policy makes OpenClaw run Antigravity with its native tools
+When a tool policy makes NightClaw run Antigravity with its native tools
 blocked, that turn gets none of your configured servers, only the `openclaw`
-server when OpenClaw offers one. The turn's instructions tell Antigravity that
+server when NightClaw offers one. The turn's instructions tell Antigravity that
 its built-in tools are disabled and ask it to use `openclaw` tools or answer
 without tools; a built-in call it still makes is denied.
 
@@ -491,7 +491,7 @@ See [Configuration Reference](/gateway/configuration-reference).
 
 ## Repair existing bare-session histories
 
-ACPX isolates bare session names by OpenClaw owner. If a session reports
+ACPX isolates bare session names by NightClaw owner. If a session reports
 `SESSION_OWNER_MIGRATION_REQUIRED`, stop the Gateway and run
 `openclaw doctor --fix`, then restart. Doctor uses the same service workspace
 as the Gateway; ACPX's default state directory is `<service workspace>/state`.
@@ -617,7 +617,7 @@ See [Plugins](/tools/plugin).
 
 `acpx` auto-downloads ACP adapters (for example the Claude and Codex ACP
 bridges) via `npx` on first use. You do not need to install adapter packages
-manually, and there is no separate postinstall step for OpenClaw itself. If an
+manually, and there is no separate postinstall step for NightClaw itself. If an
 adapter download or spawn fails, `/acp doctor` reports the failure.
 
 Harness launches through `npx` or `npm exec` resolve packages from the
@@ -627,11 +627,11 @@ variables still apply, and the harness still starts in the session's `cwd`.
 
 ### Plugin tools MCP bridge
 
-By default, ACPX sessions do **not** expose OpenClaw plugin-registered tools to
+By default, ACPX sessions do **not** expose NightClaw plugin-registered tools to
 the ACP harness.
 
 If you want ACP agents such as Codex or Claude Code to call installed
-OpenClaw plugin tools such as memory recall/store, enable the dedicated bridge:
+NightClaw plugin tools such as memory recall/store, enable the dedicated bridge:
 
 ```bash
 openclaw config set plugins.entries.acpx.config.pluginToolsMcpBridge true
@@ -640,7 +640,7 @@ openclaw config set plugins.entries.acpx.config.pluginToolsMcpBridge true
 What this does:
 
 - Gives each ACPX turn an MCP server named `openclaw-plugin-tools`.
-- Exposes plugin tools already registered by installed and enabled OpenClaw
+- Exposes plugin tools already registered by installed and enabled NightClaw
   plugins, limited to the tools that agent's tool policy allows (profile,
   `alsoAllow`, and denies all apply).
 - Runs each call inside the Gateway under that turn's authority, the same way
@@ -655,7 +655,7 @@ How the agent reaches the server:
   server. It has no access of its own.
 - At the start of each turn the agent process restarts and reloads its
   conversation (`session/load` or `session/resume`) so it receives that turn's
-  server. Agents that cannot reload a conversation get no OpenClaw tools.
+  server. Agents that cannot reload a conversation get no NightClaw tools.
 - A turn sent with `/acp steer` gets the tools but no memory access.
 
 Security and trust notes:
@@ -663,15 +663,15 @@ Security and trust notes:
 - This expands the ACP harness tool surface.
 - ACP agents get access only to plugin tools already active in the gateway.
 - Treat this as the same trust boundary as letting those plugins execute in
-  OpenClaw itself.
+  NightClaw itself.
 - Review installed plugins before enabling it.
 
 Custom `mcpServers` still work as before. The built-in plugin-tools bridge is an
 additional opt-in convenience, not a replacement for generic MCP server config.
 
-### OpenClaw tools MCP bridge
+### NightClaw tools MCP bridge
 
-By default, ACPX sessions also do **not** expose built-in OpenClaw tools through
+By default, ACPX sessions also do **not** expose built-in NightClaw tools through
 MCP. Enable the separate core-tools bridge when an ACP agent needs selected
 built-in tools such as `cron`:
 
@@ -683,7 +683,7 @@ What this does:
 
 - Gives each ACPX turn an MCP server named `openclaw-tools`, reached the same
   way as the plugin-tools server above.
-- Exposes selected built-in OpenClaw tools when the agent's tool policy allows
+- Exposes selected built-in NightClaw tools when the agent's tool policy allows
   them. The server exposes the scheduler tool as `automations`; `cron` stays an
   accepted alias in tool allow and deny lists and in calls.
 - Applies the session agent's tool profile and `tools.allow`/`tools.deny`
@@ -692,7 +692,7 @@ What this does:
 - Keeps core-tool exposure explicit and default-off.
 
 With both settings on, the agent gets both servers, each with its own
-selection. With neither, ACPX starts no OpenClaw tool server.
+selection. With neither, ACPX starts no NightClaw tool server.
 
 Owner-only tools such as `automations` run only for an owner. A message from a
 chat bound to the ACP session, or a plain `/acp steer` from that chat that lands
@@ -712,7 +712,7 @@ different operation limit:
 openclaw config set plugins.entries.acpx.config.timeoutSeconds 180
 ```
 
-Runtime turns use OpenClaw agent/run timeouts, including `/acp timeout`.
+Runtime turns use NightClaw agent/run timeouts, including `/acp timeout`.
 An interactive turn can continue beyond the plugin operation limit until its
 turn budget expires, the harness finishes, or you cancel it.
 `sessions_spawn` does not accept per-call timeout overrides; the operator path
@@ -723,11 +723,11 @@ mode, changing `timeoutSeconds` automatically reloads the plugin. See
 ### Idle agent processes
 
 A persistent ACP chat keeps its agent process running between messages. On
-macOS and Linux, after 15 minutes without activity, OpenClaw stops that agent
+macOS and Linux, after 15 minutes without activity, NightClaw stops that agent
 process and the helper processes it started, such as
-MCP servers. When more than four chats are idle, OpenClaw stops the oldest idle
+MCP servers. When more than four chats are idle, NightClaw stops the oldest idle
 one at once. The chat stays open: the next message starts the agent again and
-reattaches the conversation (`session/resume` or `session/load`). OpenClaw
+reattaches the conversation (`session/resume` or `session/load`). NightClaw
 stops only agents that advertise one of these, and never during a turn. On
 Windows, agent processes keep running until the Gateway stops.
 
@@ -764,11 +764,11 @@ default, which keeps that behavior unchanged.
 They apply in this order: the allowlist first, then the blocklist removes names
 from the result, then explicit grants apply last and always win. Explicit grants
 are `ACPX_AUTH_*` variables, credentials the runtime injects for an agent, and
-variables OpenClaw sets itself (such as the default `TOKIO_WORKER_THREADS`
+variables NightClaw sets itself (such as the default `TOKIO_WORKER_THREADS`
 cap). Names are case-sensitive except on Windows, and must not contain `=` or
 whitespace.
 
-Example that keeps OpenClaw's own credentials away from ACP agents while they
+Example that keeps NightClaw's own credentials away from ACP agents while they
 still inherit everything else:
 
 ```json
@@ -793,7 +793,7 @@ still inherit everything else:
 
 Block a provider key only when the ACP agent does not need it: an agent that
 authenticates with that key can no longer start. MCP servers the agent launches,
-including the OpenClaw tool bridges, normally inherit the agent's environment
+including the NightClaw tool bridges, normally inherit the agent's environment
 too. With an allowlist, also list what they need, such as `OPENCLAW_STATE_DIR`
 or `OPENCLAW_CONFIG_PATH` when the Gateway uses them, and any variable your
 config references. New settings apply to agents started after the plugin
@@ -812,13 +812,13 @@ Set the proxy variables in the Gateway service's environment. If you use
 local launcher that loads them and starts the Claude ACP adapter. Point
 `plugins.entries.acpx.config.agents.claude.command` and optional `args` at that
 launcher. For example, use `node` as the command and the path to a script
-named `claude-agent-acp-wrapper.mjs` as the first argument so OpenClaw and
+named `claude-agent-acp-wrapper.mjs` as the first argument so NightClaw and
 ACPX recognize the launcher as Claude.
 
 ## Permission configuration
 
 ACP sessions run without an interactive TTY. When an ACP agent asks permission
-for a write, shell command or other non-read action, OpenClaw sends the request
+for a write, shell command or other non-read action, NightClaw sends the request
 to the chat's approval route instead. ACP form and URL elicitation use transient
 Gateway questions in the same way. The acpx plugin provides two config keys that
 control harness permissions, `permissionMode` and `nonInteractivePermissions`,
@@ -836,23 +836,23 @@ for a non-read action shows an approval prompt with up to three choices:
   security warning always prompt and do not offer this choice. Neither does
   `/acp steer --session <target>`, nor a plain `/acp steer` from a chat that is
   not bound to the session it reaches, because the target is another chat;
-  those requests also ignore grants the bound chat already made. OpenClaw keeps
+  those requests also ignore grants the bound chat already made. NightClaw keeps
   that grant in Gateway memory for up to 30 minutes. It ends when the Gateway
   restarts or the ACP chat is reset, and the agent itself is only ever told
   "allow once".
-- **Deny** blocks this one action. OpenClaw never sends the agent a standing
+- **Deny** blocks this one action. NightClaw never sends the agent a standing
   rejection, so the next request prompts again.
 
 If an Antigravity request carries a security warning, the prompt shows it.
-OpenClaw only answers with an agent's one-time allow option. When a request
+NightClaw only answers with an agent's one-time allow option. When a request
 offers no one-time allow option, the prompt offers **Deny** alone. A
 request that times out is denied. Stop cancels an open prompt. If no approval
 route can reach a reviewer, `nonInteractivePermissions` decides the outcome.
 `approve-all` and `deny-all` never prompt.
 
-These ACPX harness permissions are separate from OpenClaw exec approvals and separate from CLI-backend vendor bypass flags such as Claude CLI `--permission-mode bypassPermissions`. ACPX `approve-all` is the harness-level break-glass switch for ACP sessions.
+These ACPX harness permissions are separate from NightClaw exec approvals and separate from CLI-backend vendor bypass flags such as Claude CLI `--permission-mode bypassPermissions`. ACPX `approve-all` is the harness-level break-glass switch for ACP sessions.
 
-For the broader comparison between OpenClaw `tools.exec.mode`, Codex Guardian
+For the broader comparison between NightClaw `tools.exec.mode`, Codex Guardian
 approvals, and ACPX harness permissions, see
 [Permission modes](/tools/permission-modes).
 
@@ -888,7 +888,7 @@ With the default hybrid reload mode, these changes automatically reload the plug
 See [Config hot reload](/gateway/configuration/hot-reload) for other reload modes.
 
 <Warning>
-OpenClaw defaults to `permissionMode=approve-reads` and `nonInteractivePermissions=fail`. When no approval route is available, any write or exec that triggers a permission prompt can fail with `PermissionPromptUnavailableError: Permission prompt unavailable in non-interactive mode`.
+NightClaw defaults to `permissionMode=approve-reads` and `nonInteractivePermissions=fail`. When no approval route is available, any write or exec that triggers a permission prompt can fail with `PermissionPromptUnavailableError: Permission prompt unavailable in non-interactive mode`.
 
 If you need to restrict permissions, set `nonInteractivePermissions` to `deny` so sessions deny restricted actions instead of crashing.
 </Warning>

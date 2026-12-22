@@ -33,14 +33,14 @@ read_when:
 
   </Step>
   <Step title="Try it in chat">
-    `/tts status` shows the current state. `/tts audio Hello from OpenClaw`
+    `/tts status` shows the current state. `/tts audio Hello from NightClaw`
     sends a one-off audio reply.
   </Step>
 </Steps>
 
 <Note>
 Auto-TTS is **off** by default. When `tts.provider` is unset,
-OpenClaw picks the first configured provider in registry auto-select order.
+NightClaw picks the first configured provider in registry auto-select order.
 The built-in `tts` agent tool is explicit-intent only: ordinary chat stays
 text unless the user asks for audio, uses `/tts`, or enables Auto-TTS/directive
 speech.
@@ -63,28 +63,28 @@ Run `openclaw infer tts providers` to see providers on this host.
 
 | Provider id     | Plugin                                                    | Availability                                                            |
 | --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `azure`         | [azure-speech](/plugins/reference/azure-speech)           | Included in OpenClaw                                                    |
-| `azure-speech`  | [azure-speech](/plugins/reference/azure-speech)           | Included in OpenClaw                                                    |
+| `azure`         | [azure-speech](/plugins/reference/azure-speech)           | Included in NightClaw                                                    |
+| `azure-speech`  | [azure-speech](/plugins/reference/azure-speech)           | Included in NightClaw                                                    |
 | `bytedance`     | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
-| `clawrouter`    | [clawrouter](/plugins/reference/clawrouter)               | Included in OpenClaw                                                    |
-| `cli`           | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in OpenClaw                                                    |
+| `clawrouter`    | [clawrouter](/plugins/reference/clawrouter)               | Included in NightClaw                                                    |
+| `cli`           | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in NightClaw                                                    |
 | `deepinfra`     | [deepinfra](/plugins/reference/deepinfra)                 | [Install separately](/plugins/reference/deepinfra#distribution)         |
 | `doubao`        | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
-| `edge`          | [microsoft](/plugins/reference/microsoft)                 | Included in OpenClaw                                                    |
-| `elevenlabs`    | [elevenlabs](/plugins/reference/elevenlabs)               | Included in OpenClaw                                                    |
+| `edge`          | [microsoft](/plugins/reference/microsoft)                 | Included in NightClaw                                                    |
+| `elevenlabs`    | [elevenlabs](/plugins/reference/elevenlabs)               | Included in NightClaw                                                    |
 | `fish-audio`    | [fish-audio-speech](/plugins/reference/fish-audio-speech) | [Install separately](/plugins/reference/fish-audio-speech#distribution) |
-| `google`        | [google](/plugins/reference/google)                       | Included in OpenClaw                                                    |
+| `google`        | [google](/plugins/reference/google)                       | Included in NightClaw                                                    |
 | `gradium`       | [gradium](/plugins/reference/gradium)                     | [Install separately](/plugins/reference/gradium#distribution)           |
 | `inworld`       | [inworld](/plugins/reference/inworld)                     | [Install separately](/plugins/reference/inworld#distribution)           |
-| `microsoft`     | [microsoft](/plugins/reference/microsoft)                 | Included in OpenClaw                                                    |
+| `microsoft`     | [microsoft](/plugins/reference/microsoft)                 | Included in NightClaw                                                    |
 | `mimo`          | [xiaomi](/plugins/reference/xiaomi)                       | [Install separately](/plugins/reference/xiaomi#distribution)            |
-| `minimax`       | [minimax](/plugins/reference/minimax)                     | Included in OpenClaw                                                    |
-| `openai`        | [openai](/plugins/reference/openai)                       | Included in OpenClaw                                                    |
-| `openrouter`    | [openrouter](/plugins/reference/openrouter)               | Included in OpenClaw                                                    |
-| `tts-local-cli` | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in OpenClaw                                                    |
+| `minimax`       | [minimax](/plugins/reference/minimax)                     | Included in NightClaw                                                    |
+| `openai`        | [openai](/plugins/reference/openai)                       | Included in NightClaw                                                    |
+| `openrouter`    | [openrouter](/plugins/reference/openrouter)               | Included in NightClaw                                                    |
+| `tts-local-cli` | [tts-local-cli](/plugins/reference/tts-local-cli)         | Included in NightClaw                                                    |
 | `volcengine`    | [volcengine](/plugins/reference/volcengine)               | [Install separately](/plugins/reference/volcengine#distribution)        |
 | `vydra`         | [vydra](/plugins/reference/vydra)                         | [Install separately](/plugins/reference/vydra#distribution)             |
-| `xai`           | [xai](/plugins/reference/xai)                             | Included in OpenClaw                                                    |
+| `xai`           | [xai](/plugins/reference/xai)                             | Included in NightClaw                                                    |
 | `xiaomi`        | [xiaomi](/plugins/reference/xiaomi)                       | [Install separately](/plugins/reference/xiaomi#distribution)            |
 
 <!-- openclaw-plugin-inventory:speech-end -->

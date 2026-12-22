@@ -20,7 +20,7 @@ when `gateway.publicOrigin` is configured, including its
 `gateway.controlUi.basePath`. This keeps links shareable when the desktop app
 connects through a local SSH tunnel. Without a public origin, copied links use
 the connected Gateway's HTTP(S) address; a tunnel-only address remains local.
-When you reach the claw through OpenClaw ID remote access, **Copy link** uses the
+When you reach the claw through NightClaw ID remote access, **Copy link** uses the
 claw's own address instead, so it opens for members who reach it the same way.
 Preview and public links keep the public address, because only members can use
 the claw's address.
@@ -188,16 +188,16 @@ Native catalog threads use the agent path with a source query:
 /chat/<agentId>?catalog=<catalogId>&host=<hostId>&thread=<threadId>
 ```
 
-URL-encode each query value. The agent in the path owns the OpenClaw pane,
+URL-encode each query value. The agent in the path owns the NightClaw pane,
 including catalog reads and continuation; `catalog`, `host`, and `thread`
 identify the native source. Opening the same source under different agents
 keeps their panes and drafts separate, including in split view. Continuing a
-thread navigates to the adopted OpenClaw session link. The same catalog query
+thread navigates to the adopted NightClaw session link. The same catalog query
 also works under `/dashboard/<agentId>`.
 
 ## Social previews
 
-Use **Advanced → Copy details → Preview link** in a session's menu to share a link with an OpenClaw
+Use **Advanced → Copy details → Preview link** in a session's menu to share a link with an NightClaw
 social card. It opens a small public landing page; **Open dashboard** or
 **Open session** then takes the recipient to the normal authenticated view.
 **Copy link** in the root menu still copies the direct link.
@@ -212,7 +212,7 @@ native video controls. It does not autoplay, including for people who request
 reduced motion. Playback is optional; the still image and destination link work
 without JavaScript or video support.
 
-The card shows generic OpenClaw branding, not the session's title, messages,
+The card shows generic NightClaw branding, not the session's title, messages,
 dashboard widgets, or screenshots. Preview requests never look up session state,
 so the page does not reveal whether the target exists. The link itself still
 contains the session route and, for catalog sessions, the catalog routing fields.
@@ -225,11 +225,11 @@ and retains the PNG as both `og:image` and `twitter:image`. X still receives a
 `summary_large_image` card. Some clients may use the video; others show only the
 still. Open Graph metadata does **not** guarantee inline playback, animation,
 looping, or autoplay on X. Client settings, data-saving behavior, and platform
-policy remain outside OpenClaw's control.
+policy remain outside NightClaw's control.
 
 X Player Cards are a separate integration, not a synonym for `og:video`. The
 [official Player Card sample](https://github.com/twitterdev/cards) uses HTTPS
-player/container and stream URLs plus `twitter:player` metadata. OpenClaw does
+player/container and stream URLs plus `twitter:player` metadata. NightClaw does
 not add an embeddable player or change its frame restrictions for a decorative
 brand animation. Test an actual posted preview on the intended X clients before
 claiming animated-card support; metadata validation alone is not playback proof.
@@ -263,7 +263,7 @@ access based on their User-Agent.
 For Cloudflare Access, use a separate application matching that public path with
 a Bypass policy; keep the existing authenticated application for the rest of the
 host. See [Cloudflare's application path rules](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/).
-This is an operator deployment step; OpenClaw does not change proxy policies.
+This is an operator deployment step; NightClaw does not change proxy policies.
 
 Set the existing `gateway.publicOrigin` to your external HTTP(S) origin when TLS
 terminates at the proxy, so the image and standard URLs use the public HTTPS
@@ -355,7 +355,7 @@ Public session links include a 1200 × 630 preview card with the session title a
 opening public request. When recorded worktree changes are already available,
 the card shows a work receipt with change counts and recorded PR/check details.
 Cards preserve included text without secret masking and never fetch Git or GitHub
-data; missing facts are omitted. Unavailable sessions use the generic OpenClaw card.
+data; missing facts are omitted. Unavailable sessions use the generic NightClaw card.
 Preview images may remain cached by a recipient for five minutes after revocation.
 
 An enabled [published-session card plugin](/plugins/sdk-overview/events-and-hooks#published-session-cards) can provide a video and matching poster. HTTPS public links advertise an X Player Card and Open Graph video when the plugin has a clip ready. The public reader and the embedded player start the clip muted when the browser allows it. Visitors who prefer reduced motion or use data saving can press Play. Image-only clients can use the poster. Unpublishing the session closes the player and its media URLs.
@@ -440,7 +440,7 @@ Set `gateway.publicOrigin` to the external HTTPS origin and make the trusted
 proxy overwrite `X-Forwarded-Proto` with the external scheme. Verify public
 threads and the share card without cookies, private-thread non-disclosure,
 login returning to the same thread, and authentication on all protected routes.
-OpenClaw does not change Cloudflare Access or other proxy policies automatically.
+NightClaw does not change Cloudflare Access or other proxy policies automatically.
 
 ### Reader capacity
 
@@ -625,7 +625,7 @@ no route-specific URL parameters.
 | Dashboard           | `/dashboard`                                   | -                         | Key-backed session forms above; `?draft=<text>`                                                     |
 | Beam transcript     | `/beam/<title>-<beam-id>`                      | `/beam/<beam-id>`         | Optional title slug and 12-32 lowercase hexadecimal id characters                                   |
 | Dashboards          | `/dashboards`                                  | -                         | -                                                                                                   |
-| Ask OpenClaw        | `/custodian`                                   | -                         | `?intent=new-agent`, `?onboarding=1`                                                                |
+| Ask NightClaw        | `/custodian`                                   | -                         | `?intent=new-agent`, `?onboarding=1`                                                                |
 | New session         | `/new`                                         | -                         | `?agent=<agentId>`, `?catalog=<catalogId>`                                                          |
 | Activity            | `/activity`                                    | -                         | `?view=run&run=<run-id>`, `?view=run&execution=<execution-id>`                                      |
 | Person activity     | `/activity/<name>-<profile-id>`                | -                         | Optional name slug and 8-32 lowercase hexadecimal id characters                                     |

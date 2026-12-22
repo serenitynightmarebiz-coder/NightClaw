@@ -1,5 +1,5 @@
 ---
-summary: "What experimental flags mean in OpenClaw and which ones are currently documented"
+summary: "What experimental flags mean in NightClaw and which ones are currently documented"
 title: "Experimental features"
 doc-schema-version: 1
 read_when:
@@ -25,10 +25,10 @@ available for user-installed browser code.
 
 | Surface                 | Key                                                                     | Use it when                                                                                                                       | More                                                                                                       |
 | ----------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Codex harness           | `plugins.entries.codex.config.appServer.experimental.sandboxExecServer` | You want native Codex app-server 0.143.0 or newer to target an OpenClaw sandbox-backed exec-server instead of disabling Code Mode | [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox#sandboxed-native-execution) |
+| Codex harness           | `plugins.entries.codex.config.appServer.experimental.sandboxExecServer` | You want native Codex app-server 0.143.0 or newer to target an NightClaw sandbox-backed exec-server instead of disabling Code Mode | [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox#sandboxed-native-execution) |
 | Cloud workers           | `cloudWorkers.desktop`                                                  | You want to watch or control desktop-capable cloud worker environments from the Control UI                                        | [Cloud device desktop](/gateway/cloud-workers#desktop-interactive)                                         |
 | This computer’s desktop | `desktop.host.enabled`                                                  | You want to watch or control the Gateway host through its VNC or Screen Sharing server                                            | [Desktop](/gateway/configuration-reference#desktop)                                                        |
-| OpenClaw ID             | `gateway.openclawId.enabled`                                            | You want to open this claw from your other devices through OpenClaw ID, without opening a port                                    | [OpenClaw ID remote access](#openclaw-id-remote-access)                                                    |
+| NightClaw ID             | `gateway.openclawId.enabled`                                            | You want to open this claw from your other devices through NightClaw ID, without opening a port                                    | [NightClaw ID remote access](#openclaw-id-remote-access)                                                    |
 | Speech bubbles          | `gateway.controlUi.experimental.chatBubbles`                            | You want to try conversation bubbles and compact activity; Home defaults on while the lab is enabled                              | [Chat](/web/control-ui/chat)                                                                               |
 | Usage-ranked tool index | `agents.defaults.experimental.usageRankedToolIndex`                     | You want frequently and recently used tools to take priority in bounded prompt indexes                                            | [Usage-ranked tool index](#usage-ranked-tool-index)                                                        |
 
@@ -40,7 +40,7 @@ config immediately without restarting the Gateway.
 
 Labs includes Speech bubbles, Decision assistance, Composer predictions,
 Usage-ranked tool index,
-This computer’s desktop, OpenClaw ID remote access, and Cloud device desktop. Under the default reload mode,
+This computer’s desktop, NightClaw ID remote access, and Cloud device desktop. Under the default reload mode,
 desktop availability updates in connected Control UI pages. The Cloud device desktop lab
 controls access to existing desktop-capable workers; changing a profile’s
 `settings.desktop` affects only newly provisioned workers.
@@ -90,7 +90,7 @@ index**, or set the Boolean in config:
 }
 ```
 
-The default is **off**; only explicit `true` enables it. The embedded OpenClaw
+The default is **off**; only explicit `true` enables it. The embedded NightClaw
 runtime ranks the [Code Mode index](/tools/code-mode), the
 [Tool Search deferred tool directory](/tools/tool-search), and the
 [MCP tool directory](/tools/tool-search#mcp-tool-directory), including MCP
@@ -108,7 +108,7 @@ cancelled, pending, client-delegated, and incognito calls do not count. Nested
 calls count the target tool rather than the Tool Search or Code Mode wrapper.
 MCP calls, including Code Mode `MCP` namespace calls, count under their exact
 catalog ID, such as `mcp:granola:granola__list_meetings`, never under a
-same-named OpenClaw or client tool. Scores follow that ID, so renaming an MCP
+same-named NightClaw or client tool. Scores follow that ID, so renaming an MCP
 server produces new IDs that start without history; the old IDs expire with
 normal retention.
 Subagents inherit the parent's frozen preference, filtered to their own
@@ -144,7 +144,7 @@ openclaw tools usage reset --agent main
   imports only history not already covered by live recording or an earlier
   import. MCP calls are counted when history names their exact catalog ID, or
   when their recorded result identifies the MCP server that owns the name.
-  Calls whose name also belongs to an OpenClaw tool, or to a server whose safe
+  Calls whose name also belongs to an NightClaw tool, or to a server whose safe
   name needed a collision suffix, are reported as unknown tools. Repeating the same import does not count the same history twice.
   The report includes scanned and counted calls, exclusions, errors,
   cancellations, pending calls, wrappers, and top scores. Missing or archived
@@ -194,7 +194,7 @@ still reach the model provider as part of the prompt.
 ## Decision assistance
 
 This opt-in enables [group participation](/concepts/decision-models#group-participation)
-and experimental conversational tool filtering in the built-in OpenClaw runtime.
+and experimental conversational tool filtering in the built-in NightClaw runtime.
 Other harnesses keep their normal tools. The switch does not select a provider,
 provision credentials, or download models.
 
@@ -231,7 +231,7 @@ runtime or provider registration, and it never grants permission for actions.
 ### Core consumer contract
 
 Core implementations can import
-`isDecisionAssistanceEligible(config: OpenClawConfig, agentId: string): boolean`
+`isDecisionAssistanceEligible(config: NightClawConfig, agentId: string): boolean`
 from `src/agents/decision-assistance.ts`. Supply prepared config and the trusted
 owning agent ID, not a model-provided ID. The helper returns exactly
 `decisionAssistance === true && resolveDecisionModelSetting(config, agentId) !== undefined`.
@@ -357,13 +357,13 @@ remain unknown, not zero. DEBUG-off avoids the extra definition serialization.
 No conversation, tool payloads, full schemas, or credentials are logged by this
 record; existing logging and trace-correlation controls apply.
 
-## OpenClaw ID remote access
+## NightClaw ID remote access
 
-OpenClaw ID remote access is off by default (`gateway.openclawId.enabled`).
+NightClaw ID remote access is off by default (`gateway.openclawId.enabled`).
 While it is off the Gateway starts no tunnel child, opens no tunnel sockets and
-makes no calls to OpenClaw ID, Discovery or relays, and the `openclawId.*`
+makes no calls to NightClaw ID, Discovery or relays, and the `openclawId.*`
 methods refuse every request. Turning it off also stops any Discovery request
-that was still being prepared. Turn it on in **Settings → Labs → OpenClaw ID
+that was still being prepared. Turn it on in **Settings → Labs → NightClaw ID
 remote access**, or in config:
 
 ```json5
@@ -373,7 +373,7 @@ remote access**, or in config:
       enabled: true,
       relayUrl: "https://relay.example.com/",
       // Needed to turn on remote access for a claw from the account menu
-      // (you sign in with OpenClaw ID first, which needs clientId):
+      // (you sign in with NightClaw ID first, which needs clientId):
       issuerUrl: "https://id.example.com/api/auth",
       clientId: "<public PKCE client id>",
       discoveryUrl: "https://discovery.example.com",
@@ -389,13 +389,13 @@ No service URL has a production default yet; the Gateway reports
 
 ### Member roles
 
-OpenClaw ID members use their linked Gateway profile's effective role in
+NightClaw ID members use their linked Gateway profile's effective role in
 `gateway.roles.definitions`, through the same resolution as other sign-in routes.
 Invite approval assigns the invite's role to that profile. The membership role
 is a display label; the Gateway publishes the profile's current role to Discovery.
-If the role catalog is unavailable while OpenClaw ID is enabled, identified
+If the role catalog is unavailable while NightClaw ID is enabled, identified
 members are refused rather than receiving unrestricted scopes.
-When OpenClaw ID turns on, and at Gateway start when it is already on, the Gateway
+When NightClaw ID turns on, and at Gateway start when it is already on, the Gateway
 writes any missing presets without overwriting owner-edited definitions. Installing
 presets uses the standard config writer: it rewrites the config file as JSON and
 removes JSON5 comments.
@@ -420,7 +420,7 @@ For those sessions' exec and file tools, an unavailable sandbox backend or faile
 provisioning is an error, not a fallback to a host or node target. The **Access**
 invite form warns when the selected role requires a sandbox and the configured
 Docker or Podman backend is unavailable. See [Sandboxing](/gateway/sandboxing)
-for setup. With OpenClaw ID enabled and a role catalog present, `openclaw doctor`
+for setup. With NightClaw ID enabled and a role catalog present, `openclaw doctor`
 also checks members and the named default for an unavailable container backend.
 This checks engine availability, not whether every agent image will provision.
 
@@ -487,7 +487,7 @@ scope ceiling alone does not refuse an otherwise permitted connection. Clearing 
 with `null` exposes a configured GitHub mapping or default, if present. Owner devices
 and nodes are unchanged.
 
-On upgrade while OpenClaw ID is enabled, an existing member with no explicit profile
+On upgrade while NightClaw ID is enabled, an existing member with no explicit profile
 assignment receives their current membership role once. Disabled startup still loads
 token-origin bindings, but leaves role assignments, saved sources, and migration
 markers unchanged. Re-enabling completes pending imports without another membership
@@ -498,9 +498,9 @@ are unchanged. Mismatched sources remain refused. The Gateway persists that migr
 per member, so clearing an assignment is not undone on restart or reconnect. A fresh
 invitation assigns its selected role again.
 
-A preset-write failure is logged and reported in OpenClaw ID service status;
+A preset-write failure is logged and reported in NightClaw ID service status;
 undefined member roles remain refused and owners retain access. Nothing is written
-while OpenClaw ID is off. Startup finishes installing presets before publishing
+while NightClaw ID is off. Startup finishes installing presets before publishing
 its runtime policy, including when `gateway.reload.mode` is `"off"`. If runtime
 reload policy prevents a saved activation from applying, service status asks you
 to restart the Gateway to finish turning on member roles. See [Named operator roles](/gateway/operator-scopes#named-operator-roles).
@@ -510,34 +510,34 @@ to restart the Gateway to finish turning on member roles. See [Named operator ro
 Labs only switches the feature on or off. Everything else lives outside Labs:
 
 - **Account menu** (your avatar, bottom left of the sidebar): **Sign in with
-  OpenClaw ID**, **Turn on remote access**, **Signed-in devices**, **Copy claw link**,
-  **Unlink from OpenClaw ID** and **Sign out of OpenClaw ID**, depending on your
+  NightClaw ID**, **Turn on remote access**, **Signed-in devices**, **Copy claw link**,
+  **Unlink from NightClaw ID** and **Sign out of NightClaw ID**, depending on your
   connection and setup state.
 - **Remote access**, in the sidebar's Users section below Activity: the Control UI
   Access page at `/access`. It is listed for the claw's owners and members while
-  OpenClaw ID is on, and the route does not exist while it is off. Plugin policy
+  NightClaw ID is on, and the route does not exist while it is off. Plugin policy
   does not affect it.
 
-  OpenClaw 2026.12.1 shipped the page as the bundled `openclaw-id-access` plugin. `openclaw doctor --fix`, which also runs during `openclaw update`, removes
+  NightClaw 2026.12.1 shipped the page as the bundled `openclaw-id-access` plugin. `openclaw doctor --fix`, which also runs during `openclaw update`, removes
   that plugin from `plugins.allow`, `plugins.deny`, and `plugins.entries`, and old
   `/plugin?plugin=openclaw-id-access&id=access` links open `/access`. See
   [Retired Access plugin](/gateway/doctor/config-migrations#retired-access-plugin).
 
   The page shows who may reach this
-  claw through OpenClaw ID; its **People** section lets you invite someone,
+  claw through NightClaw ID; its **People** section lets you invite someone,
   approve or deny their request, change a member's role, and remove members. Use an approved owner
   browser to change access. Opening a named member or node join request in **Notifications**,
   or choosing **Review** in its prompt, shows that request without approving it.
   If it is no longer available, the page does not select another request.
   Devices paired with this Gateway are in
   **Settings → Devices**.
-  To attach an OpenClaw ID to an existing personal Gateway profile, select that profile
-  when inviting the member and approve the request in **People**. Signing in with OpenClaw ID
+  To attach an NightClaw ID to an existing personal Gateway profile, select that profile
+  when inviting the member and approve the request in **People**. Signing in with NightClaw ID
   attaches it to your own profile only when its verified email is your sign-in's email (see
-  **Link OpenClaw ID to your profile**). Turning on remote access does not require a personal
+  **Link NightClaw ID to your profile**). Turning on remote access does not require a personal
   profile link.
 
-- **Member names**: an approved member is named from their OpenClaw ID account,
+- **Member names**: an approved member is named from their NightClaw ID account,
   or from the part of their email before the `@` when the account reports no
   name. Their first visit opens a new session, which asks for a name and photo
   before it offers a composer; they can skip it and set both later in
@@ -546,26 +546,26 @@ Labs only switches the feature on or off. Everything else lives outside Labs:
   **Remove access** for a browser. The confirmation lists any other devices that
   will also lose access. They disconnect immediately; use another approved owner
   browser or your recovery kit to restore access.
-- **Sign out of OpenClaw ID** on a remote browser ends its account session and
+- **Sign out of NightClaw ID** on a remote browser ends its account session and
   revokes the Gateway tokens issued to it, but the browser stays approved.
   Signing back in on the same browser reconnects with the access it was
   approved for, without a new device approval. Asking for more access than
   that still needs approval. If the claw can't confirm the sign-out (for
   example, it is offline), the browser still disconnects and shows that it is
-  signed out. With a current OpenClaw ID loader it also goes on to end its
+  signed out. With a current NightClaw ID loader it also goes on to end its
   account session; an older loader leaves the account session signed in. The
   tokens issued to the browser may stay valid on the claw until it can process
   the sign-out.
 - **Settings → Devices** and `openclaw devices list` mark browsers that connect
-  through OpenClaw ID and link to **Access**. They can't be removed or have
+  through NightClaw ID and link to **Access**. They can't be removed or have
   their tokens revoked as devices. To end someone's access, remove them on
   **Access**; to remove one of your own owner browsers, use **Signed-in devices** in
   the account menu. Nodes and other devices are managed as before.
 - There is no owner reset in this version: a claw keeps the recovery kit it was
   linked with, so store the kit safely.
-- **Unlink from OpenClaw ID**, in the account menu on the computer that runs the
+- **Unlink from NightClaw ID**, in the account menu on the computer that runs the
   claw (never over the tunnel), or `openclaw id unlink`, takes the claw off
-  OpenClaw ID for good. The confirmation shows how many people and devices lose
+  NightClaw ID for good. The confirmation shows how many people and devices lose
   access, and warns that the address stops working at once and that the claw's
   name can never be used again, by any account. Every member and device is
   removed; conversations and everything else on the computer stay. If Discovery
@@ -576,7 +576,7 @@ Labs only switches the feature on or off. Everything else lives outside Labs:
   computer that runs it, with its recovery kit. Devices, people, nodes and invites
   stay ([CLI](/cli/id)).
 
-### Sign in with OpenClaw ID
+### Sign in with NightClaw ID
 
 Sign-in uses the public client `clientId`. Where it works depends on how the
 Control UI reaches the Gateway:
@@ -591,13 +591,13 @@ Control UI reaches the Gateway:
   trusted proxy, an enterprise principal: any connection whose profile comes from
   a verified identity of its own): the issuer cannot redirect to that origin, so the
   Gateway runs a device sign-in (RFC 8628). The Control UI shows a code; you open
-  OpenClaw ID, sign in and confirm it, and the Gateway polls until you do. The
+  NightClaw ID, sign in and confirm it, and the Gateway polls until you do. The
   issuer must offer the device grant to the client.
 - Shared token or password connections, members and owner devices over the
-  OpenClaw ID tunnel, and connections without a personal profile cannot sign in.
+  NightClaw ID tunnel, and connections without a personal profile cannot sign in.
 
 The browser keeps the account and its ID token until the token expires or you sign
-out. Signing in only proves which OpenClaw ID account the browser holds; on its own
+out. Signing in only proves which NightClaw ID account the browser holds; on its own
 it grants nothing.
 
 In the Mac app, local sign-in opens an app-owned login window and returns to the
@@ -605,23 +605,23 @@ original Control UI. The app keeps its own account; signing in in Safari or Chro
 does not automatically sign the app in. The Gateway still verifies and redeems
 the authorization code.
 
-### Link OpenClaw ID to your profile
+### Link NightClaw ID to your profile
 
-Through a personal sign-in, **Settings → Profile → Identity → OpenClaw ID → Link**
+Through a personal sign-in, **Settings → Profile → Identity → NightClaw ID → Link**
 runs the same device sign-in. Anyone who has the device code can approve a device
-sign-in, so the Gateway links a first account only when OpenClaw ID marked its email
+sign-in, so the Gateway links a first account only when NightClaw ID marked its email
 verified and that email is the email of the sign-in you connected with (your Tailscale
 login or trusted-proxy identity, compared case-insensitively after trimming). Email
 aliases stored on your profile do not count. A connection whose sign-in is not an
 email address cannot link this way. When the account is already linked to your profile,
 the row shows it with **Unlink**. Otherwise an owner invites it as **Existing person on
 this claw** and approves the request (see below).
-When the claw's OpenClaw ID owner account is linked to your profile, owner devices
+When the claw's NightClaw ID owner account is linked to your profile, owner devices
 arrive as you (your name, sessions, personal instructions and My GitHub) instead of
 the shared owner. Their owner authority still
 comes from each device's certificate, and linking grants or removes nothing.
 
-If this browser already signed in with OpenClaw ID through the same personal sign-in,
+If this browser already signed in with NightClaw ID through the same personal sign-in,
 **Link** uses that sign-in and asks for no second code. The Gateway reuses only an ID
 token it received from the issuer itself for your profile and that has not expired.
 Without one, for example after the sign-in expired or the Gateway restarted, **Link**
@@ -636,12 +636,12 @@ shows one device code as before.
 ### Invite someone who already has a profile
 
 On **Access → Invite someone**, optionally choose **Existing person on this claw**.
-The picker lists personal profiles that have no OpenClaw ID linked yet, such as a
+The picker lists personal profiles that have no NightClaw ID linked yet, such as a
 teammate's Tailscale profile. It never offers the shared owner profile.
 
 The approval card says **Will join as** the selected person. Your selection and
 approval are enough: the member does not need to confirm the profile or match its
-email. Approval links their OpenClaw ID to that profile, so their name and existing
+email. Approval links their NightClaw ID to that profile, so their name and existing
 conversations stay together. The selection alone gives no access, and the member's
 profile receives the role selected in the approved invitation.
 
@@ -649,7 +649,7 @@ The selection stays on this Gateway; it is not in the invite link or signed invi
 If the selected profile was deleted, merged away, or linked to another account
 before approval, the Gateway uses the normal member-profile path and shows why on
 Access. Leave **Create a new person** selected for the usual invite behavior.
-This option is hidden while the OpenClaw ID lab is off.
+This option is hidden while the NightClaw ID lab is off.
 
 ### How the tunnel reaches the Gateway
 
@@ -685,13 +685,13 @@ This option is hidden while the OpenClaw ID lab is off.
 
 ### Turn on remote access
 
-With the lab on, sign in with OpenClaw ID from the account menu, then choose
-**Turn on remote access**. It works in OpenClaw on the computer that runs this
+With the lab on, sign in with NightClaw ID from the account menu, then choose
+**Turn on remote access**. It works in NightClaw on the computer that runs this
 claw (direct loopback), or for an **admin** signed in through a personal sign-in
 (Tailscale Serve, Cloudflare Access or another trusted proxy, an enterprise
 principal), so a remote claw needs no SSH tunnel. It is refused for shared token
 or password connections over the network, members, people whose role is not an
-administrator, and anything over the OpenClaw ID tunnel. If setup asks for a
+administrator, and anything over the NightClaw ID tunnel. If setup asks for a
 **Link code**, get one from the **Add a claw** page at
 `https://claws.<loaderDomain>/link` and paste it into setup:
 
@@ -710,14 +710,14 @@ administrator, and anything over the OpenClaw ID tunnel. If setup asks for a
    Discovery and publishes its descriptor and membership snapshot. Without one,
    the claw is linked locally and can be published later.
 
-Through a personal sign-in, setup also links the OpenClaw ID you signed in with to
+Through a personal sign-in, setup also links the NightClaw ID you signed in with to
 your profile under the same rule as **Link**. When it is not linked, remote access stays
 on and the note under the steps says how to link it. People and the invite form need an
 approved owner browser, so: open **Remote access** in an approved owner browser, choose
-**Invite someone**, enter this OpenClaw ID's email, pick your profile under **Existing
+**Invite someone**, enter this NightClaw ID's email, pick your profile under **Existing
 person on this claw**, set **Role** to the role you have now and choose **Create invite
 link**. Open that invite link and sign in
-with this OpenClaw ID. Then choose **Approve** on the request in People in the owner
+with this NightClaw ID. Then choose **Approve** on the request in People in the owner
 browser. **Link your profile** there signs in again when the Gateway no longer holds this
 browser's sign-in.
 The Gateway log records who ran each step and over which
@@ -736,7 +736,7 @@ to the claw's owner devices and as chat app direct messages to the person linked
 to the claw's owner account. Join and sign-in requests use **Approval requested**;
 recovery-kit uses and refused keys use **Account security**, which is on by
 default. Deciding stays on an owner device. See
-[OpenClaw ID owner alerts](/web/notifications#openclaw-id-owner-alerts).
+[NightClaw ID owner alerts](/web/notifications#openclaw-id-owner-alerts).
 
 ### Membership
 

@@ -187,7 +187,7 @@ probes: they still wait for initialization and retain their normal authenticatio
 
 `/startupz` returns `503` with `status: "starting"` while startup sidecars or agent database inspection/preparation are pending, `503` with `status: "draining"` during drain, and `200` with `status: "started"` otherwise. After sidecars settle, pending inspection for any agent, including an optional agent, reports `pendingReason: "agent-database-inspection"`. This lets `openclaw update` candidate verification wait within its startup budget before checking readiness. A settled inspection failure does not keep startup pending; readiness and per-agent admission report the failure.
 
-A direct loopback `GET /startupz` with the header `X-OpenClaw-Startup-Boot-Id: 1`
+A direct loopback `GET /startupz` with the header `X-NightClaw-Startup-Boot-Id: 1`
 can read `gatewayBootId` after startup settles. This is the Gateway boot ID in
 WebSocket hello and can correlate observations from one Gateway lifetime. Use the
 loopback listener and a loopback Host without credentials or an Origin header.
@@ -441,9 +441,9 @@ stopping the sampler. At most two windows are retained; no profile files are
 written. Symbols and locations use the same redaction policy as on-demand
 diagnostic profiles. Inclusive counts overlap when a sampled stack contains
 several listed frames; they are not independent durations.
-The `deepest` stacks preserve the sampled leaf and up to three OpenClaw frames,
+The `deepest` stacks preserve the sampled leaf and up to three NightClaw frames,
 including across dependency frames. `[...]` marks omitted intermediate
-frames. If a continuation has no recorded OpenClaw frame, its captured task
+frames. If a continuation has no recorded NightClaw frame, its captured task
 appears as `[async task:...]`, distinct from a sampled call frame. Unnamed work
 remains unattributed. Lower-ranked entries are dropped first to keep each report within 2 KiB;
 `reportTruncated=true` identifies this log-size trimming.

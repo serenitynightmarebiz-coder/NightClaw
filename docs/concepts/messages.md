@@ -7,11 +7,11 @@ read_when:
 title: "Messages"
 ---
 
-OpenClaw receives messages from your connected apps and routes them to a conversation. A reply can reach the conversation before you see it on your device.
+NightClaw receives messages from your connected apps and routes them to a conversation. A reply can reach the conversation before you see it on your device.
 
 ## Find a missing reply
 
-After a connection drops, reopen the same chat or channel thread. If you have access to the conversation in the OpenClaw App UI, check its history there too. A saved answer may be available even if the original notification never arrived.
+After a connection drops, reopen the same chat or channel thread. If you have access to the conversation in the NightClaw App UI, check its history there too. A saved answer may be available even if the original notification never arrived.
 
 For example, if you asked your agent to send an email, check your sent folder before asking again. A missing reply doesn’t tell you whether the agent sent the email. Sending the same request again can start another task.
 
@@ -40,7 +40,7 @@ See [Configuration](/gateway/configuration) for the full schema.
 
 ## Inbound dedupe
 
-Channels can redeliver the same message after a reconnect. OpenClaw keeps an in-memory cache keyed by agent scope, channel route (channel + peer + account + thread), and message id, so a redelivered message does not trigger a second agent run. The cache entry expires after 20 minutes or once 5000 entries are tracked, whichever comes first.
+Channels can redeliver the same message after a reconnect. NightClaw keeps an in-memory cache keyed by agent scope, channel route (channel + peer + account + thread), and message id, so a redelivered message does not trigger a second agent run. The cache entry expires after 20 minutes or once 5000 entries are tracked, whichever comes first.
 
 ## Inbound debouncing
 
@@ -66,7 +66,7 @@ Rapid text messages from the same sender can be batched into one agent turn via 
 - Telegram batches ordinary text by default after a 300ms quiet window. Other channels have no generic debounce delay unless configured.
 - `messages.inbound.byChannel.<channel>` takes precedence over `messages.inbound.debounceMs`; either overrides the channel default. Set `0` to disable ordinary burst batching.
 - For non-forwarded Telegram text, messages of at least 4000 characters allow up to 1500ms for continuations. Short and long messages share the same batch, without requiring consecutive message IDs. This automatic long-paste assembly remains active when ordinary batching is disabled.
-- iMessage follows the same generic debounce policy. `imsg` 0.13.1 and newer coalesces Apple URL-preview split-sends before OpenClaw receives them, so no iMessage-specific debounce setting is needed.
+- iMessage follows the same generic debounce policy. `imsg` 0.13.1 and newer coalesces Apple URL-preview split-sends before NightClaw receives them, so no iMessage-specific debounce setting is needed.
 
 Changes to `messages.inbound.debounceMs` and `messages.inbound.byChannel` apply without
 reconnecting Discord, Feishu, iMessage, Mattermost, Microsoft Teams, Signal, Slack,
@@ -91,7 +91,7 @@ Sessions are owned by the gateway, not by clients.
 
 Multiple devices/channels can map to the same session, but history is not fully synced back to every client. Use one primary device for long conversations to avoid divergent context. The Control UI and TUI always show the gateway-backed session transcript, so they are the source of truth.
 
-If publishing a live transcript update fails after an agent message is saved, OpenClaw keeps the saved message and logs a warning. Reload the session to refresh its transcript; the failed notification is not replayed automatically.
+If publishing a live transcript update fails after an agent message is saved, NightClaw keeps the saved message and logs a warning. Reload the session to refresh its transcript; the failed notification is not replayed automatically.
 
 If an accepted chat message never starts its own turn, a later turn can still read it from history. Recovering that input keeps the original message visible without rewriting it into the next message or rebuilding history just to replace it. Provider retries preserve that input alongside the current message. Providers that require alternating roles receive the combined text only when the request is sent; the stored messages remain separate. Deliberately sending the same text again creates another user turn.
 
@@ -118,7 +118,7 @@ When a channel supplies history, it wraps it with:
 - `[Chat messages since your last reply - for context]`
 - `[Current message - respond to this]`
 
-After structured history or thread notes, OpenClaw labels the current message according to its reply expectation. Required replies use `[Current message - respond to this]`. Optional replies use `[Current message - only respond if you have something useful to add]`, including implicit Slack thread follow-ups when group silence is allowed. A channel’s inline current-message header already separates its message from structured history. Queued turns insert newly active goals before the marker. These labels affect the model input only. The saved user message keeps its original text. Ambient room events retain their existing participation guidance.
+After structured history or thread notes, NightClaw labels the current message according to its reply expectation. Required replies use `[Current message - respond to this]`. Optional replies use `[Current message - only respond if you have something useful to add]`, including implicit Slack thread follow-ups when group silence is allowed. A channel’s inline current-message header already separates its message from structured history. Queued turns insert newly active goals before the marker. These labels affect the model input only. The saved user message keeps its original text. Ambient room events retain their existing participation guidance.
 
 For non-direct chats (groups/channels/rooms), the current message body is prefixed with the sender label, matching the style used for history entries. Directive stripping only applies to the current-message section, so history stays intact. Channels that wrap history should set `BodyForCommands` (or the legacy `CommandBody` / `RawBody`) to the original message text and keep `Body` as the combined prompt.
 
@@ -166,9 +166,9 @@ Successful local message-tool sends, including plugin-prepared sends, stay in th
 
 Images delivered to the current conversation through a local message-tool send or a plugin's `toolContext.delivery.send()` are retained as managed attachments for Control UI history and reload. Attachment preparation uses the send's authorized media reader and does not resend the image. Existing filename-only history is not backfilled.
 
-When delivery of the current input's reply is pending, OpenClaw waits for its outcome before sending a replacement answer or failure message.
+When delivery of the current input's reply is pending, NightClaw waits for its outcome before sending a replacement answer or failure message.
 
-With the OpenClaw runtime, an assistant turn that errors or is aborted after producing partial text, without tool calls, appears as a short failure marker in the next model request. Its unfinished text is not replayed, and the stored failed turn stays unchanged. Empty and placeholder-only failures remain excluded; failed tool calls keep their existing pairing rules. The marker does not establish whether an earlier action completed.
+With the NightClaw runtime, an assistant turn that errors or is aborted after producing partial text, without tool calls, appears as a short failure marker in the next model request. Its unfinished text is not replayed, and the stored failed turn stays unchanged. Empty and placeholder-only failures remain excluded; failed tool calls keep their existing pairing rules. The marker does not establish whether an earlier action completed.
 
 ## Streaming, chunking, and batching
 
@@ -227,7 +227,7 @@ reaction. Collected inputs use their committed combined prompt.
 
 Omit `final` or set `final: false` when more work follows. An added reaction with
 explicit `final: true` can be the complete reply when the agent chooses it. Once
-delivery is confirmed on the current source message, OpenClaw ends the turn without
+delivery is confirmed on the current source message, NightClaw ends the turn without
 requesting another text response. Removals, reactions to other messages, no-ops,
 dry runs, and failed reactions never count. Normal message-tool permissions
 still apply, and the current-prompt capability expires with its admitted turn.
@@ -261,7 +261,7 @@ Generic internal runner failures stay quiet for optional turns that have not sho
 
 Optional turns owe no result: an empty final ends quietly without recovery or notice, and remains classified as empty rather than `NO_REPLY`. Model fallback skips an empty result only when the completed turn is explicitly optional; an empty result without that policy still needs recovery.
 
-When a result is owed, an empty final is not intentional silence. OpenClaw keeps its bounded recovery path without repeating completed actions. If recovery still returns no answer, the run fails. An admitted user request receives at most one short system notice: "No answer was returned. Ask again if you still need one." When model fallback is available, that notice appears only after the fallback chain is exhausted, not once per candidate. It is not saved or classified as an assistant answer. Heartbeat, cron, and other background or internal failures remain recorded without posting a missing-answer notice to chat. Existing classified failure guidance and alert paths still apply; a silent recovery cannot turn a provider failure into success. Confirmed delivery or still-owned delivery prevents duplicate recovery; see [Reply shaping](/concepts/agent-loop#reply-shaping).
+When a result is owed, an empty final is not intentional silence. NightClaw keeps its bounded recovery path without repeating completed actions. If recovery still returns no answer, the run fails. An admitted user request receives at most one short system notice: "No answer was returned. Ask again if you still need one." When model fallback is available, that notice appears only after the fallback chain is exhausted, not once per candidate. It is not saved or classified as an assistant answer. Heartbeat, cron, and other background or internal failures remain recorded without posting a missing-answer notice to chat. Existing classified failure guidance and alert paths still apply; a silent recovery cannot turn a provider failure into success. Confirmed delivery or still-owned delivery prevents duplicate recovery; see [Reply shaping](/concepts/agent-loop#reply-shaping).
 
 Pending work without an authored acknowledgment retains its existing waiting status so supported channels can keep the live progress card until the result arrives. An explicit `NO_REPLY` still ends silently without canceling that work. Failed delegated tasks use the same short missing-answer copy; their existing delivery and requester-history mirroring are unchanged.
 

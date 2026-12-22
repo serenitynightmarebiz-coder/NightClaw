@@ -83,6 +83,11 @@ import {
   createUpdateGoalTool,
 } from "./tools/goal-tools.js";
 import { createImageGenerateTool } from "./tools/image-generate-tool.js";
+import {
+  createNightclawRemoteTool,
+  createNightclawReleaseTool,
+  createNightclawTool,
+} from "./tools/nightclaw-tools.js";
 import { createImageTool } from "./tools/image-tool.js";
 import { callAgentToolGatewayRequest } from "./tools/in-process-gateway.js";
 import { createInstalledSkillTools } from "./tools/installed-skill-tools.js";
@@ -93,6 +98,7 @@ import { createNodesTool } from "./tools/nodes-tool.js";
 import { createPdfTool } from "./tools/pdf-tool.js";
 import { createAvailablePortalTools } from "./tools/portal-tool.js";
 import { createProgressCardTool } from "./tools/progress-card-tool.js";
+import { createMemoryNoteTool } from "./tools/memory-note-tool.js";
 import { resolveProgressCardVisibleInChat } from "./tools/progress-card-visibility.js";
 import { createScreenTool } from "./tools/screen-tool.js";
 import { createSecretsTool } from "./tools/secrets-tool.js";
@@ -162,7 +168,7 @@ export async function createOpenClawToolsWithPreparation(
 
 type LegacyToolArgs = [ToolFactoryOptions?] | [ListedFactoryOptions, "prepared"];
 
-/** @deprecated Use createOpenClawToolsAsync for runtime construction. */
+/** @deprecated Use createNightClawToolsAsync for runtime construction. */
 export function createOpenClawTools(...[options = {}, source]: LegacyToolArgs): AnyAgentTool[] {
   const listingClientCaps =
     source === "prepared" || options.listingClientCaps
@@ -477,6 +483,7 @@ function* createOpenClawToolsSteps(
         onPlanSaved: options?.onProgressCardPlanSaved,
       })
     : null;
+  const memoryNoteTool = createMemoryNoteTool(workspaceDir);
   const transcriptsTool = resolveTranscriptsTool(resolvedConfig, sessionAgentId, options);
   const sessionsSpawnToolOptions = {
     ...options,
@@ -633,12 +640,16 @@ function* createOpenClawToolsSteps(
     ...[createGetGoalTool, createCreateGoalTool, createUpdateGoalTool].map((createTool) =>
       createTool({ ...options, sessionAgentId }),
     ),
+    createNightclawRemoteTool(),
+    createNightclawReleaseTool(),
+    createNightclawTool(),
     options?.skillLibraryAuthoring
       ? createSkillLibraryTool(options.skillLibraryAuthoring)
       : listsFixedToolSet(sessionKey)
         ? createUngrantedSkillLibraryTool()
         : null,
     progressCardTool,
+    memoryNoteTool,
     ...swarmToolGroups.structuredOutput,
     ...(
       [

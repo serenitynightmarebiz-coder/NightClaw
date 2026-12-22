@@ -123,7 +123,7 @@ When configuring multiple providers, select one explicitly.
 OpenAI browser WebRTC and Gateway-relay Talk support native GPT-Live. Select
 `gpt-live-1` for the public API or `gpt-live-1-codex` for the Codex route in
 **Settings → Talk**. The public API requires a Platform key; the Codex route
-prefers an OpenClaw ChatGPT OAuth profile and falls back to Platform API-key
+prefers an NightClaw ChatGPT OAuth profile and falls back to Platform API-key
 authentication. Browser Talk uses client WebRTC with Gateway-owned control.
 Gateway relay uses direct Platform-key WebSockets for `gpt-live-1` and
 Gateway-owned WebRTC for `gpt-live-1-codex`. Discord uses these same Gateway
@@ -171,7 +171,7 @@ WebSocket paths.
 For GA `gpt-realtime-2.1`, `gpt-realtime-2.1-mini`, and `gpt-realtime-2`
 browser sessions, Platform credentials remain preferred in this order: the
 configured realtime API key, an `openai` API-key profile, then
-`OPENAI_API_KEY`. With none configured, browser Talk falls back to an OpenClaw
+`OPENAI_API_KEY`. With none configured, browser Talk falls back to an NightClaw
 ChatGPT OAuth profile and exchanges SDP through the Gateway's single-use offer
 broker, so the OAuth token never reaches the browser. A configured Platform
 credential that cannot be resolved blocks the request instead of silently falling
@@ -209,8 +209,8 @@ The resolved `talk.config` response uses the same selection.
 | `realtime.model`                         | provider default                            | Realtime voice model. Overrides `realtime.providers.<id>.model` when both are set — the same precedence `talk.client.create` applies at session time.                                                                                                          |
 | `realtime.transport`                     | -                                           | `webrtc`: OpenAI WebRTC on iOS, in the browser, and on Watch with Gateway control. `provider-websocket`: browser-owned, stays on Gateway relay on iOS. `gateway-relay`: keeps provider audio on the Gateway; Android uses realtime only with this transport.   |
 | `realtime.brain`                         | -                                           | `agent-consult` routes realtime tool calls through Gateway policy; `direct-tools` is legacy direct-tool compatibility; `none` is for transcription/external orchestration.                                                                                     |
-| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `openclaw_agent_consult`; `force-agent-consult` routes finalized user transcripts through OpenClaw instead.                                                                              |
-| `realtime.instructions`                  | -                                           | Appends provider-facing system instructions to OpenClaw's built-in realtime prompt.                                                                                                                                                                            |
+| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `openclaw_agent_consult`; `force-agent-consult` routes finalized user transcripts through NightClaw instead.                                                                              |
+| `realtime.instructions`                  | -                                           | Appends provider-facing system instructions to NightClaw's built-in realtime prompt.                                                                                                                                                                            |
 
 Realtime Talk reads `talk.realtime`; Voice Call settings do not change it. Doctor copies
 inherited Voice Call realtime settings into Talk, preserving explicit Talk settings. See [Talk realtime migration](/gateway/doctor/config-migrations#talk-realtime-inheritance).

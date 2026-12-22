@@ -3,7 +3,7 @@ summary: "Generated catalog of every core metric family the diagnostics-promethe
 title: "Prometheus metric catalog"
 sidebarTitle: "Prometheus metric catalog"
 read_when:
-  - You need the full list of OpenClaw Prometheus metric names and types
+  - You need the full list of NightClaw Prometheus metric names and types
   - You are building a dashboard or alert for a metric that the Prometheus page does not describe
 ---
 

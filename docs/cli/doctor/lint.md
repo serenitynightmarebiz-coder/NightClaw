@@ -17,7 +17,7 @@ Explicit `openclaw doctor --lint` is the deployment-preflight posture. Add `--js
 
 Add `--all` to include auth-profile health checks, including saved account-order entries whose credentials are missing.
 
-Doctor reports older OpenClaw API use once per plugin, not once per agent. This warning describes the installed plugin; it does not mean a newer release is available.
+Doctor reports older NightClaw API use once per plugin, not once per agent. This warning describes the installed plugin; it does not mean a newer release is available.
 
 The setup assistant's `doctor` action runs limited diagnostics (core and Gateway
 configuration, command ownership, Node runtime, installed runtime and Control UI
@@ -169,7 +169,7 @@ authenticated serving-agent turn. Non-OAuth MCP schema checks still run.
 
 The checks also warn with `plugin.version_drift` when an enabled official plugin
 in the installed index belongs to a different release cohort than the upgraded
-OpenClaw CLI. Follow the reported plugin update command, then restart the
+NightClaw CLI. Follow the reported plugin update command, then restart the
 Gateway. Exact npm pins get an update command only when the target exists in the
 registry. Community plugins and disabled plugins are excluded, as are retained
 npm records for a plugin the index selects as bundled or from a separate local
@@ -178,7 +178,7 @@ npm records for a plugin the index selects as bundled or from a separate local
 change the exit code.
 
 Container image startup is the exception to the usual "run doctor after
-updating" flow. When `openclaw gateway run` starts on a new OpenClaw version, it
+updating" flow. When `openclaw gateway run` starts on a new NightClaw version, it
 runs safe state and plugin repairs before reporting ready. If repair cannot
 finish safely, startup exits and tells you to run the same image once with
 `openclaw doctor --fix` against the same mounted state/config before restarting

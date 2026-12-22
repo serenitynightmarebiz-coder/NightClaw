@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "keepExtensions": [
+    "abliteration",
+    "browser",
+    "cua-computer",
+    "duckduckgo",
+    "github",
+    "llama-cpp",
+    "memory-core",
+    "web-readability",
+    "workboard"
+  ],
+  "keepSkills": [
+    "checkpoint",
+    "coding-agent",
+    "computer-human",
+    "context-saving",
+    "copywriting",
+    "dreaming",
+    "github",
+    "graphify",
+    "healthcheck",
+    "model-usage",
+    "node-connect",
+    "node-inspect-debugger",
+    "port-code",
+    "qa-report",
+    "self-hygiene",
+    "skill-creator",
+    "tmux",
+    "window-copy"
+  ],
+  "removePaths": [
+    ".agents",
+    ".github",
+    "CHANGELOG",
+    "CHANGELOG.md",
+    "appcast-arm64.xml",
+    "appcast-x86_64.xml",
+    "appcast.xml",
+    "contributing",
+    "deploy",
+    "docs/channels",
+    "docs/providers",
+    "docs/releases",
+    "extensions/openclaw-id-access",
+    "fly.toml",
+    "qa",
+    "render.yaml"
+  ],
+  "generatedPaths": [
+    "dist",
+    "dist-runtime",
+    "coverage",
+    ".turbo",
+    ".artifacts",
+    ".cache"
+  ]
+}

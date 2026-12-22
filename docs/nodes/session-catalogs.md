@@ -3,13 +3,13 @@ summary: "Discover, import, and continue native session transcripts on the Gatew
 read_when:
   - Browsing Codex or Claude sessions that live on another computer
   - Resuming a native CLI session in its owning terminal
-  - Preserving native transcripts in OpenClaw before source cleanup
+  - Preserving native transcripts in NightClaw before source cleanup
   - Configuring session catalog visibility or off-switches
 title: "Node session catalogs"
 sidebarTitle: "Session catalogs"
 ---
 
-Session catalogs list native Codex, Claude, OpenCode, Pi, and shared OpenClaw
+Session catalogs list native Codex, Claude, OpenCode, Pi, and shared NightClaw
 sessions from the Gateway and paired nodes in the sessions sidebar.
 
 Listing waits up to one second per provider. A slow provider returns
@@ -22,9 +22,9 @@ the catalog.
 
 ## Import transcripts
 
-Import a native transcript into OpenClaw's durable session store to keep it after
+Import a native transcript into NightClaw's durable session store to keep it after
 the source tool cleans up its history or the source computer becomes unavailable.
-In the sessions sidebar, open a catalog row's menu and choose **Import to OpenClaw**.
+In the sessions sidebar, open a catalog row's menu and choose **Import to NightClaw**.
 The success notification offers **Open imported session** when the copy is ready.
 
 From the CLI, import one transcript or all visible catalog rows:
@@ -43,7 +43,7 @@ to select an individual transcript from a particular source home. See
 
 Import works with any readable catalog, including sources on the Gateway,
 headless paired nodes, the macOS app, and the Linux app. The source must be
-reachable during import. The imported copy is an ordinary OpenClaw session owned
+reachable during import. The imported copy is an ordinary NightClaw session owned
 by the selected agent, with source provenance and an untrusted-reference notice.
 Imported copies start as [drafts](/concepts/multi-user#drafts), visible only to
 their creator and Gateway admins; publish through the session sharing controls
@@ -56,7 +56,7 @@ renames it. Importing does not resume or fork the native session, and the
 source transcript stays unchanged.
 
 Re-importing the same catalog, host, source home, and thread for that agent
-updates the same OpenClaw session. Only previously unseen transcript items are
+updates the same NightClaw session. Only previously unseen transcript items are
 appended; an unchanged source adds zero items. This is an explicit sync: later
 native messages are preserved when you import again.
 
@@ -140,7 +140,7 @@ directory under `%LOCALAPPDATA%\Claude-Data`.
 A native node host with the Claude CLI available also advertises
 `anthropic.claude.terminal.resume.v1`. Eligible CLI and Desktop rows can open
 `claude --resume <session-id>` in the operator terminal on their owning host.
-This is a takeover of the native session; unlike OpenClaw adoption, it does not
+This is a takeover of the native session; unlike NightClaw adoption, it does not
 fork the Claude session first.
 
 The catalog lists interactive (`cli`) and headless Agent SDK (`sdk-cli`) Claude
@@ -163,7 +163,7 @@ isolation. See
 [Multi-user mode](/concepts/multi-user).
 
 A Gateway-local Claude CLI row can be adopted from the normal Chat composer:
-OpenClaw imports bounded visible history, resumes with `--fork-session` on the
+NightClaw imports bounded visible history, resumes with `--fork-session` on the
 first turn, and leaves the source transcript untouched.
 
 A headless node host can opt into the same continuation flow:
@@ -183,7 +183,7 @@ is enabled and the `claude` executable resolves on that node. The Gateway cannot
 enable it remotely. The command also passes through the node's existing exec
 approval policy. When all three Claude commands are advertised and permitted by
 the Gateway's node command policy, a Claude CLI
-row on that node becomes continuable: OpenClaw imports bounded history, binds
+row on that node becomes continuable: NightClaw imports bounded history, binds
 the adopted session to the node and its catalog-reported working directory, and
 runs each one-shot `claude -p` turn there. The first turn still uses
 `--fork-session`, preserving the source transcript.
@@ -223,10 +223,10 @@ a `plugins/session-catalog` warning with the path and recovery guidance. Check t
 the Gateway can read the file. Probing retries automatically; an access failure does not mean the transcript
 was deleted.
 
-## OpenClaw sessions and transcripts
+## NightClaw sessions and transcripts
 
 The bundled [Session Share plugin](/plugins/session-share) publishes selected
-native OpenClaw sessions from a source Gateway to a paired receiver Gateway.
+native NightClaw sessions from a source Gateway to a paired receiver Gateway.
 The source node host runs as the same user with the source Gateway's state
 directory. Enable the plugin on both sides, choose source session groups, and
 connect with only `openclaw.sessions.list.v1` and
@@ -235,7 +235,7 @@ connect with only `openclaw.sessions.list.v1` and
 adds relationship filters and **Open original**; see
 [Session Share](/plugins/session-share#open-original-on-a-paired-node).
 
-The receiver shows read-only rows under the source node in **OpenClaw sessions**.
+The receiver shows read-only rows under the source node in **NightClaw sessions**.
 Viewers need permission to view others' sessions on role-restricted Gateways.
 This does not permit continuation, terminal access, or worker execution on the
 source. It is separate from hosting new sessions on a node, described in [Session hosting](/nodes/session-hosting).

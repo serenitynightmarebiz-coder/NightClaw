@@ -1,5 +1,5 @@
 ---
-summary: "Install OpenClaw - desktop app downloads, installer script, npm/pnpm/bun, from source, Docker, and more"
+summary: "Install NightClaw - desktop app downloads, installer script, npm/pnpm/bun, from source, Docker, and more"
 read_when:
   - You need an install method other than the Getting Started quickstart
   - You want to download the Windows Hub or macOS desktop app instead of the CLI
@@ -20,31 +20,31 @@ guard requires at least a 4352 MiB Node heap, plus memory for native bundling an
 other build stages; a 4 GiB machine or container cannot meet the default budget.
 The roughly 4.7 GB runtime-bundling peak reported by the guard is not a total-memory
 guarantee for the entire build. On smaller hosts, use the default npm installer
-below, which installs prebuilt OpenClaw JavaScript. For containers, increase the
+below, which installs prebuilt NightClaw JavaScript. For containers, increase the
 container memory limit; extra host RAM alone does not raise it.
 </Note>
 
 ## Download the desktop app
 
-Prefer a normal app download over the CLI? OpenClaw ships desktop companions:
+Prefer a normal app download over the CLI? NightClaw ships desktop companions:
 
 - **Windows (recommended)**: the native [Windows Hub](/platforms/windows#recommended-windows-hub) companion app — a signed installer you download and run like any Windows app, with setup, tray status, chat, and node mode:
-  - [OpenClawCompanion-Setup-x64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/OpenClawCompanion-Setup-x64.exe)
-  - [OpenClawCompanion-Setup-arm64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/OpenClawCompanion-Setup-arm64.exe)
+  - [NightClawCompanion-Setup-x64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/NightClawCompanion-Setup-x64.exe)
+  - [NightClawCompanion-Setup-arm64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/NightClawCompanion-Setup-arm64.exe)
   - All Hub releases: [Windows Hub releases page](https://github.com/openclaw/openclaw-windows-node/releases/latest)
-- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `OpenClaw-<version>.dmg` (preferred) or `.zip` asset from [OpenClaw GitHub releases](https://github.com/openclaw/openclaw/releases), then install and launch **OpenClaw.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
+- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `NightClaw-<version>.dmg` (preferred) or `.zip` asset from [NightClaw GitHub releases](https://github.com/openclaw/openclaw/releases), then install and launch **NightClaw.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
 
 Stable Windows downloads for the cross-platform
 [Tauri desktop app](/platforms/windows#backup-tauri-desktop-app) are **paused**.
-Regular OpenClaw releases do not currently include its
-`OpenClaw-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
+Regular NightClaw releases do not currently include its
+`NightClaw-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
 PowerShell installer below, or [WSL2](/platforms/windows#wsl2-gateway) instead.
 
 Both native desktop apps can provision a local Gateway during first-run setup, or connect to an existing remote Gateway.
 
 ## Recommended: installer script
 
-The fastest way to install. It detects your OS, installs Node if needed, installs OpenClaw, and launches onboarding.
+The fastest way to install. It detects your OS, installs Node if needed, installs NightClaw, and launches onboarding.
 
 <Note>
 For Windows desktop setup, we recommend the native [Windows Hub](/platforms/windows#recommended-windows-hub) companion app, which includes setup, tray status, chat, node mode, and local MCP mode.
@@ -84,7 +84,7 @@ For all flags and CI/automation options, see [Installer internals](/install/inst
 
 ### Local prefix installer (`install-cli.sh`)
 
-Use this when you want OpenClaw and Node kept under a local prefix such as
+Use this when you want NightClaw and Node kept under a local prefix such as
 `~/.openclaw`, without depending on a system-wide Node install:
 
 ```bash
@@ -116,7 +116,7 @@ If you already manage Node yourself:
 
     <Note>
     npm 12 blocks unapproved package lifecycle scripts by default. The
-    `--allow-scripts=openclaw` option explicitly allows OpenClaw's `preinstall`
+    `--allow-scripts=openclaw` option explicitly allows NightClaw's `preinstall`
     and `postinstall` steps; without it, npm reports them as `blocked because
     they are not covered by allowScripts`.
 
@@ -130,7 +130,7 @@ If you already manage Node yourself:
 
     <Note>
     The hosted installer clears npm freshness filters such as `min-release-age`
-    for the OpenClaw package install. If you install manually with npm, your own
+    for the NightClaw package install. If you install manually with npm, your own
     npm policy still applies.
     </Note>
 
@@ -153,8 +153,8 @@ If you already manage Node yourself:
     ```
 
     <Note>
-    `--trust` allows OpenClaw's package lifecycle scripts for this install. Bun
-    1.4.4 or newer can also run OpenClaw's CLI, local agent, and Gateway. Node
+    `--trust` allows NightClaw's package lifecycle scripts for this install. Bun
+    1.4.4 or newer can also run NightClaw's CLI, local agent, and Gateway. Node
     remains the primary runtime, so the plain `openclaw` executable keeps its
     Node shebang. `bun run --bun` forces the Bun runtime, while
     `--daemon-runtime bun` installs the managed Gateway under Bun.
@@ -178,7 +178,7 @@ openclaw onboard --install-daemon
 
 `pnpm add --global "openclaw@link:$PWD"` links the CLI to this checkout without changing its package files. If pnpm reports that its global bin directory is not on `PATH`, run `pnpm setup`, reopen your shell, and retry.
 
-For a server checkout that only runs OpenClaw, use `pnpm build:runtime` to build
+For a server checkout that only runs NightClaw, use `pnpm build:runtime` to build
 the JavaScript, plugins, Control UI, and metadata without TypeScript declarations.
 Use `pnpm build` for development or packaging that needs declarations and their
 validation; CI typechecks still apply to runtime-only builds.
@@ -256,7 +256,7 @@ If you want managed startup after install:
 
 ## Hosting and deployment
 
-Deploy OpenClaw on a cloud server or VPS. See [Linux server](/vps) for the full
+Deploy NightClaw on a cloud server or VPS. See [Linux server](/vps) for the full
 provider picker (DigitalOcean, Hetzner, Hostinger, Fly.io, GCP, Azure, Railway,
 Northflank, Oracle Cloud, Raspberry Pi, and more), deploy declaratively on
 [Render](/install/render), or try the experimental [Cloudflare Containers](/install/cloudflare)
@@ -290,13 +290,13 @@ template.
     Create, verify, and restore state archives.
   </Card>
   <Card title="Updating" href="/install/updating" icon="refresh-cw">
-    Keep OpenClaw up to date.
+    Keep NightClaw up to date.
   </Card>
   <Card title="Migrating" href="/install/migrating" icon="arrow-right">
     Move to a new machine.
   </Card>
   <Card title="Uninstall" href="/install/uninstall" icon="trash-2">
-    Remove OpenClaw completely.
+    Remove NightClaw completely.
   </Card>
 </CardGroup>
 

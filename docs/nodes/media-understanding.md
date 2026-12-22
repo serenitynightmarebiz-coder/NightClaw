@@ -7,7 +7,7 @@ title: "Media understanding"
 sidebarTitle: "Media understanding"
 ---
 
-OpenClaw can summarize inbound media (image/audio/video) before the reply pipeline runs, so command parsing and routing work off short text instead of raw bytes. Understanding auto-detects local tools or provider keys, or you can configure explicit models. Successfully described images are passed to the reply as text instead of native images; failed, disabled, or unselected images are still delivered natively, and understanding errors do not block the reply.
+NightClaw can summarize inbound media (image/audio/video) before the reply pipeline runs, so command parsing and routing work off short text instead of raw bytes. Understanding auto-detects local tools or provider keys, or you can configure explicit models. Successfully described images are passed to the reply as text instead of native images; failed, disabled, or unselected images are still delivered natively, and understanding errors do not block the reply.
 
 ## How it works
 
@@ -68,7 +68,7 @@ Per-capability (`image`/`audio`/`video`) keys:
 
 Prompts, limits, language hints, request overrides, and provider options can be set as capability defaults or overridden on individual `tools.media.models[]` entries. Capability defaults also apply to auto-detected providers.
 
-For native Ollama image descriptions, including a text-only agent's `view_image` calls, point `tools.media.image.baseUrl` at the server that has the vision model; a `baseUrl` on the exact vision model entry takes precedence. When the image server differs from the chat server, OpenClaw does not send the chat server's API key or headers. Set headers or `request.auth` with `mode: "authorization-bearer"` for the image server alongside its URL, in the image defaults or on the model entry; model-entry auth overrides image-default auth.
+For native Ollama image descriptions, including a text-only agent's `view_image` calls, point `tools.media.image.baseUrl` at the server that has the vision model; a `baseUrl` on the exact vision model entry takes precedence. When the image server differs from the chat server, NightClaw does not send the chat server's API key or headers. Set headers or `request.auth` with `mode: "authorization-bearer"` for the image server alongside its URL, in the image defaults or on the model entry; model-entry auth overrides image-default auth.
 
 ### Model entries
 
@@ -117,7 +117,7 @@ Each `models[]` entry is a **provider** entry (default) or a **CLI** entry:
   </Tab>
 </Tabs>
 
-CLI entries need a nonblank `command` and a nonempty `args` list. Pass the attachment through a template such as `{{AttachmentPath}}`; OpenClaw does not feed attachments to CLI stdin. `openclaw doctor` reports missing commands or args with the exact config path. At runtime, an incomplete entry fails without launching and the next model is tried.
+CLI entries need a nonblank `command` and a nonempty `args` list. Pass the attachment through a template such as `{{AttachmentPath}}`; NightClaw does not feed attachments to CLI stdin. `openclaw doctor` reports missing commands or args with the exact config path. At runtime, an incomplete entry fails without launching and the next model is tried.
 
 Remote attachments are downloaded to temporary files only when a CLI needs a file path, and removed after processing along with CLI scratch directories. If removal fails, a warning names the leftover path. Local attachments are read in place.
 
@@ -142,15 +142,15 @@ See [Tools and custom providers](/gateway/config-tools) for profiles, env vars, 
 
 - Media exceeding `maxBytes` skips that model and tries the next one.
 - Audio files under 1024 bytes are treated as empty/corrupt and skipped before transcription; the agent gets a fixed placeholder transcript instead.
-- If the active primary image model already supports vision natively, OpenClaw skips the `[Image]` summary block and passes the original image into the model directly. MiniMax is an exception: `minimax`, `minimax-cn`, `minimax-portal`, and `minimax-portal-cn` always route image understanding through the plugin-owned `MiniMax-VL-01` media provider, even if legacy MiniMax M2.x chat metadata claims image input (only `MiniMax-M3` and later are treated as natively vision-capable).
-- Chat Completions models configured with `input: ["text", "image", "video"]` can receive local video attachments directly when the server supports `video_url` content parts. If no separate video-understanding model is selected, OpenClaw hands the clip to that reply model. History replay keeps each clip on its original user turn, and preflight estimates video separately from its base64 text.
+- If the active primary image model already supports vision natively, NightClaw skips the `[Image]` summary block and passes the original image into the model directly. MiniMax is an exception: `minimax`, `minimax-cn`, `minimax-portal`, and `minimax-portal-cn` always route image understanding through the plugin-owned `MiniMax-VL-01` media provider, even if legacy MiniMax M2.x chat metadata claims image input (only `MiniMax-M3` and later are treated as natively vision-capable).
+- Chat Completions models configured with `input: ["text", "image", "video"]` can receive local video attachments directly when the server supports `video_url` content parts. If no separate video-understanding model is selected, NightClaw hands the clip to that reply model. History replay keeps each clip on its original user turn, and preflight estimates video separately from its base64 text.
 - If a Gateway/WebChat primary model is text-only, image attachments are preserved as offloaded `media://inbound/*` refs so image/PDF tools or a configured image model can still inspect them instead of losing the attachment.
 - Explicit `openclaw infer image describe --file <path> --model <provider/model>` (alias: `openclaw capability image describe`) runs that image-capable provider/model directly, including Ollama refs such as `ollama/qwen2.5vl:7b` when a matching image-capable model is configured under `models.providers.ollama.models[]`.
-- If `<capability>.enabled` is not `false` but no models are configured, OpenClaw tries the active reply model when its provider supports the capability.
+- If `<capability>.enabled` is not `false` but no models are configured, NightClaw tries the active reply model when its provider supports the capability.
 
 ### Auto-detect (default)
 
-When `tools.media.<capability>.enabled` is not `false` and no models are configured, OpenClaw tries these in order and stops at the first working option:
+When `tools.media.<capability>.enabled` is not `false` and no models are configured, NightClaw tries these in order and stops at the first working option:
 
 <Steps>
   <Step title="Configured image model (image only)">
@@ -217,16 +217,16 @@ Run `openclaw infer audio providers` to see providers on this host.
 
 | Provider id  | Plugin                                      | Availability                                                    | Manifest default model          |
 | ------------ | ------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| `clawrouter` | [clawrouter](/plugins/reference/clawrouter) | Included in OpenClaw                                            | `gpt-4o-transcribe`             |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in OpenClaw                                            | `nova-3`                        |
+| `clawrouter` | [clawrouter](/plugins/reference/clawrouter) | Included in NightClaw                                            | `gpt-4o-transcribe`             |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in NightClaw                                            | `nova-3`                        |
 | `deepinfra`  | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) | `openai/whisper-large-v3-turbo` |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in OpenClaw                                            | `scribe_v2`                     |
-| `google`     | [google](/plugins/reference/google)         | Included in OpenClaw                                            | `gemini-3-flash-preview`        |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in NightClaw                                            | `scribe_v2`                     |
+| `google`     | [google](/plugins/reference/google)         | Included in NightClaw                                            | `gemini-3-flash-preview`        |
 | `groq`       | [groq](/plugins/reference/groq)             | [Install separately](/plugins/reference/groq#distribution)      | `whisper-large-v3-turbo`        |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution)   | `voxtral-mini-latest`           |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in OpenClaw                                            | `gpt-transcribe`                |
-| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in OpenClaw                                            | `openai/whisper-large-v3-turbo` |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in OpenClaw                                            | Not declared                    |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in NightClaw                                            | `gpt-transcribe`                |
+| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in NightClaw                                            | `openai/whisper-large-v3-turbo` |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in NightClaw                                            | Not declared                    |
 
 <!-- openclaw-plugin-inventory:audio-end -->
 
@@ -240,17 +240,17 @@ These repository plugins serve image understanding, and availability on your hos
 
 | Provider id      | Plugin                                        | Availability                                                    | Manifest default model   |
 | ---------------- | --------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
-| `anthropic`      | [anthropic](/plugins/reference/anthropic)     | Included in OpenClaw                                            | `claude-opus-5-5`        |
+| `anthropic`      | [anthropic](/plugins/reference/anthropic)     | Included in NightClaw                                            | `claude-opus-5-5`        |
 | `codex`          | [codex](/plugins/reference/codex)             | [Install separately](/plugins/reference/codex#distribution)     | `gpt-6-astra`            |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)     | [Install separately](/plugins/reference/deepinfra#distribution) | `moonshotai/Kimi-K2.6`   |
-| `google`         | [google](/plugins/reference/google)           | Included in OpenClaw                                            | `gemini-3-flash-preview` |
-| `minimax`        | [minimax](/plugins/reference/minimax)         | Included in OpenClaw                                            | `MiniMax-VL-01`          |
-| `minimax-portal` | [minimax](/plugins/reference/minimax)         | Included in OpenClaw                                            | `MiniMax-VL-01`          |
+| `google`         | [google](/plugins/reference/google)           | Included in NightClaw                                            | `gemini-3-flash-preview` |
+| `minimax`        | [minimax](/plugins/reference/minimax)         | Included in NightClaw                                            | `MiniMax-VL-01`          |
+| `minimax-portal` | [minimax](/plugins/reference/minimax)         | Included in NightClaw                                            | `MiniMax-VL-01`          |
 | `moonshot`       | [moonshot](/plugins/reference/moonshot)       | [Install separately](/plugins/reference/moonshot#distribution)  | `kimi-k2.6`              |
-| `openai`         | [openai](/plugins/reference/openai)           | Included in OpenClaw                                            | `gpt-6-astra`            |
+| `openai`         | [openai](/plugins/reference/openai)           | Included in NightClaw                                            | `gpt-6-astra`            |
 | `opencode`       | [opencode](/plugins/reference/opencode)       | [Install separately](/plugins/reference/opencode#distribution)  | `minimax-m3`             |
-| `opencode-go`    | [opencode-go](/plugins/reference/opencode-go) | Included in OpenClaw                                            | `kimi-k2.7-code`         |
-| `openrouter`     | [openrouter](/plugins/reference/openrouter)   | Included in OpenClaw                                            | `auto`                   |
+| `opencode-go`    | [opencode-go](/plugins/reference/opencode-go) | Included in NightClaw                                            | `kimi-k2.7-code`         |
+| `openrouter`     | [openrouter](/plugins/reference/openrouter)   | Included in NightClaw                                            | `auto`                   |
 | `qwen`           | [qwen](/plugins/reference/qwen)               | [Install separately](/plugins/reference/qwen#distribution)      | `qwen3.6-plus`           |
 | `zai`            | [zai](/plugins/reference/zai)                 | [Install separately](/plugins/reference/zai#distribution)       | `glm-4.6v`               |
 
@@ -269,7 +269,7 @@ Run `openclaw infer video providers` to see providers on this host.
 
 | Provider id | Plugin                                  | Availability                                                   | Manifest default model   |
 | ----------- | --------------------------------------- | -------------------------------------------------------------- | ------------------------ |
-| `google`    | [google](/plugins/reference/google)     | Included in OpenClaw                                           | `gemini-3-flash-preview` |
+| `google`    | [google](/plugins/reference/google)     | Included in NightClaw                                           | `gemini-3-flash-preview` |
 | `moonshot`  | [moonshot](/plugins/reference/moonshot) | [Install separately](/plugins/reference/moonshot#distribution) | `kimi-k2.6`              |
 | `qwen`      | [qwen](/plugins/reference/qwen)         | [Install separately](/plugins/reference/qwen#distribution)     | `qwen3.6-plus`           |
 
@@ -285,8 +285,8 @@ These repository plugins serve media understanding without manifest-declared med
 
 | Provider id  | Plugin                                      | Availability         |
 | ------------ | ------------------------------------------- | -------------------- |
-| `llama-cpp`  | [llama-cpp](/plugins/llama-cpp)             | Included in OpenClaw |
-| `senseaudio` | [senseaudio](/plugins/reference/senseaudio) | Included in OpenClaw |
+| `llama-cpp`  | [llama-cpp](/plugins/llama-cpp)             | Included in NightClaw |
+| `senseaudio` | [senseaudio](/plugins/reference/senseaudio) | Included in NightClaw |
 
 <!-- openclaw-plugin-inventory:unspecified-understanding-end -->
 
@@ -324,7 +324,7 @@ Local attachments must stay within the session's allowed media roots. Aliases su
 - URL attachments get `[Attachment skipped: URL file sources are disabled]` when URL file sources are disabled.
 - A file with no extractable text, including an empty local text file, gets `[No extractable text]` and does not consume the skip-marker budget.
 - At most five skip markers render per message (shared across file and media markers); the rest collapse into `[<n> more attachments skipped]`.
-- If a PDF falls back to rendered page images, OpenClaw forwards those images to vision-capable reply models and keeps the placeholder `[PDF content rendered to images]` in the file block.
+- If a PDF falls back to rendered page images, NightClaw forwards those images to vision-capable reply models and keeps the placeholder `[PDF content rendered to images]` in the file block.
 - If page, text, or image limits make document extraction partial, the file block starts with a `[Partial document: ...]` marker.
 - Unhandled image, audio, or video attachments (not selected, disabled, no model, denied by scope, or failed) get a model-visible marker; images handed to native vision do not. With a native harness, only audio markers are added. Markers are not saved in the chat history.
 

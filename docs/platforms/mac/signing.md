@@ -7,15 +7,15 @@ title: "macOS signing"
 
 # mac signing (debug builds)
 
-[`scripts/package-mac-app.sh`](https://github.com/openclaw/openclaw/blob/main/scripts/package-mac-app.sh) builds a staged app, calls [`scripts/codesign-mac-app.sh`](https://github.com/openclaw/openclaw/blob/main/scripts/codesign-mac-app.sh), and verifies the signed runtime before replacing `dist/OpenClaw.app`. macOS ties TCC permissions to the bundle ID and code signature. Keep both stable across rebuilds, and keep the app at a fixed path. macOS then keeps its TCC grants (notifications, accessibility, screen recording, mic, speech).
+[`scripts/package-mac-app.sh`](https://github.com/openclaw/openclaw/blob/main/scripts/package-mac-app.sh) builds a staged app, calls [`scripts/codesign-mac-app.sh`](https://github.com/openclaw/openclaw/blob/main/scripts/codesign-mac-app.sh), and verifies the signed runtime before replacing `dist/NightClaw.app`. macOS ties TCC permissions to the bundle ID and code signature. Keep both stable across rebuilds, and keep the app at a fixed path. macOS then keeps its TCC grants (notifications, accessibility, screen recording, mic, speech).
 
 - Debug bundle identifier defaults to `ai.openclaw.mac.debug` (override with `BUNDLE_ID=...`).
-- Build-time Node: `>=24.16.0 <25` or `>=26.1.0` (repo `package.json` `engines`); 24.24.0+/26.15.1+ is strongly recommended for security. The app bundles the pinned OpenClaw Bun fork instead of Node, plus the OpenClaw package and Control UI (`pnpm ui:build`).
+- Build-time Node: `>=24.16.0 <25` or `>=26.1.0` (repo `package.json` `engines`); 24.24.0+/26.15.1+ is strongly recommended for security. The app bundles the pinned NightClaw Bun fork instead of Node, plus the NightClaw package and Control UI (`pnpm ui:build`).
 - Requires a real signing identity by default. The codesign script exits with an error if it finds no identity and `ALLOW_ADHOC_SIGNING` is not set. Ad-hoc signing (`SIGN_IDENTITY="-"`) is explicit opt-in and does not persist TCC permissions across rebuilds. See [macOS permissions](/platforms/mac/permissions).
 - Reads `SIGN_IDENTITY` from the environment (e.g. `export SIGN_IDENTITY="Apple Development: Your Name (TEAMID)"`, or a Developer ID Application cert). Without it, `codesign-mac-app.sh` auto-selects an identity. The order is Developer ID Application, Apple Distribution, Apple Development, then the first valid codesigning identity found.
 - `SIGN_IDENTITY` also accepts a certificate SHA-1 hash to distinguish certificates with the same common name.
 - `CODESIGN_TIMESTAMP=auto` (default) enables trusted timestamps for Developer ID Application signatures selected by name or certificate hash. Set `on`/`off` to force either way.
-- Stamps Info.plist with `OpenClawBuildTimestamp` (ISO8601 UTC), `OpenClawGitCommit`, and `OpenClawRuntimeBuildID`. The commit value is the full 40-character hexadecimal commit, or `unknown` for local builds when it is unavailable. The native **About** tab shows the build timestamp and git commit. The private runtime's package metadata must match the app's version, commit, timestamp, and runtime build ID before launch.
+- Stamps Info.plist with `NightClawBuildTimestamp` (ISO8601 UTC), `NightClawGitCommit`, and `NightClawRuntimeBuildID`. The commit value is the full 40-character hexadecimal commit, or `unknown` for local builds when it is unavailable. The native **About** tab shows the build timestamp and git commit. The private runtime's package metadata must match the app's version, commit, timestamp, and runtime build ID before launch.
 - Audits native-signature format and Team IDs after signing. Metadata failures, non-native signatures, missing Team IDs, and mismatched Team IDs fail by default. `SKIP_TEAM_ID_CHECK=1` skips only the Team ID comparison. Native-signature format checks still run.
 - Signs the private runtime's native code before sealing the app. JIT memory entitlements (`com.apple.security.cs.allow-jit` and `com.apple.security.cs.allow-unsigned-executable-memory`) go only to `runtime/bin/bun` and to Claude Agent SDK `claude` executables and Codex `codex-code-mode-host` executables in their macOS platform packages when a bundled plugin includes them. Only `runtime/bin/bun` additionally receives `com.apple.security.cs.disable-library-validation`. The signer plain-signs other native helpers, `.node` modules, and libraries, including `runtime/lib/libsqlite3.dylib`. All bundled native code uses the app's signing identity. The bundled Anthropic plugin uses the separately installed Claude Code executable. Packaging verifies native capabilities and worker readiness in temporary state before and after signing for each architecture it can execute; it reports an x86_64 verification skip when Rosetta is unavailable.
 
@@ -37,7 +37,7 @@ declaration maps, and audited dependency source/test/example files through
 package manifests, executable source maps, native addons, and plugin-owned trees
 remain available. Dependency source pruning is version-specific; new versions
 keep their sources until audited. Tauri uses the same pruning owner when staging
-its bundled OpenClaw package, before hashing and encoding resources.
+its bundled NightClaw package, before hashing and encoding resources.
 
 For a [standalone executable](/install/standalone#macos-signing), use the
 mode-specific `macos.entitlements` map in its `manifest.json` instead of applying
@@ -72,7 +72,7 @@ operator credentials or state. The tarball-check budget covers the whole check,
 including extraction and validation.
 
 The `DISABLE_LIBRARY_VALIDATION=1` development override applies to the app's
-Sparkle workaround, not its private runtime. `OpenClawCloudWorker.app` rejects
+Sparkle workaround, not its private runtime. `NightClawCloudWorker.app` rejects
 that override entirely; its elevation-host app executables always retain
 library validation. The private Bun runtime's plugin-loading exception applies
 independently of that development flag.
@@ -83,7 +83,7 @@ independently of that development flag.
 
 ## Build metadata for About
 
-Choose **About OpenClaw** to select **About** in the native Connection window. It shows the app version and build number, build date, and shortened git commit from Info.plist, even without a Gateway connection. Hover over the commit or date for the full value, or choose **Copy Build Info** to copy all build metadata. Missing or invalid timestamp and commit values appear as unavailable. Re-run the packager after code changes to refresh these values. App update controls live under **Dashboard → Settings → Updates → This Mac**.
+Choose **About NightClaw** to select **About** in the native Connection window. It shows the app version and build number, build date, and shortened git commit from Info.plist, even without a Gateway connection. Hover over the commit or date for the full value, or choose **Copy Build Info** to copy all build metadata. Missing or invalid timestamp and commit values appear as unavailable. Re-run the packager after code changes to refresh these values. App update controls live under **Dashboard → Settings → Updates → This Mac**.
 
 ## Related
 

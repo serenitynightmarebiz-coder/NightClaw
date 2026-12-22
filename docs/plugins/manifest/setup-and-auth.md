@@ -12,7 +12,7 @@ Manifest fields that setup, onboarding, and config UI surfaces read before plugi
 
 ## Native conversation discovery
 
-Plugins exposing conversations created outside OpenClaw declare
+Plugins exposing conversations created outside NightClaw declare
 `setup.nativeSessionCatalog` with a `label`, optional `description`, and optional
 `nodeCommands` containing their catalog read/list/resume command names. The
 contract uses the plugin's existing `config.sessionCatalog.enabled` preference.
@@ -51,7 +51,7 @@ resource is missing.
 
 ## providerAuthChoices reference
 
-Each `providerAuthChoices` entry describes one onboarding or auth choice. OpenClaw reads this before provider runtime loads. Provider setup lists use these manifest choices, descriptor-derived setup choices, and install-catalog metadata without loading provider runtime.
+Each `providerAuthChoices` entry describes one onboarding or auth choice. NightClaw reads this before provider runtime loads. Provider setup lists use these manifest choices, descriptor-derived setup choices, and install-catalog metadata without loading provider runtime.
 
 For an installed and enabled provider plugin with a guided sign-in available in
 Models, **Sign in** under **Accounts** in the plugin's settings opens that
@@ -70,7 +70,7 @@ When a manifest choice is selected, setup resolves its `provider` and `method` i
 | `method`               | Yes      | `string`                                                              | Auth method id to dispatch to.                                                                                                                             |
 | `choiceId`             | Yes      | `string`                                                              | Stable auth-choice id used by onboarding and CLI flows.                                                                                                    |
 | `platforms`            | No       | `string[]`                                                            | Supported Gateway host platforms, such as `["darwin"]`. Omission allows every platform; an empty or invalid restriction offers the choice on none.         |
-| `choiceLabel`          | No       | `string`                                                              | Method label and default guided action text. If omitted, OpenClaw falls back to `choiceId`.                                                                |
+| `choiceLabel`          | No       | `string`                                                              | Method label and default guided action text. If omitted, NightClaw falls back to `choiceId`.                                                                |
 | `choiceHint`           | No       | `string`                                                              | Short helper text for the picker.                                                                                                                          |
 | `icon`                 | No       | HTTPS URL                                                             | Artwork shown beside this choice in supported onboarding clients.                                                                                          |
 | `website`              | No       | HTTPS URL                                                             | Product, sign-in, or installation page shown by supported onboarding clients.                                                                              |
@@ -97,7 +97,7 @@ When a manifest choice is selected, setup resolves its `provider` and `method` i
 
 `deprecatedChoiceIds` gives setup a replacement to recommend. Use the current
 `choiceId` in scripts and examples. If no provider handles a retired choice
-and OpenClaw finds its replacement in the manifest or install catalog, setup
+and NightClaw finds its replacement in the manifest or install catalog, setup
 rejects the old ID and names the new one.
 
 Two `openclaw onboard --auth-choice` inputs have special handling.
@@ -109,7 +109,7 @@ Two `openclaw onboard --auth-choice` inputs have special handling.
   of `deprecatedChoiceIds`.
 
 `platforms` uses Node.js platform names; unknown names are removed. The restriction
-applies before setup, login, CLI flag, and install-catalog choices are offered. It describes the host running OpenClaw,
+applies before setup, login, CLI flag, and install-catalog choices are offered. It describes the host running NightClaw,
 not the connected app or browser. It does not change saved plugin enablement or
 provider configuration. The provider still checks model and operating-system
 availability when the selected setup method runs.
@@ -152,7 +152,7 @@ Verification accepts the utility target explicitly, including alongside a primar
 When `appGuidedDiscovery` is true, the matching provider auth method must expose
 `appGuidedSetup.detect` and `appGuidedSetup.prepare`. Detection must be
 read-only: no login, model pull, download, or config write. Preparation rechecks
-the exact selected model and returns a config proposal. OpenClaw saves any
+the exact selected model and returns a config proposal. NightClaw saves any
 returned credential, runs one confirmation turn without tools, and activates
 the proposal only after success. Failed activation retains the saved credential
 for retry; a replacement remains inactive until the user accepts activation.
@@ -217,8 +217,8 @@ An OAuth auth method can also declare account actions for its saved sign-ins.
 With an optional `revoke({ profileId, credential, config, signal })` hook, Settings
 shows **Sign out on this device** (deletes the saved profile on this Gateway) and a
 disconnect action that calls `revoke` first. Resolve when the provider revoked the
-grant or it is already invalid; OpenClaw then deletes the saved profile. Throw an
-`Error` with a user-facing message when the grant may still be active: OpenClaw
+grant or it is already invalid; NightClaw then deletes the saved profile. Throw an
+`Error` with a user-facing message when the grant may still be active: NightClaw
 keeps the profile and shows the message with **Try again**. Honor `signal`; the
 Gateway aborts after 30 seconds. `disconnectLabel` names the action (default
 **Disconnect account**). `accountManagementUrl` (HTTPS) and
@@ -260,15 +260,15 @@ Top-level `cliBackends` stays valid and continues to describe CLI inference back
 
 When present, `setup.providers` and `setup.cliBackends` are the preferred descriptor-first lookup surface for setup discovery. If the descriptor only narrows the candidate plugin and setup still needs richer setup-time runtime hooks, set `requiresRuntime: true` and keep `setup-api` in place as the fallback execution path.
 
-Without an explicit `openclaw.setupEntry`, OpenClaw resolves the conventional `setup-api` file at the package root or in package-local `dist/`. Standalone runtime builds include that public surface automatically.
+Without an explicit `openclaw.setupEntry`, NightClaw resolves the conventional `setup-api` file at the package root or in package-local `dist/`. Standalone runtime builds include that public surface automatically.
 
-OpenClaw includes `setup.providers[].envVars` in generic provider auth and env-var lookups. Put setup and status env metadata there.
+NightClaw includes `setup.providers[].envVars` in generic provider auth and env-var lookups. Put setup and status env metadata there.
 
 Use `providerUsageAuthEnvVars` when a billing or organization-level credential must activate `resolveUsageAuth` without becoming an inference credential. These names join workspace dotenv blocking, ACP child-process stripping, sandbox secret filtering, and broad secret scrubbing. The provider runtime still reads and classifies the value inside `resolveUsageAuth`.
 
-OpenClaw can also derive simple setup choices from `setup.providers[].authMethods` when no setup entry is available, or when `setup.requiresRuntime: false` declares setup runtime unnecessary. Explicit `providerAuthChoices` entries stay preferred for custom labels, CLI flags, onboarding scope, and assistant metadata.
+NightClaw can also derive simple setup choices from `setup.providers[].authMethods` when no setup entry is available, or when `setup.requiresRuntime: false` declares setup runtime unnecessary. Explicit `providerAuthChoices` entries stay preferred for custom labels, CLI flags, onboarding scope, and assistant metadata.
 
-Set `requiresRuntime: false` only when those descriptors are sufficient for the setup surface. OpenClaw treats explicit `false` as a descriptor-only contract and will not execute `setup-api` or `openclaw.setupEntry` for setup lookup. If a descriptor-only plugin still ships one of those setup runtime entries, OpenClaw reports an additive diagnostic and continues ignoring it. Omitted `requiresRuntime` keeps legacy fallback behavior so existing plugins that added descriptors without the flag do not break.
+Set `requiresRuntime: false` only when those descriptors are sufficient for the setup surface. NightClaw treats explicit `false` as a descriptor-only contract and will not execute `setup-api` or `openclaw.setupEntry` for setup lookup. If a descriptor-only plugin still ships one of those setup runtime entries, NightClaw reports an additive diagnostic and continues ignoring it. Omitted `requiresRuntime` keeps legacy fallback behavior so existing plugins that added descriptors without the flag do not break.
 
 Because setup lookup can execute plugin-owned `setup-api` code, normalized `setup.providers[].id` and `setup.cliBackends[]` values must stay unique across discovered plugins. Ambiguous ownership blocks setup lookup instead of picking a winner from discovery order.
 

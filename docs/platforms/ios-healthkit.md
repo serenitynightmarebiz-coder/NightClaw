@@ -9,7 +9,7 @@ title: "HealthKit summaries"
 
 # HealthKit summaries
 
-OpenClaw can request a read-only summary of the current calendar day from a
+NightClaw can request a read-only summary of the current calendar day from a
 connected iPhone or iPad node. The device computes the aggregate on-device and returns
 only steps, sleep duration, average resting heart rate, and workout
 count/duration. Individual HealthKit samples, sources, metadata, clinical
@@ -20,12 +20,12 @@ authorization on the Gateway.
 
 ## Requirements
 
-- An iPhone or iPad running the OpenClaw iOS app where HealthKit reports health data as
+- An iPhone or iPad running the NightClaw iOS app where HealthKit reports health data as
   available.
 - A connected and approved iOS node. See [iOS app setup](/platforms/ios).
 - A current Gateway that can reach the iOS node.
 - Readable Health data for any metrics you expect to see. An Apple Watch can
-  contribute data to the Apple Health store, but the OpenClaw watchOS app is
+  contribute data to the Apple Health store, but the NightClaw watchOS app is
   not required for HealthKit summaries.
 
 ## Enable access
@@ -57,10 +57,10 @@ In the iOS app:
    fallback (offline, Limited access, or no embedded Dashboard), open
    **Device Settings** instead.
 2. Turn on **Health summaries**.
-3. Read the disclosure, then choose which Health categories OpenClaw may read
+3. Read the disclosure, then choose which Health categories NightClaw may read
    in Apple's permission sheet.
 
-The switch records your explicit OpenClaw sharing choice. It does not claim
+The switch records your explicit NightClaw sharing choice. It does not claim
 that Apple granted every requested category.
 
 Enabling Health summaries adds `health.summary` to the node's declared command
@@ -126,12 +126,12 @@ calculated, so the same minute is not counted twice.
 - The requested aggregate leaves the device through your Gateway. When an agent
   requests it, the aggregate reaches the configured AI provider and may remain
   in chat history. A direct CLI invocation returns it to the CLI operator.
-- OpenClaw requests read access only. It cannot add or modify Health data.
-- OpenClaw reads HealthKit only when `health.summary` is invoked. There is no
+- NightClaw requests read access only. It cannot add or modify Health data.
+- NightClaw reads HealthKit only when `health.summary` is invoked. There is no
   background health ingestion.
 - HealthKit deliberately does not reveal whether read access was denied. A
   missing metric can mean denied access, no matching samples, or an unavailable
-  data type. OpenClaw cannot distinguish those cases.
+  data type. NightClaw cannot distinguish those cases.
 - The summary is for personal health and fitness context, not diagnosis or
   medical advice.
 
@@ -161,7 +161,7 @@ The app-side sharing switch is off. Turn on **Health summaries** under
 ### Summary succeeds but metrics are missing
 
 Open Apple's Health app and confirm that data exists for today. Review
-OpenClaw's access in Apple's Health settings, but do not treat an empty result
+NightClaw's access in Apple's Health settings, but do not treat an empty result
 as proof that access was denied: HealthKit intentionally hides that distinction.
 
 ### Older ranges fail

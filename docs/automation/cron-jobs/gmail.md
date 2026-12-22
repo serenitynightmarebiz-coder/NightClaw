@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Wire Gmail inbox events into OpenClaw through Google Pub/Sub and a restricted reader"
+summary: "Wire Gmail inbox events into NightClaw through Google Pub/Sub and a restricted reader"
 read_when:
   - Triggering an agent from new Gmail messages
   - Building a restricted, sandboxed mail reader agent
@@ -13,12 +13,12 @@ Part of the [Automations](/automation/cron-jobs) guide.
 
 ## Gmail PubSub integration
 
-Wire Gmail inbox triggers to OpenClaw through Google Pub/Sub and `gog gmail watch serve`. Pub/Sub calls the watcher; the watcher forwards email data to the [Gateway HTTP hook](/automation/cron-jobs/webhooks#webhooks). This does not load or invoke an internal `HOOK.md` handler.
+Wire Gmail inbox triggers to NightClaw through Google Pub/Sub and `gog gmail watch serve`. Pub/Sub calls the watcher; the watcher forwards email data to the [Gateway HTTP hook](/automation/cron-jobs/webhooks#webhooks). This does not load or invoke an internal `HOOK.md` handler.
 
 Not on Gmail? The [IMAP email trigger plugin](/automation/imap) watches an existing IMAP mailbox without Google PubSub or a public webhook.
 
 <Note>
-**Prerequisites:** `gcloud` CLI, `gog` (gogcli) authorized for the watched Gmail account (v0.48.0 or a build supporting both `--token-env` and `--hook-token-env` is recommended), OpenClaw hooks enabled, an HTTPS push endpoint reachable by Pub/Sub (Tailscale Funnel in the recommended setup), and a working sandbox backend. The example below uses the default Docker backend; build its image first by following [Sandbox images and setup](/gateway/sandboxing#images-and-setup), or configure another supported backend.
+**Prerequisites:** `gcloud` CLI, `gog` (gogcli) authorized for the watched Gmail account (v0.48.0 or a build supporting both `--token-env` and `--hook-token-env` is recommended), NightClaw hooks enabled, an HTTPS push endpoint reachable by Pub/Sub (Tailscale Funnel in the recommended setup), and a working sandbox backend. The example below uses the default Docker backend; build its image first by following [Sandbox images and setup](/gateway/sandboxing#images-and-setup), or configure another supported backend.
 </Note>
 
 ### Configure a restricted Gmail reader (recommended)
@@ -110,7 +110,7 @@ openclaw webhooks gmail setup --account reader@example.com
 
 This writes `hooks.gmail` transport settings, enables the Gmail preset, keeps the restricted mapping above, and defaults to Tailscale Funnel for the push endpoint (`--tailscale funnel|serve|off`). It does not create a reader agent or session-key policy, so apply the restricted configuration first. `--tailscale serve` is tailnet-only and not reachable by Pub/Sub without other ingress. Use `--tailscale off --push-endpoint <url>` for an externally managed endpoint. See [all setup flags](/cli/webhooks).
 
-`hooks.gmail.pushToken` authenticates Pub/Sub to the watcher; `hooks.token` authenticates the watcher to OpenClaw in a header. OpenClaw rejects query-string tokens on `/hooks`. Redact setup output before sharing; it can contain both tokens.
+`hooks.gmail.pushToken` authenticates Pub/Sub to the watcher; `hooks.token` authenticates the watcher to NightClaw in a header. NightClaw rejects query-string tokens on `/hooks`. Redact setup output before sharing; it can contain both tokens.
 
 <Warning>
 The built-in Gmail preset's per-message session separates conversation context; it does not restrict the target agent's tools or workspace. Without a custom mapping that sets `agentId`, Gmail hooks run as the default agent.

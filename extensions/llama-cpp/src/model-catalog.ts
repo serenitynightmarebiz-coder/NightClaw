@@ -283,10 +283,17 @@ export function resolveLlamaCppMemoryBudget(
   return Math.max(0, backend === "cuda" ? Math.min(systemBudget, gpuBudget) : systemBudget);
 }
 
+export type LlamaCppFinderOptions = {
+  uncensored?: boolean;
+  preferCapabilityTier?: boolean;
+};
+
 export function resolveLlamaCppModelCandidates(
   hardware: LlamaCppHardware,
   backend: "cpu" | "metal" | "cuda",
+  options: LlamaCppFinderOptions = {},
 ): { recipes: readonly LlamaCppModelRecipe[]; memoryBudgetBytes: number } {
+  void options;
   const memoryBudgetBytes = resolveLlamaCppMemoryBudget(hardware, backend);
   const candidates = LLAMA_CPP_MODEL_RECIPES.filter(
     (recipe) =>
@@ -341,7 +348,9 @@ export function recommendLlamaCppModel(
   hardware: LlamaCppHardware,
   backend: "cpu" | "metal" | "cuda",
   cached: { modelIds?: ReadonlySet<string>; embedding?: boolean; runtime?: boolean } = {},
+  options: LlamaCppFinderOptions = {},
 ): LlamaCppRecommendation {
+  void options;
   const disk = resolveLlamaCppDiskBudget(hardware, backend, cached.runtime);
   if (disk.kind === "unavailable") {
     return disk;
@@ -350,6 +359,7 @@ export function recommendLlamaCppModel(
   const { recipes: candidates, memoryBudgetBytes } = resolveLlamaCppModelCandidates(
     hardware,
     backend,
+    options,
   );
   for (const recipe of candidates) {
     const modelDiskBytes =

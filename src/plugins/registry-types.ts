@@ -277,12 +277,6 @@ export type PluginRegistry = {
   })[];
   embeddingProviders: PluginOwnedProviderRegistration<EmbeddingProviderAdapter>[];
   speechProviders: PluginOwnedProviderRegistration<import("./types.js").SpeechProviderPlugin>[];
-  realtimeTranscriptionProviders: PluginOwnedProviderRegistration<
-    import("./types.js").RealtimeTranscriptionProviderPlugin
-  >[];
-  realtimeVoiceProviders: PluginOwnedProviderRegistration<
-    import("./types.js").RealtimeVoiceProviderPlugin
-  >[];
   mediaUnderstandingProviders: PluginOwnedProviderRegistration<
     import("./types.js").MediaUnderstandingProviderPlugin
   >[];

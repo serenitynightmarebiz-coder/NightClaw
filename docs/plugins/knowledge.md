@@ -1,5 +1,5 @@
 ---
-summary: "Knowledge: an evidence-backed Markdown vault, memory provider, Scribes, and Control UI explorer for OpenClaw agents"
+summary: "Knowledge: an evidence-backed Markdown vault, memory provider, Scribes, and Control UI explorer for NightClaw agents"
 read_when:
   - You want agents to remember decisions, preferences, people, and projects with retained source evidence
   - You are choosing between memory-core, memory-wiki, and Knowledge
@@ -15,7 +15,7 @@ relationship keeps its supporting source excerpt, every change is journaled with
 automatic local Git checkpoints, and you can inspect everything in a read-only
 **Knowledge** explorer and project **Timeline** inside the Control UI.
 
-Knowledge ships with OpenClaw and stays off until you select it as the memory
+Knowledge ships with NightClaw and stays off until you select it as the memory
 provider. Switching takes one config line, hot-reloads without a Gateway
 restart, and leaves your existing `memory-core` files untouched.
 
@@ -73,7 +73,7 @@ store, they can see memories copied into it.
 Done means every selected note was verified as imported or reviewed with nothing to save.
 If a note cannot be read or confirmed, the import stays incomplete.
 
-If an import fails, OpenClaw tries to restore Memory Core without overwriting
+If an import fails, NightClaw tries to restore Memory Core without overwriting
 newer settings. Original files and any facts already imported stay in place.
 Retry the switch to pick up unfinished work. If the browser closes or loses
 its connection, check each agent under **Knowledge → Scribes**. Run **Learn
@@ -368,7 +368,7 @@ See [Local history](/plugins/knowledge/local-history).
 A daily pass (03:30 Gateway host time by default) links claims that
 `knowledge_remember` saved without a subject to the one entity page they name.
 It never calls a model or creates pages. It runs only while `writesEnabled` is
-`true`. It uses the plugin service scheduler, not OpenClaw automations.
+`true`. It uses the plugin service scheduler, not NightClaw automations.
 
 See [Maintenance](/plugins/knowledge/maintenance).
 
@@ -398,7 +398,7 @@ Knowledge does not share the core worker host.
 The **Scribes** tab starts conversations that keep a store up to date on their
 own: consolidating unlinked claims after maintenance, learning from conversations
 once or daily, and importing Memory once. Each follows a bundled skill; the
-Scribes tab sets up ongoing scribes as OpenClaw automations, which needs a
+Scribes tab sets up ongoing scribes as NightClaw automations, which needs a
 Gateway administrator.
 
 See [Scribes](/plugins/knowledge/scribes).

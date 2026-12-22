@@ -57,8 +57,8 @@ not impose this rule.
 - **Account:** native children do not inherit the caller's selected account (a `/model ...@profile` pin or personal account), including with `context="fork"`. An `@<profile>` suffix on the resolved child model (explicit, configured subagent model, or cross-agent primary) pins a shared auth profile; without one, the child uses its target agent's [auth order](/tools/subagents/nesting#authentication). Personal accounts cannot be selected this way, and `visible: true` creation rejects them. Pin fallback follows the [pin rules](/concepts/multi-user#pin-and-default-rules). ACP runtime spawns reject an `@<profile>` suffix on an explicit `sessions_spawn.model`.
 - **Thinking:** native sub-agents inherit the caller's explicitly selected thinking level, including one-shot overrides, unless you set `agents.defaults.subagents.thinking` (or per-agent `agents.entries.*.subagents.thinking`). Otherwise they use their model default. ACP runtime spawns also apply the target agent's `thinkingDefault`, then `agents.entries.*.models["provider/model"].params.thinking` or `agents.defaults.models["provider/model"].params.thinking`. An explicit `sessions_spawn.thinking` still wins.
 - **Fast mode:** with swarm enabled, an explicit `sessions_spawn.fastMode` (`true`, `false`, `"auto"`, or `"ultrafast"`) applies to hidden and visible native children from their first turn. When omitted, hidden children inherit the requester's setting only if the resolved provider and model match, including through aliases. A different child model uses its own defaults.
-- **Run timeout:** pass `runTimeoutSeconds` to set a timeout for a specific native, ACP, or visible sub-agent run. When omitted, OpenClaw uses `agents.defaults.subagents.runTimeoutSeconds` if configured; otherwise it falls back to `0` (no timeout). An explicit `0` disables the timeout for that run.
-- **Process lifetime:** a detached OpenClaw sub-agent has its own run lifecycle. A background task created inside an external CLI backend is different: it shares the parent CLI subprocess and stops if that parent reaches `agents.defaults.timeoutSeconds`.
+- **Run timeout:** pass `runTimeoutSeconds` to set a timeout for a specific native, ACP, or visible sub-agent run. When omitted, NightClaw uses `agents.defaults.subagents.runTimeoutSeconds` if configured; otherwise it falls back to `0` (no timeout). An explicit `0` disables the timeout for that run.
+- **Process lifetime:** a detached NightClaw sub-agent has its own run lifecycle. A background task created inside an external CLI backend is different: it shares the parent CLI subprocess and stops if that parent reaches `agents.defaults.timeoutSeconds`.
 - **Task delivery:** native sub-agents receive their task in a user message after any forked history; inherited conversation is background context. Hidden sub-agents also receive child and requester session identities (omitted for `blind` children), their label, and the requester channel.
 - **Parent provenance:** visible children receive a verified parent marker on their opening task and on `sessions_send` follow-ups from their spawning parent. Parent messages remain agent-authored: they grant no extra tool permissions and do not override your instructions.
 - **Audience:** when Draft sessions are enabled, a child spawned from a Draft session (hidden, visible, or ACP) starts as Draft. `visible: true` controls navigation and persistence, not sharing. Publishing the parent later does not change the child's audience.
@@ -156,7 +156,7 @@ Only Gateway-side visible spawns can select a cloud profile or device. Spawns fr
 
 ### Delegation prompt mode
 
-`agents.defaults.subagents.delegationMode` controls prompt guidance only; it does not change tool policy or enforce delegation. With no explicit setting, OpenClaw uses `prefer` in each agent's main session and `suggest` in every other session.
+`agents.defaults.subagents.delegationMode` controls prompt guidance only; it does not change tool policy or enforce delegation. With no explicit setting, NightClaw uses `prefer` in each agent's main session and `suggest` in every other session.
 
 - `suggest`: keep the standard prompt nudge: work directly, and use sub-agents only when asked, for independent parallel work, or when the agent lacks the tool.
 - `prefer`: add a **Delegation** section that tells the agent to stay responsive, delegate through `sessions_spawn` when asked, for independent parallel work, or when it lacks the tool, and otherwise run its own builds and tests, collecting long ones in the parent.
@@ -271,7 +271,7 @@ the parent's repository, ref, HEAD, and working files (not the staging index).
 Omit `worktreeName` and `worktreeBaseRef` in that case.
 
 <ParamField path="worktreeName" type="string">
-  Optional managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; OpenClaw adds the `openclaw/` branch prefix. Used with `worktree: true` and `runtime: "subagent"`.
+  Optional managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; NightClaw adds the `openclaw/` branch prefix. Used with `worktree: true` and `runtime: "subagent"`.
 </ParamField>
 <ParamField path="worktreeBaseRef" type="string">
   Optional git base ref for the managed worktree. Defaults to the default branch from `origin`, or the primary checkout's `HEAD` when there is no `origin`. An unreachable `origin` never falls back to `HEAD`. Used with `worktree: true` and `runtime: "subagent"`.
@@ -356,7 +356,7 @@ was steered into the running turn and has no reply yet:
 - The first `sessions_yield` without `acknowledgment` returns
   `acknowledgment_required`. This is guidance, not an error. Reply with the
   message tool, or call `sessions_yield` again with a short `acknowledgment`.
-- If the turn still ends with no reply, OpenClaw sends one generic waiting status.
+- If the turn still ends with no reply, NightClaw sends one generic waiting status.
 
 Sub-agent and cron turns never get this check. Progress-card edits and
 progress-only (`final: false`) sends do not count as a reply.

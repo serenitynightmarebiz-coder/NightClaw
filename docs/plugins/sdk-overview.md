@@ -4,7 +4,7 @@ title: "Plugin SDK overview"
 sidebarTitle: "Plugin SDK overview"
 read_when:
   - You need to know which SDK subpath to import from
-  - You want a reference for all registration methods on OpenClawPluginApi
+  - You want a reference for all registration methods on NightClawPluginApi
   - You are looking up a specific SDK export
 ---
 
@@ -13,7 +13,7 @@ reference for **what to import** and **what you can register**.
 
 <Note>
   This page is for plugin authors using `openclaw/plugin-sdk/*` inside
-  OpenClaw. For external apps, scripts, dashboards, CI jobs, and IDE extensions
+  NightClaw. For external apps, scripts, dashboards, CI jobs, and IDE extensions
   that want to run agents through the Gateway, use
   [Gateway integrations for external apps](/gateway/external-apps) instead.
 </Note>
@@ -24,12 +24,12 @@ Looking for a how-to guide instead? Start with [Building plugins](/plugins/build
 
 ## API stability
 
-All OpenClaw plugin APIs are **experimental**. This includes every
+All NightClaw plugin APIs are **experimental**. This includes every
 `openclaw/plugin-sdk/*` subpath, registration and runtime APIs, channel and
 provider contracts, hooks, and native Control UI APIs. These contracts can
-change between OpenClaw releases.
+change between NightClaw releases.
 
-Pin the OpenClaw version used to develop and deploy your plugin, and test each
+Pin the NightClaw version used to develop and deploy your plugin, and test each
 host version you declare compatible. Set package compatibility ranges from
 those tested versions; do not assume a working build supports future releases.
 Existing [compatibility windows and upgrade migrations](/plugins/compatibility)
@@ -53,7 +53,7 @@ ordinary plugin loading are unaffected by that opt-out.
 
 ## Registration API
 
-The `register(api)` callback receives an `OpenClawPluginApi` object with these
+The `register(api)` callback receives an `NightClawPluginApi` object with these
 methods:
 
 Each group of registration methods has its own page:
@@ -88,7 +88,7 @@ and external URLs. Registering another provider replaces the current provider.
 | `api.source`             | `string`                  | Plugin source path                                                                                           |
 | `api.runtimeSource`      | `string?`                 | Selected runtime entrypoint path, when the loader has selected a runtime artifact                            |
 | `api.rootDir`            | `string?`                 | Plugin root directory (optional)                                                                             |
-| `api.config`             | `OpenClawConfig`          | Current config snapshot (active in-memory runtime snapshot when available)                                   |
+| `api.config`             | `NightClawConfig`          | Current config snapshot (active in-memory runtime snapshot when available)                                   |
 | `api.pluginConfig`       | `Record<string, unknown>` | Plugin-specific config from `plugins.entries.<id>.config`                                                    |
 | `api.runtime`            | `PluginRuntime`           | [Runtime helpers](/plugins/sdk-runtime)                                                                      |
 | `api.logger`             | `PluginLogger`            | Scoped logger (`debug`, `info`, `warn`, `error`)                                                             |

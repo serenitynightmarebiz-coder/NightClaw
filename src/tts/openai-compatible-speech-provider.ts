@@ -207,33 +207,6 @@ export function createOpenAiCompatibleSpeechProvider<
     voices: [...options.voices],
     resolveConfig: ({ rawConfig }) => normalizeConfig(rawConfig),
     parseDirectiveToken,
-    resolveTalkConfig: ({ baseTtsConfig, talkProviderConfig }) => {
-      const next = normalizeConfig(baseTtsConfig);
-      const responseFormat = normalizeResponseFormat(talkProviderConfig.responseFormat);
-      if (talkProviderConfig.apiKey !== undefined) {
-        next.apiKey = normalizeResolvedSecretInputString({
-          value: talkProviderConfig.apiKey,
-          path: `${appendConfigPathSegment("talk.providers", providerConfigKey)}.apiKey`,
-        });
-      }
-      const baseUrl = trimToUndefined(talkProviderConfig.baseUrl);
-      if (baseUrl !== undefined) {
-        next.baseUrl = normalizeBaseUrl(baseUrl);
-      }
-      const modelId = trimToUndefined(talkProviderConfig.modelId);
-      if (modelId !== undefined) {
-        next.model = normalizeModel(modelId, options.defaultModel);
-      }
-      next.voice = resolveConfiguredSpeechVoice(talkProviderConfig) ?? next.voice;
-      const speed = asFiniteNumber(talkProviderConfig.speed);
-      if (speed !== undefined) {
-        next.speed = speed;
-      }
-      if (responseFormat !== undefined) {
-        next.responseFormat = responseFormat;
-      }
-      return next;
-    },
     resolveTalkOverrides: ({ params }) => ({
       ...(trimToUndefined(params.voiceId ?? params.voice) == null
         ? {}
@@ -243,6 +216,7 @@ export function createOpenAiCompatibleSpeechProvider<
         : { model: trimToUndefined(params.modelId ?? params.model) }),
       ...(asFiniteNumber(params.speed) == null ? {} : { speed: asFiniteNumber(params.speed) }),
     }),
+
     listVoices: async () => options.voices.map((voice) => ({ id: voice, name: voice })),
     isConfigured,
     isConfiguredAsync: async (ctx) => isConfigured(ctx),

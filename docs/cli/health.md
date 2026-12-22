@@ -51,7 +51,7 @@ openclaw health --debug
 - The compatibility heartbeat summary reads the persisted migrated/default proactive job. Intervals show its cadence without rounding away milliseconds; week units remain visible for long intervals. Edit the job in Automations to change its schedule or delivery.
 - Top-level `ok: true` means the health RPC succeeded. Check `coreReady` for current Gateway readiness and `ts` for the age of the diagnostic sample.
 - Delivery queue warnings count unresolved outbound and session failures and dead-lettered inbound events. The age is that of the oldest of those failures. Inspect or recover inbound events with [`openclaw channels dead-letters`](/cli/channels#inbound-dead-letters).
-- **Delivery history** counts failed deliveries that are no longer queued for retry. OpenClaw keeps their receipts to prevent duplicate sends. They do not raise a warning or affect its age.
+- **Delivery history** counts failed deliveries that are no longer queued for retry. NightClaw keeps their receipts to prevent duplicate sends. They do not raise a warning or affect its age.
 - Optional `deliveryQueues.ingressPressure` summarizes durable inbound lanes that may be blocking later events. It is grouped by channel account and never exposes event, lane, payload, error, owner, token, session, or target identifiers. See [Gateway health](/gateway/health#queue-warnings) for the exact qualification and counting semantics.
 
 ## Related

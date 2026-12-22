@@ -451,6 +451,14 @@ const AgentToolsSchema = z
     openclaw: OpenClawToolConfigSchema,
     github: AgentGitHubToolIdentitySchema,
     fs: ToolFsSchema,
+    goalAutonomy: z.boolean().optional(),
+    goalLimits: z
+      .strictObject({
+        maxActiveBotGoals: z.number().int().positive().optional(),
+        dailyTokenLimit: z.number().int().positive().optional(),
+        dailyRuntimeLimitMs: z.number().int().positive().optional(),
+      })
+      .optional(),
     loopDetection: ToolLoopDetectionSchema,
     agentToAgent: z
       .strictObject({
@@ -570,6 +578,14 @@ const ToolsObjectSchema = z
     exec: ToolExecSchema.optional(),
     openclaw: OpenClawToolConfigSchema,
     fs: ToolFsSchema,
+    goalAutonomy: z.boolean().optional(),
+    goalLimits: z
+      .strictObject({
+        maxActiveBotGoals: z.number().int().positive().optional(),
+        dailyTokenLimit: z.number().int().positive().optional(),
+        dailyRuntimeLimitMs: z.number().int().positive().optional(),
+      })
+      .optional(),
     subagents: NestedToolPolicySchema,
     sandbox: NestedToolPolicySchema,
     sessions_spawn: z

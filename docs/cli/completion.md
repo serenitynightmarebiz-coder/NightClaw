@@ -2,13 +2,13 @@
 summary: "CLI reference for `openclaw completion` (generate/install shell completion scripts)"
 read_when:
   - You want shell completions for zsh/bash/fish/PowerShell
-  - You need to cache completion scripts under OpenClaw state
+  - You need to cache completion scripts under NightClaw state
 title: "Completion"
 ---
 
 # `openclaw completion`
 
-Generate shell completion scripts, cache them under OpenClaw state, and optionally install them into your shell profile.
+Generate shell completion scripts, cache them under NightClaw state, and optionally install them into your shell profile.
 
 ## Usage
 
@@ -31,7 +31,7 @@ openclaw completion --shell bash --write-state
 
 `--install` points your profile at the cached script, so the cache must exist first. If the cache is missing, the command fails and tells you to run `openclaw completion --write-state`. Combine `--write-state --install` to do both in one step. Without `--shell`, the command preserves a recognized `$SHELL`. When `$SHELL` is missing or unrecognized, it defaults to PowerShell on Windows and zsh elsewhere.
 
-The install writes a small `# OpenClaw Completion` block into your shell profile and replaces any older slow `source <(openclaw completion ...)` lines with the cached source line:
+The install writes a small `# NightClaw Completion` block into your shell profile and replaces any older slow `source <(openclaw completion ...)` lines with the cached source line:
 
 | Shell      | Profile                                                                                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -46,7 +46,7 @@ Profile changes are staged beside the destination and atomically replace it only
 Profiles must be regular files; symlinks to regular files are supported. Pipes and
 other special files are rejected before reading, so completion does not wait for a writer.
 
-Installed source lines preserve literal cache paths, including spaces, quotes, dollar signs, and backslashes. Reinstalling replaces OpenClaw's previous source line after the state directory changes. On Windows, PowerShell profiles and cached scripts containing non-ASCII text declare UTF-8 with a BOM so Windows PowerShell can read Unicode paths and completion values. Existing UTF-16 PowerShell profiles retain their encoding on all platforms.
+Installed source lines preserve literal cache paths, including spaces, quotes, dollar signs, and backslashes. Reinstalling replaces NightClaw's previous source line after the state directory changes. On Windows, PowerShell profiles and cached scripts containing non-ASCII text declare UTF-8 with a BOM so Windows PowerShell can read Unicode paths and completion values. Existing UTF-16 PowerShell profiles retain their encoding on all platforms.
 
 Installation messages display control characters in profile paths as visible escapes. If the reload command would contain terminal controls, the installer tells you to restart your shell instead; the installed profile still uses the literal path.
 

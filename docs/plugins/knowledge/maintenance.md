@@ -48,7 +48,7 @@ writes enabled.
 ## Schedule
 
 The pass is on by default and runs daily at 03:30 in the Gateway host's time
-zone. It uses the plugin service scheduler, so it does not appear in OpenClaw
+zone. It uses the plugin service scheduler, so it does not appear in NightClaw
 automations. It runs only while `writesEnabled` is `true`.
 
 ```json5

@@ -3,7 +3,7 @@ summary: "Use SubQ Snap for typed decisions, not chat completions"
 title: "SubQ"
 read_when:
   - Configuring SubQ Snap as a decision model
-  - Using the SubQ Decisions API from OpenClaw
+  - Using the SubQ Decisions API from NightClaw
 ---
 
 # SubQ
@@ -15,7 +15,7 @@ generation or agent tool calling.
 
 <Warning>
 SubQ retired `subq-snap-preview` on November 11, 2026 and now routes it to another
-Snap model ([SubQ Models page](https://docs.subq.ai/using-the-api/models/)). OpenClaw
+Snap model ([SubQ Models page](https://docs.subq.ai/using-the-api/models/)). NightClaw
 no longer lists or calls it, and currently lists no SubQ Decision model: SubQ
 models will appear in the **Decision** picker once the hosted model catalog
 publishes them. A saved `subq/subq-snap-preview` selection shows as unavailable,
@@ -27,8 +27,8 @@ and its evaluations return `unsupported-input` without contacting SubQ.
 
 This is an external plugin candidate; package publication is pending. Until a
 supporting release publishes it, use a source checkout containing
-`extensions/subq`, install its dependencies, and build OpenClaw. The packaged
-plugin declares OpenClaw and Plugin API `2026.10.3` or newer.
+`extensions/subq`, install its dependencies, and build NightClaw. The packaged
+plugin declares NightClaw and Plugin API `2026.10.3` or newer.
 
 After publication, install it with `openclaw plugins install @openclaw/subq`.
 Create a SubQ API key at [console.subq.ai](https://console.subq.ai/) and store it
@@ -94,7 +94,7 @@ Automatic experimental consumers still require the separate
 ## API and limits
 
 The adapter targets `POST https://api.subq.ai/v1/systemone` with Bearer auth and
-sends the selected Decision model ID. It translates OpenClaw's `boolean` questions to
+sends the selected Decision model ID. It translates NightClaw's `boolean` questions to
 the API's `noul` type. It does not route Snap through OpenAI chat completions;
 the separate `subq-preview` chat model is not part of this integration.
 
@@ -138,4 +138,4 @@ Developers can run `pnpm test:live -- extensions/subq/src/runtime.live.test.ts`
 with a protected `SUBQ_API_KEY` and the SubQ model ID in `SUBQ_DECISION_MODEL`. The live runner opts in
 with `OPENCLAW_LIVE_TEST=1`; the test sends only its fixed synthetic example
 and makes one paid request.
-Vendor benchmark and latency claims are not OpenClaw validation results.
+Vendor benchmark and latency claims are not NightClaw validation results.

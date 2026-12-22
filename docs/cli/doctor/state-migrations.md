@@ -57,7 +57,7 @@ serve the configured `ba-ea` agent).
 | Legacy workspace setup files                                                                                                                           | Imported during preflight; an existing SQLite setup record wins and differing milestones are printed (`legacy=... canonical=...`). Invalid files and workspace identity/version conflicts stay blocked.                                                                                                                                       |
 | Skill Workshop proposals                                                                                                                               | Exported as drafts (see [Skill Workshop proposals](#skill-workshop-proposals)).                                                                                                                                                                                                                                                               |
 | Device Pair JSON                                                                                                                                       | Imported only if the namespace has capacity and all keys verify in SQLite; otherwise the source stays with a warning. Resolve capacity, then rerun.                                                                                                                                                                                           |
-| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/openclaw.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older OpenClaw process runs, remove the sidecar, and rerun.          |
+| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/openclaw.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older NightClaw process runs, remove the sidecar, and rerun.          |
 | Memory reindex shadows `<database>.tmp-<uuid>`                                                                                                         | Removed (with SQLite companions) once the primary is archived as `.migrated`, no primary remains, and every file is a regular file at least 24 hours old. Each file is listed on stderr before removal. Live indexes, current `.memory-reindex-<uuid>` shadows, configured import sources and unresolved legacy recovery files are untouched. |
 | Retired QMD memory backend                                                                                                                             | See [Migrating from QMD](/concepts/memory-builtin#migrating-from-qmd).                                                                                                                                                                                                                                                                        |
 
@@ -89,7 +89,7 @@ agents never report healthy readiness. Unused legacy stores, including loose
 reported as advisories.
 
 If Doctor is interrupted during an agent schema or media migration, stop other
-OpenClaw processes using that state and rerun `openclaw doctor --fix`. Uncommitted
+NightClaw processes using that state and rerun `openclaw doctor --fix`. Uncommitted
 changes roll back and pre-migration backups are kept. If another connection
 commits before the media repair starts, Doctor refuses with
 `source changed before migration transaction`; stop other processes and rerun.
@@ -130,7 +130,7 @@ prepared in a Gateway process).
 
 Repair exits nonzero while retained legacy state still blocks agent turns. An
 unready live config candidate is rejected and the last-good runtime stays active.
-Stop OpenClaw processes, save the intended workspace path if a live write was
+Stop NightClaw processes, save the intended workspace path if a live write was
 rejected, keep the retained files, and run `openclaw doctor --fix` before
 restarting. Readiness checks never import or delete legacy state.
 
@@ -215,7 +215,7 @@ malformed payloads or differing runtime-state rows are conflicts; Doctor names t
 profile IDs and whether credentials differ, are malformed or are missing (never
 values).
 
-To reconcile, stop OpenClaw processes and back up both named databases. For each
+To reconcile, stop NightClaw processes and back up both named databases. For each
 differing profile, choose the credential to keep and make its entry match in both
 stores; copy source-only profiles into the target. Fix malformed payloads and
 differing metadata or runtime state, then rerun `openclaw doctor --fix`. Do not
@@ -248,7 +248,7 @@ or broaden its policy to bypass validation.
 After explicit repair (`--fix`, `--repair`, or `--yes`), Doctor verifies runtime
 schema readiness for existing configured, default-layout and registered databases
 before reporting completion. A blocked required migration exits nonzero; stop the
-Gateway and other OpenClaw processes, then rerun. Advisory warnings do not fail
+Gateway and other NightClaw processes, then rerun. Advisory warnings do not fail
 this check, and it never creates missing databases.
 
 Plugin migrations whose declared files are outside the copied state are deferred
@@ -324,4 +324,4 @@ state and makes no manual recovery copy.
 
 This cleanup applies after stable `2026.12.15` and beta `2026.12.18-beta.1`. Those versions and earlier releases still support Dreaming. See [Dreaming release applicability and guides](/concepts/memory#existing-dreaming-data).
 
-On startup, OpenClaw removes recognized Dreaming files under `memory/.dreams/` (generated session excerpts, `daily-ingestion.json`, `session-ingestion.json`, `short-term-recall.json`, `phase-signals.json`) and obsolete SQLite records. Editable diaries and reports are preserved. If cleanup stops, restart OpenClaw or run `openclaw doctor --fix`; don't delete the shared database or workspace. See [Existing Dreaming data](/concepts/memory#existing-dreaming-data).
+On startup, NightClaw removes recognized Dreaming files under `memory/.dreams/` (generated session excerpts, `daily-ingestion.json`, `session-ingestion.json`, `short-term-recall.json`, `phase-signals.json`) and obsolete SQLite records. Editable diaries and reports are preserved. If cleanup stops, restart NightClaw or run `openclaw doctor --fix`; don't delete the shared database or workspace. See [Existing Dreaming data](/concepts/memory#existing-dreaming-data).

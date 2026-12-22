@@ -8,7 +8,6 @@ import type { SessionMutationTarget } from "./session-mutation-authorization-err
 import {
   resolveDirectSessionTargets,
   resolveSessionMutationTargets,
-  resolveTalkSessionTargetInput,
 } from "./session-sharing-target-input.js";
 
 export function resolveSessionRequestTargets(params: {
@@ -32,10 +31,6 @@ export function resolveSessionRequestTargets(params: {
     (params.method === "sessions.create" && !normalizeOptionalString(request?.key))
   ) {
     return undefined;
-  }
-  const talk = resolveTalkSessionTargetInput(params.method, params.requestParams, params.connId);
-  if (talk?.kind === "relay") {
-    return [{ sessionKey: talk.target.canonicalKey, agentId: talk.target.agentId }];
   }
   if (isDirectSessionReadMethod(params.method)) {
     const targets = resolveDirectSessionTargets(params.method, params.requestParams);

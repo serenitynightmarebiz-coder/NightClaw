@@ -1,3 +1,5 @@
+import { recordOwnerMessage } from "../owner-activity.js";
+// record owner activity on user turn
 import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_IDS,
@@ -240,6 +242,7 @@ export function prepareChatSendUserTurn(params: {
     admission.originatingRoute;
   const creation = resolveOperatorSessionCreation(client);
   admission.assertWorkAdmissionCurrent?.();
+  recordOwnerMessage();
   const sandbox = session.cfg ? resolveCreatorSandbox(session.cfg, creation) : undefined;
   const ctx: MsgContext = {
     ...buildTextContext(commandBody),

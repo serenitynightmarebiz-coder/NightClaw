@@ -19,9 +19,9 @@ export { parseTtsDirectives } from "../tts/directives.js";
 export { getSpeechProvider } from "../tts/provider-registry.js";
 export { asOptionalRecord as asObject } from "@openclaw/normalization-core/record-coerce";
 export { asBoolean, asFiniteNumber, trimToUndefined } from "../agents/provider-http-errors.js";
-/** @deprecated Retained for plugins built against OpenClaw 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against NightClaw 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { readResponseTextLimited } from "../agents/provider-http-errors.js";
-/** @deprecated Retained for plugins built against OpenClaw 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
+/** @deprecated Retained for plugins built against NightClaw 2026.10.4 and earlier; tracked by `plugin-sdk-private-runtime-shipped-exports`. */
 export { truncateErrorDetail } from "../agents/provider-http-errors.js";
 export {
   normalizeApplyTextNormalization,

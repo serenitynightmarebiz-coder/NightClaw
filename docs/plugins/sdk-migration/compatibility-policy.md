@@ -174,7 +174,7 @@ Retained entrypoints keep their shipped caller names: `inbound-envelope` uses
 `resolvePluginProviders` stays synchronous and returns the provider array.
 Finish calls that use those providers before the host closes. Keeping the array
 does not authorize use after host retirement, and a lookup through a released
-inspection is refused. Callers outside an OpenClaw host keep the standalone
+inspection is refused. Callers outside an NightClaw host keep the standalone
 process lifetime; process exit does not guarantee asynchronous plugin disposal.
 
 **Older-host fallbacks.** Remove each fallback only when the declared plugin API
@@ -193,7 +193,7 @@ available newer helper.
 ### Session header link helper
 
 `createSessionHeaderLink` from `openclaw/plugin-sdk/control-ui` shipped in
-OpenClaw 2026.10.1 and is deprecated. Hosts do not pass `props.session` to
+NightClaw 2026.10.1 and is deprecated. Hosts do not pass `props.session` to
 `session-header` accessories, so the helper mounts but its link never renders.
 Plugins built against 2026.10.1 keep loading. Render a custom accessory instead.
 The `plugin-sdk-session-header-link` record allows removal after 2027-01-12.
@@ -217,7 +217,7 @@ helper, or keep a plugin-local copy.
 | Deprecated (shipped 2026.9.8)                                        | Replacement                                                                                  | Removal  |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
 | `createToolSurface`                                                  | `await params.hostCapabilities.createToolSurfaceAsync(options, bindingOptions?)` (harnesses) | Jan 2027 |
-| `createOpenClawCodingTools` from `openclaw/plugin-sdk/agent-harness` | `await createOpenClawCodingToolsAsync(options?)` (non-harness callers)                       | Jan 2027 |
+| `createNightClawCodingTools` from `openclaw/plugin-sdk/agent-harness` | `await createNightClawCodingToolsAsync(options?)` (non-harness callers)                       | Jan 2027 |
 
 The synchronous contracts keep their arguments, array results, and completion
 timing. Each awaited construction reads fresh exec policy and binds tools to the
@@ -228,13 +228,13 @@ through the synchronous factory.
 ### WebSocket options and constructors
 
 `websocket-runtime` keeps the `ws.ClientOptions` alias and `WebSocket`
-constructor signatures shipped in OpenClaw 2026.9.6. A source-incompatible
+constructor signatures shipped in NightClaw 2026.9.6. A source-incompatible
 change to this contract needs an approved, versioned SDK migration.
 
 ### Gateway worker environment creation
 
 `GatewayRequestHandlerOptions` from `core` and `gateway-runtime` keeps the
-worker-environment creation contract shipped in OpenClaw 2026.9.5. When
+worker-environment creation contract shipped in NightClaw 2026.9.5. When
 `context.workerEnvironmentService` is available, its `create` method accepts
 positional arguments in this order: `profileId`, `idempotencyKey`,
 `machineClass?`, `executionMode?`, `projectPath?`, `signal?`, `os?`, and
@@ -297,7 +297,7 @@ instead. Legacy use shares the `native-approval-callback` warning budget.
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------- | -------- |
 | `readChannelAllowFromStoreSync` from `openclaw/plugin-sdk/channel-pairing` | `await readChannelAllowFromStore` (same channel, environment, optional account ID) | `channel-pairing-sync-allowlist` | Jan 2027 |
 
-Both APIs shipped in OpenClaw 2026.9.8. The synchronous API keeps its signature
+Both APIs shipped in NightClaw 2026.9.8. The synchronous API keeps its signature
 and behavior. Account normalization, entry ordering, and ingress policy gates
 are unchanged. A missing store returns an empty allowlist without creating
 storage. Read failures propagate, and ingress still blocks requests on read
@@ -344,7 +344,7 @@ With `adoptProgressDraft`, editable progress adapters keep the card and its
 rendering; the host pushes prepared items and retires the card once. See
 [progress card handoff](/plugins/sdk-channel-plugins/status-and-media#progress-card-handoff).
 
-The receipt type shipped in OpenClaw 2026.9.8 stays source-compatible. The host
+The receipt type shipped in NightClaw 2026.9.8 stays source-compatible. The host
 never offers a receipt, so a published adapter that checks for it keeps ordinary
 waiting-reply delivery. Telegram, the only bundled adopter, uses the draft
 handoff.
@@ -368,7 +368,7 @@ The October 4, 2026 `reply-tool-authority-sync-preparation` record keeps the
 synchronous fingerprint, projection, and binding methods reachable through
 `EmbeddedRunAttemptParams.replyOperation` and
 `AgentHarnessAttemptParams.replyOperation`, including their V2 types and the
-original V2 queue method. These shipped in OpenClaw 2026.9.8. Removal: Jan 2027.
+original V2 queue method. These shipped in NightClaw 2026.9.8. Removal: Jan 2027.
 
 | Contract                                                       | Retained behavior                                                                                                                                   |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -388,7 +388,7 @@ and live effect assertions do not warn merely because the methods exist.
 ### Harness attempt result migration
 
 `EmbeddedRunAttemptResult` from `openclaw/plugin-sdk/agent-harness-runtime`
-requires the `terminal` field (OpenClaw 2026.8.1 and later). Source that
+requires the `terminal` field (NightClaw 2026.8.1 and later). Source that
 constructs results with legacy fields such as `aborted`, `timedOut`, and
 `promptError` must migrate; keeping the alias name does not make those
 constructors compile.
@@ -487,7 +487,7 @@ per plugin and callback family per process.
 Record `agent-execution-preparation-released-signature`: Active.
 
 The execution object accepted by
-`openclaw/plugin-sdk/sqlite-runtime.openOpenClawAgentSqliteWorkerStore` keeps the
+`openclaw/plugin-sdk/sqlite-runtime.openNightClawAgentSqliteWorkerStore` keeps the
 `prepare(source, signal?) => Promise<void>` contract published in
 `v2026.10.1-beta.1` and unchanged in `v2026.10.3`. Two-argument implementations
 stay supported. The publication source also accepts the execution object shape
@@ -535,7 +535,7 @@ warnings. See [await session upstream links](/plugins/sdk-migration/how-to-migra
 ### Native session generation authority
 
 The production-private `agent-harness-session-runtime` subpath keeps the
-contracts used by official harness packages released with OpenClaw 2026.9.8.
+contracts used by official harness packages released with NightClaw 2026.9.8.
 This keeps installed harnesses working across host upgrades without making the
 private subpath a public SDK.
 
@@ -594,7 +594,7 @@ retired generation or bypass a session lock.
 
 `nativeAuth` facts apply only to the named runtime in the prepared generation.
 They do not supply a provider bearer credential or authorize importing one into
-an OpenClaw profile. The optional `pluginRoot` context comes from the plugin
+an NightClaw profile. The optional `pluginRoot` context comes from the plugin
 loader; use it to resolve the declared dependency from that plugin's
 installation.
 
@@ -749,7 +749,7 @@ plugins: the setup-entry `legacyStateMigrations` option and feature flag,
 `setupFeatures.legacyStateMigrations`,
 `BundledChannelLegacyStateMigrationDetector`, and
 `ChannelPlugin.lifecycle.detectLegacyStateMigrations`. The adapter is removed
-after OpenClaw 2027.1 only when a published-plugin reader sweep finds no
+after NightClaw 2027.1 only when a published-plugin reader sweep finds no
 remaining users.
 
 ### AuthStorage SQLite migration
@@ -867,7 +867,7 @@ Channel-specific fields stay typed in a deprecated compatibility tier so
 existing external plugins still compile while authors move those fields into
 plugin-local setup input types.
 
-OpenClaw does not ship major releases. A registry sweep on 2026-07-22 inspected
+NightClaw does not ship major releases. A registry sweep on 2026-07-22 inspected
 426 published out-of-tree channel plugins and removed 21 fields with no readers.
 The 22 retained fields each have a known published reader. Each further field is
 deleted as soon as no published plugin reads it. The same sweep removed 23

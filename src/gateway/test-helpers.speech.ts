@@ -66,15 +66,7 @@ export function createDefaultGatewayTestSpeechProviders() {
         id: "openai",
         label: "OpenAI",
         voices: ["alloy", "nova"],
-        resolveTalkOverrides: ({ params }) => ({
-          ...(normalizeOptionalString(params.voiceId) == null
-            ? {}
-            : { voice: normalizeOptionalString(params.voiceId) }),
-          ...(normalizeOptionalString(params.modelId) == null
-            ? {}
-            : { model: normalizeOptionalString(params.modelId) }),
-          ...(asNumber(params.speed) == null ? {} : { speed: asNumber(params.speed) }),
-        }),
+
         synthesize: async (req) => {
           const config = req.providerConfig as Record<string, unknown>;
           const overrides = (req.providerOverrides ?? {}) as Record<string, unknown>;
@@ -115,20 +107,7 @@ export function createDefaultGatewayTestSpeechProviders() {
         id: TALK_TEST_PROVIDER_ID,
         label: TALK_TEST_PROVIDER_LABEL,
         voices: ["stub-default-voice", "stub-alt-voice"],
-        resolveTalkOverrides: ({ params }) => ({
-          ...(normalizeOptionalString(params.voiceId) == null
-            ? {}
-            : { voiceId: normalizeOptionalString(params.voiceId) }),
-          ...(normalizeOptionalString(params.modelId) == null
-            ? {}
-            : { modelId: normalizeOptionalString(params.modelId) }),
-          ...(normalizeOptionalString(params.outputFormat) == null
-            ? {}
-            : { outputFormat: normalizeOptionalString(params.outputFormat) }),
-          ...(asNumber(params.latencyTier) == null
-            ? {}
-            : { latencyTier: asNumber(params.latencyTier) }),
-        }),
+
       }),
     },
   ];

@@ -1,15 +1,15 @@
 ---
-summary: "Index of the OpenClaw Code Mode documentation, one page per reader job"
+summary: "Index of the NightClaw Code Mode documentation, one page per reader job"
 title: "Code Mode"
 sidebarTitle: "Code Mode"
 doc-schema-version: 1
 read_when:
-  - You want to enable OpenClaw Code Mode for an agent run
+  - You want to enable NightClaw Code Mode for an agent run
   - You need to explain why Code Mode is different from Codex Code Mode
   - You are looking for the Code Mode page that matches your task
 ---
 
-Code Mode is an OpenClaw agent-runtime feature. When it is active, the model
+Code Mode is an NightClaw agent-runtime feature. When it is active, the model
 does not see every enabled tool schema. It sees `exec`, `wait`, and any
 direct-only tool whose structured result cannot cross the JSON-only guest
 bridge. The model writes a small JavaScript program that searches, describes,
@@ -17,7 +17,7 @@ and calls the hidden tool catalog. TypeScript-style signatures describe the
 tools; executable cells use plain JavaScript.
 
 <Note>
-When `tools.codeMode` is absent, OpenClaw uses the `"auto"` tier and engages
+When `tools.codeMode` is absent, NightClaw uses the `"auto"` tier and engages
 Code Mode only for models marked as preferred Code Mode performers. An authored
 object without `enabled` stays off, as do `false` and `{ enabled: false }`.
 Agent and model overrides take precedence. Use **Settings → Agents →
@@ -25,19 +25,19 @@ Agent defaults → Tools → Code Mode** to choose Auto or Off globally. Auto do
 not force Code Mode on for models outside the evaluated tier.
 </Note>
 
-This page documents OpenClaw Code Mode, not Codex Code Mode. Both expose
+This page documents NightClaw Code Mode, not Codex Code Mode. Both expose
 JavaScript (not shell) tools named `exec` and `wait`, but they are separate
 implementations:
 
 - Codex Code Mode runs inside the Codex coding harness. Its `exec` tool takes
   raw JavaScript source (optionally prefixed by a `// @exec: {...}` pragma
   line), executed in Codex's in-process V8 runtime.
-- OpenClaw Code Mode runs in the generic OpenClaw agent runtime and is enabled
+- NightClaw Code Mode runs in the generic NightClaw agent runtime and is enabled
   through global, agent, or model activation settings. Its `exec` tool takes a
   JSON `{ code }` payload with an optional `title`, executed by the selected
   Node or QuickJS executor.
 
-In OpenClaw Code Mode, `command` is a JavaScript alias for `code`, not a shell
+In NightClaw Code Mode, `command` is a JavaScript alias for `code`, not a shell
 command. For shell or file operations, call the matching async tool global from
 guest JavaScript. Recognizable shell commands are rejected before guest
 execution with actionable `invalid_input` guidance.
@@ -71,7 +71,7 @@ Codex-native Code Mode.
   [Deferred tools](/tools/tool-search#deferred-tools).
 - `exec` evaluates model-generated JavaScript in the selected executor's worker
   thread.
-- Every catalog-eligible enabled non-MCP tool (OpenClaw core, plugin, client) is
+- Every catalog-eligible enabled non-MCP tool (NightClaw core, plugin, client) is
   hidden from the model and exposed inside the guest program as an async global
   function. MCP tools stay under the `MCP` namespace and are discoverable
   through `catalog.search(...)`.
@@ -112,7 +112,7 @@ the handle's `describe()`. In Codex Code Mode, use its `ALL_TOOLS` discovery and
 `tools` call surface. Neither surface enables a tool that capability and tool
 policy do not expose.
 
-Delegated helpers still use child tools (`sessions_spawn` for OpenClaw or ACP
+Delegated helpers still use child tools (`sessions_spawn` for NightClaw or ACP
 delegation, native collaboration tools for Codex helpers). Unrequested
 follow-up proposals use `suggest_task` when enabled; work starts only if the
 operator accepts.
@@ -126,7 +126,7 @@ operator accepts.
   parallel nested tool calls fit in one code cell.
 - Fewer model round trips: a declared output contract lets the model call and
   transform a tool result in one `exec`. Unknown outputs remain raw-first.
-- Provider neutral: works for OpenClaw, plugin, MCP, and client tools without
+- Provider neutral: works for NightClaw, plugin, MCP, and client tools without
   provider-native code execution.
 - No fallback: if Code Mode is enabled but the selected executor is
   unavailable, the run fails instead of silently exposing all tools directly.

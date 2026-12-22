@@ -1,5 +1,5 @@
 ---
-summary: "Automated, hardened OpenClaw host installation with Ansible, firewall isolation, and optional Tailscale VPN"
+summary: "Automated, hardened NightClaw host installation with Ansible, firewall isolation, and optional Tailscale VPN"
 read_when:
   - You want automated server deployment with security hardening
   - You need firewall-isolated setup with VPN access
@@ -7,7 +7,7 @@ read_when:
 title: "Ansible"
 ---
 
-Deploy OpenClaw to production servers with **[openclaw-ansible](https://github.com/openclaw/openclaw-ansible)**, an automated installer with a security-first architecture.
+Deploy NightClaw to production servers with **[openclaw-ansible](https://github.com/openclaw/openclaw-ansible)**, an automated installer with a security-first architecture.
 
 <Info>
 The [openclaw-ansible](https://github.com/openclaw/openclaw-ansible) repo is the source of truth for Ansible deployment. This page is a quick overview.
@@ -41,8 +41,8 @@ curl -fsSL https://raw.githubusercontent.com/openclaw/openclaw-ansible/main/inst
 1. Tailscale (mesh VPN), only when `tailscale_enabled=true`
 2. UFW firewall (SSH only, plus Tailscale when enabled), fail2ban for SSH, and unattended security upgrades
 3. Docker CE + Compose V2 (default agent sandbox backend)
-4. Node.js from NodeSource (major version set by `nodejs_version`) and pnpm. OpenClaw accepts Node 24.16.0+ on 24.x or 26.1.0+; 24.24.0+/26.15.1+ is strongly recommended for security. Check `node --version` after the install.
-5. OpenClaw, installed host-based with pnpm as the `openclaw` user, not containerized
+4. Node.js from NodeSource (major version set by `nodejs_version`) and pnpm. NightClaw accepts Node 24.16.0+ on 24.x or 26.1.0+; 24.24.0+/26.15.1+ is strongly recommended for security. Check `node --version` after the install.
+5. NightClaw, installed host-based with pnpm as the `openclaw` user, not containerized
 
 The playbook does not create `openclaw.json` or a Gateway service. Onboarding does both: it installs the Gateway as the systemd **user** service `openclaw-gateway.service` of the `openclaw` user. The installer does not add systemd sandboxing directives (such as `NoNewPrivileges` or `PrivateTmp`) to that unit.
 
@@ -110,7 +110,7 @@ openclaw channels login --channel <name>
 Four-layer defense model:
 
 1. Firewall (UFW): only SSH (22) exposed publicly, plus Tailscale (41641/udp) when enabled
-2. Loopback Gateway: the installer does not change OpenClaw's default loopback bind; reach it through an SSH tunnel or [Tailscale Serve](/gateway/tailscale)
+2. Loopback Gateway: the installer does not change NightClaw's default loopback bind; reach it through an SSH tunnel or [Tailscale Serve](/gateway/tailscale)
 3. Docker isolation: `DOCKER-USER` iptables chain prevents external port exposure
 4. Unprivileged user: the Gateway runs as `openclaw` with scoped sudo and without membership in the root-equivalent `docker` group
 
@@ -160,7 +160,7 @@ Docker is installed for agent sandboxes (isolated tool execution), not for runni
 
 ## Updating
 
-The Ansible installer sets up OpenClaw for manual updates; see [Updating](/install/updating) for the standard flow.
+The Ansible installer sets up NightClaw for manual updates; see [Updating](/install/updating) for the standard flow.
 
 To re-run the playbook (for example, after configuration changes):
 

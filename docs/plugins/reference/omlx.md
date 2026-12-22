@@ -1,5 +1,5 @@
 ---
-summary: "Adds Omlx model provider support to OpenClaw."
+summary: "Adds Omlx model provider support to NightClaw."
 read_when:
   - You are installing, configuring, or auditing the omlx plugin
 title: "Omlx plugin reference"
@@ -10,12 +10,12 @@ Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
 between the openclaw-plugin-reference:manual-start and
 openclaw-plugin-reference:manual-end comment markers. -->
 
-Adds Omlx model provider support to OpenClaw.
+Adds Omlx model provider support to NightClaw.
 
 ## Distribution
 
 - Package: `@openclaw/omlx-provider`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

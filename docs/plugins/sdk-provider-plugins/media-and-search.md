@@ -384,7 +384,7 @@ merging a nested value such as voice settings.
     tool. Its context includes the selected `api`, `baseUrl`, and secret-free
     `modelParams`; proxy providers must require both model support and admission
     for that exact key-scoped route. Missing facts do not establish support.
-    OpenClaw applies the agent and sandbox tool policy before this hook.
+    NightClaw applies the agent and sandbox tool policy before this hook.
 
     In `wrapStreamFn`, reuse `createOpenAIHostedWebSearchWrapper` from
     `openclaw/plugin-sdk/provider-stream-shared` with the same eligibility
@@ -418,7 +418,7 @@ merging a nested value such as voice settings.
     Both tool definitions accept `execute(args, context?)`, where the optional
     context carries `signal?: AbortSignal`. Forward that signal to network
     requests and check cancellation after asynchronous work. Existing
-    one-argument implementations remain valid; OpenClaw rejects late fetch
+    one-argument implementations remain valid; NightClaw rejects late fetch
     results after cancellation before publishing them to its fetch cache.
 
     Forward the same signal to `resolveCitationRedirectUrl(url, signal)` when

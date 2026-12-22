@@ -23,7 +23,7 @@ semantics.
 
 ## Published session cards
 
-Install and enable a card plugin to give published sessions a video preview. Without usable media the Gateway serves its existing image card. The plugin receives only the public title, agent ID and an opaque publication ID. OpenClaw owns share authorization and serves the poster, player and video from the same HTTPS origin.
+Install and enable a card plugin to give published sessions a video preview. Without usable media the Gateway serves its existing image card. The plugin receives only the public title, agent ID and an opaque publication ID. NightClaw owns share authorization and serves the poster, player and video from the same HTTPS origin.
 
 Register `public_session_published` to assign a design and start rendering its public title when a new publication commits. The event contains `{ publicationId, title }`. Assign the design idempotently by publication ID and return promptly. Register `public_session_card_media` to return already-prepared bytes for that publication or return nothing for agents your plugin does not handle. Both hooks receive `{ agentId }` as context. The media event contains `{ publicationId, title, revision? }`.
 
@@ -63,7 +63,7 @@ Use `cron_reconciled` as the full-snapshot trigger for durable state loaded at
 Gateway startup or scheduler replacement. It is not replayed for a plugin-only
 hot reload. Observation handlers run in parallel, and fire-and-forget
 dispatches can overlap, so consumers must not depend on event completion order.
-Keep OpenClaw as the source of truth for due checks and execution.
+Keep NightClaw as the source of truth for due checks and execution.
 
 For a single-flight adapter with durable replacement, retry/backoff, and clean
 shutdown, see [Safe external cron projection](/plugins/hooks/lifecycle#safe-external-cron-projection).

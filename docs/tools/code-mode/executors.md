@@ -19,7 +19,7 @@ An AOT standalone build uses the `embedded-aot`
 VM code interpreted and shows a one-time notice recommending a JIT build for
 full speed. Builds that disable runtime code generation, including
 `--disallow-code-generation-from-strings=strict`, report that restriction with
-guidance. OpenClaw does not select QuickJS automatically.
+guidance. NightClaw does not select QuickJS automatically.
 
 ## Choose an executor
 
@@ -42,7 +42,7 @@ stronger host boundary.
 
 QuickJS is a separate WASM guest with no ambient host access. It can still call
 powerful tools if your tool policy grants them. Under either executor, tool
-calls keep OpenClaw's normal policy, approvals, hooks, and session ownership.
+calls keep NightClaw's normal policy, approvals, hooks, and session ownership.
 These checks mediate tool calls; they cannot contain code that escapes a Node
 VM context.
 
@@ -97,7 +97,7 @@ policy; enable exactly one owner for it. The selectable IDs are `node` (core)
 and `quickjs`.
 
 If the selected executor is missing, disabled, denied, or cannot load, the run
-fails with `runtime_unavailable`. OpenClaw never switches to Node or to direct
+fails with `runtime_unavailable`. NightClaw never switches to Node or to direct
 tool exposure. Check plugin policy when QuickJS is unavailable.
 
 Set `agents.entries.<agent>.tools.codeMode.executor` to override the executor

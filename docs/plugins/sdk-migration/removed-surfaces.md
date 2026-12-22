@@ -168,7 +168,7 @@ Compact through the Gateway `sessions.compact` method, or own compaction in a co
 
 ### Compaction providers
 
-`api.registerCompactionProvider(...)` was removed with the `agents.defaults.compaction.provider` setting. A plugin that still calls it fails registration with `api.registerCompactionProvider is not a function`, and none of its tools, hooks, or engines register. To own compaction, register a context engine with `api.registerContextEngine(...)`: OpenClaw calls its `compact()` for `/compact`, `sessions.compact`, and overflow recovery, and skips its own checkpoint when the engine sets `ownsCompaction`.
+`api.registerCompactionProvider(...)` was removed with the `agents.defaults.compaction.provider` setting. A plugin that still calls it fails registration with `api.registerCompactionProvider is not a function`, and none of its tools, hooks, or engines register. To own compaction, register a context engine with `api.registerContextEngine(...)`: NightClaw calls its `compact()` for `/compact`, `sessions.compact`, and overflow recovery, and skips its own checkpoint when the engine sets `ownsCompaction`.
 
 `openclaw doctor --fix` deletes `compaction.provider` from existing configs. A
 `compaction.provider: "lossless-claw"` setting moves to the context-engine slot.
@@ -178,7 +178,7 @@ Compact through the Gateway `sessions.compact` method, or own compaction in a co
 `resolveAnthropicServerCompactionPlan` was removed from
 `openclaw/plugin-sdk/provider-stream-shared` together with Anthropic server-side
 compaction and the `anthropicServerCompaction` model parameter. It has no
-replacement: compaction always runs through the OpenClaw checkpoint.
+replacement: compaction always runs through the NightClaw checkpoint.
 
 ## Migration reference
 
@@ -285,7 +285,7 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
     `isBinaryThinking(ctx)`, `supportsXHighThinking(ctx)`, and
     `resolveDefaultThinkingLevel(ctx)`.
 
-    **New**: one `resolveThinkingProfile(ctx)` that returns a `ProviderThinkingProfile` with `id`, optional `label`, and a ranked level list. OpenClaw clamps unsupported requests by rank and keeps the stored preference across model switches. The context includes `provider`, `modelId`, and optional merged `reasoning` and model `compat` facts. The legacy hooks are removed.
+    **New**: one `resolveThinkingProfile(ctx)` that returns a `ProviderThinkingProfile` with `id`, optional `label`, and a ranked level list. NightClaw clamps unsupported requests by rank and keeps the stored preference across model switches. The context includes `provider`, `modelId`, and optional merged `reasoning` and model `compat` facts. The legacy hooks are removed.
 
   </Accordion>
 
@@ -374,7 +374,7 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
 
     JSONL transcript files stay valid for import, archive, export, and support, not as the runtime contract.
 
-    `@openclaw/codex` and `@openclaw/feishu` from `v2026.7.1-beta.5` import the retired bridge and are not supported. Upgrade affected plugins to versions that use the replacements before upgrading OpenClaw.
+    `@openclaw/codex` and `@openclaw/feishu` from `v2026.7.1-beta.5` import the retired bridge and are not supported. Upgrade affected plugins to versions that use the replacements before upgrading NightClaw.
 
     `openclaw/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` stay supported. Pass `agentId` explicitly to scoped row operations; resolving a path no longer records an agent selection for a later whole-store call.
 
@@ -407,15 +407,15 @@ Mappings for removed surfaces and active deprecations. A mapping does not mean t
     `api.registerEmbeddedExtensionFactory(...)` is replaced by `api.registerAgentToolResultMiddleware(...)` with a runtime list in `contracts.agentToolResultMiddleware`. See [How to migrate](/plugins/sdk-migration/how-to-migrate#how-to-migrate).
   </Accordion>
 
-  <Accordion title="OpenClawSchemaType alias -> OpenClawConfig">
-    The `OpenClawSchemaType` root-SDK alias was removed. Use the primary
-    `OpenClawConfig` name.
+  <Accordion title="NightClawSchemaType alias -> NightClawConfig">
+    The `NightClawSchemaType` root-SDK alias was removed. Use the primary
+    `NightClawConfig` name.
 
     ```typescript
     // Before
-    import type { OpenClawSchemaType } from "openclaw/plugin-sdk";
+    import type { NightClawSchemaType } from "openclaw/plugin-sdk";
     // After
-    import type { OpenClawConfig } from "openclaw/plugin-sdk/config-contracts";
+    import type { NightClawConfig } from "openclaw/plugin-sdk/config-contracts";
     ```
 
   </Accordion>

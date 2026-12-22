@@ -1,5 +1,3 @@
-import activeMemoryPresentation from "../../../../extensions/active-memory/control-ui.presentation.json" with { type: "json" };
-import memoryWikiPresentation from "../../../../extensions/memory-wiki/control-ui.presentation.json" with { type: "json" };
 import type { TranslationMap } from "../lib/types.ts";
 import { registerModelProviderAuthEnglish } from "./en-model-provider-auth.ts";
 import { registerPreferencesEnglish } from "./en-preferences.ts";
@@ -2570,12 +2568,12 @@ const enSettings = {
       title: "Add-ons",
       description: "These plugins add features to your memory engine. You can use more than one.",
       activeMemory: {
-        title: activeMemoryPresentation.memoryAddon.label,
+        title: "Active Memory",
         knowledgeDescription:
           "Recalls relevant Knowledge records before a reply. Knowledge does not support private conversation transcript recall.",
       },
       memoryWiki: {
-        title: memoryWikiPresentation.memoryAddon.label,
+        title: "Memory Wiki",
         knowledgeDescription:
           "Browse and search the selected agent’s Knowledge records alongside compiled wiki insights.",
       },

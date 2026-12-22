@@ -23,7 +23,7 @@ export type GitReleaseTrial = {
 };
 
 const LAUNCHER_SOURCE = String.raw`#!/usr/bin/env node
-// OpenClaw release launcher, written by openclaw update. Services and the CLI on PATH run this file.
+// NightClaw release launcher, written by openclaw update. Services and the CLI on PATH run this file.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

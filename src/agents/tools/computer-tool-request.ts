@@ -219,6 +219,21 @@ export function buildComputerActParams(params: {
         throw new Error("text required for type");
       }
       wire.text = text;
+      copyOptionalStringParams(wire, input, "typingProfile");
+      const typingWpm = readFiniteNumberParam(input, "typingWpm", { min: 10, max: 200 });
+      if (typingWpm !== undefined) {
+        wire.typingWpm = typingWpm;
+      }
+      const typingPauseMs = readFiniteNumberParam(input, "typingPauseMs", {
+        min: 0,
+        max: 10_000,
+      });
+      if (typingPauseMs !== undefined) {
+        wire.typingPauseMs = typingPauseMs;
+      }
+      copyOptionalBooleanParam(wire, input, "typingJitter");
+      copyOptionalBooleanParam(wire, input, "typingMistakes");
+      copyOptionalIntegerParam(wire, input, "dwellMs", { min: 0, max: 30_000 });
       break;
     }
     case "key":
@@ -418,6 +433,10 @@ export function buildComputerActParams(params: {
   }
   if (POINTER_OR_KEYBOARD_ACTIONS.has(action)) {
     copyOptionalStringParams(wire, input, "windowRef", "elementRef", "observationId");
+    copyOptionalStringParams(wire, input, "pointerMode");
+    copyOptionalIntegerParam(wire, input, "dwellMs", { min: 0, max: 30_000 });
+    copyOptionalBooleanParam(wire, input, "actionCheck");
+    copyOptionalStringParams(wire, input, "readingDwell");
     copyDeliveryMode(wire, input);
   }
   return wire as ComputerActParams;

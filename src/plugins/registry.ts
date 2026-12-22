@@ -295,12 +295,7 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
               registerHook: (events, handler, opts) =>
                 bound.registerHook(events, handler, opts, params.config, params.pluginConfig),
               registerSpeechProvider: bindCapabilityRegistrar(bound.registerSpeechProvider),
-              registerRealtimeTranscriptionProvider: bindCapabilityRegistrar(
-                bound.registerRealtimeTranscriptionProvider,
-              ),
-              registerRealtimeVoiceProvider: bindCapabilityRegistrar(
-                bound.registerRealtimeVoiceProvider,
-              ),
+
               registerNodeInvokePolicy: (policy) =>
                 bound.registerNodeInvokePolicy(policy, params.pluginConfig),
               onConversationBindingResolved: bound.registerConversationBindingResolvedHandler,

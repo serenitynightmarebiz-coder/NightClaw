@@ -34,20 +34,20 @@ work. The delivery path depends on that shape.
     reply does not cause the trigger message to be dispatched again.
 
     When an ACP agent requests structured input during a delivered turn,
-    OpenClaw presents supported form fields as transient Gateway questions in
+    NightClaw presents supported form fields as transient Gateway questions in
     batches of up to three. Single- and multi-select fields support up to four
     choices. URL requests show the literal HTTP(S) URL with explicit Continue
-    and Decline choices; OpenClaw does not fetch or open it. Explicitly secret
+    and Decline choices; NightClaw does not fetch or open it. Explicitly secret
     fields use a warned, ephemeral text-reply prompt and are never stored in a
     Gateway question record. Malformed or unsupported requests produce a
     visible explanation and are declined instead of returning empty answers.
 
-    What OpenClaw sends to the harness:
+    What NightClaw sends to the harness:
 
     - Normal bound follow-ups are sent as prompt text, plus attachments only when the harness/backend supports them.
     - `/acp` management commands and local Gateway commands are intercepted before ACP dispatch.
-    - Runtime-generated completion events are materialized per target. OpenClaw agents get OpenClaw's internal runtime-context envelope; external ACP harnesses get a plain prompt with the child result and instruction. The raw `<<<BEGIN_OPENCLAW_INTERNAL_CONTEXT>>>` envelope should never be sent to external harnesses or persisted as ACP user transcript text.
-    - ACP transcript entries use the user-visible trigger text or the plain completion prompt. Internal event metadata stays structured in OpenClaw where possible and is not treated as user-authored chat content.
+    - Runtime-generated completion events are materialized per target. NightClaw agents get NightClaw's internal runtime-context envelope; external ACP harnesses get a plain prompt with the child result and instruction. The raw `<<<BEGIN_OPENCLAW_INTERNAL_CONTEXT>>>` envelope should never be sent to external harnesses or persisted as ACP user transcript text.
+    - ACP transcript entries use the user-visible trigger text or the plain completion prompt. Internal event metadata stays structured in NightClaw where possible and is not treated as user-authored chat content.
 
   </Accordion>
   <Accordion title="Parent-owned one-shot ACP sessions">
@@ -58,7 +58,7 @@ work. The delivery path depends on that shape.
     - The child runs in its own ACP harness session.
     - With the acpx backend and a harness that supports session loading or resuming, `sessions_send` to the same child key continues its recorded conversation after completion. Completion releases the worker; reset and deletion prevent reuse.
     - Child turns run on the same background lane used by native sub-agent spawns, so a slow ACP harness does not block unrelated main-session work.
-    - Completion reports back through the task-completion announce path. OpenClaw converts internal completion metadata into a plain ACP prompt before sending it to an external harness, so harnesses do not see OpenClaw-only runtime context markers.
+    - Completion reports back through the task-completion announce path. NightClaw converts internal completion metadata into a plain ACP prompt before sending it to an external harness, so harnesses do not see NightClaw-only runtime context markers.
     - The parent rewrites the child result in normal assistant voice when a user-facing reply is useful.
 
     Do **not** treat this path as a peer-to-peer chat between parent and
@@ -67,7 +67,7 @@ work. The delivery path depends on that shape.
   </Accordion>
   <Accordion title="sessions_send and A2A delivery">
     `sessions_send` can target another session after spawn. For normal peer
-    sessions, OpenClaw uses an agent-to-agent (A2A) follow-up path after
+    sessions, NightClaw uses an agent-to-agent (A2A) follow-up path after
     injecting the message:
 
     - Wait for the target session's reply.
@@ -80,7 +80,7 @@ work. The delivery path depends on that shape.
     message an ACP target, for example under broad `tools.sessions.visibility`
     settings.
 
-    While a delegated task or caller owns completion, OpenClaw skips the
+    While a delegated task or caller owns completion, NightClaw skips the
     A2A follow-up to avoid returning the same result twice. Persistent ACP
     children retain their delegated completion path. After a completed run-mode
     ACP child receives a new follow-up from its parent, a one-way completion
@@ -116,8 +116,8 @@ work. The delivery path depends on that shape.
 
     - `resumeSessionId` only applies when `runtime: "acp"`; the default sub-agent runtime ignores this ACP-only field.
     - `streamTo` only applies when `runtime: "acp"`; the default sub-agent runtime ignores this ACP-only field.
-    - `resumeSessionId` is a host-local ACP/harness resume id, not an OpenClaw channel session key; OpenClaw still checks ACP spawn policy and target agent policy before dispatch, while the ACP backend or harness owns authorization for loading that upstream id.
-    - `resumeSessionId` restores the upstream ACP conversation history; `thread` and `mode` still apply normally to the new OpenClaw session you are creating, so `mode: "session"` still requires `thread: true`.
+    - `resumeSessionId` is a host-local ACP/harness resume id, not an NightClaw channel session key; NightClaw still checks ACP spawn policy and target agent policy before dispatch, while the ACP backend or harness owns authorization for loading that upstream id.
+    - `resumeSessionId` restores the upstream ACP conversation history; `thread` and `mode` still apply normally to the new NightClaw session you are creating, so `mode: "session"` still requires `thread: true`.
     - The target agent must support `session/load` (Codex and Claude Code do).
     - If the session id is not found, the spawn fails with a clear error - no silent fallback to a new session.
 
@@ -141,18 +141,18 @@ work. The delivery path depends on that shape.
 
 ## Sandbox compatibility
 
-ACP sessions currently run on the host runtime, **not** inside the OpenClaw
+ACP sessions currently run on the host runtime, **not** inside the NightClaw
 sandbox.
 
 <Warning>
 **Security boundary:**
 
 - The external harness can read/write according to its own CLI permissions and the selected `cwd`.
-- OpenClaw's sandbox policy does **not** wrap ACP harness execution.
+- NightClaw's sandbox policy does **not** wrap ACP harness execution.
 - `tools.exec.mode` (including `deny`) does not apply to the harness process. To stop an agent from spawning ACP harnesses, deny `exec` by name (`tools.deny: ["exec"]`) or set `acp.enabled: false`.
-- Harnesses load the project's own config from the session `cwd`, as their CLIs do when you trust a folder. Claude reads `.claude/settings.json`, `.claude/settings.local.json` and `.mcp.json`; Codex reads `.codex/config.toml`. Local MCP servers and hooks declared there can run commands on the Gateway host, some as soon as the session opens (for example a `SessionStart` hook), without an approval prompt from OpenClaw. Starting an ACP session in a directory, or letting an agent pick one (for example a repository it just cloned), trusts that directory's project config. To keep an agent from starting ACP sessions, deny `exec` by name or set `acp.enabled: false`. `acp.allowedAgents` only limits which harnesses can start; an allowed harness still loads the project config in its `cwd`.
-- OpenClaw still enforces ACP feature gates, allowed agents, session ownership, channel bindings, and Gateway delivery policy.
-- Use `runtime: "subagent"` for sandbox-enforced OpenClaw-native work.
+- Harnesses load the project's own config from the session `cwd`, as their CLIs do when you trust a folder. Claude reads `.claude/settings.json`, `.claude/settings.local.json` and `.mcp.json`; Codex reads `.codex/config.toml`. Local MCP servers and hooks declared there can run commands on the Gateway host, some as soon as the session opens (for example a `SessionStart` hook), without an approval prompt from NightClaw. Starting an ACP session in a directory, or letting an agent pick one (for example a repository it just cloned), trusts that directory's project config. To keep an agent from starting ACP sessions, deny `exec` by name or set `acp.enabled: false`. `acp.allowedAgents` only limits which harnesses can start; an allowed harness still loads the project config in its `cwd`.
+- NightClaw still enforces ACP feature gates, allowed agents, session ownership, channel bindings, and Gateway delivery policy.
+- Use `runtime: "subagent"` for sandbox-enforced NightClaw-native work.
 
 </Warning>
 

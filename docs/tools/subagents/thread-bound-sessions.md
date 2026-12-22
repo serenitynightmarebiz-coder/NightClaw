@@ -41,7 +41,7 @@ session deliberately, use `/acp spawn --bind here`.
     `sessions_spawn` with `thread: true` (and optionally `mode: "session"`).
   </Step>
   <Step title="Bind">
-    OpenClaw opens a new child thread in the active channel and binds it to that session.
+    NightClaw opens a new child thread in the active channel and binds it to that session.
   </Step>
   <Step title="Route follow-ups">
     Replies and follow-up messages in that thread route to the bound session.
@@ -95,9 +95,9 @@ that would run unsandboxed.
 Use `agents_list` to see which agent ids are currently allowed for
 `sessions_spawn`. The response includes each listed agent's configured name and
 description when present, plus effective model and embedded runtime metadata so
-callers can distinguish OpenClaw, Codex app-server, and other configured native
+callers can distinguish NightClaw, Codex app-server, and other configured native
 runtimes. Descriptions are model-visible capability summaries: do not include
-secrets or tenant-sensitive information. OpenClaw collapses whitespace and
+secrets or tenant-sensitive information. NightClaw collapses whitespace and
 shortens each description to at most 180 UTF-16 code units. Blank descriptions
 are omitted.
 
@@ -112,7 +112,7 @@ remain spawnable while inheriting defaults.
 
 - `agents.defaults.subagents.archiveAfterMinutes` sets the retention window for completed swarm collector results and provides a fallback for one-shot runs with `cleanup: "delete"`. The default is `60`; `0` disables the deadline, not immediate cleanup. A collector group is eligible only when all its members are ready for archive.
 - Ordinary runs with `cleanup: "keep"` (the default) and persistent sessions do not get this auto-archive deadline. They remain subject to separate [session maintenance](/concepts/session#session-maintenance).
-- With `cleanup: "delete"`, OpenClaw normally removes the session and archives its transcript after the completion handoff.
+- With `cleanup: "delete"`, NightClaw normally removes the session and archives its transcript after the completion handoff.
 - Auto-archive is best-effort. The Gateway restores retention deadlines and sweeps overdue runs after startup, then continues sweeping periodically.
 - A run timeout stops execution; it does not itself archive the session.
 - Auto-archive applies equally at every sub-agent depth.

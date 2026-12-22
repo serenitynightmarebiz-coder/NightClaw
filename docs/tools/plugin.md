@@ -1,5 +1,5 @@
 ---
-summary: "Install, configure, and manage OpenClaw plugins"
+summary: "Install, configure, and manage NightClaw plugins"
 read_when:
   - Installing or configuring plugins
   - Understanding plugin discovery and load rules
@@ -9,7 +9,7 @@ sidebarTitle: "Getting Started"
 doc-schema-version: 1
 ---
 
-Plugins extend OpenClaw with channels, model providers, agent harnesses, tools,
+Plugins extend NightClaw with channels, model providers, agent harnesses, tools,
 skills, speech, realtime transcription, voice, media understanding, generation,
 web fetch, web search, and other runtime capabilities.
 
@@ -21,7 +21,7 @@ bundled, official external, and source-only plugins, see
 
 ## Requirements
 
-- an OpenClaw checkout or installation with the `openclaw` CLI available
+- an NightClaw checkout or installation with the `openclaw` CLI available
 - network access to the selected source (ClawHub, npm, or a git host)
 - any plugin-specific credentials, config keys, or OS tools named by that
   plugin's setup docs
@@ -59,7 +59,7 @@ bundled, official external, and source-only plugins, see
     ```
 
     Treat plugin installs like running code, and pin versions in production.
-    ClawHub and OpenClaw's bundled/official catalog are trusted sources. Other
+    ClawHub and NightClaw's bundled/official catalog are trusted sources. Other
     npm, git, local path/archive, `npm-pack:`, or marketplace sources need
     `--force` in noninteractive installs after you review them.
 
@@ -107,7 +107,7 @@ bundled, official external, and source-only plugins, see
 
 | Source      | Use when                                                                       | Example                                                        |
 | ----------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| ClawHub     | You want OpenClaw-native discovery, scans, version metadata, and install hints | `openclaw plugins install <package>`                           |
+| ClawHub     | You want NightClaw-native discovery, scans, version metadata, and install hints | `openclaw plugins install <package>`                           |
 | npm         | You need direct npm registry or dist-tag workflows                             | `openclaw plugins install npm:<package>`                       |
 | git         | You need a branch, tag, or commit from a repository                            | `openclaw plugins install git:github.com/<owner>/<repo>@<ref>` |
 | local path  | You are developing or testing a plugin on the same machine                     | `openclaw plugins install --link ./my-plugin`                  |
@@ -214,12 +214,12 @@ selected plugins in it. Legacy ID collisions need an explicit choice; see
 
 ## Understand plugin formats
 
-OpenClaw recognizes two plugin formats:
+NightClaw recognizes two plugin formats:
 
 | Format                 | How it loads                                                                                | Use when                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Native OpenClaw plugin | `openclaw.plugin.json` plus a runtime module loaded in process                              | You are installing or building OpenClaw-specific runtime capabilities  |
-| Compatible bundle      | Agent Plugins, Codex, Claude, or Cursor plugin layout mapped into OpenClaw plugin inventory | You are reusing compatible skills, commands, hooks, or bundle metadata |
+| Native NightClaw plugin | `openclaw.plugin.json` plus a runtime module loaded in process                              | You are installing or building NightClaw-specific runtime capabilities  |
+| Compatible bundle      | Agent Plugins, Codex, Claude, or Cursor plugin layout mapped into NightClaw plugin inventory | You are reusing compatible skills, commands, hooks, or bundle metadata |
 
 Both formats appear in `openclaw plugins list`, `openclaw plugins inspect`,
 `openclaw plugins enable`, and `openclaw plugins disable`. See
@@ -293,11 +293,11 @@ Unknown channel keys otherwise fail validation.
 
 To replace a channel plugin intentionally, declare
 `channelConfigs.<channel-id>.preferOver` with the other plugin id. If both are
-explicitly enabled, OpenClaw reports duplicate diagnostics instead of choosing.
+explicitly enabled, NightClaw reports duplicate diagnostics instead of choosing.
 
 If an installed package reports that it `requires compiled runtime output for
 TypeScript entry ...`, the package was published without the JavaScript files
-OpenClaw needs at runtime. Update or reinstall after the publisher ships
+NightClaw needs at runtime. Update or reinstall after the publisher ships
 compiled JavaScript, or disable/uninstall the plugin until then.
 
 <a id="trusted-plugin-state-refused" />
@@ -338,7 +338,7 @@ never grants trust.
 If diagnostics say
 `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)`
 and `plugin present but blocked`, the plugin files belong to a different Unix
-user than the OpenClaw process. Keep the config; fix ownership or run OpenClaw as
+user than the NightClaw process. Keep the config; fix ownership or run NightClaw as
 the owner of the state directory.
 
 The official Docker image runs as `node` (uid `1000`), so bind-mounted config and
@@ -348,7 +348,7 @@ workspace directories should be owned by uid `1000`:
 sudo chown -R 1000:1000 /path/to/openclaw-config /path/to/openclaw-workspace
 ```
 
-If you run OpenClaw as root, give the managed plugin root to root instead:
+If you run NightClaw as root, give the managed plugin root to root instead:
 
 ```bash
 sudo chown -R root:root /path/to/openclaw-config/npm

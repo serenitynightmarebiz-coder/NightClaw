@@ -32,9 +32,7 @@ import type {
 import { captureSessionSharingStore } from "./session-sharing-source-store.js";
 import type {
   SessionMutationTarget,
-  resolveTalkSessionTargetInput,
 } from "./session-sharing-target-input.js";
-import type { PreparedTalkSessionTarget } from "./talk/session-target.types.js";
 
 export async function prepareSessionSharingSource(
   target: Pick<
@@ -135,15 +133,12 @@ export function withPreparedSessionSharingSource(params: {
   request: Pick<SessionMutationAuthorizationParams, "method" | "preparedTargets"> & {
     context: Pick<SessionMutationAuthorizationParams["context"], "getRuntimeConfig">;
   };
-  talk: ReturnType<typeof resolveTalkSessionTargetInput>;
-  assertTalkTargetCurrent: (cfg: OpenClawConfig) => PreparedTalkSessionTarget | undefined;
   assertTargetCurrent: (
     target: SessionMutationTarget,
     expected: AuthorizedSessionMutationTarget | undefined,
     cfg: OpenClawConfig,
     ensuredSessionId?: string,
     prepared?: PreparedSessionSharingTargetFacts,
-    currentTalkTarget?: PreparedTalkSessionTarget,
     bindSessionIdentity?: boolean,
   ) => void;
 }): SessionSourceAssertion {
@@ -155,7 +150,6 @@ export function withPreparedSessionSharingSource(params: {
   const assertSource = () => params.request.context.getRuntimeConfig();
   const assertCurrent = () => {
     const cfg = assertSource();
-    const currentTalkTarget = params.assertTalkTargetCurrent(cfg);
     for (const target of params.targets) {
       const bound = boundSources.get(target)?.readCurrent();
       params.assertTargetCurrent(
@@ -168,7 +162,6 @@ export function withPreparedSessionSharingSource(params: {
           members: [...bound.membership],
           memberAccess: bound.memberAccess,
         },
-        currentTalkTarget,
       );
     }
   };
@@ -181,9 +174,6 @@ export function withPreparedSessionSharingSource(params: {
   const assertSourceCurrent = () => {
     const cfg = assertSource();
     assertRoutingCurrent(cfg);
-    if (params.talk?.kind === "relay" && !params.talk.isCurrent()) {
-      throw changed();
-    }
     return cfg;
   };
   for (const target of params.targets) {
@@ -348,7 +338,6 @@ export function createAdmittedSessionSharingAuthority(params: {
       cfg,
       undefined,
       prepared,
-      undefined,
       false,
     );
   };
@@ -373,8 +362,6 @@ export function createAdmittedSessionSharingAuthority(params: {
         targets: [target],
         sourceConfig: params.getConfig(),
         request: params.request,
-        talk: undefined,
-        assertTalkTargetCurrent: () => undefined,
         assertTargetCurrent: (_selected, _expected, cfg, _ensured, prepared) =>
           params.withStorage(() => {
             assertAdmittedTargetCurrent(target, cfg, prepared);
@@ -398,12 +385,12 @@ export function captureSessionSharingTalkAuthority({
   preparedPolicy,
 }: {
   request: SessionMutationAuthorizationParams;
-  input: ReturnType<typeof resolveTalkSessionTargetInput>;
-  target: PreparedTalkSessionTarget | undefined;
+  input?: any;
+  target?: any;
   authorizesAgentRun: boolean;
   preparedPolicy: ReturnType<typeof createSessionSharingConsumption>["policy"];
 }) {
-  return (cfg: OpenClawConfig): PreparedTalkSessionTarget | undefined => {
+  return (cfg: OpenClawConfig): any => {
     if (!input || !target) {
       return undefined;
     }

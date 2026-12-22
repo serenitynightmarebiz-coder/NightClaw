@@ -15,13 +15,13 @@ An automation can finish its work without delivering the result to you. Check wh
 
 If your morning briefing didn’t arrive, open **Automations** and select the job. Check when it last ran and whether it finished. If it didn’t run, start with [automation troubleshooting](/automation/cron-jobs/troubleshooting).
 
-Check the destination in the job’s settings. For a chat report, confirm the account, chat and topic. A blank destination doesn’t turn delivery off: OpenClaw can use a default destination, the original conversation or a previously used channel.
+Check the destination in the job’s settings. For a chat report, confirm the account, chat and topic. A blank destination doesn’t turn delivery off: NightClaw can use a default destination, the original conversation or a previously used channel.
 
 Compare the latest delivery status with the destination:
 
-- **Delivered** means OpenClaw received confirmation, not that you read the message. Check the selected chat or thread.
+- **Delivered** means NightClaw received confirmation, not that you read the message. Check the selected chat or thread.
 - **Not delivered** can mean the automation intentionally stayed silent or the send failed. Check the suppression reason or delivery error before retrying.
-- **Unknown** means OpenClaw can’t tell whether the message arrived. Look in the destination first. Running the job again can repeat the work or send a second report.
+- **Unknown** means NightClaw can’t tell whether the message arrived. Look in the destination first. Running the job again can repeat the work or send a second report.
 - **No delivery requested** means the run has no recorded delivery request. Check the job’s delivery settings if you expected a message.
 
 If delivery succeeds after a delay, the latest status can update even when the original history entry still shows an error.
@@ -40,7 +40,7 @@ To set up your first reminder, follow the [Automations quick start](/automation/
 
 - A successful run with no nonblank summary skips the POST and records `deliverySuppressionReason: "empty"`. Execution errors still send the error event.
 - An HTTP 2xx records **Delivered**. An HTTP rejection records **Not delivered**. A lost or timed-out response records **Unknown** and is not retried. Required delivery then leaves completion unknown; best-effort delivery can complete without claiming delivery.
-- If a Gateway restart interrupts a running script before webhook delivery, OpenClaw sends the usual `finished` / `error` POST with an error saying the Gateway restarted and the script was not rerun. The run stays failed. The notice has a five-second budget during shutdown and is not retried. Operator cancellation sends no notice.
+- If a Gateway restart interrupts a running script before webhook delivery, NightClaw sends the usual `finished` / `error` POST with an error saying the Gateway restarted and the script was not rerun. The run stays failed. The notice has a five-second budget during shutdown and is not retried. Operator cancellation sends no notice.
 
 ### Chat results
 
@@ -48,7 +48,7 @@ When `gateway.publicOrigin` is configured and the Control UI is enabled, chat no
 
 With `cron.labelResults: true` (default off), an announced result with text opens with a `[job name]` line (the job id when it has no name).
 
-With `announce`, the chat that receives the result owns it. After the channel confirms delivery, OpenClaw writes the content actually sent as one assistant message in that chat's transcript, so the next reply can use it as context. Retries do not duplicate it. A destination chat created this way inherits the source session's required sandbox policy. A new visible result refreshes the destination's idle freshness; daily reset still uses the session start time.
+With `announce`, the chat that receives the result owns it. After the channel confirms delivery, NightClaw writes the content actually sent as one assistant message in that chat's transcript, so the next reply can use it as context. Retries do not duplicate it. A destination chat created this way inherits the source session's required sandbox policy. A new visible result refreshes the destination's idle freshness; daily reset still uses the session start time.
 
 - Delivery to the creating chat writes the result there.
 - Delivery to a different chat or topic writes the result **only in the destination**.
@@ -101,7 +101,7 @@ Use `--announce --channel telegram --to "-1001234567890"` for channel delivery. 
 
 When `delivery.channel` is `"last"` or omitted, a provider-prefixed target such as `telegram:123` selects the channel before session history or a single configured channel. Only prefixes advertised by the loaded plugin are provider selectors. With an explicit channel, the prefix must name the same provider: `channel: "whatsapp"` with `to: "telegram:123"` is rejected. Target-kind prefixes (`channel:<id>`, `user:<id>`, `imessage:<handle>`, `sms:<number>`) are channel target syntax, not provider selectors.
 
-When an announcement omits `delivery.accountId`, OpenClaw uses the remembered session account, then the agent's channel binding, then the channel's default account.
+When an announcement omits `delivery.accountId`, NightClaw uses the remembered session account, then the agent's channel binding, then the channel's default account.
 
 Moving an announcement to another channel (`openclaw automations edit <id> --announce --channel slack --to channel:<id>`) clears the old account. Use `--account` to pick one. Same-channel edits keep the account. For a stale account, set it explicitly or use `--clear-account`.
 
@@ -109,7 +109,7 @@ On hosts with multiple configured channels, isolated announce jobs created or ed
 
 Implicit announce delivery validates stale targets against configured channel allowlists. DM pairing-store approvals are not fallback recipients; set `delivery.to` or add the channel `allowFrom` entry for a job that should proactively send to a DM.
 
-When an agent creates an isolated reminder from an active chat, OpenClaw stores that chat as the fallback announce route. Explicit targets take precedence, and a [default destination](#default-destinations) that applies replaces the stored route.
+When an agent creates an isolated reminder from an active chat, NightClaw stores that chat as the fallback announce route. Explicit targets take precedence, and a [default destination](#default-destinations) that applies replaces the stored route.
 
 Channel announcements retry transient failures only when no payload may have reached the recipient. Partial or ambiguous sends are not replayed. If background recovery later confirms the result for the same run, the latest delivery status updates and the stale error clears; activity history keeps the original snapshot.
 

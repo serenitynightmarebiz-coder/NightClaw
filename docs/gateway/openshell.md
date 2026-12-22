@@ -1,5 +1,5 @@
 ---
-summary: "Use OpenShell as a managed sandbox backend for OpenClaw agents"
+summary: "Use OpenShell as a managed sandbox backend for NightClaw agents"
 title: OpenShell
 read_when:
   - You want OpenShell-managed local or remote sandboxes
@@ -7,11 +7,11 @@ read_when:
   - You need to choose between mirror and remote workspace modes
 ---
 
-OpenShell is a managed sandbox backend: OpenClaw delegates sandbox lifecycle to
+OpenShell is a managed sandbox backend: NightClaw delegates sandbox lifecycle to
 the `openshell` CLI and executes commands over SSH. The selected OpenShell
 gateway can manage sandboxes locally with Docker, Podman, or virtualization, or
 run them on separate infrastructure. This OpenShell gateway is distinct from the
-OpenClaw Gateway, which continues to run the agent and host-side plugins.
+NightClaw Gateway, which continues to run the agent and host-side plugins.
 
 The plugin reuses the same SSH transport and remote filesystem bridge as the
 generic [SSH backend](/gateway/sandboxing#ssh-backend), and adds OpenShell
@@ -24,7 +24,7 @@ without OCE or Kubernetes and does not change this sandbox-only backend.
 
 ## Prerequisites
 
-- `openshell` CLI installed and on the OpenClaw Gateway process's `PATH` (or a
+- `openshell` CLI installed and on the NightClaw Gateway process's `PATH` (or a
   custom absolute path via
   `plugins.entries.openshell.config.command`)
 - OpenSSH client available on the Gateway host
@@ -33,12 +33,12 @@ without OCE or Kubernetes and does not change this sandbox-only backend.
   Local gateways do not require a cloud account
 - A supported compute runtime on the OpenShell gateway host when using local
   sandboxes
-- OpenClaw Gateway running on the host
+- NightClaw Gateway running on the host
 
 Install the CLI and configure an OpenShell gateway using the
 [NVIDIA OpenShell documentation](https://docs.nvidia.com/openshell/latest).
-Before configuring OpenClaw, verify the OpenShell CLI as the same operating
-system user that runs the OpenClaw Gateway:
+Before configuring NightClaw, verify the OpenShell CLI as the same operating
+system user that runs the NightClaw Gateway:
 
 ```bash
 openshell --version
@@ -53,7 +53,7 @@ Replace the endpoint with the address of your running gateway. For an
 authenticated remote gateway, follow its login flow with
 `openshell gateway login <gateway-name>`.
 
-The OpenClaw Gateway service must see the same OpenShell CLI, gateway
+The NightClaw Gateway service must see the same OpenShell CLI, gateway
 registration, credentials, and OpenShell workspace selection as these preflight
 commands.
 A shell-only `PATH` or `OPENSHELL_WORKSPACE` setting does not automatically
@@ -91,14 +91,14 @@ openclaw plugins install @openclaw/openshell-sandbox
 }
 ```
 
-Validate the configuration and restart the OpenClaw Gateway:
+Validate the configuration and restart the NightClaw Gateway:
 
 ```bash
 openclaw config validate
 openclaw gateway restart
 ```
 
-On the next agent turn OpenClaw creates an OpenShell sandbox and routes tool
+On the next agent turn NightClaw creates an OpenShell sandbox and routes tool
 execution through it. Verify both the plugin and the effective sandbox:
 
 ```bash
@@ -128,9 +128,9 @@ fallback when no ambient selection exists.
 
 `plugins.entries.openshell.config.mode: "mirror"` keeps the **local workspace as the source of truth**:
 
-- Before `exec`, OpenClaw syncs the local workspace into the sandbox.
-- After `exec`, OpenClaw syncs the remote workspace back to local.
-- Within one OpenClaw Gateway process, commands and file-tool operations sharing
+- Before `exec`, NightClaw syncs the local workspace into the sandbox.
+- After `exec`, NightClaw syncs the remote workspace back to local.
+- Within one NightClaw Gateway process, commands and file-tool operations sharing
   a workspace wait for the current operation to finish. The lock covers the
   complete upload, command, and download, or the complete file read/mutation and
   its synchronization. Separate backend handles share the same lock.
@@ -142,30 +142,30 @@ fallback when no ambient selection exists.
   Remote permissions and image-specific restrictions are checked when execution
   starts.
 
-Best for development workflows: local edits outside OpenClaw show up on the
+Best for development workflows: local edits outside NightClaw show up on the
 next exec, and the sandbox behaves close to the Docker backend.
 
 Tradeoff: upload + download cost on every exec turn.
 
 External editors and other Gateway processes do not participate in that lock.
-After a command, OpenClaw compares the download with what it uploaded. Host-only edits, additions, and deletions survive; sandbox-only changes sync back. If both sides change the same path differently, OpenClaw keeps the host version and reports the conflict. If the sandbox version is a regular file or directory the mirror can copy, the error names a separate local recovery copy. Compare it with your workspace and remove it when you are finished.
+After a command, NightClaw compares the download with what it uploaded. Host-only edits, additions, and deletions survive; sandbox-only changes sync back. If both sides change the same path differently, NightClaw keeps the host version and reports the conflict. If the sandbox version is a regular file or directory the mirror can copy, the error names a separate local recovery copy. Compare it with your workspace and remove it when you are finished.
 
-The same conflict rule applies if an editor saves a regular file during copy-back. OpenClaw stages the sandbox file beside its destination. If neither a hard link nor an exclusive rename is available on the host volume, OpenClaw leaves the host file in place and reports the sandbox recovery path.
+The same conflict rule applies if an editor saves a regular file during copy-back. NightClaw stages the sandbox file beside its destination. If neither a hard link nor an exclusive rename is available on the host volume, NightClaw leaves the host file in place and reports the sandbox recovery path.
 
 If copy-back is interrupted, a `.openclaw-mirror-` directory with a six-letter-or-digit suffix can remain beside the destination. New staging directories contain a host-only ownership marker that the sandbox cannot copy back, plus their own `.gitignore`. Workspace sync leaves these directories on the host, and normal Git status omits their contents. Ordinary files and directories with similar names still sync. Leftovers created before the marker existed cannot be identified by name alone; inspect them before the next mirrored command. OpenShell does not delete leftovers because `previous` may be the only copy of the host file. With no mirror command running, compare `previous` and the staged sandbox file (`ready` or `incoming`) with the destination before removing the directory.
 
-Copy-back leaves `.openclaw/sandbox-skills` and the host paths shadowed by nested agent workspace mounts in place. A host save there survives even if it happens while other files are being copied back. If OpenClaw cannot tell whether a filename refers to one of these paths, it reports the filename instead of skipping it. Download any needed sandbox changes with the OpenShell CLI before the next mirrored command.
+Copy-back leaves `.openclaw/sandbox-skills` and the host paths shadowed by nested agent workspace mounts in place. A host save there survives even if it happens while other files are being copied back. If NightClaw cannot tell whether a filename refers to one of these paths, it reports the filename instead of skipping it. Download any needed sandbox changes with the OpenShell CLI before the next mirrored command.
 
 ### remote
 
 `mode: "remote"` makes the **remote workspace the source of truth**:
 
-- On first use after sandbox creation, OpenClaw seeds the remote workspace
+- On first use after sandbox creation, NightClaw seeds the remote workspace
   from local once. If the Gateway restarts before that first use, the next use
   detects the still-empty remote workspace and seeds it. A remote workspace
   that already holds content is never re-seeded.
 - After that, `exec`, `read`, `write`, `edit`, and `apply_patch` operate
-  directly on the remote workspace. OpenClaw does **not** sync remote changes
+  directly on the remote workspace. NightClaw does **not** sync remote changes
   back to local.
 - Initialization is serialized per remote runtime, but commands and file tools
   can overlap after initialization, including across agent turns. A background
@@ -183,7 +183,7 @@ Best for long-running agents and CI: lower per-turn overhead, and host-local
 edits cannot silently clobber remote state.
 
 <Warning>
-Editing files on the host outside OpenClaw after the initial seed is invisible to the remote sandbox. Run `openclaw sandbox recreate` to re-seed.
+Editing files on the host outside NightClaw after the initial seed is invisible to the remote sandbox. Run `openclaw sandbox recreate` to re-seed.
 </Warning>
 
 ### Choosing a mode
@@ -208,7 +208,7 @@ All OpenShell config lives under `plugins.entries.openshell.config`:
 | `gateway`                 | `string`                 | unset         | OpenShell gateway name (top-level `--gateway`)                                         |
 | `gatewayEndpoint`         | `string`                 | unset         | OpenShell gateway endpoint (top-level `--gateway-endpoint`)                            |
 | `workspace`               | `string`                 | unset         | Existing OpenShell workspace used for every CLI operation                              |
-| `policy`                  | `string`                 | unset         | Path to a sandbox policy YAML file on the OpenClaw Gateway host                        |
+| `policy`                  | `string`                 | unset         | Path to a sandbox policy YAML file on the NightClaw Gateway host                        |
 | `providers`               | `string[]`               | `[]`          | Provider names attached at sandbox creation (deduped, one `--provider` flag per entry) |
 | `gpu`                     | `boolean`                | `false`       | Request GPU resources (`--gpu`)                                                        |
 | `autoProviders`           | `boolean`                | `true`        | Pass `--auto-providers` (or `--no-auto-providers` when false) during create            |
@@ -218,7 +218,7 @@ All OpenShell config lives under `plugins.entries.openshell.config`:
 
 `remoteWorkspaceDir` and `remoteAgentWorkspaceDir` must be absolute paths and
 stay under the managed roots `/sandbox` or `/agent`. Other absolute paths are
-rejected. Choose distinct, non-overlapping directories because OpenClaw manages
+rejected. Choose distinct, non-overlapping directories because NightClaw manages
 their contents independently. Previously configured overlapping roots remain
 accepted for upgrade compatibility.
 
@@ -227,7 +227,7 @@ always receives at least 300 seconds so image builds and first-time provisioning
 are not cut short by the default 120-second command timeout.
 
 `policy` is a file path, not a policy name or ID. Relative paths are resolved
-from the directory containing the operator's OpenClaw configuration file.
+from the directory containing the operator's NightClaw configuration file.
 Keep policy files outside agent workspaces and mirrored directories. The file
 must be owned by the operator or root and must not be writable by other users
 or hardlinked. An explicit policy overrides
@@ -253,8 +253,8 @@ Set it to `"default"` to override an ambient non-default OpenShell workspace
 explicitly.
 
 The setting applies to every OpenShell sandbox managed by this plugin instance.
-It cannot select different OpenShell workspaces per OpenClaw agent or session.
-Changing it does not migrate existing sandboxes. Delete OpenClaw's OpenShell
+It cannot select different OpenShell workspaces per NightClaw agent or session.
+Changing it does not migrate existing sandboxes. Delete NightClaw's OpenShell
 sandboxes while the old workspace is still configured, then change the setting
 and restart the Gateway.
 
@@ -391,18 +391,18 @@ plugin plus the owner of each recorded runtime before inspecting or deleting
 it. Unrelated plugins are not loaded for these operations, and browser-only
 commands remain independent of the OpenShell backend.
 
-OpenClaw keeps a registered sandbox's shipped legacy runtime name after an
+NightClaw keeps a registered sandbox's shipped legacy runtime name after an
 upgrade so its remote workspace remains addressable. Recreating that scope
 deletes the legacy runtime. The next use creates the current 19-character
 runtime name.
 
-OpenClaw records creation-source provenance in OpenShell when it creates a
+NightClaw records creation-source provenance in OpenShell when it creates a
 sandbox. A sandbox with that record can be reused after a Gateway restart.
-If an older sandbox has no verifiable record, OpenClaw leaves it and its files
+If an older sandbox has no verifiable record, NightClaw leaves it and its files
 in place and refuses agent execution. Moving its policy file does not establish
 how the sandbox was created. While the original OpenShell gateway and workspace
 are still selected, download any remote-only work from the configured remote
-roots and verify the backup. Stop the OpenClaw Gateway through its service owner,
+roots and verify the backup. Stop the NightClaw Gateway through its service owner,
 wait for state ownership to release, and run the scoped
 `openclaw sandbox recreate` command. The next use creates a sandbox from the
 admitted operator sources. The same source-admission rules apply to
@@ -410,7 +410,7 @@ admitted operator sources. The same source-admission rules apply to
 
 OpenShell v0.0.92 can still locate a sandbox record created by v0.0.68, but a
 Docker-backed sandbox may remain in a non-Ready phase after the gateway
-upgrade. OpenClaw preserves the registered runtime identity, refuses to create
+upgrade. NightClaw preserves the registered runtime identity, refuses to create
 a replacement implicitly, and reports the scoped `openclaw sandbox recreate`
 command. Treat that recreation as destructive in `remote` mode because the
 remote workspace is the source of truth.
@@ -429,7 +429,7 @@ When changing the OpenShell gateway or OpenShell workspace, recreate the
 affected sandboxes while the old gateway and workspace are still selected.
 Otherwise cleanup targets the new location instead of the existing sandbox.
 
-If OpenShell cannot delete a sandbox, OpenClaw reports the failure and keeps the
+If OpenShell cannot delete a sandbox, NightClaw reports the failure and keeps the
 runtime registry entry so recreation or pruning can be retried safely. Restore
 the original gateway, workspace, authentication, and connectivity, inspect the
 runtime with `openshell --workspace <workspace-name> sandbox get <sandbox-name>`,
@@ -448,7 +448,7 @@ including nested repositories, and excludes `hooks` and `git-hooks` at the
 workspace root, in both directions. This includes alternate filenames that resolve
 to the same entries on the host filesystem. Excluded host entries and their parent
 directories survive sandbox deletions. Repository credentials, history, and
-trusted hook code remain on the OpenClaw Gateway host instead of being copied
+trusted hook code remain on the NightClaw Gateway host instead of being copied
 into an untrusted sandbox. A repository created inside a mirrored sandbox loses
 its `.git` metadata before the next command; use `remote` mode for Git workflows
 that must persist inside the sandbox. Remote-mode seeding also omits `.git` at
@@ -461,7 +461,7 @@ Mirror synchronization never copies entries it cannot represent, such as
 symlinks, FIFOs, or Unix sockets, into either workspace. Existing host entries
 of those types remain intact at every depth, along with their parent directories,
 even if the sandbox deletes those directories or replaces them with files.
-If a sandbox change conflicts directly with a preserved host entry, the host entry stays in place. The exec result reports the conflict and names a recovery copy if the sandbox version can be copied. If a sandbox symlink or special file replaces a regular host file, the host file stays in place and the conflict names the path. OpenClaw does not follow the link or save a recovery copy of the unsupported entry.
+If a sandbox change conflicts directly with a preserved host entry, the host entry stays in place. The exec result reports the conflict and names a recovery copy if the sandbox version can be copied. If a sandbox symlink or special file replaces a regular host file, the host file stays in place and the conflict names the path. NightClaw does not follow the link or save a recovery copy of the unsupported entry.
 Ordinary files and directories still receive remote changes and deletions.
 
 Local filesystem inspection errors, such as permission or I/O failures, stop the
@@ -472,10 +472,10 @@ existing remote skills view is cleared.
 ## Custom image contract
 
 The OpenShell source image owns the remote operating system and package set.
-OpenClaw does not apply Docker image, root-filesystem, network, user, or package
+NightClaw does not apply Docker image, root-filesystem, network, user, or package
 settings to this backend.
 
-Custom images used with the OpenClaw filesystem bridge must provide:
+Custom images used with the NightClaw filesystem bridge must provide:
 
 - `/bin/sh`
 - `sleep` for the persistent sandbox main process, when the OpenShell CLI supports detached sandbox creation (`sandbox create --detach`)
@@ -527,7 +527,7 @@ filesystem must permit the writes. `sandbox.docker.network`,
 
 ## Troubleshooting
 
-First separate OpenClaw Gateway health, plugin activation, and OpenShell
+First separate NightClaw Gateway health, plugin activation, and OpenShell
 gateway connectivity:
 
 ```bash
@@ -542,7 +542,7 @@ openclaw logs --follow
 
 - **Plugin missing or backend unavailable:** Install
   `@openclaw/openshell-sandbox`, set `plugins.entries.openshell.enabled: true`,
-  validate the config, and restart the OpenClaw Gateway. Run
+  validate the config, and restart the NightClaw Gateway. Run
   `openclaw plugins inspect openshell --runtime --json` to check the running
   Gateway rather than only the on-disk plugin registration.
 - **`openshell` not found:** Install the CLI for the user running the Gateway,
@@ -558,7 +558,7 @@ openclaw logs --follow
   OpenShell workspace with `openshell workspace list`, then run
   `openshell --workspace <workspace-name> sandbox list`. Create missing
   workspaces with `openshell workspace create --name <workspace-name>` before
-  enabling them in OpenClaw. Remember that the Gateway service may not inherit
+  enabling them in NightClaw. Remember that the Gateway service may not inherit
   `OPENSHELL_WORKSPACE` from your interactive shell.
 - **Policy file cannot be read or outbound traffic is denied:** Configure an
   existing YAML policy file using an absolute host path, check its permissions,
@@ -580,18 +580,18 @@ openclaw logs --follow
 - **Recreate or prune cannot delete a sandbox:** Restore access to the original
   OpenShell gateway and workspace, confirm the sandbox still exists with
   `openshell --workspace <workspace-name> sandbox get <sandbox-name>`, and retry
-  the scoped recreation. OpenClaw retains the registry entry until deletion
+  the scoped recreation. NightClaw retains the registry entry until deletion
   succeeds.
 
 ## How it works
 
-1. OpenClaw runs `sandbox get` for the sandbox name (with the selected
+1. NightClaw runs `sandbox get` for the sandbox name (with the selected
    OpenShell workspace and any configured `--gateway`/`--gateway-endpoint`). If
    that fails it creates one in the same OpenShell workspace with
    `sandbox create`, passing `--name`, `--from`, `--policy` when set, `--gpu`
    when enabled, `--auto-providers`/`--no-auto-providers`, and one
    `--provider` flag per configured provider.
-2. OpenClaw runs `sandbox ssh-config` for the sandbox name to fetch SSH
+2. NightClaw runs `sandbox ssh-config` for the sandbox name to fetch SSH
    connection details.
 3. Core writes the SSH config to a temp file and opens an SSH session through
    the same remote filesystem bridge as the generic SSH backend.

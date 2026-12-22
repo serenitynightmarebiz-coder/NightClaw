@@ -65,7 +65,7 @@ change the speech model. Verbose logs count it as an ignored override.
 
 ## Slash commands
 
-Single command `/tts`. On Discord, OpenClaw also registers `/voice` because
+Single command `/tts`. On Discord, NightClaw also registers `/voice` because
 `/tts` is a built-in Discord command — text `/tts ...` still works.
 
 ```text

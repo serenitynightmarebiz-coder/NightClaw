@@ -51,8 +51,21 @@ export function driver(options: { geometry?: typeof geometry } = {}) {
   let generation = "execution-1";
   const activeGeometry = options.geometry ?? geometry;
   const { screen_width: width, screen_height: height, scale_factor } = activeGeometry;
+  let observationCount = 0;
   const methods = {
-    getDesktopState: vi.fn(async () => result(activeGeometry, true)),
+    getDesktopState: vi.fn(async () => {
+      observationCount += 1;
+      const base = result(activeGeometry, true);
+      return {
+        ...base,
+        images: [
+          {
+            mimeType: "image/png",
+            dataBase64: Buffer.from(`png-observation-${observationCount}`).toString("base64"),
+          },
+        ],
+      };
+    }),
     getScreenSize: vi.fn(async () => result({ width, height, scale_factor })),
     click: vi.fn(async () => result({})),
     drag: vi.fn(async () => result({})),

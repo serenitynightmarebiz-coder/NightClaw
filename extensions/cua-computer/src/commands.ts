@@ -15,6 +15,32 @@ import { z } from "zod";
 import type { CuaComputerActParams } from "./action-targets.js";
 import { CLICK_ACTIONS, normalizeModifiers, parseKeyChord, scalePoint } from "./actions.js";
 import {
+  assertDisplayUnlocked,
+  dwellBeforeAction,
+  planActionDwell,
+  type ActionDwellInput,
+} from "./action-pacing.js";
+import {
+  assertActionCheckChanged,
+  checkScreenChange,
+  hashScreenImage,
+  screenObservationFromPng,
+  type ActionCheckOutcome,
+  type ScreenObservation,
+} from "./action-check.js";
+import { planScrollWheelSteps } from "./desktop-hygiene.js";
+import { buildPointerPath, type Point } from "./pointer.js";
+import { typeWithProfile } from "./typing.js";
+import {
+  assertYieldDeskReady,
+  buildYieldCheckpoint,
+  createYieldMonitor,
+  isOwnerPhysicallyActive,
+  probePhysicalInputIdleMs,
+  readYieldDeskState,
+  writeYieldDeskState,
+} from "./yield-desk.js";
+import {
   ClickButton,
   ScrollDirection,
   createCuaDriver,
@@ -222,17 +248,140 @@ async function currentFrame(
   return verifyFrame(frameState, params.displayFrameId, current, params.refWidth);
 }
 
+function cursorPoint(result: CuaToolResult): Point | undefined {
+  const content = result.structuredContent;
+  if (!content) {
+    return undefined;
+  }
+  const x = content.x;
+  const y = content.y;
+  if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) {
+    return undefined;
+  }
+  return { x, y };
+}
+
+function assertSignal(signal: AbortSignal | undefined): void {
+  if (signal?.aborted) {
+    throw signal.reason instanceof Error
+      ? signal.reason
+      : new Error("COMPUTER_ABORTED: desktop action was stopped");
+  }
+}
+
+async function assertDisplayUnlockedPreflight(
+  driver: CuaDriverSession,
+  signal?: AbortSignal,
+): Promise<void> {
+  const state = await driver.getSessionState(signal);
+  assertDisplayUnlocked(state);
+}
+
+async function movePointerAlongPath(
+  driver: CuaDriverSession,
+  from: Point | undefined,
+  to: Point,
+  mode: "curved" | "teleport" | undefined,
+  signal?: AbortSignal,
+  cancelSignal?: AbortSignal,
+): Promise<CuaToolResult> {
+  assertSignal(signal);
+  assertSignal(cancelSignal);
+  if (mode === "teleport") {
+    return driver.moveCursor(to, signal);
+  }
+  const path = buildPointerPath(from ?? to, to, { mode: "curved" });
+  let last: CuaToolResult | undefined;
+  for (const point of path) {
+    assertSignal(cancelSignal);
+    last = await driver.moveCursor(point, signal);
+  }
+  assertSignal(cancelSignal);
+  return last ?? driver.moveCursor(to, signal);
+}
+
+type DesktopPacingState = {
+  lastObservation?: ScreenObservation;
+  completedState?: string;
+};
+
+const DESKTOP_MUTATION_ACTIONS = new Set<string>([
+  "left_click",
+  "right_click",
+  "middle_click",
+  "double_click",
+  "triple_click",
+  "left_click_drag",
+  "scroll",
+  "type",
+]);
+
+const DESKTOP_DWELL_ACTIONS = new Set<string>([
+  "left_click",
+  "right_click",
+  "middle_click",
+  "double_click",
+  "triple_click",
+  "left_click_drag",
+  "scroll",
+  "type",
+]);
+
+async function observeDesktopScreen(
+  driver: CuaDriverSession,
+  signal?: AbortSignal,
+): Promise<ScreenObservation> {
+  const desktop = await driver.getDesktopState(signal);
+  const png = desktopPng(desktop);
+  return { hash: hashScreenImage(png) };
+}
+
+function describeDesktopTarget(params: CuaComputerActParams): string {
+  const parts: string[] = [];
+  if (params.x !== undefined && params.y !== undefined) {
+    parts.push(`(${params.x}, ${params.y})`);
+  }
+  if (params.fromX !== undefined && params.fromY !== undefined) {
+    parts.push(`from (${params.fromX}, ${params.fromY})`);
+  }
+  if (params.scrollDirection) {
+    parts.push(`scroll ${params.scrollDirection}`);
+  }
+  if (params.keys) {
+    parts.push(`keys ${params.keys}`);
+  }
+  if (params.action === "type") {
+    parts.push(`${params.text?.length ?? 0} characters`);
+  }
+  return parts.length > 0 ? parts.join(" ") : "desktop";
+}
+
+function yieldDeskBlockedCheck(action: string): void {
+  if (process.env.NIGHTCLAW_YIELD_DESK_FORCE_PAUSED === "1") {
+    throw new Error(`COMPUTER_BLOCKED: desk yielded by the owner before ${action}`);
+  }
+  const state = readYieldDeskState();
+  if (!state.enabled) {
+    return;
+  }
+  assertYieldDeskReady(state, action);
+}
+
 async function handleDesktopAct(
   platform: NodeJS.Platform,
   driver: CuaDriverSession,
   frameState: CuaFrameState,
   params: ComputerActParams,
   signal?: AbortSignal,
+  pacing: DesktopPacingState = {},
 ): Promise<string> {
   if (!(CUA_WIRE_ACTION_NAMES as readonly string[]).includes(params.action)) {
     throw new Error(`COMPUTER_UNSUPPORTED_ACTION: ${params.action}`);
   }
-  const desktopParams = params as CuaComputerActParams;
+  const desktopParams = params as CuaComputerActParams & {
+    actionCheck?: boolean;
+    readingDwell?: "auto" | "off";
+  };
   assertPrimaryDisplay(desktopParams.screenIndex);
   if (desktopParams.action === "hold_key") {
     throw new Error("COMPUTER_UNSUPPORTED_ACTION: hold_key; this driver supports key taps only");
@@ -246,101 +395,279 @@ async function handleDesktopAct(
     );
   }
 
-  let result: CuaToolResult;
-  switch (desktopParams.action) {
-    case "type": {
-      if (!desktopParams.text) {
-        throw new Error("COMPUTER_INVALID_REQUEST: text is required for type");
-      }
-      result = assertToolSuccess(await driver.typeText(desktopParams.text, signal), "type_text");
-      break;
-    }
-    case "key": {
-      const chord = parseKeyChord(desktopParams.keys, platform);
-      result = assertToolSuccess(await driver.pressKey(chord, signal), "press_key");
-      break;
-    }
-    case "scroll": {
-      if (!desktopParams.scrollDirection) {
-        throw new Error("COMPUTER_INVALID_REQUEST: scrollDirection is required for scroll");
-      }
-      if (normalizeModifiers(desktopParams.modifiers, platform).length > 0) {
-        throw new Error(
-          "COMPUTER_UNSUPPORTED_ACTION: modifier-held scroll is unsupported by cua-driver",
-        );
-      }
-      const frame = await currentFrame(driver, frameState, desktopParams, signal);
-      const point = scalePoint(frame, desktopParams.x, desktopParams.y, desktopParams.action);
-      const direction = {
-        up: ScrollDirection.Up,
-        down: ScrollDirection.Down,
-        left: ScrollDirection.Left,
-        right: ScrollDirection.Right,
-      }[desktopParams.scrollDirection];
-      result = assertToolSuccess(
-        await driver.scroll(
-          {
-            direction,
-            amount: BigInt(Math.min(50, desktopParams.scrollAmount ?? 3)),
-            ...point,
-          },
-          signal,
-        ),
-        "scroll",
-      );
-      break;
-    }
-    default: {
-      const frame = await currentFrame(driver, frameState, desktopParams, signal);
-      switch (desktopParams.action) {
-        case "left_click":
-        case "right_click":
-        case "middle_click":
-        case "double_click":
-        case "triple_click": {
-          const { button, count } = CLICK_ACTIONS[desktopParams.action];
-          result = assertToolSuccess(
-            await driver.click(clickArgs(platform, frame, desktopParams, button, count), signal),
-            "click",
-          );
-          break;
-        }
-        case "mouse_move": {
-          const point = scalePoint(frame, desktopParams.x, desktopParams.y, desktopParams.action);
-          result = assertToolSuccess(await driver.moveCursor(point, signal), "move_cursor");
-          break;
-        }
-        case "left_click_drag": {
-          const from = scalePoint(frame, desktopParams.fromX, desktopParams.fromY, "drag start");
-          const to = scalePoint(frame, desktopParams.x, desktopParams.y, "drag end");
-          result = assertToolSuccess(
-            await driver.drag(
-              {
-                fromX: from.x,
-                fromY: from.y,
-                toX: to.x,
-                toY: to.y,
-                ...(desktopParams.durationMs === undefined
-                  ? {}
-                  : { durationMs: BigInt(Math.min(10_000, desktopParams.durationMs)) }),
-              },
-              signal,
-            ),
-            "drag",
-          );
-          break;
-        }
-        default:
-          throw new Error("COMPUTER_UNSUPPORTED_ACTION: unknown action");
-      }
-    }
+  await assertDisplayUnlockedPreflight(driver, signal);
+  yieldDeskBlockedCheck(String(desktopParams.action));
+  const deskBefore = readYieldDeskState();
+  if (
+    deskBefore.enabled &&
+    (await isOwnerPhysicallyActive({ probe: () => probeAsyncOwnerIdle() }))
+  ) {
+    const idledState = writeYieldDeskState({
+      ...deskBefore,
+      ownerPresent: true,
+      activeAction: String(desktopParams.action),
+      checkpoint: buildYieldCheckpoint({
+        intendedAction: String(desktopParams.action),
+        target: describeDesktopTarget(desktopParams),
+        completedState: pacing.completedState ?? "no earlier action completed in this run",
+        nextStep: "return control to the owner; continue after the owner is idle or presses Resume",
+        pendingApproval: false,
+      }),
+      updatedAt: Date.now(),
+    });
+    throw new Error(
+      `COMPUTER_BLOCKED: desk yielded while the owner is active before ${desktopParams.action}; checkpoint written at ${idledState.updatedAt}`,
+    );
   }
-  return JSON.stringify(
-    actionEnvelope(result, {
-      scope: "desktop",
-      ...(desktopParams.deliveryMode ? { deliveryModeApplicable: false } : {}),
-    }),
-  );
+
+  const linked = new AbortController();
+  const forwardAbort = () => {
+    linked.abort(
+      signal?.reason instanceof Error
+        ? signal.reason
+        : new Error("COMPUTER_ABORTED: desktop action was stopped"),
+    );
+  };
+  if (signal?.aborted) {
+    forwardAbort();
+  } else {
+    signal?.addEventListener("abort", forwardAbort, { once: true });
+  }
+  let yieldReason: string | undefined;
+  const monitorEnabled = deskBefore.enabled && process.env.NIGHTCLAW_YIELD_DESK_DISABLE_MONITOR !== "1";
+  const monitor = monitorEnabled
+    ? createYieldMonitor({
+        probe: () => probeAsyncOwnerIdle(),
+        onYield: () => {
+          yieldReason = `owner physical input detected during ${desktopParams.action}`;
+          const state = readYieldDeskState();
+          writeYieldDeskState({
+            ...state,
+            ownerPresent: true,
+            activeAction: String(desktopParams.action),
+            checkpoint: buildYieldCheckpoint({
+              intendedAction: String(desktopParams.action),
+              target: describeDesktopTarget(desktopParams),
+              completedState: pacing.completedState ?? "action was cancelled before completion",
+              nextStep: "return control to the owner; resume after the owner is idle or presses Resume",
+              pendingApproval: false,
+            }),
+            updatedAt: Date.now(),
+          });
+          linked.abort(new Error(`COMPUTER_YIELDED: ${yieldReason}`));
+        },
+      })
+    : undefined;
+  const actionSignal = linked.signal;
+  const driverSignal = signal;
+  const isMutation = DESKTOP_MUTATION_ACTIONS.has(desktopParams.action);
+  const actionCheckEnabled = desktopParams.actionCheck !== false;
+  let checkOutcome: ActionCheckOutcome | undefined;
+  let beforeObservation: ScreenObservation | undefined;
+
+  try {
+    if (isMutation && (actionCheckEnabled || DESKTOP_DWELL_ACTIONS.has(desktopParams.action))) {
+      if (actionCheckEnabled) {
+        beforeObservation = await observeDesktopScreen(driver, driverSignal).catch(() => undefined);
+        if (!beforeObservation) {
+          throw new Error(
+            "COMPUTER_BLOCKED: action check failed: the result is ambiguous because the screen could not be observed before the action",
+          );
+        }
+      } else {
+        beforeObservation = await observeDesktopScreen(driver, driverSignal).catch(() => undefined);
+      }
+    }
+    const skipDwell =
+      (desktopParams.action === "type" && desktopParams.typingProfile === "instant") ||
+      desktopParams.pointerMode === "teleport";
+    const explicitDwell = typeof desktopParams.dwellMs === "number";
+    const dwellInput: ActionDwellInput = {
+      mode: explicitDwell ? "explicit" : desktopParams.readingDwell === "off" ? "off" : "auto",
+      ...(explicitDwell ? { explicitMs: desktopParams.dwellMs } : {}),
+      skip: skipDwell,
+      ...(pacing.lastObservation ? { previousFrameHash: pacing.lastObservation.hash } : {}),
+      ...(beforeObservation ? { currentFrameHash: beforeObservation.hash } : {}),
+    };
+    if (DESKTOP_DWELL_ACTIONS.has(desktopParams.action)) {
+      await dwellBeforeAction(planActionDwell(dwellInput), actionSignal);
+    }
+
+    let result: CuaToolResult;
+    switch (desktopParams.action) {
+      case "type": {
+        if (!desktopParams.text) {
+          throw new Error("COMPUTER_INVALID_REQUEST: text is required for type");
+        }
+        const typed = await typeWithProfile<CuaToolResult>({
+          driver: {
+            typeText: (chunk) => driver.typeText(chunk, driverSignal),
+            pressKey: (key) => driver.pressKey({ key, modifiers: [] }, driverSignal),
+          },
+          text: desktopParams.text,
+          typing: {
+            profile: desktopParams.typingProfile,
+            wpm: desktopParams.typingWpm,
+            jitter: desktopParams.typingJitter,
+            pauseMs: desktopParams.typingPauseMs,
+            mistakes: desktopParams.typingMistakes,
+          },
+          signal: actionSignal,
+        });
+        result = assertToolSuccess(typed ?? { text: "", images: [], isError: false, degraded: false, rawJson: "{}" }, "type_text");
+        break;
+      }
+      case "key": {
+        const chord = parseKeyChord(desktopParams.keys, platform);
+        result = assertToolSuccess(await driver.pressKey(chord, driverSignal), "press_key");
+        break;
+      }
+      case "scroll": {
+        if (!desktopParams.scrollDirection) {
+          throw new Error("COMPUTER_INVALID_REQUEST: scrollDirection is required for scroll");
+        }
+        if (normalizeModifiers(desktopParams.modifiers, platform).length > 0) {
+          throw new Error(
+            "COMPUTER_UNSUPPORTED_ACTION: modifier-held scroll is unsupported by cua-driver",
+          );
+        }
+        const frame = await currentFrame(driver, frameState, desktopParams, driverSignal);
+        const point = scalePoint(frame, desktopParams.x, desktopParams.y, desktopParams.action);
+        const direction = {
+          up: ScrollDirection.Up,
+          down: ScrollDirection.Down,
+          left: ScrollDirection.Left,
+          right: ScrollDirection.Right,
+        }[desktopParams.scrollDirection];
+        const total = Math.min(50, desktopParams.scrollAmount ?? 3);
+        let scrollResult: CuaToolResult | undefined;
+        for (const step of planScrollWheelSteps(total)) {
+          await dwellBeforeAction(step.waitBeforeMs, actionSignal);
+          assertSignal(actionSignal);
+          scrollResult = await driver.scroll(
+            { direction, amount: BigInt(step.amount), ...point },
+            driverSignal,
+          );
+        }
+        result = assertToolSuccess(scrollResult!, "scroll");
+        break;
+      }
+      default: {
+        const frame = await currentFrame(driver, frameState, desktopParams, driverSignal);
+        switch (desktopParams.action) {
+          case "left_click":
+          case "right_click":
+          case "middle_click":
+          case "double_click":
+          case "triple_click": {
+            const { button, count } = CLICK_ACTIONS[desktopParams.action];
+            assertSignal(actionSignal);
+            result = assertToolSuccess(
+              await driver.click(clickArgs(platform, frame, desktopParams, button, count), driverSignal),
+              "click",
+            );
+            break;
+          }
+          case "mouse_move": {
+            const point = scalePoint(frame, desktopParams.x, desktopParams.y, desktopParams.action);
+            const cursor = await driver.getCursorPosition(driverSignal).catch(() => undefined);
+            const from = cursor ? cursorPoint(cursor) : undefined;
+            result = assertToolSuccess(
+              await movePointerAlongPath(
+                driver,
+                from,
+                point,
+                desktopParams.pointerMode,
+                driverSignal,
+                actionSignal,
+              ),
+              "move_cursor",
+            );
+            break;
+          }
+          case "left_click_drag": {
+            const from = scalePoint(frame, desktopParams.fromX, desktopParams.fromY, "drag start");
+            const to = scalePoint(frame, desktopParams.x, desktopParams.y, "drag end");
+            if (desktopParams.pointerMode !== "teleport") {
+              const cursor = await driver.getCursorPosition(driverSignal).catch(() => undefined);
+              await movePointerAlongPath(
+                driver,
+                cursor ? cursorPoint(cursor) : undefined,
+                from,
+                "curved",
+                driverSignal,
+                actionSignal,
+              );
+            }
+            assertSignal(actionSignal);
+            result = assertToolSuccess(
+              await driver.drag(
+                {
+                  fromX: from.x,
+                  fromY: from.y,
+                  toX: to.x,
+                  toY: to.y,
+                  ...(desktopParams.durationMs === undefined
+                    ? {}
+                    : { durationMs: BigInt(Math.min(10_000, desktopParams.durationMs)) }),
+                },
+                driverSignal,
+              ),
+              "drag",
+            );
+            break;
+          }
+          default:
+            throw new Error("COMPUTER_UNSUPPORTED_ACTION: unknown action");
+        }
+      }
+    }
+
+    if (yieldReason) {
+      throw new Error(`COMPUTER_YIELDED: ${yieldReason}`);
+    }
+    if (isMutation && actionCheckEnabled && beforeObservation) {
+      checkOutcome = await checkScreenChange({
+        beforeHash: beforeObservation.hash,
+        observe: async () => {
+          try {
+            return screenObservationFromPng(
+              desktopPng(await driver.getDesktopState(actionSignal)),
+            );
+          } catch {
+            return undefined;
+          }
+        },
+        signal: actionSignal,
+      });
+      assertActionCheckChanged(checkOutcome);
+    }
+    const afterHash = checkOutcome && "afterHash" in checkOutcome ? checkOutcome.afterHash : undefined;
+    if (isMutation) {
+      if (afterHash) {
+        pacing.lastObservation = { hash: afterHash };
+      }
+      pacing.completedState = `${desktopParams.action} completed on ${describeDesktopTarget(desktopParams)}`;
+    }
+    return JSON.stringify(
+      actionEnvelope(result, {
+        scope: "desktop",
+        ...(desktopParams.deliveryMode ? { deliveryModeApplicable: false } : {}),
+      }),
+    );
+  } catch (error) {
+    if (yieldReason) {
+      throw new Error(`COMPUTER_YIELDED: ${yieldReason}`);
+    }
+    throw error;
+  } finally {
+    monitor?.stop();
+    signal?.removeEventListener("abort", forwardAbort);
+  }
+}
+
+async function probeAsyncOwnerIdle(): Promise<number | undefined> {
+  return await probePhysicalInputIdleMs();
 }
 
 export function createCuaComputerProvider(): ComputerUseProvider {
@@ -421,6 +748,7 @@ export function createCuaComputerProvider(): ComputerUseProvider {
       const executionState: CuaExecutionState = { resources, recording: {} };
       const queue = new KeyedAsyncQueue();
       const frameState: CuaFrameState = { generation: executionDriver.generation };
+      const desktopPacing: DesktopPacingState = {};
       const prepareExecution = async (signal?: AbortSignal) => {
         const assertAuthority = () => {
           signal?.throwIfAborted();
@@ -512,7 +840,15 @@ export function createCuaComputerProvider(): ComputerUseProvider {
               frameState,
               executionState,
               params,
-              handleDesktopAct,
+              (actPlatform, actDriver, actFrameState, actParams, actSignal) =>
+                handleDesktopAct(
+                  actPlatform,
+                  actDriver,
+                  actFrameState,
+                  actParams,
+                  actSignal,
+                  desktopPacing,
+                ),
               signal,
             );
           }),

@@ -58,7 +58,7 @@ openclaw automations create "0 18 * * 1-5" \
   --webhook "https://example.invalid/openclaw/cron"
 ```
 
-Use `--command` for script-based shell-style jobs that run inside the OpenClaw scheduler without starting an isolated agent/model run:
+Use `--command` for script-based shell-style jobs that run inside the NightClaw scheduler without starting an isolated agent/model run:
 
 ```bash
 openclaw automations create "*/15 * * * *" \
@@ -268,7 +268,7 @@ Skipped runs are tracked separately from execution errors. They do not affect re
 
 A local configured model provider has a base URL on loopback, on a private network, or on `.local`. For isolated jobs that target such a provider with `api: "ollama"` or `api: "openai-completions"`, the scheduler first checks that the endpoint accepts connections. If it does not, the run is recorded as `skipped` and retried on a later schedule; the result is reused for 5 minutes. After starting the server, use **Run Now** (`openclaw automations run <job-id>`) to check a previously unreachable endpoint again immediately.
 
-Automation jobs and run history live in the SQLite state database. Edit schedules with `openclaw automations add|edit|remove`. If legacy `jobs.json`, `<name>-state.json`, or `runs/*.jsonl` files remain, install OpenClaw `2026.9.7` and run `openclaw doctor --fix` before upgrading to the latest version. Supported `jobs-quarantine.json` sidecars are still imported and archived with a `.migrated` suffix.
+Automation jobs and run history live in the SQLite state database. Edit schedules with `openclaw automations add|edit|remove`. If legacy `jobs.json`, `<name>-state.json`, or `runs/*.jsonl` files remain, install NightClaw `2026.9.7` and run `openclaw doctor --fix` before upgrading to the latest version. Supported `jobs-quarantine.json` sidecars are still imported and archived with a `.migrated` suffix.
 
 ### Manual runs
 

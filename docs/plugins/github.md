@@ -37,7 +37,7 @@ browser reconnect.
 ## Upgrading with an existing plugin allowlist
 
 A nonempty `plugins.allow` list is authoritative: if it omits `github`,
-hovercards and the reader stay unavailable. OpenClaw does **not** add a plugin
+hovercards and the reader stay unavailable. NightClaw does **not** add a plugin
 to an existing allowlist during an upgrade or Doctor repair. Append `github` to
 your existing `plugins.allow` list, then enable GitHub in **Plugins**. Keep
 `plugins.deny` and explicit disabled entries consistent with your choice. To
@@ -135,7 +135,7 @@ when available. Search does not discover repositories or search private content.
 - The reader is public-only and read-only. Use **Open on GitHub** for private
   repositories, posting comments, or merging pull requests.
 - On github.com, public previews, reader documents, and agent tools use the selected
-  agent's OpenClaw-managed GitHub account (its own or the shared agent account). If the
+  agent's NightClaw-managed GitHub account (its own or the shared agent account). If the
   agent has no managed account, they use `gateway.controlUi.github.token` when
   set, then the Gateway's native GitHub identity (`GH_TOKEN`/`GITHUB_TOKEN`,
   then its GitHub CLI login). Without a credential, they use GitHub's anonymous

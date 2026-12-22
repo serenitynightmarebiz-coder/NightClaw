@@ -181,7 +181,7 @@ export function prepareToolSearchCatalogExecutionTool(
   if (entry.source !== "openclaw") {
     return entry.tool;
   }
-  // SAFETY: Only OpenClaw-owned catalog tools reach this point.
+  // SAFETY: Only NightClaw-owned catalog tools reach this point.
   const tool = entry.tool as AnyAgentTool;
   if (
     !options.validateInput &&

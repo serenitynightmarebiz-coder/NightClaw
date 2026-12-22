@@ -274,14 +274,14 @@ they do not change profile rotation or session pins.
 ## Check target resolution
 
 - Check targets can come from auth profiles, environment credentials, or `models.json` (result `source`: `profile`, `env`, `models.json`).
-- If a provider has credentials but OpenClaw cannot resolve a model candidate that can be tested for it, `models status --probe` reports `status: no_model` with `reasonCode: no_model`.
+- If a provider has credentials but NightClaw cannot resolve a model candidate that can be tested for it, `models status --probe` reports `status: no_model` with `reasonCode: no_model`.
 
 ## External CLI credential discovery
 
 - External CLI credentials are discovered only when the provider, runtime, or auth profile is in scope for the current operation, or when a stored local profile for that source already exists.
 - Auth-store callers choose an external-CLI discovery mode: `none` (persisted and plugin auth only), `existing` (refresh stored external CLI profiles), or `scoped` (a concrete provider or profile set).
 - Read-only and status paths pass `allowKeychainPrompt: false`: they use file-backed external CLI credentials only and never read macOS Keychain.
-- `/models` reuses external login evidence prepared with its catalog, so those providers stay visible without a second OpenClaw login.
+- `/models` reuses external login evidence prepared with its catalog, so those providers stay visible without a second NightClaw login.
 
 Codex owns its native login. Status and model reads do not import its
 credentials. A configured `openai:default` OAuth profile needs an explicit import:

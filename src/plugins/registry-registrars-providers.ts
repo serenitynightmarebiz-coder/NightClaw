@@ -289,20 +289,6 @@ export function createProviderRegistrars(state: PluginRegistryState) {
       ownedIds: (record) => record.speechProviderIds,
       catalogKinds: ["voice"],
     }),
-    registerRealtimeTranscriptionProvider: createProviderLikeRegistrar({
-      kindLabel: "realtime transcription provider",
-      factory: (provider) => provider.createSession,
-      registrations: registry.realtimeTranscriptionProviders,
-      ownedIds: (record) => record.realtimeTranscriptionProviderIds,
-      catalogKinds: ["voice"],
-    }),
-    registerRealtimeVoiceProvider: createProviderLikeRegistrar({
-      kindLabel: "realtime voice provider",
-      factory: (provider) => provider.createBridge,
-      registrations: registry.realtimeVoiceProviders,
-      ownedIds: (record) => record.realtimeVoiceProviderIds,
-      catalogKinds: ["voice"],
-    }),
     registerMediaUnderstandingProvider: createProviderLikeRegistrar({
       kindLabel: "media provider",
       registrations: registry.mediaUnderstandingProviders,

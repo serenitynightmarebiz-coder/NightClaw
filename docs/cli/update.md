@@ -11,7 +11,7 @@ title: "Update"
 
 # `openclaw update`
 
-Update OpenClaw and switch between the stable, extended-stable, beta, and dev
+Update NightClaw and switch between the stable, extended-stable, beta, and dev
 channels.
 
 Git checkouts and npm, pnpm, and Bun global installs use the same release
@@ -130,7 +130,7 @@ A skipped install exits successfully, leaves the Gateway running, and records th
 next action in `run.origin.nextAction`. With `--json`, a fresh profile prints the
 guidance to stderr and creates no database.
 
-For a global npm install, OpenClaw can print a manual alternative:
+For a global npm install, NightClaw can print a manual alternative:
 `npm i -g openclaw@<target> --allow-scripts=openclaw`, then
 `openclaw doctor --fix`, then `openclaw gateway restart`. Follow the
 [manual update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
@@ -162,7 +162,7 @@ during the stop's drain refuses with
 `Gateway process changed during maintenance drain`.
 
 **Temp directories.** If the system temp root has a group- or world-writable
-ancestor without the sticky bit, OpenClaw warns and uses private scratch under
+ancestor without the sticky bit, NightClaw warns and uses private scratch under
 the state directory. If both are unsafe, fix the named directory with `chmod +t`
 (shared temp) or `chmod go-w` (private ancestors).
 
@@ -170,7 +170,7 @@ the state directory. If both are unsafe, fix the named directory with `chmod +t`
 update warns and continues; run `openclaw security audit`. Update checks inherit
 the service's heap controls from its command and `NODE_OPTIONS`.
 
-**Linux systemd.** An OpenClaw-managed systemd Gateway backs up and migrates
+**Linux systemd.** An NightClaw-managed systemd Gateway backs up and migrates
 older databases during activation, including after an OS image update or an
 `ExecStart` drop-in that selects a new build. If activation refuses state, stop
 the service and run `openclaw doctor --fix`.
@@ -464,7 +464,7 @@ and the installation are on different filesystems (often an explicit `TMPDIR`);
 the warning and `linkFallback` count report it.
 
 **Fix now:** `host-owned-plugin-link` means a dependency symlink reaches
-OpenClaw-owned files. Keep the source files and recovery backups. Ask the plugin
+NightClaw-owned files. Keep the source files and recovery backups. Ask the plugin
 maintainer to use `openclaw/plugin-sdk/*` imports or a packaged dependency. If
 the link is unexpected, run `openclaw triage` with the same profile and account.
 For a historical `.openclaw.package-backup-*` link, move only an inactive backup
@@ -557,7 +557,7 @@ See the [immutable update design](https://github.com/openclaw/openclaw/blob/main
 
 ## Build a local update tarball
 
-To test a source checkout with an installed copy of OpenClaw, run from the
+To test a source checkout with an installed copy of NightClaw, run from the
 checkout root:
 
 ```sh

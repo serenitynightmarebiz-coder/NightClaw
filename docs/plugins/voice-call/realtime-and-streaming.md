@@ -28,10 +28,10 @@ Runtime behavior:
 - Bundled realtime voice providers: Google Gemini Live (`google`) and OpenAI (`openai`), registered by their provider plugins.
 - Provider-owned raw config lives under `realtime.providers.<providerId>`.
 - On models that support function tools, Voice Call exposes the built-in `openclaw_end_call` realtime tool. It takes no arguments or call ID; the active voice bridge binds it to the current call.
-- Voice Call exposes the shared `openclaw_agent_consult` realtime tool by default. GPT-Live uses native delegation to the same call-owned agent consult instead. The realtime model can delegate when the caller asks for deeper reasoning, current information, or normal OpenClaw tools.
+- Voice Call exposes the shared `openclaw_agent_consult` realtime tool by default. GPT-Live uses native delegation to the same call-owned agent consult instead. The realtime model can delegate when the caller asks for deeper reasoning, current information, or normal NightClaw tools.
 - `realtime.consultPolicy` optionally adds guidance for when the realtime model should call `openclaw_agent_consult`.
 - `realtime.idleHangupMs` ends an active call after neither side has produced speech for the configured positive number of milliseconds. Qualifying calls first ask whether the caller is still there, and ask again at each later silence after the caller has answered. An outbound call with no recognized caller speech still ends at the first timeout. The timer pauses while an agent consult is running. When unset, outbound calls use 30 seconds and inbound calls have no speech-idle timeout. See [Hangup detection](/plugins/voice-call/realtime-and-streaming#hangup-detection).
-- On hosts with the shared context resolver, Voice Call always tells the realtime model that it speaks for an OpenClaw agent that may have other sessions and work. `realtime.agentContext.enabled` is default-off and controls the additional configured identity and profile-file context. Supported older hosts retain the [legacy context behavior](/plugins/voice-call/realtime-and-streaming#agent-voice-context).
+- On hosts with the shared context resolver, Voice Call always tells the realtime model that it speaks for an NightClaw agent that may have other sessions and work. `realtime.agentContext.enabled` is default-off and controls the additional configured identity and profile-file context. Supported older hosts retain the [legacy context behavior](/plugins/voice-call/realtime-and-streaming#agent-voice-context).
 - `realtime.fastContext.enabled` is default-off. When enabled, Voice Call first searches indexed memory/session context for the consult question and returns authorized snippets to the realtime model within `realtime.fastContext.timeoutMs` before falling back to the full consult agent only if `realtime.fastContext.fallbackToConsult` is true. The active memory plugin authorizes session-transcript hits; plugins without that capability cannot return session hits while ordinary memory hits remain available.
 - If `realtime.provider` points at an unregistered provider, or no realtime voice provider is registered at all, Voice Call logs a warning and skips realtime media instead of failing the whole plugin.
 - `inboundPolicy` must not be `"disabled"` when `realtime.enabled` is true; `validateProviderConfig` rejects that combination.
@@ -59,7 +59,7 @@ provider, which owns its own speech detection and responses.
 
 Voice Call uses the same Gateway-owned GPT-Live bridge as Discord and Talk.
 Select `gpt-live-1-codex` with `cove` to use the ChatGPT OAuth route; it tries
-the routed agent's OpenClaw ChatGPT profile (an OAuth sign-in or a pasted
+the routed agent's NightClaw ChatGPT profile (an OAuth sign-in or a pasted
 ChatGPT access token) first, then the configured Platform
 key, API-key profile, and `OPENAI_API_KEY`. Select `gpt-live-1` with `marin` for
 the public Platform API route. Leaving the model unset preserves Voice Call's
@@ -204,7 +204,7 @@ Notify calls wait for detection before playing their opening message to a human
 or their voicemail message to a machine. `onMachine: "hang-up"` ends machine calls immediately.
 The mock provider can simulate detection; other carriers are unchanged.
 
-If detected-call cleanup fails, OpenClaw logs a warning with the affected call ID.
+If detected-call cleanup fails, NightClaw logs a warning with the affected call ID.
 The failure can come from carrier hangup or local finalization after hangup succeeds.
 Inspect that call's status and logs before retrying; an active local record does not
 necessarily mean the carrier call is still connected.
@@ -213,7 +213,7 @@ necessarily mean the carrier call is still connected.
 
 Realtime calls normally end when the carrier sends a stream stop event or closes
 the media WebSocket. If an intermediary does not promptly forward that close,
-OpenClaw treats 30 seconds without inbound media as a disconnect, waits a
+NightClaw treats 30 seconds without inbound media as a disconnect, waits a
 2-second grace period for media to resume, and then ends the call.
 
 Set `realtime.idleHangupMs` to end a connected call after that much speech
@@ -226,13 +226,13 @@ Hold music is not speech, so choose a value that fits the expected hold time.
 For models that can speak on request, an inbound call or an outbound call with
 recognized caller speech asks "Hello? Are you still there?" in the language of the
 call at the first speech-idle timeout. The caller gets the full configured interval
-to answer after playback. If the carrier never confirms playback, OpenClaw uses
+to answer after playback. If the carrier never confirms playback, NightClaw uses
 the estimated end of the queued audio. If the model never signals completion,
-OpenClaw waits up to 45 seconds from the request before checking playback.
+NightClaw waits up to 45 seconds from the request before checking playback.
 If the question produces no audio, the call ends at that deadline. Audio-only
 translation models end at the configured idle timeout without a check-in.
 
-If the carrier replaces the stream mid-question, OpenClaw repeats the question.
+If the carrier replaces the stream mid-question, NightClaw repeats the question.
 For continuous audio without a definite end signal, a replacement can replay
 an unanswered question even after a pause in playback.
 
@@ -244,7 +244,7 @@ timeout without a check-in. Playback echo rejected by the transcript filter does
 not count as an answer. Continuous speech activity can still reset the idle
 timer.
 
-If the realtime provider ends its session first, OpenClaw also ends the carrier
+If the realtime provider ends its session first, NightClaw also ends the carrier
 call, including when the provider reports a normal close. This prevents a silent
 phone connection from remaining open after its voice session has finished.
 
@@ -258,7 +258,7 @@ the caller. Configured `realtime.tools` cannot replace this built-in by name.
 For inbound Twilio numbers, also configure a Status Callback using `POST` to
 your public webhook URL with `?type=status` appended, for example
 `https://voice.example.com/voice/webhook?type=status`. Include the `completed`
-call event. OpenClaw-created outbound calls configure their callback
+call event. NightClaw-created outbound calls configure their callback
 automatically. The callback provides the fastest teardown signal, while stream
 close and the inactivity backstop remain independent of it.
 
@@ -354,9 +354,9 @@ remain errors; ending the phone session suppresses pending consult results.
 ### Agent voice context
 
 On hosts with the shared context resolver, every realtime session includes an agent-context paragraph explaining that the
-voice model speaks for an OpenClaw agent with multiple sessions. It directs
+voice model speaks for an NightClaw agent with multiple sessions. It directs
 questions about other sessions, running work, progress, or priorities to
-OpenClaw. This paragraph stays present when `realtime.agentContext.enabled`
+NightClaw. This paragraph stays present when `realtime.agentContext.enabled`
 is `false`.
 
 Enable `realtime.agentContext` to add the configured agent's identity and
@@ -369,7 +369,7 @@ unreadable files are skipped. `maxChars` bounds the profile-file block, with a
 default of 6000 characters, and excludes the agent-context paragraph and
 configured identity.
 
-OpenClaw 2026.9.6 lacks that shared resolver. On this supported host, Voice Call
+NightClaw 2026.9.6 lacks that shared resolver. On this supported host, Voice Call
 retains its shipped optional context capsule: `enabled: false` omits the capsule;
 when enabled, identity fields and selected safe workspace-relative files follow
 their respective controls. `maxChars` bounds the entire optional capsule,
@@ -378,7 +378,7 @@ paragraph is unavailable on this path. This compatibility path will retire when
 the supported host floor includes the shared context resolver.
 
 Context is added when the realtime session is created, so it does not add per-turn latency.
-Calls to `openclaw_agent_consult` still run the full OpenClaw agent and should
+Calls to `openclaw_agent_consult` still run the full NightClaw agent and should
 be used for tool work, current information, memory lookups, or workspace state.
 
 ```json5

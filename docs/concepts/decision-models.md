@@ -18,7 +18,7 @@ meets a condition.
 model architectures and inference backends. Sharing the interface does not make
 their reasoning ability or probabilities interchangeable.
 
-The role and TypeSafe AI adapter were added after released OpenClaw
+The role and TypeSafe AI adapter were added after released NightClaw
 `2026.9.5`. These instructions apply to development checkouts containing those
 features and to later releases that include them. See each provider's setup
 page for its host requirements.
@@ -35,7 +35,7 @@ chooses the provider for explicit evaluation and supported consumers. The core
 Selection does not start background work or replace the chat model.
 Automatic experimental consumers additionally require explicit
 [Decision assistance opt-in](/concepts/experimental-features#decision-assistance).
-The built-in OpenClaw runtime uses that opt-in for conversational tool filtering
+The built-in NightClaw runtime uses that opt-in for conversational tool filtering
 with bounded recent conversation. The selected Decision provider receives that
 secondary evidence; see the [privacy and fallback contract](/concepts/experimental-features#conversational-tool-filtering).
 Explicit `decision_evaluate` remains independent of Labs.
@@ -516,8 +516,8 @@ interfaces and evaluation calls keep their existing shapes.
 | Evidence, question and answer shapes                               | Shared Decision contracts                        |
 | Declared answer semantics and route support                        | Canonical schemas in the model catalog workspace |
 | Native request/response translation and model restrictions         | Provider plugin                                  |
-| Credentials, network policy, admission, deadlines and cancellation | OpenClaw host and prepared provider context      |
-| Runtime provenance and accepted usage accounting                   | OpenClaw host                                    |
+| Credentials, network policy, admission, deadlines and cancellation | NightClaw host and prepared provider context      |
+| Runtime provenance and accepted usage accounting                   | NightClaw host                                    |
 
 Result validation accepts answer semantics without requiring a catalog route:
 

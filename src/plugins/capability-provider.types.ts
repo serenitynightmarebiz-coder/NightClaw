@@ -10,35 +10,11 @@ import type { ImageGenerationProvider } from "../image-generation/provider-types
 import type { MediaUnderstandingProvider } from "../media-understanding/provider-types.js";
 import type { MusicGenerationProvider } from "../music-generation/provider-types.js";
 import type { SpawnResult } from "../process/exec.js";
-import type {
-  RealtimeTranscriptionProviderConfiguredContext,
-  RealtimeTranscriptionProviderResolveConfigContext,
-  RealtimeTranscriptionSessionCreateRequest,
-} from "../realtime-transcription/provider-contexts.js";
-import type {
-  RealtimeTranscriptionProviderConfig,
-  RealtimeTranscriptionProviderId,
-  RealtimeTranscriptionSession,
-} from "../realtime-transcription/provider-types.js";
-import type {
-  RealtimeVoiceBrowserSessionCreateRequest,
-  RealtimeVoiceBridgeCreateRequest,
-  RealtimeVoiceProviderConfiguredContext,
-  RealtimeVoiceProviderResolveConfigContext,
-} from "../talk/provider-contexts.js";
-import type {
-  RealtimeVoiceBridge,
-  RealtimeVoiceBrowserSession,
-  RealtimeVoiceProviderCapabilities,
-  RealtimeVoiceProviderConfig,
-  RealtimeVoiceProviderId,
-} from "../talk/provider-types.js";
 import type { TranscriptSourceProvider as TranscriptsSourceProviderCapability } from "../transcripts/provider-types.js";
 import type {
   SpeechDirectiveTokenParseContext,
   SpeechProviderConfiguredContext,
   SpeechProviderResolveConfigContext,
-  SpeechProviderResolveTalkConfigContext,
   SpeechProviderResolveTalkOverridesContext,
   SpeechListVoicesRequest,
   SpeechProviderPrepareSynthesisContext,
@@ -484,10 +460,9 @@ export type SpeechProviderPlugin = {
   voices?: readonly string[];
   resolveConfig?: (ctx: SpeechProviderResolveConfigContext) => SpeechProviderConfig;
   parseDirectiveToken?: (ctx: SpeechDirectiveTokenParseContext) => SpeechDirectiveTokenParseResult;
-  resolveTalkConfig?: (ctx: SpeechProviderResolveTalkConfigContext) => SpeechProviderConfig;
   resolveTalkOverrides?: (
     ctx: SpeechProviderResolveTalkOverridesContext,
-  ) => SpeechProviderConfig | undefined;
+  ) => Record<string, unknown> | undefined;
   prepareSynthesis?: (
     ctx: SpeechProviderPrepareSynthesisContext,
   ) =>
@@ -505,48 +480,7 @@ export type SpeechProviderPlugin = {
   listVoices?: (req: SpeechListVoicesRequest) => Promise<SpeechVoiceOption[]>;
 };
 
-export type RealtimeTranscriptionProviderPlugin = {
-  id: RealtimeTranscriptionProviderId;
-  label: string;
-  local?: boolean;
-  apiKeyRequired?: true;
-  aliases?: string[];
-  defaultModel?: string;
-  models?: readonly string[];
-  autoSelectOrder?: number;
-  resolveConfig?: (
-    ctx: RealtimeTranscriptionProviderResolveConfigContext,
-  ) => RealtimeTranscriptionProviderConfig;
-  /** @deprecated Use isConfiguredAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  isConfigured: (ctx: RealtimeTranscriptionProviderConfiguredContext) => boolean;
-  isConfiguredAsync?: (ctx: RealtimeTranscriptionProviderConfiguredContext) => Promise<boolean>;
-  createSession: (req: RealtimeTranscriptionSessionCreateRequest) => RealtimeTranscriptionSession;
-};
-
 export type TranscriptSourceProvider = TranscriptsSourceProviderCapability;
-
-export type RealtimeVoiceProviderPlugin = {
-  id: RealtimeVoiceProviderId;
-  label: string;
-  aliases?: string[];
-  defaultModel?: string;
-  models?: readonly string[];
-  voices?: readonly string[];
-  autoSelectOrder?: number;
-  capabilities?: RealtimeVoiceProviderCapabilities;
-  /** @deprecated Use resolveConfigAsync when config resolution needs credentials. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  resolveConfig?: (ctx: RealtimeVoiceProviderResolveConfigContext) => RealtimeVoiceProviderConfig;
-  resolveConfigAsync?: (
-    ctx: RealtimeVoiceProviderResolveConfigContext,
-  ) => Promise<RealtimeVoiceProviderConfig>;
-  /** @deprecated Use isConfiguredAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
-  isConfigured: (ctx: RealtimeVoiceProviderConfiguredContext) => boolean;
-  isConfiguredAsync?: (ctx: RealtimeVoiceProviderConfiguredContext) => Promise<boolean>;
-  createBridge: (req: RealtimeVoiceBridgeCreateRequest) => RealtimeVoiceBridge;
-  createBrowserSession?: (
-    req: RealtimeVoiceBrowserSessionCreateRequest,
-  ) => Promise<RealtimeVoiceBrowserSession>;
-};
 
 export type MediaUnderstandingProviderPlugin = MediaUnderstandingProvider;
 export type ImageGenerationProviderPlugin = ImageGenerationProvider;

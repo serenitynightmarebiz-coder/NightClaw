@@ -41,7 +41,7 @@ the launch row and asks you to wait for a sub-agent to finish.
 ### Delivery backlog
 
 Suspended completion deliveries do not block new work or change active-run
-limits. OpenClaw warns when the delivery backlog reaches 25, and again when the
+limits. NightClaw warns when the delivery backlog reaches 25, and again when the
 count changes at or above that threshold. The backlog never discards results.
 
 When delivery fails because the requester is busy, the result is handed to a
@@ -63,14 +63,14 @@ history. Inspect the session before sending another instruction.
 
 ## Liveness and recovery
 
-A run without `endedAt` is not assumed to be alive forever. Unless OpenClaw can
+A run without `endedAt` is not assumed to be alive forever. Unless NightClaw can
 verify a current execution owner, an unended run stops counting as active after
 the stale-run window: 2 hours, or the run timeout plus a short grace period,
 whichever is longer. These counts drive `/subagents list`, status summaries,
 descendant completion gating, and concurrency checks.
 
 When a hidden sub-agent's task ends (finishes, fails, times out, or is stopped),
-OpenClaw stops its remaining processes: `yieldMs` commands, `background: true`
+NightClaw stops its remaining processes: `yieldMs` commands, `background: true`
 services, and processes its commands left running. A sub-agent waiting in
 `sessions_yield` keeps the commands it waits on. Start a service from the parent
 session to keep it after the sub-agent ends. Visible spawned sessions keep their
@@ -123,7 +123,7 @@ New execution uses current authority and tool policy.
 
 A retained private child can finish after its parent already reviewed a watchdog
 failure. If the child's automatic continuation saves a successful answer for that
-task, OpenClaw delivers one separate correction to the parent, including after a
+task, NightClaw delivers one separate correction to the parent, including after a
 restart. Stop, a replaced session, revoked access, or a newer assignment cancel
 the correction. The parent reviews it privately and may reply through an
 already-permitted message tool; the raw child report is not published.
@@ -203,7 +203,7 @@ If a run's child ownership cannot be resolved, or its recorded session no longer
 matches the current one, Stop returns `found: true`, `killed: false`, and an
 explanation without touching the child. Bulk cancellation reports those runs and
 continues with the rest. Older records without a saved session identity can
-still settle, deliver, resume, and stop under the requester, but OpenClaw does
+still settle, deliver, resume, and stop under the requester, but NightClaw does
 not delete, reset, or clean up their child sessions. If a visible spawn cannot
 record the child's identity, the spawn returns an error with the child and run
 ids; inspect that child instead of spawning a replacement.
@@ -216,7 +216,7 @@ timeout.
 - Direct announce attempts are best-effort. Stored task records and results survive, but a completion turn is not replayed after restart. Only a child running at a graceful restart resumes its own execution.
 - Sub-agents share the Gateway process resources; concurrency caps apply per spawning session or Swarm group, not to total Gateway concurrency.
 - `sessions_spawn` returns `{ status: "accepted", runId, childSessionKey }` when startup is accepted, without waiting for the child task to finish. Cloud-worker spawns can wait for provisioning before returning this receipt.
-- OpenClaw sub-agent context only injects `AGENTS.md` (no `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`, or `BOOTSTRAP.md`). Its `## Tools` section carries environment-specific notes. Codex-native subagents can inherit the parent thread's developer instructions, which include shared persona, skills, and memory guidance; a selected personal `users/<profile-id>/USER.md` overlay stays parent-only and is not inherited.
+- NightClaw sub-agent context only injects `AGENTS.md` (no `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`, or `BOOTSTRAP.md`). Its `## Tools` section carries environment-specific notes. Codex-native subagents can inherit the parent thread's developer instructions, which include shared persona, skills, and memory guidance; a selected personal `users/<profile-id>/USER.md` overlay stays parent-only and is not inherited.
 - Recursive spawning is enabled through depth `5` by default. Set `maxSpawnDepth` from `1` through `5` to lower the boundary.
 - `maxChildrenPerAgent` caps active children per session (default `5`, range `1-100`).
 

@@ -6,7 +6,7 @@ read_when:
 title: "Background exec and process tool"
 ---
 
-OpenClaw runs shell commands through the `exec` tool. Ordinary long-running tasks stay in memory; `background: true` services on a Linux or macOS Gateway run as [durable processes](/gateway/background-process#durable-processes) that survive Gateway restarts. The `process` tool manages background sessions from gateway, sandbox, and worker-local execution. Remote `host=node` calls use synchronous `system.run` and never create a process session, even when `process` is enabled.
+NightClaw runs shell commands through the `exec` tool. Ordinary long-running tasks stay in memory; `background: true` services on a Linux or macOS Gateway run as [durable processes](/gateway/background-process#durable-processes) that survive Gateway restarts. The `process` tool manages background sessions from gateway, sandbox, and worker-local execution. Remote `host=node` calls use synchronous `system.run` and never create a process session, even when `process` is enabled.
 
 ## exec tool
 
@@ -42,13 +42,13 @@ Parameters:
 
 ### Services and leftover processes
 
-- Use `background: true` only for a deliberately independent service. One session can run at most 16 services and the Gateway at most 64. At the limit, a new `background: true` start fails; OpenClaw never stops an older process to make room. Use `process list` and `process kill` to free a slot.
+- Use `background: true` only for a deliberately independent service. One session can run at most 16 services and the Gateway at most 64. At the limit, a new `background: true` start fails; NightClaw never stops an older process to make room. Use `process list` and `process kill` to free a slot.
 - On the Gateway and in its sandbox, a yielded handle does not make an ordinary command independent: the browser's **Stop** button and typed `/stop` cancel the request's commands and wait for cleanup. Completed output remains available, and canceled commands do not emit a completion notification. Stop leaves `background: true` services running, but their completion does not restart the stopped work; use `process log` to check output or `process kill` to stop them.
 - Normal turn completion leaves ordinary commands and services running. Resetting, starting a new, deleting or archiving the session stops them. A hidden subagent's services and leftover processes stop when the subagent finishes, fails or is stopped; start the service from the parent session to keep it. When a one-shot `openclaw agent --local` run ends, it leaves its `background: true` services and leftover processes running, prints them, and stops only work still in flight.
-- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Processes the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a self-forking daemon such as `nginx` or `sshd`) keep running. Each becomes a background session: the tool result names its process ID and session ID as a warning ahead of the output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it. These leftover processes do not count toward the service limit. OpenClaw stops them on session reset, delete or archive, at the end of the hidden subagent that started them, and when the Gateway stops. Their later output is discarded, so redirect it to a file to keep it.
+- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Processes the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a self-forking daemon such as `nginx` or `sshd`) keep running. Each becomes a background session: the tool result names its process ID and session ID as a warning ahead of the output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it. These leftover processes do not count toward the service limit. NightClaw stops them on session reset, delete or archive, at the end of the hidden subagent that started them, and when the Gateway stops. Their later output is discarded, so redirect it to a file to keep it.
 - On macOS, a process that leaves the command's process group (`setsid`, double fork, `tmux new -d`) is not tracked and keeps running after session reset, subagent end, and Gateway stop. Exec reports the command's own exit with a note that a detached process may still be running.
-- A process whose stop OpenClaw cannot confirm (for example, a signal is denied, or the recorded process identity is unreadable) stays tracked, and the result says so. Retry `process kill` when inspection is available again.
-- When a host command requires process-tree cleanup, a `pty` request falls back to a non-PTY child process and reports a warning; commands that need a terminal may fail. OpenClaw cloud workers always take this fallback.
+- A process whose stop NightClaw cannot confirm (for example, a signal is denied, or the recorded process identity is unreadable) stays tracked, and the result says so. Retry `process kill` when inspection is available again.
+- When a host command requires process-tree cleanup, a `pty` request falls back to a non-PTY child process and reports a warning; commands that need a terminal may fail. NightClaw cloud workers always take this fallback.
 
 ### Output retention
 
@@ -67,11 +67,11 @@ Parameters:
 - Isolated cron exec completions stay on the originating run's session, including jobs with `delivery.mode: "announce"`, and never wake the agent main session. A completion accepted while that run is active waits for it to finish. Completions arriving after the run ends cannot start another turn; use `process poll` or `process log`. Jobs with `delivery.mode: "none"` keep completion wakes disabled.
 - A failed background command wakes its originating session even when other sessions or automations are busy, and waits if that session is still running. Timeouts also wake the session, with guidance to verify external side effects before retrying.
 - Manually canceled commands do not notify. Cleanup failures from `process kill` still notify; request Stop reports cleanup failures in its error response. Request Stop also retires the command's queued or running completion turn, so a stopped continuation cannot deliver a late reply.
-- A completion that wakes its conversation is saved with the requester who started the command. If the Gateway restarts before the turn runs, it runs after the restart as that requester, admitted again against current access, and a configured channel owner against the current `commands.ownerAllowFrom`. A requester who lost access gets the saved completion shown as not run, with its cause. A completion saved by an older version runs with the session principal's current authority. If the turn cannot start, OpenClaw retries once, then shows it as not run. An active Goal waits for the completion turn first.
-- If OpenClaw temporarily cannot check access for a private completion, it retries once; if that fails, use `process log`. The command is not run again.
+- A completion that wakes its conversation is saved with the requester who started the command. If the Gateway restarts before the turn runs, it runs after the restart as that requester, admitted again against current access, and a configured channel owner against the current `commands.ownerAllowFrom`. A requester who lost access gets the saved completion shown as not run, with its cause. A completion saved by an older version runs with the session principal's current authority. If the turn cannot start, NightClaw retries once, then shows it as not run. An active Goal waits for the completion turn first.
+- If NightClaw temporarily cannot check access for a private completion, it retries once; if that fails, use `process log`. The command is not run again.
 - In the Control UI, a chat that yields to wait for a background command stays in Current Work and is marked as waiting while the command runs. It remains in `sessions.list` with `activeOnly: true` without claiming a model run is executing. The indicator is not restored after a Gateway restart.
 - If automatic completion wake is unavailable, or `tools.exec.notifyOnExitEmptySuccess=false` keeps silent successes quiet, poll with `process`.
-- Hidden subagent runs and isolated cron runs end with their final reply, so their running results say to call `sessions_yield` if only waiting remains. `sessions_yield` awaits the wake-armed commands this run started, bounded by each command's `timeoutSeconds`, and the first exit resumes the run. If a hidden subagent's command already exited and nothing else runs, `sessions_yield` returns that result instead. Without the yield, the subagent's final reply ends its task and OpenClaw stops the command. Visible spawned sessions are woken like other sessions.
+- Hidden subagent runs and isolated cron runs end with their final reply, so their running results say to call `sessions_yield` if only waiting remains. `sessions_yield` awaits the wake-armed commands this run started, bounded by each command's `timeoutSeconds`, and the first exit resumes the run. If a hidden subagent's command already exited and nothing else runs, `sessions_yield` returns that result instead. Without the yield, the subagent's final reply ends its task and NightClaw stops the command. Visible spawned sessions are woken like other sessions.
 - Ordinary background processes, including every yielded command, end with the Gateway, and their handles are not restored. Use `background: true` for work that must survive a restart; on a supported Linux or macOS Gateway it runs as a [durable process](#durable-processes). While an automatic update restart is pending and not on hold, each turn that could start a durable process tells the agent, for that turn only, to use `background: true` for unattended `exec` work expected to take over 2 minutes that needs no input and may outlive a request Stop. Check saved output and side effects before repeating work whose outcome is unknown.
 
 ### Env overrides
@@ -119,7 +119,7 @@ command, it still runs normally; only the restart notice is missing.
 ### Disable automatic completion turns
 
 Completion notifications are enabled by default. They can run a model turn marked
-`[OpenClaw exec completion]` even when recurring automation jobs are disabled. To
+`[NightClaw exec completion]` even when recurring automation jobs are disabled. To
 keep background commands running without automatic completion turns:
 
 ```bash
@@ -161,7 +161,7 @@ restart reports it as [lost](#lost-background-commands). Durable mode never
 applies to sandbox, remote `host=node`, worker, or Windows execution, a Gateway
 running as a system service account without a reachable user manager, incognito
 sessions, `pty: true`, or any service while the secret-egress proxy is enabled.
-Yielded commands always run ordinary. OpenClaw does not enable linger; logging out
+Yielded commands always run ordinary. NightClaw does not enable linger; logging out
 (macOS) or a host reboot or user manager shutdown ends durable services. This is
 not a saved automation or a command-restart policy.
 
@@ -234,7 +234,7 @@ captured retention setting; restarting does not renew it.
 
 ## Worker environments
 
-For managed background work on a paired device, enable [session hosting](/nodes/session-hosting) and select that device for an OpenClaw session. Use the worker's local `exec` with `background: true` and its `process` tool when permitted by the session's tool and exec policy. This runs the session on the device instead of sending individual remote `host=node` commands.
+For managed background work on a paired device, enable [session hosting](/nodes/session-hosting) and select that device for an NightClaw session. Use the worker's local `exec` with `background: true` and its `process` tool when permitted by the session's tool and exec policy. This runs the session on the device instead of sending individual remote `host=node` commands.
 
 On a paired-node or node-backed cloud worker, background processes belong to the
 session's environment. Finishing a turn leaves them running, and a later turn can

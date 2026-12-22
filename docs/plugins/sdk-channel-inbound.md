@@ -34,7 +34,7 @@ const ctx = await runtime.channel.inbound.buildContext({
 });
 ```
 
-For an active, registered channel bundled with OpenClaw or installed as a
+For an active, registered channel bundled with NightClaw or installed as a
 trusted official plugin, the host uses the admitted binding for routing.
 The first build attempt consumes the result, even if the build fails.
 Other plugins can use the resolver for policy decisions, but building the

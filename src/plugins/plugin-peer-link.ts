@@ -263,7 +263,7 @@ export async function reconcileRegisteredOpenClawHostLinks(
     extensionsDir: string;
     mode: "audit" | "repair";
     /**
-     * Set only by Gateway startup: an OpenClaw.app build is the host only when it serves.
+     * Set only by Gateway startup: an NightClaw.app build is the host only when it serves.
      * The app's terminal command can run a newer build than an older pinned service.
      * Startup preflight has already refused a live Gateway owner (admission.live-owner).
      */

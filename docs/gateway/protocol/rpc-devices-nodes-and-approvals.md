@@ -60,7 +60,7 @@ Outcomes are retained past the credential's own expiry.
 - `node.pending.pull` and `node.pending.ack` are the connected-node queue APIs.
 - `node.pending.enqueue` and `node.pending.drain` manage durable pending work for offline/disconnected nodes.
 
-Foreground actions queued through OpenClaw ID retain the requesting device's
+Foreground actions queued through NightClaw ID retain the requesting device's
 membership authority. A pull discards actions whose original membership is no
 longer current, while an ordinary socket disconnect preserves them. Requests
 bound to an agent run or an execution approval are not deferred to a later pull.

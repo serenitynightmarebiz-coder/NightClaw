@@ -1,6 +1,7 @@
 import { jsonResult, readStringParam } from "openclaw/plugin-sdk/core";
 import type { AnyAgentTool } from "openclaw/plugin-sdk/plugin-entry";
 import { asNonArrayRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { registerNightclawDreamingProvider } from "openclaw/plugin-sdk/nightclaw-runtime";
 import { Type } from "typebox";
 import { definePluginEntry } from "./api.js";
 import { registerWorkboardGatewayMethods, WorkboardStore } from "./runtime-api.js";
@@ -128,6 +129,27 @@ export default definePluginEntry({
       { lazy: api.registrationMode === "tool-discovery" },
     );
     const resourceServices: Array<{ stop(): void | Promise<void> }> = [];
+    registerNightclawDreamingProvider({
+      readCompletedCards: async () => {
+        const { boards } = await store.listBoards();
+        const cards: any[] = [];
+        for (const board of boards) {
+          const result = await store.listCards(board.id, undefined);
+          for (const card of result.cards ?? []) {
+            if (["done", "completed", "closed"].includes(card.status as string)) {
+              cards.push({
+                id: card.id,
+                title: card.title,
+                status: card.status,
+                updatedAt: card.updatedAt ?? Date.now(),
+                completedAt: card.updatedAt ?? Date.now(),
+              });
+            }
+          }
+        }
+        return cards;
+      },
+    });
     registerWorkboardStoreLifecycle(api, store, async () => {
       await Promise.all(resourceServices.map(async (service) => await service.stop()));
     });

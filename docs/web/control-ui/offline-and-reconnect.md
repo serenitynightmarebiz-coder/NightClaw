@@ -34,7 +34,7 @@ and retries automatically.
 
 Sign-in failures use the sign-in flow, and a required dashboard refresh uses its
 reload flow; **Retry** does not replace either. On first open without usable
-cached state, the UI shows an animated OpenClaw mark while it connects. The
+cached state, the UI shows an animated NightClaw mark while it connects. The
 login gate appears only after the connection fails or the Gateway rejects
 authentication (bad token or password, missing trusted identity, revoked
 pairing).
@@ -121,7 +121,7 @@ credential is saved.
   Gateway and account. Switching accounts cannot send the previous account's
   input.
 - Authentication or pairing rejection, **Forget this browser**, and credential
-  replacement retire cached access. A proxy sign-out outside OpenClaw takes
+  replacement retire cached access. A proxy sign-out outside NightClaw takes
   effect when the Gateway is reachable again.
 - Anyone with access to the browser profile can read its cached data. Clearing
   site data removes it, including drafts and sign-in state.
@@ -312,8 +312,8 @@ handle_errors 502 503 504 {
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenClaw temporarily unavailable</title>
-<h1>OpenClaw is temporarily unavailable</h1>
+<title>NightClaw temporarily unavailable</title>
+<h1>NightClaw is temporarily unavailable</h1>
 <p>The Gateway is not responding. It may be restarting or offline.</p>
 <p><a href="">Try again</a> in a few seconds.</p>
 </html>` 503

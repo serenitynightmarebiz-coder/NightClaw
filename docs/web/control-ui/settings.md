@@ -17,7 +17,7 @@ Everything under Settings, plus the settings-owned pages the sidebar links to.
 **Search settings** finds pages and configuration fields. For example, search **Typography**, **font**, or **Chat prose** to jump to the Appearance font controls.
 
 - Filter by authored schema tags with `tag:<name>`, for example `Log tag:storage File`. Multiple tags must all match. Tags are not shown as field badges.
-- Matching ignores case and Unicode composition, as in other OpenClaw pickers. Filtering never changes permissions or selections.
+- Matching ignores case and Unicode composition, as in other NightClaw pickers. Filtering never changes permissions or selections.
 - Page names are searchable at once. **Loading…** means field search is still loading; if it fails, choose **Retry**.
 
 ## Saving changes
@@ -50,7 +50,7 @@ Choosing **Set up a model** from a chat or new session opens **Models** for that
 
 **Add account** saves a provider sign-in or API key for an agent, using the credential-only methods declared by installed provider plugins. Saving does not select or activate a model. If model restrictions hide every model of that provider, saving adds `<provider>/*` so its models appear in the picker. **Models → Add account → On this Gateway** finds existing connections or opens [setup and explicit model activation](/start/onboarding).
 
-**Accounts** lists saved access. Keys from config or the environment are managed at their source. Administrators see each account's saved subscription plan beside its name, including plans newer than their OpenClaw version; accounts without a saved plan show no label.
+**Accounts** lists saved access. Keys from config or the environment are managed at their source. Administrators see each account's saved subscription plan beside its name, including plans newer than their NightClaw version; accounts without a saved plan show no label.
 
 | Action                      | Effect                                                                                                    |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -120,7 +120,7 @@ Personal Appearance preferences work without Gateway-wide read access. Session o
 | Theme, theme mode, accent, fonts          | Your authenticated Gateway profile, with a browser-local mirror |
 | Language, chat display                    | Gateway config                                                  |
 | Text size, Lobster visits, Lobster sounds | This browser                                                    |
-| Open links outside OpenClaw               | This browser, per Gateway                                       |
+| Open links outside NightClaw               | This browser, per Gateway                                       |
 
 Without an authenticated profile, theme, mode, and accent sync through Gateway config. A read-only connection applies changes only in that browser. Offline changes are queued until a connection can write them. See [Configuration reference](/gateway/configuration-reference#ui).
 
@@ -257,7 +257,7 @@ Personal rail shortcuts start with **Automations**, **Customize**, and **Usage**
 
 ## Opening links
 
-**Settings → Appearance → Chat → Open links outside OpenClaw** (off by default) opens web links in the browser or system default browser instead of built-in readers. It is stored per Gateway in the current browser or app webview. Context-menu choices still work.
+**Settings → Appearance → Chat → Open links outside NightClaw** (off by default) opens web links in the browser or system default browser instead of built-in readers. It is stored per Gateway in the current browser or app webview. Context-menu choices still work.
 
 ## Session sources
 
@@ -290,8 +290,8 @@ A plugin overview shows its description, publisher, skills, tools, MCP servers, 
 | Plugin state        | Actions                                                    |
 | ------------------- | ---------------------------------------------------------- |
 | Not installed       | **Install**                                                |
-| Installed, disabled | **Enable**, **Ask OpenClaw**, **Uninstall**, **Settings**  |
-| Installed, enabled  | **Ask OpenClaw**, **Disable**, **Uninstall**, **Settings** |
+| Installed, disabled | **Enable**, **Ask NightClaw**, **Uninstall**, **Settings**  |
+| Installed, enabled  | **Ask NightClaw**, **Disable**, **Uninstall**, **Settings** |
 | Bundled             | **Enable** or **Disable** only                             |
 
 - **Install** accepts the plugin's declared capabilities without changing your hook and model permissions. Install-policy warnings still need acknowledgment. Ready plugins become enabled; missing required configuration keeps them disabled.
@@ -317,7 +317,7 @@ Use [`openclaw plugins`](/cli/plugins) for npm, git, or local-path sources, upda
 - Notices in **Notifications** appear for the `stable` and `beta` channels. The `dev` channel can still update manually.
 - For `dev` git updates, the view shows installed → target short SHAs and **Compare on GitHub** when upstream is GitHub.
 - The run view lists phases, step output, elapsed time, and verification of service, version, plugins, channels, and inference. It shows **Restart scheduled · the Gateway is still running**, then **Gateway restarting…**, and resumes the same run after reconnecting.
-- If an update fails, the report shows where it stopped and what OpenClaw could verify about recovery. Warnings appear separately. Open **Step details** for diagnostic output, or select **Show details** in the update history.
+- If an update fails, the report shows where it stopped and what NightClaw could verify about recovery. Warnings appear separately. Open **Step details** for diagnostic output, or select **Show details** in the update history.
 - Every run keeps a report. Failed runs offer **Check status**, **Retry update**, and Triage actions. **Notifications → System → View update details** reopens a report.
 
 In the Mac app, **This Mac → Check for Updates…** updates the app; the signed app with a local Gateway uses **Update Mac app + Gateway**. See [Updating](/install/updating) and [Run history and reports](/cli/update#run-history-and-reports).
@@ -328,9 +328,9 @@ In the Mac app, **This Mac → Check for Updates…** updates the app; the signe
 
 ## Settings
 
-The Settings sidebar holds the title, agent picker, **Search settings**, and **Ask OpenClaw** above **Preferences**. Shift-Command-Comma (Apple) or Ctrl-Shift-Comma opens Settings.
+The Settings sidebar holds the title, agent picker, **Search settings**, and **Ask NightClaw** above **Preferences**. Shift-Command-Comma (Apple) or Ctrl-Shift-Comma opens Settings.
 
-In **Ask OpenClaw**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/openclaw#explain-an-error-without-a-model).
+In **Ask NightClaw**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/openclaw#explain-an-error-without-a-model).
 
 **Settings → Team → Roles** manages [named operator roles](/gateway/operator-scopes#named-operator-roles) for `operator.admin`. Each role shows its people, GitHub mappings, and permissions for own sessions, invited sessions, sandboxing, agents, tools, and the Gateway. Tools allowed beyond the participant defaults are marked **Added** and can be removed. Edits save only on **Save**; concurrent changes trigger **Reload**. **New role**, **Duplicate**, **Assign people**, and **Delete** (moves people first) are available; the default role cannot be deleted. If a duplicate is created but assigning it fails, the dialog retries only the assignment. People whose role changes reconnect. Besides **Make permanent…** in a session's People section, which moves a participant's session-allowed tools into their role (or an assigned copy) and removes those session grants, this is the only place to change an existing person's role.
 
@@ -450,13 +450,13 @@ Native UI needs HTTPS or a browser-trusted loopback URL.
 
 Codex imports `MEMORY.md` and `memory_summary.md`. Claude Code imports project auto-memory Markdown and a configured `autoMemoryDirectory`, not sessions, settings, or credentials. Files land under `memory/imports/` in the workspace; sources are never changed. Each apply needs `operator.admin`, creates a backup, and writes a redacted report. If an error says apply completed but the result was lost, check the report before importing again.
 
-In **Ask OpenClaw**, `import memory` copies only new memory into the default agent, without previews or replacement.
+In **Ask NightClaw**, `import memory` copies only new memory into the default agent, without previews or replacement.
 
 See [Memory overview](/concepts/memory#import-from-coding-assistants).
 
 ## MCP page
 
-The **MCP** page edits OpenClaw-managed servers under `mcp.servers`. It does not start transports.
+The **MCP** page edits NightClaw-managed servers under `mcp.servers`. It does not start transports.
 
 1. Check summary counts and each server's transport, auth, filters, and timeouts.
 2. Add, enable, disable, or remove servers. Choose Streamable HTTP, SSE, or stdio; stdio commands accept quoted arguments.

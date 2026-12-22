@@ -1,7 +1,7 @@
 ---
 summary: "Windows Hub (recommended), Tauri download availability, native CLI and Gateway, WSL2, and troubleshooting"
 read_when:
-  - Installing OpenClaw on Windows
+  - Installing NightClaw on Windows
   - Choosing between Windows Hub, the Tauri desktop app, native Windows, and WSL2
   - Setting up the Windows companion app or Windows node mode
 title: "Windows"
@@ -24,20 +24,20 @@ Windows 11, maintained in
 It installs without administrator privileges and ships signed x64
 and ARM64 installers from its own release page.
 
-Windows Hub publishes independently from the OpenClaw CLI and Gateway. Download
+Windows Hub publishes independently from the NightClaw CLI and Gateway. Download
 the latest stable Hub installer from the
 [Windows Hub releases page](https://github.com/openclaw/openclaw-windows-node/releases/latest)
 or directly via `releases/latest/download`:
 
-- [OpenClawCompanion-Setup-x64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/OpenClawCompanion-Setup-x64.exe)
-- [OpenClawCompanion-Setup-arm64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/OpenClawCompanion-Setup-arm64.exe)
+- [NightClawCompanion-Setup-x64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/NightClawCompanion-Setup-x64.exe)
+- [NightClawCompanion-Setup-arm64.exe](https://github.com/openclaw/openclaw-windows-node/releases/latest/download/NightClawCompanion-Setup-arm64.exe)
 
 If a link 404s, open the newest stable release on the
 [Windows Hub releases page](https://github.com/openclaw/openclaw-windows-node/releases).
-OpenClaw stable releases also mirror a pinned Windows Hub build, which can lag
+NightClaw stable releases also mirror a pinned Windows Hub build, which can lag
 the standalone Hub release.
 
-After install, launch **OpenClaw Companion** from the Start menu or system
+After install, launch **NightClaw Companion** from the Start menu or system
 tray. The installer also adds shortcuts for Gateway Setup, Chat, Settings,
 Check for Updates, and uninstall.
 
@@ -62,8 +62,8 @@ offers three choices:
 
 | Choice                             | Choose it when                                                                                     | What setup does                                                                                                                                        |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Install a local native gateway** | Setup marks it **Recommended**. It is enabled only when Windows reports native support.            | Installs the OpenClaw Gateway package from Microsoft Store with WinGet and runs it directly on Windows in an isolated session. No WSL or Linux distro. |
-| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Provisions an app-owned `OpenClawGateway` WSL distro and installs the Gateway inside it. Your existing Ubuntu or other distros are not changed.        |
+| **Install a local native gateway** | Setup marks it **Recommended**. It is enabled only when Windows reports native support.            | Installs the NightClaw Gateway package from Microsoft Store with WinGet and runs it directly on Windows in an isolated session. No WSL or Linux distro. |
+| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Provisions an app-owned `NightClawGateway` WSL distro and installs the Gateway inside it. Your existing Ubuntu or other distros are not changed.        |
 | **Connect to an existing Gateway** | You already run a Gateway on this PC, in your own WSL distro, on another machine, or in the cloud. | Connects without installing a Gateway on this PC.                                                                                                      |
 
 Native needs no Linux distro or virtualization, gets Gateway updates from
@@ -74,7 +74,7 @@ Native support depends on a Windows capability, not only the Windows version.
 Windows Server is not supported. When native support is unavailable or cannot be
 verified, native is disabled, WSL is marked **Recommended**, and setup shows
 guidance such as running Windows Update. Native setup uses its own profile, so an
-existing WSL Gateway or default OpenClaw profile is not replaced.
+existing WSL Gateway or default NightClaw profile is not replaced.
 
 Choose **Remote, local MCP or set up later** below the choices, or open the
 Connections tab later, for other connection types. You can connect to:
@@ -89,7 +89,7 @@ the tray to confirm connection, pairing, node status, and channel health.
 
 ## Windows node mode
 
-Windows Hub can register as an OpenClaw node so the agent can use declared
+Windows Hub can register as an NightClaw node so the agent can use declared
 Windows-native capabilities through the Gateway. Node commands must be
 declared by the node, included in its approved surface, and allowed by Gateway
 policy before they run; see
@@ -150,11 +150,11 @@ endpoint and bearer token.
 
 ## Tauri desktop app: Windows downloads paused
 
-The Tauri app hosts the Gateway's Control UI, but **regular OpenClaw releases do
+The Tauri app hosts the Gateway's Control UI, but **regular NightClaw releases do
 not currently publish a Windows Tauri installer**. Windows publication is
 [paused in the release workflow](https://github.com/openclaw/openclaw/blob/main/.github/workflows/linux-app-release.yml).
-Do not look for `OpenClaw-<version>-windows-x86_64.exe` or a `windows-stable`
-update channel in current stable releases. The `OpenClaw-<version>-x86_64.zip`
+Do not look for `NightClaw-<version>-windows-x86_64.exe` or a `windows-stable`
+update channel in current stable releases. The `NightClaw-<version>-x86_64.zip`
 asset is the Intel macOS app, not a Windows download.
 
 On Windows, use [Windows Hub](#recommended-windows-hub) (a different app),
@@ -166,7 +166,7 @@ the Control UI in WebView2, which the installer provisions when needed.
 
 ### First launch and local Gateway
 
-Choose local setup to install the matching OpenClaw CLI and start its Gateway
+Choose local setup to install the matching NightClaw CLI and start its Gateway
 with `openclaw gateway`. The app uses its private Bun runtime; system Node.js and
 npm are not required. Closing the window keeps the app in the tray; the local
 Gateway keeps running as its own service.
@@ -195,7 +195,7 @@ desktop updater verifies Tauri signatures separately.
 
 ## Native Windows CLI and Gateway
 
-For terminal-first use, install OpenClaw from PowerShell:
+For terminal-first use, install NightClaw from PowerShell:
 
 ```powershell
 iwr -useb https://openclaw.ai/install.ps1 | iex
@@ -229,7 +229,7 @@ or ZIP distribution if unattended exec commands need PowerShell 7 syntax such as
 
 ### Gateway Scheduled Task
 
-The managed Gateway runs as a Scheduled Task named `OpenClaw Gateway` by default, with the
+The managed Gateway runs as a Scheduled Task named `NightClaw Gateway` by default, with the
 current user's S4U principal, boot and logon triggers, normal priority, and a
 `cmd.exe` action that runs the readable `gateway.cmd` script. It can start before
 login without a stored password. S4U does not provide Windows network credentials
@@ -247,7 +247,7 @@ account, credentials, action, or triggers.
   names the settings it could not apply. `openclaw doctor --fix` migrates
   recognized older Gateway definitions to unattended startup and backs up the
   definition and launcher first. Custom definitions are not changed.
-- **Stopping.** `schtasks /end /tn "OpenClaw Gateway"`, `Stop-ScheduledTask`, or
+- **Stopping.** `schtasks /end /tn "NightClaw Gateway"`, `Stop-ScheduledTask`, or
   Task Scheduler's **End** action stops the Gateway and its child processes.
 - **Stale launcher.** If an update did not refresh the launcher, or a pnpm global
   launcher points at a deleted package, run `openclaw gateway install --force`
@@ -260,7 +260,7 @@ account, credentials, action, or triggers.
 - **Output redirection.** If you append redirection to the `gateway.cmd` launch
   line, quote the whole target, for example
   `>> "%USERPROFILE%\.openclaw\logs\gateway-stdout.log" 2>&1`. Unquoted
-  environment expansions can make OpenClaw refuse to stop a listener whose
+  environment expansions can make NightClaw refuse to stop a listener whose
   ownership it cannot verify.
 - **Rejected launcher line.** Status and update warnings name the rejected rule
   and its physical line number, counting blank lines and comments. Use literal
@@ -348,7 +348,7 @@ Restart WSL from PowerShell:
 wsl --shutdown
 ```
 
-Then install OpenClaw inside WSL with the Linux quickstart:
+Then install NightClaw inside WSL with the Linux quickstart:
 
 ```bash
 curl -fsSL https://openclaw.ai/install.sh | bash
@@ -434,7 +434,7 @@ Notes:
 ### PowerShell refuses to run `openclaw.ps1`
 
 Windows PowerShell with an effective execution policy of Restricted resolves a
-bare `openclaw` command to npm's `openclaw.ps1` shim and stops before OpenClaw
+bare `openclaw` command to npm's `openclaw.ps1` shim and stops before NightClaw
 starts. Leave the execution policy unchanged. The install also includes
 `openclaw.cmd` in that same directory. This is npm's global shim, not the
 desktop app launcher at `%USERPROFILE%\.openclaw\bin\openclaw.cmd`. For the
@@ -462,7 +462,7 @@ secret.
 `openclaw gateway status` and Doctor report a registered but **DISABLED** task.
 Run `openclaw gateway start` or `openclaw doctor --fix` with the installation's
 profile and state/config overrides to re-enable and start it. A task that
-OpenClaw cannot verify as its own is left unchanged with an explanation.
+NightClaw cannot verify as its own is left unchanged with an explanation.
 
 ### The Scheduled Task stops before the Gateway is ready
 
@@ -477,8 +477,8 @@ an occupied port. Fix the logged cause, then run `openclaw gateway start`.
 
 ### The tray icon does not appear
 
-Check Task Manager for `OpenClaw.Tray.WinUI.exe`. If it is running, open the
-hidden tray-icons area and pin it. If not, launch **OpenClaw Companion** from
+Check Task Manager for `NightClaw.Tray.WinUI.exe`. If it is running, open the
+hidden tray-icons area and pin it. If not, launch **NightClaw Companion** from
 the Start menu.
 
 ### Local setup fails
@@ -486,7 +486,7 @@ the Start menu.
 Open the setup log from Windows Hub or inspect:
 
 ```powershell
-notepad "$env:LOCALAPPDATA\OpenClawTray\Logs\Setup\easy-setup-latest.txt"
+notepad "$env:LOCALAPPDATA\NightClawTray\Logs\Setup\easy-setup-latest.txt"
 ```
 
 Common causes: disabled WSL, blocked virtualization, stale app-owned WSL

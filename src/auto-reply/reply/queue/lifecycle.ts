@@ -3,7 +3,6 @@ import { captureQueuedOperatorRecoverySource } from "../../../gateway/operator-r
 import {
   restoreGatewayQueuedOperatorRecovery,
   restoreScheduledAutomationOperator,
-  restoreTalkConsultOperator,
 } from "../../../gateway/operator-run-recovery.js";
 import {
   GatewayOperatorAccessUnavailableError,
@@ -16,7 +15,6 @@ import {
   retireSessionControllerInput,
   submitSessionControllerInput,
 } from "../../../sessions/session-controller.mailbox.js";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "../../../talk/agent-consult-tool.js";
 import type { FollowupQueueDisposition } from "../../get-reply-options.types.js";
 import { replyCallbackCustody } from "../reply-callback-custody.js";
 import type { ReplyOperationRunState } from "../reply-operation-run-state.js";
@@ -172,9 +170,7 @@ export async function prepareFollowupRunOperatorAuthority(
     const automation = run.run.scheduledAutomation;
     const restore = automation
       ? restoreScheduledAutomationOperator
-      : run.run.inputProvenance?.sourceTool === REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME
-        ? restoreTalkConsultOperator
-        : restoreGatewayQueuedOperatorRecovery;
+      : restoreGatewayQueuedOperatorRecovery;
     const restored = await restore({
       context,
       requiredQueuedStartScope: run.run.internalEventExecution?.requiredQueuedStartScope,

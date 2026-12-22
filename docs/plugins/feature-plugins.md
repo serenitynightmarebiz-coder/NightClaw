@@ -14,7 +14,7 @@ transcript, and tool results.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability),
 including the backend and browser contracts on this page. Pin and test your
-OpenClaw host version.
+NightClaw host version.
 
 Native UI runs trusted JavaScript in the Control UI origin. Install it only from
 authors you trust. Native modules share the signed-in operator's Gateway
@@ -76,8 +76,8 @@ already ran. This does not uninstall plugins or disable their backend
 operations, tools, or services. Ordinary plugin APIs, sandboxed dashboard
 widgets, and MCP Apps are unaffected.
 
-Native UI shipped with OpenClaw remains available for enabled bundled plugins,
-including Workboard, even with the advanced opt-out. OpenClaw determines bundled
+Native UI shipped with NightClaw remains available for enabled bundled plugins,
+including Workboard, even with the advanced opt-out. NightClaw determines bundled
 status from the loaded plugin's origin, not its name or a manifest claim. A
 separately installed copy follows the user-installed plugin policy.
 
@@ -154,7 +154,7 @@ actions without exposing them to the agent. Contracts have no operation-count,
 tool-count, or declared event-type cap. Operation and event IDs, schemas, bounded
 JSON payloads, and authorization checks still apply.
 
-OpenClaw logs advisory warnings when plugin registration or an embedded turn's
+NightClaw logs advisory warnings when plugin registration or an embedded turn's
 tool preparation takes more than five seconds, and when a session's effective tool
 catalog exceeds 64 tools. These are diagnostic thresholds, not capacity limits.
 Catalog warnings are deduplicated by session and catalog; Code Mode and deferred
@@ -1038,7 +1038,7 @@ Provide an entry compiled without those loaders so packing can bundle its
 dependencies, or use the normal package-install flow.
 
 The system agent can propose activation with that path and digest. Before
-approval, OpenClaw verifies and retains the exact archive and inspects its
+approval, NightClaw verifies and retains the exact archive and inspects its
 declared capabilities and native UI presence without executing the plugin.
 Approved application uses those retained bytes through the managed plugin
 installer. Changing the source file while approval is pending cannot change
@@ -1049,7 +1049,7 @@ are available by default after the plugin is enabled, unless the Gateway’s
 advanced native UI opt-out is explicitly false. Backend activation and observed
 browser activation remain separate outcomes.
 
-Pending imports expire after one hour. OpenClaw keeps at most eight pending
+Pending imports expire after one hour. NightClaw keeps at most eight pending
 archives of up to 32 MiB each and prunes expired or oldest imports when another
 proposal is prepared. An expired or evicted review requires a fresh proposal.
 Approved archives are retained separately as the install source, including when
@@ -1062,8 +1062,8 @@ nested includes), use `openclaw plugins install <archive>` from a trusted shell.
 The regular installer also rejects root-level, nested, and external include
 layouts; adjust those layouts before installation.
 
-Artifact activation also refuses to replace the plugin backing OpenClaw's active
-inference route. Stop OpenClaw and install that artifact from a trusted shell.
+Artifact activation also refuses to replace the plugin backing NightClaw's active
+inference route. Stop NightClaw and install that artifact from a trusted shell.
 
 Gateway-hosted artifact activation waits for backend runtime application. Terminal
 or other hosts without a live Gateway lifecycle callback save the install and

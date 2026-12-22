@@ -81,15 +81,15 @@ When Doctor cannot get state ownership, it includes the schema or filesystem
 error. Manual `openclaw doctor --fix` reports contention immediately; an
 agent-database lease refusal names up to three holder PIDs. Inspect those
 processes before stopping them. Updater-run Doctor waits up to 20 minutes by
-default for a non-Gateway OpenClaw process, such as a CLI command, to release
+default for a non-Gateway NightClaw process, such as a CLI command, to release
 state, printing its PID and progress (see [how updates run](/cli/update/how-updates-run#when-restart-is-skipped-or-fails)).
-A shared-state database from a newer OpenClaw build stays unchanged; rerun Doctor
+A shared-state database from a newer NightClaw build stays unchanged; rerun Doctor
 with a build that supports it.
 
 On Windows, Doctor releases a legacy agent database lease without process-start
 identity when it predates the current boot by more than five minutes, and warns
 with the lease ID. Other such leases still block: stop the Gateway and other
-OpenClaw processes, or reboot, then rerun `openclaw doctor --fix`.
+NightClaw processes, or reboot, then rerun `openclaw doctor --fix`.
 
 If Doctor's output pipe closes (for example, `openclaw doctor --fix | head -20`)
 or it receives SIGINT, SIGTERM or SIGPIPE, it finishes in-progress repairs and
@@ -135,7 +135,7 @@ the failed native check:
   Keep the same `HOME`, `OPENCLAW_STATE_DIR`, and `OPENCLAW_CONFIG_PATH` selectors
   used by the service. See [Existing system LaunchDaemons](/gateway#existing-system-launchdaemons).
 
-OpenClaw does not manage custom system LaunchDaemons. Running Doctor as root
+NightClaw does not manage custom system LaunchDaemons. Running Doctor as root
 with another account's `HOME` does not add that capability and can create
 root-owned state files.
 

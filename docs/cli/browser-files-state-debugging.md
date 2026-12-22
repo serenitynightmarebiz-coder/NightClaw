@@ -24,9 +24,9 @@ openclaw browser dialog --accept
 openclaw browser dialog --dismiss --dialog-id d1
 ```
 
-Managed Chrome profiles save ordinary click-triggered downloads into the OpenClaw downloads directory (`/tmp/openclaw/downloads` by default, or the configured temp root). Use `waitfordownload` or `download` when the agent needs to wait for a specific file and return its path. Those explicit waiters own the next download. Uploads accept files from the OpenClaw temp uploads root and OpenClaw-managed inbound media, including `media://inbound/<id>`, sandbox-relative `media/inbound/<id>`, or a resolved path inside the managed inbound media directory. Nested media refs, traversal, and arbitrary local paths are rejected. Upload waiters belong to the selected tab; a new upload on that tab replaces its previous waiter. Cancelling a pending locator click, typing, or upload leaves other tabs connected.
+Managed Chrome profiles save ordinary click-triggered downloads into the NightClaw downloads directory (`/tmp/openclaw/downloads` by default, or the configured temp root). Use `waitfordownload` or `download` when the agent needs to wait for a specific file and return its path. Those explicit waiters own the next download. Uploads accept files from the NightClaw temp uploads root and NightClaw-managed inbound media, including `media://inbound/<id>`, sandbox-relative `media/inbound/<id>`, or a resolved path inside the managed inbound media directory. Nested media refs, traversal, and arbitrary local paths are rejected. Upload waiters belong to the selected tab; a new upload on that tab replaces its previous waiter. Cancelling a pending locator click, typing, or upload leaves other tabs connected.
 
-Pass the trigger `--ref` with `upload` so OpenClaw arms the chooser and clicks
+Pass the trigger `--ref` with `upload` so NightClaw arms the chooser and clicks
 in one request. Paths-only `upload` still works when a later trigger is
 intentional. Use `--input-ref` or `--element` to set a file input directly; these
 honor the upload timeout. For generated files with the same name, create a job
@@ -39,7 +39,7 @@ there instead of linking them; symlinks, hardlinks, and job folders under
 `dialog` is an arming call: run it before the click or press that opens the
 dialog. Dialog prompt text preserves whitespace and empty strings exactly.
 
-For remote browser nodes, OpenClaw stages private copies and normalizes filenames for portability, including Windows device names and trailing dots or spaces. File bytes remain unchanged.
+For remote browser nodes, NightClaw stages private copies and normalizes filenames for portability, including Windows device names and trailing dots or spaces. File bytes remain unchanged.
 
 File-chooser uploads measure their completion timeout using elapsed time.
 Adjusting the Gateway host's wall clock does not shorten or extend that budget;
@@ -47,12 +47,12 @@ the existing timeout and cancellation still apply.
 
 Explicit download paths and `trace stop --out` preserve filename whitespace where the filesystem supports it. Quote these paths, for example `openclaw browser download <ref> " report.pdf "`. Output paths must stay inside their managed download or trace directory.
 
-If saving a download fails, OpenClaw requests cancellation of the transfer and reports the original save error. Correct the output path or filesystem problem before starting a new download.
+If saving a download fails, NightClaw requests cancellation of the transfer and reports the original save error. Correct the output path or filesystem problem before starting a new download.
 
 If a page closes before its next download starts, the pending download wait rejects
 immediately. Accepted downloads keep their existing save and cancellation behavior.
 
-When an action opens a modal dialog, text output reports the block and pending dialog IDs. The JSON response returns `blockedByDialog` with `browserState.dialogs.pending`. Pass `--dialog-id` to answer it directly. Dialogs handled outside OpenClaw appear under `browserState.dialogs.recent`.
+When an action opens a modal dialog, text output reports the block and pending dialog IDs. The JSON response returns `blockedByDialog` with `browserState.dialogs.pending`. Pass `--dialog-id` to answer it directly. Dialogs handled outside NightClaw appear under `browserState.dialogs.recent`.
 
 ## State and storage
 

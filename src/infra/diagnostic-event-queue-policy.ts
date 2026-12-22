@@ -23,7 +23,6 @@ const DIAGNOSTIC_EVENT_POLICIES = [
   { ...ASYNC_EVENT, name: "message.delivery.started" },
   { ...ASYNC_EVENT, name: "message.delivery.completed" },
   { ...ASYNC_EVENT, name: "message.delivery.error" },
-  { ...ASYNC_EVENT, name: "talk.event" },
   { ...ASYNC_EVENT, name: "model.call.started" },
   { ...ASYNC_EVENT, name: "model.call.completed", priority: true },
   { ...ASYNC_EVENT, name: "model.call.error", priority: true },

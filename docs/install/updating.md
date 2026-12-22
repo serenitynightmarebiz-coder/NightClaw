@@ -1,12 +1,12 @@
 ---
-summary: "Updating OpenClaw safely (global install or source), plus rollback strategy"
+summary: "Updating NightClaw safely (global install or source), plus rollback strategy"
 read_when:
-  - Updating OpenClaw
+  - Updating NightClaw
   - Something breaks after an update
 title: "Updating"
 ---
 
-Update OpenClaw, check the result, and roll back if needed. Flags, status fields,
+Update NightClaw, check the result, and roll back if needed. Flags, status fields,
 and reason codes are in the [`openclaw update`](/cli/update) reference. Failed
 and stuck updates are covered in [Update recovery and rollback](/cli/update/repair-and-recovery).
 
@@ -41,7 +41,7 @@ state directory one at a time; concurrent local runs fail.
 The refusal prevents a local process from refreshing shared OAuth credentials
 while the Gateway keeps stale ones. See [Inference CLI behavior](/cli/infer#behavior).
 
-## Update OpenClaw
+## Update NightClaw
 
 <a id="recommended-openclaw-update" />
 
@@ -94,7 +94,7 @@ See [Release channels](/install/development-channels) for channel semantics.
 scopes, and credentials (such as a mirror) apply; `extended-stable` reads the
 public npm registry.
 
-On the first switch to `--channel dev`, OpenClaw builds the current dev commit
+On the first switch to `--channel dev`, NightClaw builds the current dev commit
 and starts it as a trial. If that commit does not build, does not support
 release updates, or cannot read the package's databases, the switch refuses with
 the next command and the package stays installed.
@@ -186,7 +186,7 @@ Refusals happen before anything changes unless noted. Each names what to fix.
 | macOS: `/usr/bin/git` with no active developer directory                                                                             | Run `xcode-select --install`, or select an installed Xcode, then retry.                                                                                                                                                                                                               |
 | `preflight-node-runtime-incompatible`                                                                                                | The target needs a newer Node than the Gateway service uses. The refusal names the service, updater, and `PATH` runtimes. Upgrade the service's Node. Changing only the shell's Node does not change the service.                                                                     |
 | A node host service on the same state directory holds `state/openclaw.sqlite`                                                        | Run `openclaw node stop`, rerun `openclaw update`, then `openclaw node start`. Older updaters fail with `database is locked`: run `openclaw node stop`, `openclaw update repair`, then `openclaw node start`.                                                                         |
-| An older Mac app's node worker is named during candidate admission                                                                   | Quit OpenClaw.app, rerun `openclaw update`, and reopen the app.                                                                                                                                                                                                                       |
+| An older Mac app's node worker is named during candidate admission                                                                   | Quit NightClaw.app, rerun `openclaw update`, and reopen the app.                                                                                                                                                                                                                       |
 | `database-migration-owner-live`: a foreground Gateway the update cannot stop owns state that needs migration                         | Stop that Gateway with Ctrl+C, rerun `openclaw update`, then restart it. The old Gateway keeps serving until then.                                                                                                                                                                    |
 | Linux: masked unit (`masked` or `masked-runtime`), `RefuseManualStart=yes`, or a disabled, inactive unit with no start path          | Unmask with `systemctl --user unmask openclaw-gateway.service`, then retry. Use the unit and scope that `openclaw gateway status --deep` reports. See [Linux maintenance holds](/cli/gateway/service#linux-maintenance-holds).                                                        |
 | Linux: the unit's `ExecStart` points directly to an installed release instead of the resident launcher                               | Restore the launcher path shown in the error in the unit or its `ExecStart` drop-in, reload the same systemd manager, then retry.                                                                                                                                                     |
@@ -215,7 +215,7 @@ For system services, omit `--user`; for profiles, use the reported unit name.
 
 A bare `npm install -g openclaw@<version>` uses the global prefix of the Node/npm
 selected by your shell, so switching Node versions can install a second
-OpenClaw that the service does not use. Check `openclaw status`,
+NightClaw that the service does not use. Check `openclaw status`,
 `openclaw doctor`, or `openclaw gateway status` for both install roots, then run
 `openclaw update` or use the CLI from the service's install root. Gateway
 startup warns when the `openclaw` on its own `PATH` reports a different version.
@@ -264,7 +264,7 @@ sudo openclaw update --yes
 
 When the installed unit can be identified as running this package under another
 account, root replaces only the package and restarts that unit. This path does
-not open OpenClaw databases, run Doctor, create a state snapshot, record an
+not open NightClaw databases, run Doctor, create a state snapshot, record an
 update run, or change the saved update channel. The service's own boot, running
 as `User=`, migrates its state and converges plugins. Run plugin maintenance and
 Doctor as the service account with the unit's selectors, never as root.
@@ -293,7 +293,7 @@ sudo journalctl -u openclaw-gateway.service
 
 If a wrapper script replaces the unit's `ExecStart`, a root update refuses and
 prints the stop, install, reset-failed, and start commands for that unit. If the
-wrapper only loads secrets or environment values, keep a direct Node/OpenClaw
+wrapper only loads secrets or environment values, keep a direct Node/NightClaw
 `ExecStart` and put those values in an operator-owned `EnvironmentFile=` drop-in.
 `LoadCredential=` works only where your secret configuration reads the credential
 file.
@@ -303,7 +303,7 @@ with its existing selectors.
 
 ### Operator-owned update timer
 
-OpenClaw does not install this timer. An administrator can create a root-owned
+NightClaw does not install this timer. An administrator can create a root-owned
 oneshot and timer that run the package-only command on a chosen channel. Use
 absolute, root-owned paths for Node and `openclaw.mjs`, and make sure their
 parent directories and the package manager on `PATH` are not writable by the
@@ -313,7 +313,7 @@ service account.
 
 ```ini
 [Unit]
-Description=Update the OpenClaw package
+Description=Update the NightClaw package
 
 [Service]
 Type=oneshot
@@ -332,7 +332,7 @@ Gateway unit. Keep root's home and selected state free of service-account-writab
 
 ```ini
 [Unit]
-Description=Check for OpenClaw package updates
+Description=Check for NightClaw package updates
 
 [Timer]
 OnCalendar=hourly
@@ -439,7 +439,7 @@ first. Back up the state and use a [supported Node version](/install/node)
 (Node 24.16.0+ on 24.x, or 26.1.0+; 24.24.0+/26.15.1+ strongly recommended). Keep
 the same account, prefix, profile, and state/config paths throughout.
 
-For an npm install with an OpenClaw-managed Gateway service:
+For an npm install with an NightClaw-managed Gateway service:
 
 ```bash
 openclaw gateway stop &&
@@ -494,7 +494,7 @@ owner's instructions: restoring source alone does not restore state.
 A namespace-less Linux Gateway lock needs explicit recovery. Doctor may report
 that it cannot verify Gateway ownership. Follow the
 [explicit recovery guidance](/gateway/gateway-lock#recovering-an-older-legacy-record)
-from a current OpenClaw CLI with the same state and profile, then retry. Do not
+from a current NightClaw CLI with the same state and profile, then retry. Do not
 remove the record while any container or host process might still use that state.
 
 ### Retired tenant-container management
@@ -542,7 +542,7 @@ progress report survives the Gateway restart.
 
 ### From chat
 
-Ask the agent to update OpenClaw, or send `/update` from a connected chat. On
+Ask the agent to update NightClaw, or send `/update` from a connected chat. On
 standard installations, the agent uses the `gateway` tool's `update.run` action.
 For a Gateway served directly from a Git checkout, the agent can use the host's
 documented in-place procedure only when the host authorizes maintenance for that
@@ -564,8 +564,8 @@ external chat users and webhook turns cannot. Chat updates use the installation'
 configured update channel and install method.
 
 Chats that request an update can receive notices: an acknowledgement,
-`⏳ Preparing to restart OpenClaw… The update is not complete yet.`,
-`🔁 Checking that OpenClaw is ready…`, and the final report. Managed systemd or
+`⏳ Preparing to restart NightClaw… The update is not complete yet.`,
+`🔁 Checking that NightClaw is ready…`, and the final report. Managed systemd or
 launchd updates can stop the Gateway before an intermediate notice is delivered.
 Notices go only to the requesting conversation, to destinations in
 `commands.ownerAllowFrom`, or to a linked administrator's direct conversation,

@@ -217,7 +217,7 @@ Omitting the ID retains the legacy single-observer behavior.
 Older clients remain compatible with the updated Gateway; the updated SDK's
 ownership fields require an updated Gateway.
 
-The OpenClaw ACP bridge advertises `session-scoped-events` and subscribes to the
+The NightClaw ACP bridge advertises `session-scoped-events` and subscribes to the
 sessions opened by its editor. It restores those subscriptions after a reconnect
 so an in-flight prompt can continue. The MCP channel bridge also advertises this
 capability and keeps its separate roster subscription for message notifications.
@@ -581,7 +581,7 @@ or protocol-version change.
   lifecycle.
 - `plugin.approval.requested` / `plugin.approval.resolved`: plugin approval
   lifecycle.
-- `openclaw.approval.requested` / `openclaw.approval.resolved`: OpenClaw
+- `openclaw.approval.requested` / `openclaw.approval.resolved`: NightClaw
   system-agent approval lifecycle.
 
 ## Session event row deltas

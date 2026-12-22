@@ -107,7 +107,7 @@ Add `sms.send` separately only when the node should also send messages. Granting
 Low-level invoke:
 
 ```bash
-openclaw nodes invoke --node <idOrNameOrIp> --command sms.send --params '{"to":"+15555550123","message":"Hello from OpenClaw"}'
+openclaw nodes invoke --node <idOrNameOrIp> --command sms.send --params '{"to":"+15555550123","message":"Hello from NightClaw"}'
 ```
 
 Notes:

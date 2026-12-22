@@ -162,7 +162,13 @@ export function applySettledSessionGoalUsage(
 
 export function buildCreatedSessionGoal(
   entry: SessionEntry,
-  options: { objective: string; tokenBudget?: number },
+  options: {
+    objective: string;
+    tokenBudget?: number;
+    origin?: "owner" | "bot";
+    reason?: string;
+    runtimeBudgetMs?: number;
+  },
   now: number,
 ): SessionGoal {
   const objective = options.objective;
@@ -185,6 +191,9 @@ export function buildCreatedSessionGoal(
     tokenStartFresh: tokenStart !== undefined,
     tokensUsed: 0,
     ...(tokenBudget ? { tokenBudget } : {}),
+    ...(options.origin ? { origin: options.origin } : {}),
+    ...(options.reason ? { reason: options.reason } : {}),
+    ...(options.runtimeBudgetMs !== undefined ? { runtimeBudgetMs: options.runtimeBudgetMs } : {}),
     continuationTurns: 0,
   };
 }

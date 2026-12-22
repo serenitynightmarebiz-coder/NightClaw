@@ -541,7 +541,7 @@ function openAgentDatabaseBackend(
       const preparing = registry.prepare(command.type);
       if (command.type === "session.turn.prepare" || command.type === "session.turn.commit") {
         const voice =
-          command.type === "session.turn.commit" && command.input.options.voiceTranscript;
+          false;
         return Promise.all([
           preparing,
           voice

@@ -50,11 +50,11 @@ openclaw agent exec --message-file task.md --cwd ./repo
 cat task.md | openclaw agent exec --message-file - --json
 ```
 
-By default the command creates a temporary state directory and removes it after cleanup. It uses your ordinary OpenClaw config, so configured providers, credentials, and `agentRuntime` harness selection apply. `--cwd` defaults to the process working directory and sets both the agent workspace and the tool working directory.
+By default the command creates a temporary state directory and removes it after cleanup. It uses your ordinary NightClaw config, so configured providers, credentials, and `agentRuntime` harness selection apply. `--cwd` defaults to the process working directory and sets both the agent workspace and the tool working directory.
 
 Exec builds the run config in memory and never writes it to disk. Its defaults apply only where your config leaves a setting unset: sandbox off, `coding` tool profile, filesystem tools restricted to `--cwd`, and full execution policy for headless exec. A configured sandbox, shell env, or tool profile is never downgraded. The run is always scoped to `--cwd` and sets `skipBootstrap: true`, so no workspace bootstrap files are created.
 
-- With the Codex runtime, `agent exec` uses OpenClaw's shell and filesystem tools instead of Codex-native execution. Gateway-backed Codex turns keep their native tools.
+- With the Codex runtime, `agent exec` uses NightClaw's shell and filesystem tools instead of Codex-native execution. Gateway-backed Codex turns keep their native tools.
 - Existing workspace files such as `AGENTS.md` are still injected. To omit them, set `agents.defaults.contextInjection: "never"` in the pinned config (or per agent). This controls injection, not tool access; see [Workspace and bootstrap](/gateway/config-agents/workspace-and-bootstrap#agents.defaults.contextinjection).
 - When your tool policy enables `browser`, local browser control works without a Gateway. Gateway or node routing and sandbox restrictions still apply; see [Node browser proxy](/tools/browser/remote#node-browser-proxy-zero-config-default).
 - Installed plugins resolve from your ordinary plugin roots, and plugins such as llama.cpp keep shared model caches and managed binaries there. `--state-dir` controls run state only.
@@ -83,9 +83,9 @@ Overrides apply after the ordinary, `--config`, or `--isolated` base, in flag or
 
 ### Credentials
 
-Stored credentials are used by default. `--auth-env-only` restricts the run to provider keys in the process environment: it loads no config, skips OpenClaw auth profiles and external Codex, Claude, or other CLI credential stores, and rejects `--config` and `--config-override`. Provider auth variables stay available to model authentication but are omitted from agent-launched host commands.
+Stored credentials are used by default. `--auth-env-only` restricts the run to provider keys in the process environment: it loads no config, skips NightClaw auth profiles and external Codex, Claude, or other CLI credential stores, and rejects `--config` and `--config-override`. Provider auth variables stay available to model authentication but are omitted from agent-launched host commands.
 
-Without the Codex plugin, OpenAI API-key runs use the built-in OpenClaw runtime, so `--auth-env-only` does not need a native harness. An explicitly configured Codex runtime or an existing Codex session pin still needs it.
+Without the Codex plugin, OpenAI API-key runs use the built-in NightClaw runtime, so `--auth-env-only` does not need a native harness. An explicitly configured Codex runtime or an existing Codex session pin still needs it.
 
 ### Models and tools
 
@@ -202,7 +202,7 @@ Run-stat fields are optional:
 
 Model switches keep the session's requested thinking level. If the model cannot support it, the run uses a supported level and prints a clamp notice. JSON output includes the effective level in `result.meta.requestShaping.thinking` and the notice in `thinkingClamp` (`meta` at the top level for `--local`). The saved preference returns when you switch back to a supporting model.
 
-Gateway turns on OpenClaw's managed agent loop return their reply before optional memory flushing and compaction, which then use the command's remaining time. A new turn in the same session cancels that work first. One-shot `--local` commands skip optional post-turn work; required checkpointing and compaction still run before inference. Generic CLI backends compact before the command returns; native backends keep their own compaction policy.
+Gateway turns on NightClaw's managed agent loop return their reply before optional memory flushing and compaction, which then use the command's remaining time. A new turn in the same session cancels that work first. One-shot `--local` commands skip optional post-turn work; required checkpointing and compaction still run before inference. Generic CLI backends compact before the command returns; native backends keep their own compaction policy.
 
 ## Examples
 
@@ -224,7 +224,7 @@ openclaw agent --agent ops --message "Run locally" --local
 
 - Pass exactly one of `--message` or `--message-file`. With `--message-file`, exact `-` reads stdin; use `./-` or an absolute path for a file named `-`. Both strip a leading UTF-8 BOM, keep multiline content, and reject invalid UTF-8, empty prompts, or input over 4 MiB. Other file paths are used exactly as supplied, including leading or trailing spaces.
 - `--message` does not run the channel slash-command dispatcher. Recognized `$skill-name` references and a leading `/skill-name [input]` expand into instructions to read the skill first. Other slash-prefixed messages are normal turns; `/compact` is rejected with a pointer to `openclaw sessions compact <key>`.
-- `--local` runs are one-shot: provider connections, bundled MCP loopback resources, and Claude stdio sessions opened for the run close after the reply. With the built-in runtime, if the model answers while a background command it started is still running, the run waits for it and gives its exit status and output tail to the model (`process log` has the rest while the record is retained). If the attempt budget expires first, OpenClaw stops the command and exits with a timeout. Explicit independent services can outlive the run.
+- `--local` runs are one-shot: provider connections, bundled MCP loopback resources, and Claude stdio sessions opened for the run close after the reply. With the built-in runtime, if the model answers while a background command it started is still running, the run waits for it and gives its exit status and output tail to the model (`process log` has the rest while the record is retained). If the attempt budget expires first, NightClaw stops the command and exits with a timeout. Explicit independent services can outlive the run.
 - `--local` refuses to start while a Gateway or another `agent --local` run uses the configured state directory. Run without `--local` to use the active Gateway, or stop it first with `openclaw gateway stop`.
 - With `--agent`, `--channel`, and `--to` together, session routing follows the channel's resolved recipient and `session.dmScope`. Channels with a stable outbound-only recipient use a session isolated from the agent's main session. `--reply-channel` and `--reply-account` affect delivery only.
 - Agent-prefixed `--session-key` values use `agent:<agent-id>:<session-key>`, and `--agent` must match when both are given. Bare keys scope to `--agent`, or to the default agent; for example `--agent ops --session-key incident-42` routes to `agent:ops:incident-42`. The literal keys `global` and `unknown` stay unscoped only without `--agent`.

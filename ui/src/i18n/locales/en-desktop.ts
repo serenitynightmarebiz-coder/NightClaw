@@ -4,6 +4,9 @@ import { en } from "./en.ts";
 const enDesktop = {
   desktop: {
     title: en.desktop.title,
+    yieldDesk: "Yield Desk",
+    resumeDesk: "Resume",
+    deskYielded: "Desk yielded",
     openWindow: en.desktop.openWindow,
     openWindowTooltip: en.desktop.openWindowTooltip,
     unavailable: en.desktop.unavailable,

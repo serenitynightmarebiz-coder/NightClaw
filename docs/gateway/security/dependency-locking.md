@@ -1,5 +1,5 @@
 ---
-summary: "How OpenClaw reviews dependency changes and packages plugin runtime dependencies"
+summary: "How NightClaw reviews dependency changes and packages plugin runtime dependencies"
 read_when:
   - You are reviewing dependency changes or supply-chain risk
   - You are validating root or plugin npm packages before publishing
@@ -9,15 +9,15 @@ title: "Dependency locking"
 
 Read this page as a dependency reviewer or a release engineer: it covers reviewing dependency changes for supply-chain risk, and validating root and plugin npm packages before publishing.
 
-OpenClaw uses `pnpm-lock.yaml` as its committed product dependency review boundary. It records the resolved dependency graph used by source checkouts and CI, so transitive changes remain visible in code review.
+NightClaw uses `pnpm-lock.yaml` as its committed product dependency review boundary. It records the resolved dependency graph used by source checkouts and CI, so transitive changes remain visible in code review.
 
-OpenClaw does not commit npm-format locks for product packages or publish them in package tarballs. [npm 12 removed shrinkwrap support](https://github.com/npm/cli/releases/tag/v12.0.0), including the `npm shrinkwrap` command and loading `npm-shrinkwrap.json` from package roots or dependency tarballs.
+NightClaw does not commit npm-format locks for product packages or publish them in package tarballs. [npm 12 removed shrinkwrap support](https://github.com/npm/cli/releases/tag/v12.0.0), including the `npm shrinkwrap` command and loading `npm-shrinkwrap.json` from package roots or dependency tarballs.
 
-The trusted ClawHub and Vercel release toolchains are separate exceptions: `.github/release/clawhub-cli/package-lock.json` and `.github/release/vercel-cli/package-lock.json` are committed npm project locks used by release automation. Neither is shipped in an OpenClaw package.
+The trusted ClawHub and Vercel release toolchains are separate exceptions: `.github/release/clawhub-cli/package-lock.json` and `.github/release/vercel-cli/package-lock.json` are committed npm project locks used by release automation. Neither is shipped in an NightClaw package.
 
 These projects do not inherit root pnpm overrides. The Vercel project uses approved, version-scoped npm overrides for vulnerable upstream pins; remove each override when its owning dependency accepts a fixed version. Lock audits cover resolved package identities, not code already bundled into upstream CLI artifacts.
 
-Both release-tool locks still pin tar 7.5.22, and `pnpm deps:vuln:gate` keeps recording the December 2026 tar advisories (CVE-2026-140252 and the related symlink, PAX, and NUL advisories) against them. Forcing tar 8.0.5 breaks the pinned Vercel CLI: `@mapbox/node-pre-gyp`, `@vercel/fun`, and `@vercel/container` use the version 7 streaming parser and the removed `sync: true` extract option. Neither lock ships in an OpenClaw package, but downstream scans of the release-tool locks still fail with those advisories until the pinned Vercel CLI and ClawHub CLI move to versions built on tar 8.
+Both release-tool locks still pin tar 7.5.22, and `pnpm deps:vuln:gate` keeps recording the December 2026 tar advisories (CVE-2026-140252 and the related symlink, PAX, and NUL advisories) against them. Forcing tar 8.0.5 breaks the pinned Vercel CLI: `@mapbox/node-pre-gyp`, `@vercel/fun`, and `@vercel/container` use the version 7 streaming parser and the removed `sync: true` extract option. Neither lock ships in an NightClaw package, but downstream scans of the release-tool locks still fail with those advisories until the pinned Vercel CLI and ClawHub CLI move to versions built on tar 8.
 
 ## Check dependency advisories
 
@@ -29,7 +29,7 @@ The separate daily [Dependency Audit workflow](https://github.com/openclaw/openc
 
 Known malware is the only blocking class: a malware advisory anywhere in any audited lockfile fails the gate and stops publication, because it marks a compromised package rather than a vulnerability report. Vulnerability advisories of every severity, in every graph, are recorded without blocking: the gate prints each one as a GitHub Actions warning annotation, and the release dependency evidence summary lists them under "Non-blocking advisory findings". A newly published advisory never delays a release; fix it with a normal dependency bump on `main` after publication. GitHub's `medium` severity maps to `moderate` in these reports. Upstream findings match the npm package identity and affected-version range against exact locked versions; only matches absent from the npm result for the corresponding lockfile and graph are added. Reports retain the source lockfile, so a release-tool finding does not imply product runtime exposure. Missing or invalid locks for declared dependency graphs fail the gate.
 
-Release automation reuses its existing standard `GH_TOKEN` only for GitHub API requests, never for npm registry requests. Local runs without that token use anonymous GitHub requests and their rate limits. No new OpenClaw configuration or operator credential setup is required.
+Release automation reuses its existing standard `GH_TOKEN` only for GitHub API requests, never for npm registry requests. Local runs without that token use anonymous GitHub requests and their rate limits. No new NightClaw configuration or operator credential setup is required.
 
 ### Interpret coverage
 
@@ -43,25 +43,25 @@ Missing or unsupported repository metadata, malformed affected-version ranges, e
 
 ## Published package behavior
 
-Published OpenClaw plugin packages bundle their runtime dependency files in the tarball by default. Those bytes ship with the plugin and work the same way regardless of whether the operator uses npm, pnpm, or Bun.
+Published NightClaw plugin packages bundle their runtime dependency files in the tarball by default. Those bytes ship with the plugin and work the same way regardless of whether the operator uses npm, pnpm, or Bun.
 
 Native-heavy plugins opt out of runtime dependency bundling because their dependency trees contain platform-specific or large native artifacts. Those plugins resolve dependencies at install time from exact-pinned direct dependencies. The root `openclaw` package also resolves dependencies at install time and does not bundle its full dependency tree.
 
-When preparing a package that carries bundled dependencies, OpenClaw also declares its hoisted optional platform packages as root `optionalDependencies`, using the validated npm dependency graph. This preserves platform filtering on npm 10 global installs, including installs with lifecycle scripts disabled, without removing the patched bundled runtimes.
+When preparing a package that carries bundled dependencies, NightClaw also declares its hoisted optional platform packages as root `optionalDependencies`, using the validated npm dependency graph. This preserves platform filtering on npm 10 global installs, including installs with lifecycle scripts disabled, without removing the patched bundled runtimes.
 
-The bundled Anthropic plugin communicates directly with the separately installed `claude` executable. It does not depend on or copy the Claude Agent SDK into OpenClaw's package. The external ACPX plugin independently declares an ACP adapter that depends on the SDK; ACPX leaves those dependencies to installation from npm instead of bundling them into its published package.
+The bundled Anthropic plugin communicates directly with the separately installed `claude` executable. It does not depend on or copy the Claude Agent SDK into NightClaw's package. The external ACPX plugin independently declares an ACP adapter that depends on the SDK; ACPX leaves those dependencies to installation from npm instead of bundling them into its published package.
 
 Neither path publishes a lockfile:
 
 - root and plugin tarballs contain neither `npm-shrinkwrap.json` nor `package-lock.json`;
 - `pnpm-lock.yaml` remains the reviewed source dependency graph;
-- npm package locks exist transiently while OpenClaw validates package graphs, assembles a bundled plugin with `npm ci`, or prepares a cloud worker runtime install. Cloud worker project locks travel separately from the runtime tarball; see [Worker setup and bundle installation](/gateway/cloud-workers/setup-and-bundle-installation).
+- npm package locks exist transiently while NightClaw validates package graphs, assembles a bundled plugin with `npm ci`, or prepares a cloud worker runtime install. Cloud worker project locks travel separately from the runtime tarball; see [Worker setup and bundle installation](/gateway/cloud-workers/setup-and-bundle-installation).
 
 ### Archive compression
 
-OpenClaw imports the public `tar/raw` entry and bundles it so installed packages carry the same archive implementation as source builds. tar 8 drives `node:zlib` directly and has no runtime dependencies, so the `tar` → `minizlib` dependency edge is gone. Keep tar runtime bundling.
+NightClaw imports the public `tar/raw` entry and bundles it so installed packages carry the same archive implementation as source builds. tar 8 drives `node:zlib` directly and has no runtime dependencies, so the `tar` → `minizlib` dependency edge is gone. Keep tar runtime bundling.
 
-`minizlib` remains in development tooling through Sigstore's signing dependencies: `@sigstore/sign` → `make-fetch-happen` → `minipass-fetch` → `minizlib`. OpenClaw uses Sigstore for provenance verification, whose TUF client uses native `fetch` instead of that compression path. OpenClaw does not use the signing path and no longer patches `minizlib`.
+`minizlib` remains in development tooling through Sigstore's signing dependencies: `@sigstore/sign` → `make-fetch-happen` → `minipass-fetch` → `minizlib`. NightClaw uses Sigstore for provenance verification, whose TUF client uses native `fetch` instead of that compression path. NightClaw does not use the signing path and no longer patches `minizlib`.
 
 tar 8's create-side gzip keeps the portable output the templates rely on: the pack's `portable` option sets the gzip OS byte to `255` (unknown) and omits host-specific header fields, so template archives stay byte-identical across builds.
 

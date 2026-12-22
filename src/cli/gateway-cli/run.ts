@@ -63,6 +63,11 @@ import {
   NON_INTERACTIVE_GATEWAY_RUN_FORCE_MESSAGE,
 } from "../terminal-interactivity.js";
 import { createGatewayCrashLoopRecovery } from "./crash-loop-recovery.js";
+import {
+  recoverNightclawBootOnExit,
+  resolveNightclawInstallRoot,
+  scheduleNightclawBootHealthyConfirmation,
+} from "./nightclaw-boot-guard.js";
 import { enforceGatewayRunFutureConfigGuard } from "./future-config-guard.js";
 import { getGatewayStartGuardErrors } from "./pre-bootstrap.js";
 import {
@@ -784,6 +789,10 @@ async function runGatewayCommandOnce(opts: GatewayRunOpts, hooks: GatewayRunRunt
           if (boot?.previousCrash) {
             await reportPreviousGatewayCrash(boot.previousCrash, gatewayLog);
           }
+          const nightclawInstallRoot = resolveNightclawInstallRoot();
+          if (nightclawInstallRoot) {
+            scheduleNightclawBootHealthyConfirmation({ installRoot: nightclawInstallRoot });
+          }
         }
       },
     });
@@ -850,6 +859,14 @@ export async function runGatewayCommand(opts: GatewayRunOpts, hooks: GatewayRunR
       return;
     }
     defaultRuntime.exit(EXIT_CONFIG_ERROR);
+  } finally {
+    const nightclawInstallRoot = resolveNightclawInstallRoot();
+    if (nightclawInstallRoot) {
+      await recoverNightclawBootOnExit({
+        installRoot: nightclawInstallRoot,
+        supervisorRestart: async () => undefined,
+      }).catch(() => undefined);
+    }
   }
 }
 

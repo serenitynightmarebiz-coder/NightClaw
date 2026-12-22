@@ -16,9 +16,9 @@ Session permission modes set one session's filesystem boundary and exec escalati
 | `workspace` | **Auto-review**  | Reads and writes under `sessionRoot`                      | LLM review: allow, deny, or ask a human |
 | `full`      | **Full access**  | Unrestricted filesystem access                            | None                                    |
 
-These tool-visibility and exec rules describe OpenClaw-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [Lobster](/tools/lobster#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
+These tool-visibility and exec rules describe NightClaw-managed tools. Native harnesses can retain their own tool surface under their permission controls; see [Codex runtime policy](/plugins/codex-harness/runtime-behavior). Plugin tools that run their own commands, such as [Lobster](/tools/lobster#safety), are not covered by the exec rules; leave them out of an agent's tool allowlist when it must not run commands.
 
-Whoever runs a tool enforces the mode for it. The Gateway runs OpenClaw's own tools, so it applies the session's boundary to them on every runtime, including OpenClaw tools a CLI backend such as `claude-cli` calls through the Gateway. A runtime enforces the mode for its own native tools when it has a real sandbox for them (Codex maps the mode onto its sandbox and approval policy). Harnesses that run on the Gateway host with their own tools, such as Muse and ACP agents, need **Full access**. A CLI backend's own native tools follow that CLI's permission controls, not the session mode: for example Gemini CLI's file tools, or Claude's own tools in a Claude CLI chat placed on a node.
+Whoever runs a tool enforces the mode for it. The Gateway runs NightClaw's own tools, so it applies the session's boundary to them on every runtime, including NightClaw tools a CLI backend such as `claude-cli` calls through the Gateway. A runtime enforces the mode for its own native tools when it has a real sandbox for them (Codex maps the mode onto its sandbox and approval policy). Harnesses that run on the Gateway host with their own tools, such as Muse and ACP agents, need **Full access**. A CLI backend's own native tools follow that CLI's permission controls, not the session mode: for example Gemini CLI's file tools, or Claude's own tools in a Claude CLI chat placed on a node.
 
 The mode bounds file tools and selects the exec reviewer. Exec itself is not confined to `sessionRoot`, except on a runtime that sandboxes its commands.
 
@@ -93,11 +93,11 @@ exec is configured as full with approvals off; hooks for unrelated tools do not.
 Restricted or unknown Default configurations require human approval unless an
 independent grant authorizes the change.
 
-This rule applies across the OpenClaw runtime, Codex, Claude, and external CLI
+This rule applies across the NightClaw runtime, Codex, Claude, and external CLI
 backends. Backend identity alone supplies no grant. Current native integrations
 do not certify all effective client-side restrictions, so unknown Default native
 runs require exact approval for each persistent delegated change. Select
-OpenClaw Full Access or use the existing standing delegation setting below to
+NightClaw Full Access or use the existing standing delegation setting below to
 avoid those repeated approvals. An allow-once decision authorizes only the exact
 proposal; it does not implicitly save a permission mode or standing grant. If the
 proposal explicitly changes `tools.openclaw.autoApproveChanges` or a per-agent
@@ -110,14 +110,14 @@ provider, and entry name visible when authored.
 Environment templates also identify the variables they read, including when a
 variable is embedded in a value or has a default; sensitive literal and default
 text stays hidden. If an exact file or exec reference could itself contain
-credentials, OpenClaw declines that delegated
-change. An admin with access to the computer running OpenClaw can inspect and
+credentials, NightClaw declines that delegated
+change. An admin with access to the computer running NightClaw can inspect and
 apply it through the existing [config CLI](/cli/config#config-set-modes).
 For MCP servers, local model services, configured media/link commands, the
 installation policy command, and plugin-declared executable arguments, submit
 the complete `args` list as a string array for delegated review.
 The approval includes the currently configured command when one exists.
-OpenClaw declines individual indexed argument changes because the proposal does
+NightClaw declines individual indexed argument changes because the proposal does
 not include the surrounding arguments needed to identify credential values.
 Retry by submitting the complete updated list through the same delegated flow.
 Likewise, submit a complete SecretRef instead of changing its identity fields
@@ -161,7 +161,7 @@ neither endpoint approves an ancestor’s separate restriction. `never`, target
 access, exact-message and lifetime checks remain enforced. Communication policy
 is not changed to `always`.
 
-For node commands, explicit session consent also satisfies OpenClaw’s source-side
+For node commands, explicit session consent also satisfies NightClaw’s source-side
 strict-inline review while the effective execution policy remains full/off. The
 node still prepares the command and enforces its own deny, ask and strict-inline
 settings. No human approval is fabricated or forwarded on this automatic path.
@@ -182,18 +182,18 @@ delegation authority immediately before each persistent effect, so revoking the
 grant also stops automatic changes still being prepared. It also checks that the
 requesting run and verified inference route remain valid. Interactive setup wizards and agent
 handoffs still need a direct operator session. See
-[OpenClaw operations and approval](/cli/openclaw#operations-and-approval).
+[NightClaw operations and approval](/cli/openclaw#operations-and-approval).
 
 ## Change permissions during a task
 
 Choose a mode from the chat composer's **Permissions** menu. On wider web composers, the picker shows the current mode beside its icon, including the resolved mode when using Default. Compact composers keep the icon-only control. The picker immediately shows the selected mode while the change settles, and temporarily blocks another selection for that session. Other clients see the mode after the Gateway publishes the updated session. If the change fails, the picker reconciles with the authoritative session state and shows an error; if that state cannot be refreshed yet, it keeps the optimistic selection until a fresh permission read or update for that session confirms the saved mode.
 
-- **Codex:** The running turn finishes under its old permissions. The next turn starts with the new permissions. OpenClaw does not interrupt or restart the running turn.
-- **OpenClaw native runtime:** OpenClaw refreshes the active tool policy without restarting the conversation. Subsequent tool calls use the updated permissions. New chat turns receive current permission guidance, including after an idle change.
+- **Codex:** The running turn finishes under its old permissions. The next turn starts with the new permissions. NightClaw does not interrupt or restart the running turn.
+- **NightClaw native runtime:** NightClaw refreshes the active tool policy without restarting the conversation. Subsequent tool calls use the updated permissions. New chat turns receive current permission guidance, including after an idle change.
 
-For the OpenClaw native runtime, pending approvals from the old permissions are canceled, not granted. Changing permissions does not undo completed writes or other side effects. Commands and background processes that have already started are not rolled back.
+For the NightClaw native runtime, pending approvals from the old permissions are canceled, not granted. Changing permissions does not undo completed writes or other side effects. Commands and background processes that have already started are not rolled back.
 
-Active CLI-backed runs also keep their old permissions until they finish. OpenClaw saves the change, and the next turn uses it. Sessions placed on a paired device or cloud worker follow the behavior of their agent runtime, because the turn runs on the Gateway.
+Active CLI-backed runs also keep their old permissions until they finish. NightClaw saves the change, and the next turn uses it. Sessions placed on a paired device or cloud worker follow the behavior of their agent runtime, because the turn runs on the Gateway.
 
 `/codex permissions default` and `/codex permissions yolo` use the same session
 permission-change owner as the Control UI. The reply says that the change applies
@@ -209,6 +209,6 @@ Before resuming sessions after upgrading a store with legacy session exec policy
 
 The retired `execSecurity` and `execAsk` fields remain in the wire schemas for `sessions.patch` and `sessions.patchMany`. Requests containing either field, including `null`, are rejected with `INVALID_REQUEST` and guidance to set `permissionMode` (`read-only`, `guarded`, `workspace`, or `full`) or use `/exec` for one run. Neither field is stored as runtime session policy.
 
-An explicit `full` mode is the admin-authorized exception to host approval-file floors: its OpenClaw exec policy remains `full` with approvals off unless a turn-scoped override tightens it. Approval-file floors continue to tighten config-driven exec policy, unset modes, and every non-full session mode. Tightening a full session's security restores those floors; tightening only `ask` does not. Sandbox restrictions and tool allow/deny policy remain independent, and a harness may clamp an unsupported mode to a compatible safer policy tuple. Codex also continues to honor externally enforced `requirements.toml` constraints.
+An explicit `full` mode is the admin-authorized exception to host approval-file floors: its NightClaw exec policy remains `full` with approvals off unless a turn-scoped override tightens it. Approval-file floors continue to tighten config-driven exec policy, unset modes, and every non-full session mode. Tightening a full session's security restores those floors; tightening only `ask` does not. Sandbox restrictions and tool allow/deny policy remain independent, and a harness may clamp an unsupported mode to a compatible safer policy tuple. Codex also continues to honor externally enforced `requirements.toml` constraints.
 
 For the independent sandbox, tool-policy, and elevated-exec controls, see [Sandbox vs tool policy vs elevated](/gateway/sandbox-vs-tool-policy-vs-elevated).

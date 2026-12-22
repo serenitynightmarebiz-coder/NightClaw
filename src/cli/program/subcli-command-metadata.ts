@@ -73,6 +73,7 @@ const commands = [
   command("skills", "List and inspect available skills"),
   command("update", "Update OpenClaw and inspect update channel status"),
   command("completion", "Generate shell completion script", { hasSubcommands: false }),
+  command("nightclaw", "NightClaw owner access, hygiene, QA, and resume helpers"),
 ] as const;
 export type SubCliCommandName = (typeof commands)[number]["name"];
 export function getSubCliCommandMetadata() {

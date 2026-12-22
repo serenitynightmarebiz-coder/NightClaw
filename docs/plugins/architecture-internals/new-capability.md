@@ -23,7 +23,7 @@ Recommended sequence:
    policy, fallback, config merge, lifecycle, channel-facing semantics, and
    runtime helper shape.
 2. **Add typed plugin registration/runtime surfaces.** Extend
-   `OpenClawPluginApi` and/or `api.runtime` with the smallest useful typed
+   `NightClawPluginApi` and/or `api.runtime` with the smallest useful typed
    capability surface.
 3. **Wire core + channel/feature consumers.** Channels and feature plugins
    should consume the new capability through core, not by importing a vendor
@@ -33,7 +33,7 @@ Recommended sequence:
 5. **Add contract coverage.** Add tests so ownership and registration shape
    stay explicit over time.
 
-This is how OpenClaw stays opinionated without becoming hardcoded to one
+This is how NightClaw stays opinionated without becoming hardcoded to one
 provider's worldview. See [Adding capabilities](/plugins/adding-capabilities)
 for a concrete file checklist and worked example.
 

@@ -385,17 +385,6 @@ export function* loadRuntimePluginCandidate(params: {
         for (const index of speechProviders.keys()) {
           params.registryBuilder.registerSpeechProvider(record, speechProviders[index]!);
         }
-        const transcriptionProviders = catalog.realtimeTranscriptionProviders ?? [];
-        for (const index of transcriptionProviders.keys()) {
-          params.registryBuilder.registerRealtimeTranscriptionProvider(
-            record,
-            transcriptionProviders[index]!,
-          );
-        }
-        const voiceProviders = catalog.realtimeVoiceProviders ?? [];
-        for (const index of voiceProviders.keys()) {
-          params.registryBuilder.registerRealtimeVoiceProvider(record, voiceProviders[index]!);
-        }
         record.imported = false;
         record.capabilityCatalog = capabilityCatalogFamilies.filter((key) =>
           Object.hasOwn(catalog, key),

@@ -19,7 +19,7 @@ that has the full details.
 
 ## When to make a new agent
 
-OpenClaw starts with one agent, and one agent can do a wide range of work. A
+NightClaw starts with one agent, and one agent can do a wide range of work. A
 second agent is worth making when a piece of work stands apart:
 
 - You keep asking for the same work, and you explain it again each time.

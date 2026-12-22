@@ -195,7 +195,7 @@ Model overrides:
 
 ### Automation reviews
 
-Once a day per agent, OpenClaw reviews one recurring agent-turn automation in the background and may offer a better version of it. The review starts right after a successful run of an automation that:
+Once a day per agent, NightClaw reviews one recurring agent-turn automation in the background and may offer a better version of it. The review starts right after a successful run of an automation that:
 
 - is enabled and runs on an `every` or `cron` schedule
 - has at least five runs since its last review (or ever, if it was never reviewed)
@@ -267,6 +267,6 @@ To block this, start the Gateway with `OPENCLAW_DISABLE_CRON_HOST_EXECUTION=1`. 
 
   </Accordion>
   <Accordion title="Legacy store migration">
-    `openclaw doctor --fix` imports supported `jobs-quarantine.json` sidecars into SQLite and archives the originals with a `.migrated` suffix. Retired `jobs.json`, `jobs-state.json`, and `runs/*.jsonl` inputs remain unchanged: install OpenClaw `2026.9.7`, run its Doctor, then upgrade to the latest version. See the [retention policy](/gateway/doctor/config-migrations#retention-policy). Malformed SQLite job rows remain recoverable in quarantine while valid jobs keep running.
+    `openclaw doctor --fix` imports supported `jobs-quarantine.json` sidecars into SQLite and archives the originals with a `.migrated` suffix. Retired `jobs.json`, `jobs-state.json`, and `runs/*.jsonl` inputs remain unchanged: install NightClaw `2026.9.7`, run its Doctor, then upgrade to the latest version. See the [retention policy](/gateway/doctor/config-migrations#retention-policy). Malformed SQLite job rows remain recoverable in quarantine while valid jobs keep running.
   </Accordion>
 </AccordionGroup>

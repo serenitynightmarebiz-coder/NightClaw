@@ -1,5 +1,5 @@
 ---
-summary: "How untrusted content reaches the model, what OpenClaw does about it, and which layers you still have to enforce"
+summary: "How untrusted content reaches the model, what NightClaw does about it, and which layers you still have to enforce"
 read_when:
   - The agent reads web pages, email, attachments, or other untrusted content
   - Choosing a model for a tool-enabled agent
@@ -53,7 +53,7 @@ For tool-enabled agents or agents that read untrusted content, prompt-injection 
 
 Documents the sender attaches (OpenResponses `input_file` bytes, inbound channel attachments, local files given to the `pdf` tool) are the sender's own input: their text goes inside a `<file>` block with no trust label, like the message itself. Third-party content (web pages, search results, hooks, network-backed tools, an OpenResponses `input_file` downloaded from a URL, a PDF the `pdf` tool downloads) keeps the `<<<EXTERNAL_UNTRUSTED_CONTENT ...>>>` boundary. A `pdf` call that downloads a remote PDF also marks its result as network content, like `web_fetch`.
 
-OpenClaw also strips common self-hosted LLM chat-template special-token literals (Qwen/ChatML, Llama, Gemma, Mistral, Phi, GPT-OSS role/turn tokens) from wrapped external content and metadata before they reach the model. Self-hosted OpenAI-compatible backends (vLLM, SGLang, TGI, LM Studio, custom Hugging Face tokenizer stacks) sometimes tokenize literal strings like `<|im_start|>` or `<|start_header_id|>` as structural chat-template tokens inside user content; without this sanitization, untrusted text in a fetched page, email body, or file-contents tool output could forge a synthetic `assistant`/`system` role boundary. Sanitization happens at the external-content wrapping layer, so it applies uniformly across fetch/read tools and inbound channel content. Hosted providers (OpenAI, Anthropic) already apply their own request-side sanitization; keep external-content wrapping enabled and prefer backend settings that split/escape special tokens when available.
+NightClaw also strips common self-hosted LLM chat-template special-token literals (Qwen/ChatML, Llama, Gemma, Mistral, Phi, GPT-OSS role/turn tokens) from wrapped external content and metadata before they reach the model. Self-hosted OpenAI-compatible backends (vLLM, SGLang, TGI, LM Studio, custom Hugging Face tokenizer stacks) sometimes tokenize literal strings like `<|im_start|>` or `<|start_header_id|>` as structural chat-template tokens inside user content; without this sanitization, untrusted text in a fetched page, email body, or file-contents tool output could forge a synthetic `assistant`/`system` role boundary. Sanitization happens at the external-content wrapping layer, so it applies uniformly across fetch/read tools and inbound channel content. Hosted providers (OpenAI, Anthropic) already apply their own request-side sanitization; keep external-content wrapping enabled and prefer backend settings that split/escape special tokens when available.
 
 Outbound model responses have a separate sanitizer that strips leaked `<tool_call>`, `<function_calls>`, `<system-reminder>`, `<previous_response>`, and similar internal markup from user-visible replies at the final channel delivery boundary.
 
@@ -61,7 +61,7 @@ This does not replace `dmPolicy`, allowlists, exec approvals, sandboxing, or `co
 
 ### Screening the final model request
 
-A trusted plugin can register the [`before_model_request`](/plugins/hooks/prompt-and-session#final-model-request-policy) hook to inspect the exact request body the embedded runner is about to send to the provider, or the prompt text OpenClaw is about to hand a CLI-backed runtime such as `claude-cli`. That body holds everything assembled for the call: tool results, retrieved context, memory, attachments, and the conversation history. The plugin can return a rewritten payload (for example to strip or neutralize an injected instruction) or throw to withhold the request entirely; a thrown error or timeout fails the call and the original payload is never sent.
+A trusted plugin can register the [`before_model_request`](/plugins/hooks/prompt-and-session#final-model-request-policy) hook to inspect the exact request body the embedded runner is about to send to the provider, or the prompt text NightClaw is about to hand a CLI-backed runtime such as `claude-cli`. That body holds everything assembled for the call: tool results, retrieved context, memory, attachments, and the conversation history. The plugin can return a rewritten payload (for example to strip or neutralize an injected instruction) or throw to withhold the request entirely; a thrown error or timeout fails the call and the original payload is never sent.
 
 The same hook works as a credential-screening (DLP) layer. API keys, tokens, passwords, or private keys that end up in tool output, a fetched page, or a pasted log can be redacted before they leave the gateway for the model provider.
 

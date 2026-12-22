@@ -1,8 +1,8 @@
 ---
-summary: "Use the cloud-hosted Agents API harness, powered by Codex, with OpenClaw"
+summary: "Use the cloud-hosted Agents API harness, powered by Codex, with NightClaw"
 doc-schema-version: 1
 read_when:
-  - You want to set up Agents API as your OpenClaw agent runtime
+  - You want to set up Agents API as your NightClaw agent runtime
   - You want hosted execution with your chat channels, instructions, and tools
 title: "Agents API"
 ---
@@ -12,12 +12,12 @@ title: "Agents API"
 
 ## What is Agents API?
 
-The bundled `agentsapi` plugin replaces OpenClaw's built-in agent harness with
+The bundled `agentsapi` plugin replaces NightClaw's built-in agent harness with
 the Agents API harness, which uses the Codex harness under the hood. **The agent
 harness runs in OpenAI's cloud.** It manages the conversation and the loop of
 calling the model, using tools, and continuing a task.
 
-OpenClaw connects that harness to your chat channels, personal instructions,
+NightClaw connects that harness to your chat channels, personal instructions,
 memory, and configured tools. You keep interacting with your assistant through
 the same channels, with progress, replies, and generated files delivered back to
 the conversation.
@@ -36,10 +36,10 @@ messages without provisioning a separate execution machine.
 - **Work with files in chat.** Send a document or data file, ask the agent to
   transform it, and download the finished output from its reply.
 - **Research and use connected tools.** Combine built-in web search with your
-  enabled OpenClaw tools, memory, and connected MCP servers.
+  enabled NightClaw tools, memory, and connected MCP servers.
 - **Keep working through follow-ups.** Refine a result, add another file, or
   redirect work while it is running, all in the same conversation.
-- **Keep your assistant's context.** New sessions receive your OpenClaw persona
+- **Keep your assistant's context.** New sessions receive your NightClaw persona
   and instructions, so the agent can work with your preferences from the start.
 
 The hosted setup is intended for a personal, single-user Gateway. If you want
@@ -48,7 +48,7 @@ commands to run on infrastructure you manage, see
 
 ## Set up Agents API
 
-Start with a working OpenClaw Gateway and a chat channel. You will also need an
+Start with a working NightClaw Gateway and a chat channel. You will also need an
 OpenAI API key and a model available to your Agents API project.
 
 ### 1. Sign in with an API key
@@ -64,7 +64,7 @@ runtime uses the official `https://api.openai.com/v1` endpoint with the
 `openai-responses` adapter. See
 [OpenAI setup](/providers/openai/setup#getting-started) for authentication help.
 
-Requests identify OpenClaw with `User-Agent: openclaw/<version>`,
+Requests identify NightClaw with `User-Agent: openclaw/<version>`,
 `originator: openclaw`, and `version: <version>`, using the same attribution
 headers as other native OpenAI requests.
 
@@ -99,7 +99,7 @@ for provider and per-agent model settings.
 
 ### Shared model tuning
 
-Agents API uses its own native context management; OpenClaw compaction settings
+Agents API uses its own native context management; NightClaw compaction settings
 do not control hosted compaction. Model capability metadata such
 as `supportsTemperature` and `codeMode` also does not require an exact native
 implementation.
@@ -136,7 +136,7 @@ generated files in [Work with files and tools](/plugins/agentsapi#work-with-file
 ## Continue a task
 
 Follow-up messages use the same Agents API session. When switching an existing
-OpenClaw conversation to Agents API, the new native session receives bounded,
+NightClaw conversation to Agents API, the new native session receives bounded,
 quoted prior conversation context, including recorded tool outcomes. Returning
 to a retained Agents API session also supplies work recorded outside that native
 session since its last completed reply. This context does not replay tools or
@@ -155,7 +155,7 @@ creates a replacement conversation. See the [saved-session upgrade
 notes](https://github.com/openclaw/openclaw/blob/main/extensions/agentsapi/README.md#upgrading-saved-sessions)
 for key rotation and rollback.
 
-New sessions receive your OpenClaw instructions and persona, including
+New sessions receive your NightClaw instructions and persona, including
 `AGENTS.md`, `SOUL.md`, and your user context. After editing those instructions,
 send `/new` or `/reset` to start a conversation with the updated context. Your
 enabled memory tools can also search and recall information through the Gateway.
@@ -179,7 +179,7 @@ Built-in web search is available in new sessions unless disabled globally with
 `tools.web.search.enabled: false` or through the session’s **Web search** control.
 Changing the effective search setting requires `/new` or `/reset`; an existing
 session refuses to continue with a different native search policy.
-By default, your enabled OpenClaw and plugin tools remain available under your
+By default, your enabled NightClaw and plugin tools remain available under your
 configured tool policies, including memory search and recall. You can disable
 [Gateway tool and MCP forwarding](/plugins/agentsapi#forwarding-controls) separately
 without disabling hosted commands, files, or attachments. You can also connect
@@ -229,7 +229,7 @@ configured MCP servers, merge this into your existing configuration:
 
 Both settings default to `true` and are independent:
 
-- `gatewayTools: false` skips constructing OpenClaw and plugin tools for Gateway
+- `gatewayTools: false` skips constructing NightClaw and plugin tools for Gateway
   function callbacks. No Gateway functions are declared, and unexpected remote
   function calls are rejected without invoking a tool or its execution hooks.
 - `mcpServers: false` skips loading configured and plugin-bundled MCP servers,
@@ -255,7 +255,7 @@ you reset it. Reset and deletion can still settle the saved native session under
 the new policy; the plugin never silently creates a replacement conversation.
 
 This is **tool-exposure isolation, not full Gateway prompt or persona isolation**.
-OpenClaw instructions, persona, and ordinary prompt/lifecycle hooks still apply.
+NightClaw instructions, persona, and ordinary prompt/lifecycle hooks still apply.
 Tool-authorized prompt hooks receive only the exposed Gateway function names,
 which are empty when Gateway tool forwarding is disabled.
 
@@ -301,7 +301,7 @@ separate environments according to your isolation and persistence needs.
 For example, two conversations can have this layout:
 
 ```text
-OpenClaw Gateway                 One persistent remote host
+NightClaw Gateway                 One persistent remote host
   Conversation A -> Session A -> Executor A --+--> /srv/agent/workspace
   Conversation B -> Session B -> Executor B --+
 ```
@@ -333,7 +333,7 @@ Use an external lifecycle owner, for example through the
 [Agents API webhook lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle#start-compute-from-webhooks).
 It owns session-scoped startup, reconnection, and cleanup. It must authenticate
 API reads, handle only its intended sessions, and use each session's environment
-ID and unchanged remote URL. The workspace path sent by OpenClaw must already
+ID and unchanged remote URL. The workspace path sent by NightClaw must already
 exist at the same absolute path on the executor. Choose one lifecycle owner for
 each session.
 
@@ -372,19 +372,19 @@ Merge this into your existing configuration and keep your model's
 
 Optionally set `plugins.entries.agentsapi.config.hostExecutorSkillDirectories`
 to absolute skill-directory paths on the execution host. Provision their files
-and dependencies yourself. OpenClaw forwards the paths for native discovery; it
+and dependencies yourself. NightClaw forwards the paths for native discovery; it
 does not copy Gateway skills to the host.
 
 Apply the configuration and start a fresh conversation with `/new` or `/reset`.
 Changing the environment or workspace for an existing conversation requires a
-reset. It does not migrate files between hosts. OpenClaw settles native work
+reset. It does not migrate files between hosts. NightClaw settles native work
 before reset or deletion removes the local session binding; your external owner
 remains responsible for stopping the session's executor.
 
 #### Upgrading from a controller plugin
 
 `executorController` and `api.registerAgentExecutorController` are no longer
-supported. Before upgrading, use the previous OpenClaw version with the original
+supported. Before upgrading, use the previous NightClaw version with the original
 controller plugin to retire every controlled session and verify its executor has
 stopped. Then remove `executorController` and configure an external lifecycle
 owner before starting new self-hosted sessions. This is a deployment migration,
@@ -429,7 +429,7 @@ files. Rewinding or switching a local transcript branch also invalidates its old
 native binding after the local change commits. External executor cleanup remains
 the responsibility of its lifecycle owner.
 
-OpenClaw shows progress and records conversation and tool history in its normal
+NightClaw shows progress and records conversation and tool history in its normal
 transcript. Channel settings control progress and reasoning visibility. Token
 usage is reported when available from the API; it measures usage rather than
 remaining context capacity.
@@ -442,7 +442,7 @@ Agents API session.
 
 ### Current limitations
 
-These limits describe the current OpenClaw integration and may change as support
+These limits describe the current NightClaw integration and may change as support
 expands.
 
 - **Authentication:** ChatGPT subscription authentication, custom endpoints, and
@@ -476,6 +476,6 @@ expands.
   Web-search activity is visible without result bodies or snippets. Command exit
   facts can be unavailable, and token usage does not establish remaining context
   capacity.
-- **Retries:** OpenClaw can continue the existing session after a transient
+- **Retries:** NightClaw can continue the existing session after a transient
   provider failure. It does not automatically replay an admitted turn because
   commands or tools may already have run.

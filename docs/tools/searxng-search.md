@@ -7,7 +7,7 @@ read_when:
 title: "SearXNG search"
 ---
 
-OpenClaw supports [SearXNG](https://docs.searxng.org/) as a **self-hosted,
+NightClaw supports [SearXNG](https://docs.searxng.org/) as a **self-hosted,
 key-free** `web_search` provider. SearXNG is an open-source meta-search engine
 that aggregates results from Google, Bing, DuckDuckGo, and other sources.
 
@@ -138,7 +138,7 @@ and `language` as per-call overrides.
 - **Self-hosted** -- you control the instance, queries, and upstream search engines
 - **Categories** default to `general` when not configured
 - **Category fallback** -- if a non-`general` category request succeeds but
-  returns zero results, OpenClaw retries the same query once with `general`
+  returns zero results, NightClaw retries the same query once with `general`
   before returning an empty result set
 - **Unresponsive engines** -- when SearXNG returns zero results and reports
   engines it could not get an answer from (suspended, rate-limited, timed out),

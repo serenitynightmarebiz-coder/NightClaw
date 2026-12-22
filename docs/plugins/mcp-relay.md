@@ -1,7 +1,7 @@
 ---
 summary: "Connect ChatGPT and Claude to your Gateway through the opt-in MCP relay plugin"
 read_when:
-  - Connecting a remote MCP client to your OpenClaw Gateway
+  - Connecting a remote MCP client to your NightClaw Gateway
   - Pairing or revoking a ChatGPT or Claude connector
   - Showing the full Control UI in ChatGPT
 title: "MCP Relay"
@@ -12,7 +12,7 @@ title: "MCP Relay"
 The bundled `mcp-relay` plugin connects your Gateway to
 `https://mcp.openclaw.ai` over an outbound WebSocket. Remote MCP clients such as
 ChatGPT, Codex, and Claude connect to `https://mcp.openclaw.ai/mcp`; you do not
-need to expose a Gateway port to the internet. In ChatGPT and Codex, OpenClaw
+need to expose a Gateway port to the internet. In ChatGPT and Codex, NightClaw
 appears in the sidebar with your Gateway's full Control UI, and one connection
 can switch between several Gateways.
 
@@ -110,7 +110,7 @@ single-user Gateways, operators with administrator access can create owner
 grants. On Gateways with verified profiles, each grant belongs to the person
 who approved it, including grants approved by an administrator.
 
-OpenClaw ID members use their own person grants even when the Gateway uses
+NightClaw ID members use their own person grants even when the Gateway uses
 token authentication and has no local roles configured. Their membership role
 limits app operations and the embedded Control UI. Approvals made through a
 connected app also retain that person's original sign-in authority.
@@ -148,7 +148,7 @@ limits the grant. See [Multiplayer](/start/multiplayer#production-deployment) fo
 
 ## Show the full Control UI in ChatGPT
 
-After pairing, open OpenClaw in ChatGPT to use your Gateway's full Control UI.
+After pairing, open NightClaw in ChatGPT to use your Gateway's full Control UI.
 There is no additional plugin configuration: HTTP and WebSocket traffic travel
 over the existing outbound relay connection. The Gateway can remain on a private
 network. The relay gives each grant separate HTTPS origins for the UI and its
@@ -207,7 +207,7 @@ reconstruct replies from transcript pages.
 
 This version cannot distinguish a run waiting for approval from another active
 run. It continues to report `running`; it never reports `waiting_for_approval`.
-If progress stalls, open the conversation in OpenClaw and check for an approval
+If progress stalls, open the conversation in NightClaw and check for an approval
 prompt.
 
 The MCP conversation operations do not expose arbitrary Gateway methods. Their
@@ -233,9 +233,9 @@ is the intersection of the ceiling and the principal's current authority, so a
 role change also limits existing grants. Grants are not restricted to one
 conversation; normal principal and role visibility still applies.
 
-New person grants approved through OpenClaw ID also retain the approving
+New person grants approved through NightClaw ID also retain the approving
 membership and device listing. Removing the member or approving key, changing
-that member's role, or disabling OpenClaw ID closes active access. Re-adding a
+that member's role, or disabling NightClaw ID closes active access. Re-adding a
 removed member or key requires a fresh approval. The same restriction follows
 an approval made through an already-connected app, including after restart.
 Local roles and approvals made through other sign-in paths remain independent.

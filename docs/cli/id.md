@@ -1,16 +1,16 @@
 ---
-summary: "CLI reference for `openclaw id` (OpenClaw ID remote access status, moving a claw to new keys, unlinking, publishing)"
+summary: "CLI reference for `openclaw id` (NightClaw ID remote access status, moving a claw to new keys, unlinking, publishing)"
 read_when:
-  - OpenClaw ID remote access is off because a key file is missing or replaced
+  - NightClaw ID remote access is off because a key file is missing or replaced
   - You want to move a claw to new connection keys with its recovery kit
-  - You want to take a claw off OpenClaw ID for good
-title: "OpenClaw ID"
+  - You want to take a claw off NightClaw ID for good
+title: "NightClaw ID"
 ---
 
 # `openclaw id`
 
-OpenClaw ID remote access of the Gateway on this machine (an experimental Lab, see
-[Remote access with OpenClaw ID](/concepts/experimental-features#make-a-claw-reachable)).
+NightClaw ID remote access of the Gateway on this machine (an experimental Lab, see
+[Remote access with NightClaw ID](/concepts/experimental-features#make-a-claw-reachable)).
 Run these commands on the computer that runs the claw: the Gateway accepts `rebind` and
 `unlink` only from a direct-loopback client, never over the tunnel or another network.
 
@@ -53,14 +53,14 @@ openclaw id rebind --cancel
 Moves this claw to a new endpoint key and Gateway key with its recovery kit (`OCK1-…`).
 Use it when a key file was lost or may have leaked, after a move to a new computer without
 the key files, or to rotate keys. In the Control UI on this computer the same action is
-**Move to new keys** in the account menu, once you're signed in with OpenClaw ID: it takes the
+**Move to new keys** in the account menu, once you're signed in with NightClaw ID: it takes the
 link code from your account, you type the recovery code in the browser, which signs the binding
 and checks Discovery's in place of the CLI, and you confirm the same fingerprints. The account
 menu also warns when a key file is missing or doesn't match, when Discovery lists newer keys
 (`binding_superseded`), and when new keys still need publishing (`needs_link_code`, with
 **Publish new keys**).
 
-1. You give a link code from your OpenClaw ID account (the **Add a claw** page at
+1. You give a link code from your NightClaw ID account (the **Add a claw** page at
    `https://claws.<loaderDomain>/link`), at the prompt or with `--code`. Discovery moves a claw
    to new keys only with a code from the owner's account.
 2. The Gateway prepares two new keys next to the current ones and reads the claw's published
@@ -122,7 +122,7 @@ openclaw id unlink
 openclaw id unlink --yes
 ```
 
-Ends this claw's link to OpenClaw ID for good. Before anything changes, the command shows
+Ends this claw's link to NightClaw ID for good. Before anything changes, the command shows
 what you lose and asks you to confirm (`--yes` skips the question):
 
 - how many people and devices lose access now (owner devices, member devices and nodes).
@@ -151,8 +151,8 @@ nothing stays pending, the command exits 0 and reports `discovery: "local_only"`
 registration has been sent, Discovery may hold the claw even if this computer never got its
 answer, so the unlink is sent and waits for Discovery as above.
 
-In the Control UI on this computer the same action is **Unlink from OpenClaw ID** in the
-account menu, with the same warning. It needs no OpenClaw ID sign-in, so it stays available
+In the Control UI on this computer the same action is **Unlink from NightClaw ID** in the
+account menu, with the same warning. It needs no NightClaw ID sign-in, so it stays available
 when the account session has expired. Neither is offered over the tunnel, and the Gateway
 refuses an unlink that arrives over it (`not_local_operator`). An unlink is refused with
 `binding_unpublished` while a move to new keys is not yet published: publish it first

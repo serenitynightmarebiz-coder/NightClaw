@@ -554,12 +554,12 @@ function Hash(value) {
   );
 }
 var External = [
-    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^modifiers$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
+    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^pointerMode$|^actionCheck$|^readingDwell$|^modifiers$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
-    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^fromX$|^fromY$|^durationMs$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
-    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^modifiers$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
-    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^modifiers$|^scrollDirection$|^scrollAmount$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
-    /(^action$|^executionId$|^text$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
+    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^pointerMode$|^actionCheck$|^readingDwell$|^dwellMs$|^fromX$|^fromY$|^durationMs$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
+    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^pointerMode$|^actionCheck$|^readingDwell$|^modifiers$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
+    /(^action$|^executionId$|^displayFrameId$|^x$|^y$|^pointerMode$|^actionCheck$|^readingDwell$|^modifiers$|^scrollDirection$|^scrollAmount$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
+    /(^action$|^executionId$|^text$|^typingProfile$|^typingWpm$|^typingJitter$|^typingPauseMs$|^typingMistakes$|^dwellMs$|^actionCheck$|^readingDwell$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
     /(^action$|^executionId$|^keys$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
     /(^action$|^executionId$|^keys$|^durationMs$|^screenIndex$|^refWidth$|^windowRef$|^elementRef$|^observationId$|^deliveryMode$)/u,
     /(^action$|^executionId$)/u,
@@ -599,37 +599,37 @@ var External = [
   check_0 = (value) => check_1(value),
   check_1 = (value) =>
     check_2(value) ||
-    check_11(value) ||
-    check_13(value) ||
-    check_15(value) ||
-    check_18(value) ||
-    check_20(value) ||
+    check_14(value) ||
+    check_17(value) ||
+    check_19(value) ||
     check_22(value) ||
-    check_24(value) ||
-    check_26(value) ||
-    check_30(value) ||
-    check_34(value) ||
-    check_36(value) ||
-    check_38(value) ||
-    check_41(value) ||
-    check_45(value) ||
-    check_48(value) ||
-    check_50(value) ||
-    check_52(value) ||
+    check_27(value) ||
+    check_29(value) ||
+    check_31(value) ||
+    check_33(value) ||
+    check_37(value) ||
+    check_40(value) ||
+    check_42(value) ||
+    check_44(value) ||
+    check_47(value) ||
+    check_51(value) ||
+    check_54(value) ||
     check_56(value) ||
     check_58(value) ||
-    check_61(value) ||
+    check_62(value) ||
     check_64(value) ||
     check_67(value) ||
-    check_69(value) ||
-    check_71(value) ||
+    check_70(value) ||
+    check_73(value) ||
     check_75(value) ||
     check_77(value) ||
     check_81(value) ||
-    check_84(value) ||
-    check_86(value) ||
-    check_88(value) ||
-    check_91(value),
+    check_83(value) ||
+    check_87(value) ||
+    check_90(value) ||
+    check_92(value) ||
+    check_94(value) ||
+    check_96(value),
   check_2 = (value) =>
     typeof value == "object" &&
     value !== null &&
@@ -645,15 +645,18 @@ var External = [
       check_5(value.displayFrameId)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
+    (value.pointerMode === void 0 || !("pointerMode" in value) || check_7(value.pointerMode)) &&
+    (value.actionCheck === void 0 || !("actionCheck" in value) || check_8(value.actionCheck)) &&
+    (value.readingDwell === void 0 || !("readingDwell" in value) || check_9(value.readingDwell)) &&
     (value.modifiers === void 0 || !("modifiers" in value) || check_5(value.modifiers)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
   check_3 = (value) =>
     typeof value == "string" &&
     (value === "left_click" ||
@@ -665,18 +668,21 @@ var External = [
   check_4 = (value) => typeof value == "string" && External[1].test(value),
   check_5 = (value) => typeof value == "string",
   check_6 = (value) => Number.isFinite(value) && value >= 0,
-  check_7 = (value) =>
+  check_7 = (value) => typeof value == "string" && (value === "curved" || value === "teleport"),
+  check_8 = (value) => typeof value == "boolean",
+  check_9 = (value) => typeof value == "string" && (value === "auto" || value === "off"),
+  check_10 = (value) =>
     Number.isInteger(value) &&
     (!(Number.isFinite(value) || typeof value == "bigint") || value >= 0),
-  check_8 = (value) =>
+  check_11 = (value) =>
     Number.isInteger(value) &&
     (!(Number.isFinite(value) || typeof value == "bigint") || value >= 1),
-  check_9 = (value) =>
+  check_12 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)),
-  check_10 = (value) =>
+  check_13 = (value) =>
     typeof value == "string" && (value === "background" || value === "foreground"),
-  check_11 = (value) =>
+  check_14 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -684,26 +690,33 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_2, unique_3) => External[2].test(unique_2) || !1,
     ) &&
-    check_12(value.action) &&
+    check_15(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.displayFrameId === void 0 ||
       !("displayFrameId" in value) ||
       check_5(value.displayFrameId)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
+    (value.pointerMode === void 0 || !("pointerMode" in value) || check_7(value.pointerMode)) &&
+    (value.actionCheck === void 0 || !("actionCheck" in value) || check_8(value.actionCheck)) &&
+    (value.readingDwell === void 0 || !("readingDwell" in value) || check_9(value.readingDwell)) &&
+    (value.dwellMs === void 0 || !("dwellMs" in value) || check_16(value.dwellMs)) &&
     (value.fromX === void 0 || !("fromX" in value) || check_6(value.fromX)) &&
     (value.fromY === void 0 || !("fromY" in value) || check_6(value.fromY)) &&
-    (value.durationMs === void 0 || !("durationMs" in value) || check_7(value.durationMs)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.durationMs === void 0 || !("durationMs" in value) || check_10(value.durationMs)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_12 = (value) => typeof value == "string" && value === "left_click_drag",
-  check_13 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_15 = (value) => typeof value == "string" && value === "left_click_drag",
+  check_16 = (value) =>
+    Number.isInteger(value) &&
+    (!(Number.isFinite(value) || typeof value == "bigint") || (value >= 0 && value <= 3e4)),
+  check_17 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -711,25 +724,28 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_4, unique_5) => External[3].test(unique_4) || !1,
     ) &&
-    check_14(value.action) &&
+    check_18(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.displayFrameId === void 0 ||
       !("displayFrameId" in value) ||
       check_5(value.displayFrameId)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
+    (value.pointerMode === void 0 || !("pointerMode" in value) || check_7(value.pointerMode)) &&
+    (value.actionCheck === void 0 || !("actionCheck" in value) || check_8(value.actionCheck)) &&
+    (value.readingDwell === void 0 || !("readingDwell" in value) || check_9(value.readingDwell)) &&
     (value.modifiers === void 0 || !("modifiers" in value) || check_5(value.modifiers)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_14 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_18 = (value) =>
     typeof value == "string" && (value === "left_mouse_down" || value === "left_mouse_up"),
-  check_15 = (value) =>
+  check_19 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -737,31 +753,34 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_6, unique_7) => External[4].test(unique_6) || !1,
     ) &&
-    check_16(value.action) &&
+    check_20(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.displayFrameId === void 0 ||
       !("displayFrameId" in value) ||
       check_5(value.displayFrameId)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
+    (value.pointerMode === void 0 || !("pointerMode" in value) || check_7(value.pointerMode)) &&
+    (value.actionCheck === void 0 || !("actionCheck" in value) || check_8(value.actionCheck)) &&
+    (value.readingDwell === void 0 || !("readingDwell" in value) || check_9(value.readingDwell)) &&
     (value.modifiers === void 0 || !("modifiers" in value) || check_5(value.modifiers)) &&
     (value.scrollDirection === void 0 ||
       !("scrollDirection" in value) ||
-      check_17(value.scrollDirection)) &&
-    (value.scrollAmount === void 0 || !("scrollAmount" in value) || check_8(value.scrollAmount)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+      check_21(value.scrollDirection)) &&
+    (value.scrollAmount === void 0 || !("scrollAmount" in value) || check_11(value.scrollAmount)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_16 = (value) => typeof value == "string" && value === "scroll",
-  check_17 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_20 = (value) => typeof value == "string" && value === "scroll",
+  check_21 = (value) =>
     typeof value == "string" &&
     (value === "up" || value === "down" || value === "left" || value === "right"),
-  check_18 = (value) =>
+  check_22 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -769,19 +788,45 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_8, unique_9) => External[5].test(unique_8) || !1,
     ) &&
-    check_19(value.action) &&
+    check_23(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.text === void 0 || !("text" in value) || check_5(value.text)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.typingProfile === void 0 ||
+      !("typingProfile" in value) ||
+      check_24(value.typingProfile)) &&
+    (value.typingWpm === void 0 || !("typingWpm" in value) || check_25(value.typingWpm)) &&
+    (value.typingJitter === void 0 || !("typingJitter" in value) || check_8(value.typingJitter)) &&
+    (value.typingPauseMs === void 0 ||
+      !("typingPauseMs" in value) ||
+      check_26(value.typingPauseMs)) &&
+    (value.typingMistakes === void 0 ||
+      !("typingMistakes" in value) ||
+      check_8(value.typingMistakes)) &&
+    (value.dwellMs === void 0 || !("dwellMs" in value) || check_16(value.dwellMs)) &&
+    (value.actionCheck === void 0 || !("actionCheck" in value) || check_8(value.actionCheck)) &&
+    (value.readingDwell === void 0 || !("readingDwell" in value) || check_9(value.readingDwell)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_19 = (value) => typeof value == "string" && value === "type",
-  check_20 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_23 = (value) => typeof value == "string" && value === "type",
+  check_24 = (value) =>
+    typeof value == "string" &&
+    (value === "natural" ||
+      value === "fast" ||
+      value === "programmer" ||
+      value === "slow" ||
+      value === "custom" ||
+      value === "instant"),
+  check_25 = (value) => Number.isFinite(value) && value >= 10 && value <= 200,
+  check_26 = (value) =>
+    Number.isInteger(value) &&
+    (!(Number.isFinite(value) || typeof value == "bigint") || (value >= 0 && value <= 1e4)),
+  check_27 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -789,19 +834,19 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_10, unique_11) => External[6].test(unique_10) || !1,
     ) &&
-    check_21(value.action) &&
+    check_28(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.keys === void 0 || !("keys" in value) || check_5(value.keys)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_21 = (value) => typeof value == "string" && value === "key",
-  check_22 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_28 = (value) => typeof value == "string" && value === "key",
+  check_29 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -809,20 +854,20 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_12, unique_13) => External[7].test(unique_12) || !1,
     ) &&
-    check_23(value.action) &&
+    check_30(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
     (value.keys === void 0 || !("keys" in value) || check_5(value.keys)) &&
-    (value.durationMs === void 0 || !("durationMs" in value) || check_7(value.durationMs)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.refWidth === void 0 || !("refWidth" in value) || check_8(value.refWidth)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    (value.durationMs === void 0 || !("durationMs" in value) || check_10(value.durationMs)) &&
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.refWidth === void 0 || !("refWidth" in value) || check_11(value.refWidth)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_23 = (value) => typeof value == "string" && value === "hold_key",
-  check_24 = (value) =>
+      check_12(value.observationId)) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_30 = (value) => typeof value == "string" && value === "hold_key",
+  check_31 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -830,12 +875,12 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_14, unique_15) => External[8].test(unique_14) || !1,
     ) &&
-    check_25(value.action) &&
+    check_32(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)),
-  check_25 = (value) =>
+  check_32 = (value) =>
     typeof value == "string" &&
     (value === "list_apps" || value === "list_windows" || value === "get_cursor_position"),
-  check_26 = (value) =>
+  check_33 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -843,20 +888,20 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_16, unique_17) => External[9].test(unique_16) || !1,
     ) &&
-    check_27(value.action) &&
+    check_34(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    (value.windowRef === void 0 || !("windowRef" in value) || check_9(value.windowRef)) &&
+    (value.windowRef === void 0 || !("windowRef" in value) || check_12(value.windowRef)) &&
     (value.query === void 0 || !("query" in value) || check_5(value.query)) &&
-    (value.depth === void 0 || !("depth" in value) || check_28(value.depth)) &&
-    (value.maxElements === void 0 || !("maxElements" in value) || check_29(value.maxElements)),
-  check_27 = (value) => typeof value == "string" && value === "get_accessibility_tree",
-  check_28 = (value) =>
+    (value.depth === void 0 || !("depth" in value) || check_35(value.depth)) &&
+    (value.maxElements === void 0 || !("maxElements" in value) || check_36(value.maxElements)),
+  check_34 = (value) => typeof value == "string" && value === "get_accessibility_tree",
+  check_35 = (value) =>
     Number.isInteger(value) &&
     (!(Number.isFinite(value) || typeof value == "bigint") || (value >= 0 && value <= 64)),
-  check_29 = (value) =>
+  check_36 = (value) =>
     Number.isInteger(value) &&
     (!(Number.isFinite(value) || typeof value == "bigint") || (value >= 1 && value <= 2e3)),
-  check_30 = (value) =>
+  check_37 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -865,21 +910,20 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_18, unique_19) => External[10].test(unique_18) || !1,
     ) &&
-    check_31(value.action) &&
+    check_38(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
+    check_39(value.windowRef) &&
     (value.includeScreenshot === void 0 ||
       !("includeScreenshot" in value) ||
-      check_33(value.includeScreenshot)) &&
+      check_8(value.includeScreenshot)) &&
     (value.query === void 0 || !("query" in value) || check_5(value.query)) &&
-    (value.depth === void 0 || !("depth" in value) || check_28(value.depth)) &&
-    (value.maxElements === void 0 || !("maxElements" in value) || check_29(value.maxElements)),
-  check_31 = (value) => typeof value == "string" && value === "get_window_state",
-  check_32 = (value) =>
+    (value.depth === void 0 || !("depth" in value) || check_35(value.depth)) &&
+    (value.maxElements === void 0 || !("maxElements" in value) || check_36(value.maxElements)),
+  check_38 = (value) => typeof value == "string" && value === "get_window_state",
+  check_39 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)),
-  check_33 = (value) => typeof value == "boolean",
-  check_34 = (value) =>
+  check_40 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -888,12 +932,12 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_20, unique_21) => External[11].test(unique_20) || !1,
     ) &&
-    check_35(value.action) &&
+    check_41(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.app),
-  check_35 = (value) =>
+    check_39(value.app),
+  check_41 = (value) =>
     typeof value == "string" && (value === "launch_app" || value === "kill_app"),
-  check_36 = (value) =>
+  check_42 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -902,11 +946,11 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_22, unique_23) => External[12].test(unique_22) || !1,
     ) &&
-    check_37(value.action) &&
+    check_43(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef),
-  check_37 = (value) => typeof value == "string" && value === "bring_to_front",
-  check_38 = (value) =>
+    check_39(value.windowRef),
+  check_43 = (value) => typeof value == "string" && value === "bring_to_front",
+  check_44 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -918,16 +962,16 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_24, unique_25) => External[13].test(unique_24) || !1,
     ) &&
-    check_39(value.action) &&
+    check_45(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
-    check_32(value.elementRef) &&
-    check_32(value.observationId) &&
-    check_40(value.value) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_39 = (value) => typeof value == "string" && value === "set_value",
-  check_40 = (value) => typeof value == "string",
-  check_41 = (value) =>
+    check_39(value.windowRef) &&
+    check_39(value.elementRef) &&
+    check_39(value.observationId) &&
+    check_46(value.value) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_45 = (value) => typeof value == "string" && value === "set_value",
+  check_46 = (value) => typeof value == "string",
+  check_47 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -937,22 +981,22 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_26, unique_27) => External[14].test(unique_26) || !1,
     ) &&
-    check_42(value.action) &&
+    check_48(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
-    check_43(value.path) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_42 = (value) => typeof value == "string" && value === "invoke_menu",
-  check_43 = (value) =>
+    check_39(value.windowRef) &&
+    check_49(value.path) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_48 = (value) => typeof value == "string" && value === "invoke_menu",
+  check_49 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_28, index) => check_44(unique_28)) &&
+    value.every((unique_28, index) => check_50(unique_28)) &&
     value.length >= 1 &&
     value.length <= 16,
-  check_44 = (value) =>
+  check_50 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)) &&
     (value.length <= 200 || (value.length <= 400 && CodePointCount(value) <= 200)),
-  check_45 = (value) =>
+  check_51 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -966,17 +1010,17 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_29, unique_30) => External[15].test(unique_29) || !1,
     ) &&
-    check_46(value.action) &&
+    check_52(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
-    check_32(value.observationId) &&
-    check_47(value.x1) &&
-    check_47(value.y1) &&
-    check_47(value.x2) &&
-    check_47(value.y2),
-  check_46 = (value) => typeof value == "string" && value === "zoom",
-  check_47 = (value) => Number.isFinite(value) && value >= 0,
-  check_48 = (value) =>
+    check_39(value.windowRef) &&
+    check_39(value.observationId) &&
+    check_53(value.x1) &&
+    check_53(value.y1) &&
+    check_53(value.x2) &&
+    check_53(value.y2),
+  check_52 = (value) => typeof value == "string" && value === "zoom",
+  check_53 = (value) => Number.isFinite(value) && value >= 0,
+  check_54 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -985,11 +1029,11 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_31, unique_32) => External[16].test(unique_31) || !1,
     ) &&
-    check_49(value.action) &&
+    check_55(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef),
-  check_49 = (value) => typeof value == "string" && value === "get_browser_state",
-  check_50 = (value) =>
+    check_39(value.windowRef),
+  check_55 = (value) => typeof value == "string" && value === "get_browser_state",
+  check_56 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -999,25 +1043,25 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_33, unique_34) => External[17].test(unique_33) || !1,
     ) &&
-    check_49(value.action) &&
+    check_55(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
     (value.snapshotFormat === void 0 ||
       !("snapshotFormat" in value) ||
-      check_51(value.snapshotFormat)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+      check_57(value.snapshotFormat)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
+      check_12(value.observationId)) &&
     (value.query === void 0 || !("query" in value) || check_5(value.query)) &&
-    (value.continuation === void 0 || !("continuation" in value) || check_9(value.continuation)) &&
+    (value.continuation === void 0 || !("continuation" in value) || check_12(value.continuation)) &&
     (value.includeScreenshot === void 0 ||
       !("includeScreenshot" in value) ||
-      check_33(value.includeScreenshot)),
-  check_51 = (value) =>
+      check_8(value.includeScreenshot)),
+  check_57 = (value) =>
     typeof value == "string" && (value === "dom_refs_v1" || value === "semantic_v2"),
-  check_52 = (value) =>
+  check_58 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1026,20 +1070,20 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_35, unique_36) => External[18].test(unique_35) || !1,
     ) &&
-    check_53(value.action) &&
+    check_59(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
-    (value.profile === void 0 || !("profile" in value) || check_54(value.profile)) &&
-    (value.profileName === void 0 || !("profileName" in value) || check_55(value.profileName)),
-  check_53 = (value) => typeof value == "string" && value === "browser_prepare",
-  check_54 = (value) =>
+    check_39(value.windowRef) &&
+    (value.profile === void 0 || !("profile" in value) || check_60(value.profile)) &&
+    (value.profileName === void 0 || !("profileName" in value) || check_61(value.profileName)),
+  check_59 = (value) => typeof value == "string" && value === "browser_prepare",
+  check_60 = (value) =>
     typeof value == "string" && (value === "isolated_new" || value === "isolated_named"),
-  check_55 = (value) =>
+  check_61 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)) &&
     (value.length <= 64 || (value.length <= 128 && CodePointCount(value) <= 64)) &&
     External[19].test(value),
-  check_56 = (value) =>
+  check_62 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1050,13 +1094,13 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_37, unique_38) => External[20].test(unique_37) || !1,
     ) &&
-    check_57(value.action) &&
+    check_63(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.url),
-  check_57 = (value) => typeof value == "string" && value === "browser_navigate",
-  check_58 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.url),
+  check_63 = (value) => typeof value == "string" && value === "browser_navigate",
+  check_64 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1067,18 +1111,18 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_39, unique_40) => External[21].test(unique_39) || !1,
     ) &&
-    check_59(value.action) &&
+    check_65(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.observationId) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.observationId) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
-    (value.inputRoute === void 0 || !("inputRoute" in value) || check_60(value.inputRoute)),
-  check_59 = (value) => typeof value == "string" && value === "browser_click",
-  check_60 = (value) => typeof value == "string" && (value === "trusted" || value === "dom_event"),
-  check_61 = (value) =>
+    (value.inputRoute === void 0 || !("inputRoute" in value) || check_66(value.inputRoute)),
+  check_65 = (value) => typeof value == "string" && value === "browser_click",
+  check_66 = (value) => typeof value == "string" && (value === "trusted" || value === "dom_event"),
+  check_67 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1091,19 +1135,19 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_41, unique_42) => External[22].test(unique_41) || !1,
     ) &&
-    check_62(value.action) &&
+    check_68(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.observationId) &&
-    check_32(value.elementRef) &&
-    check_40(value.text) &&
-    (value.mode === void 0 || !("mode" in value) || check_63(value.mode)) &&
-    (value.replace === void 0 || !("replace" in value) || check_33(value.replace)),
-  check_62 = (value) => typeof value == "string" && value === "browser_type",
-  check_63 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.observationId) &&
+    check_39(value.elementRef) &&
+    check_46(value.text) &&
+    (value.mode === void 0 || !("mode" in value) || check_69(value.mode)) &&
+    (value.replace === void 0 || !("replace" in value) || check_8(value.replace)),
+  check_68 = (value) => typeof value == "string" && value === "browser_type",
+  check_69 = (value) =>
     typeof value == "string" && (value === "insert_text" || value === "keystrokes"),
-  check_64 = (value) =>
+  check_70 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1114,14 +1158,14 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_43, unique_44) => External[23].test(unique_43) || !1,
     ) &&
-    check_65(value.action) &&
+    check_71(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_66(value.dialogAction),
-  check_65 = (value) => typeof value == "string" && value === "browser_dialog",
-  check_66 = (value) => typeof value == "string" && value === "inspect",
-  check_67 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_72(value.dialogAction),
+  check_71 = (value) => typeof value == "string" && value === "browser_dialog",
+  check_72 = (value) => typeof value == "string" && value === "inspect",
+  check_73 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1133,16 +1177,16 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_45, unique_46) => External[24].test(unique_45) || !1,
     ) &&
-    check_65(value.action) &&
+    check_71(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_68(value.dialogAction) &&
-    check_32(value.dialogRef) &&
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_74(value.dialogAction) &&
+    check_39(value.dialogRef) &&
     (value.promptText === void 0 || !("promptText" in value) || check_5(value.promptText)) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_68 = (value) => typeof value == "string" && value === "accept",
-  check_69 = (value) =>
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_74 = (value) => typeof value == "string" && value === "accept",
+  check_75 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1154,15 +1198,15 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_47, unique_48) => External[25].test(unique_47) || !1,
     ) &&
-    check_65(value.action) &&
+    check_71(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_70(value.dialogAction) &&
-    check_32(value.dialogRef) &&
-    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_10(value.deliveryMode)),
-  check_70 = (value) => typeof value == "string" && value === "dismiss",
-  check_71 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_76(value.dialogAction) &&
+    check_39(value.dialogRef) &&
+    (value.deliveryMode === void 0 || !("deliveryMode" in value) || check_13(value.deliveryMode)),
+  check_76 = (value) => typeof value == "string" && value === "dismiss",
+  check_77 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1175,21 +1219,21 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_49, unique_50) => External[26].test(unique_49) || !1,
     ) &&
-    check_72(value.action) &&
+    check_78(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.observationId) &&
-    check_32(value.elementRef) &&
-    check_73(value.resourceHandles),
-  check_72 = (value) => typeof value == "string" && value === "browser_set_input_files",
-  check_73 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.observationId) &&
+    check_39(value.elementRef) &&
+    check_79(value.resourceHandles),
+  check_78 = (value) => typeof value == "string" && value === "browser_set_input_files",
+  check_79 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_51, index) => check_74(unique_51)) &&
+    value.every((unique_51, index) => check_80(unique_51)) &&
     value.length >= 1 &&
     value.length <= 32,
-  check_74 = (value) => typeof value == "string" && External[27].test(value),
-  check_75 = (value) =>
+  check_80 = (value) => typeof value == "string" && External[27].test(value),
+  check_81 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1201,14 +1245,14 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_52, unique_53) => External[28].test(unique_52) || !1,
     ) &&
-    check_76(value.action) &&
+    check_82(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.observationId) &&
-    check_32(value.elementRef),
-  check_76 = (value) => typeof value == "string" && value === "browser_download",
-  check_77 = (value) =>
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.observationId) &&
+    check_39(value.elementRef),
+  check_82 = (value) => typeof value == "string" && value === "browser_download",
+  check_83 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1220,33 +1264,33 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_54, unique_55) => External[29].test(unique_54) || !1,
     ) &&
-    check_78(value.action) &&
+    check_84(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.browserRef) &&
-    check_32(value.pageRef) &&
-    check_32(value.observationId) &&
-    check_79(value.pointerAction) &&
-    (value.inputRoute === void 0 || !("inputRoute" in value) || check_60(value.inputRoute)) &&
-    (value.elementRef === void 0 || !("elementRef" in value) || check_9(value.elementRef)) &&
+    check_39(value.browserRef) &&
+    check_39(value.pageRef) &&
+    check_39(value.observationId) &&
+    check_85(value.pointerAction) &&
+    (value.inputRoute === void 0 || !("inputRoute" in value) || check_66(value.inputRoute)) &&
+    (value.elementRef === void 0 || !("elementRef" in value) || check_12(value.elementRef)) &&
     (value.x === void 0 || !("x" in value) || check_6(value.x)) &&
     (value.y === void 0 || !("y" in value) || check_6(value.y)) &&
     (value.destinationElementRef === void 0 ||
       !("destinationElementRef" in value) ||
-      check_9(value.destinationElementRef)) &&
+      check_12(value.destinationElementRef)) &&
     (value.toX === void 0 || !("toX" in value) || check_6(value.toX)) &&
     (value.toY === void 0 || !("toY" in value) || check_6(value.toY)) &&
-    (value.deltaX === void 0 || !("deltaX" in value) || check_80(value.deltaX)) &&
-    (value.deltaY === void 0 || !("deltaY" in value) || check_80(value.deltaY)),
-  check_78 = (value) => typeof value == "string" && value === "browser_pointer",
-  check_79 = (value) =>
+    (value.deltaX === void 0 || !("deltaX" in value) || check_86(value.deltaX)) &&
+    (value.deltaY === void 0 || !("deltaY" in value) || check_86(value.deltaY)),
+  check_84 = (value) => typeof value == "string" && value === "browser_pointer",
+  check_85 = (value) =>
     typeof value == "string" &&
     (value === "hover" ||
       value === "right_click" ||
       value === "double_click" ||
       value === "scroll" ||
       value === "drag"),
-  check_80 = (value) => Number.isFinite(value),
-  check_81 = (value) =>
+  check_86 = (value) => Number.isFinite(value),
+  check_87 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1255,18 +1299,18 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_56, unique_57) => External[30].test(unique_56) || !1,
     ) &&
-    check_82(value.action) &&
+    check_88(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_83(value.reason),
-  check_82 = (value) => typeof value == "string" && value === "escalate_scope",
-  check_83 = (value) =>
+    check_89(value.reason),
+  check_88 = (value) => typeof value == "string" && value === "escalate_scope",
+  check_89 = (value) =>
     typeof value == "string" &&
     (value === "ax_tree_pixel_mismatch" ||
       value === "background_delivery_failed" ||
       value === "foreground_ineffective" ||
       value === "no_window_target" ||
       value === "other"),
-  check_84 = (value) =>
+  check_90 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1274,11 +1318,11 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_58, unique_59) => External[31].test(unique_58) || !1,
     ) &&
-    check_85(value.action) &&
+    check_91(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)),
-  check_85 = (value) =>
+  check_91 = (value) =>
     typeof value == "string" && (value === "get_recording_state" || value === "stop_recording"),
-  check_86 = (value) =>
+  check_92 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1286,11 +1330,11 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_60, unique_61) => External[32].test(unique_60) || !1,
     ) &&
-    check_87(value.action) &&
+    check_93(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    (value.recordVideo === void 0 || !("recordVideo" in value) || check_33(value.recordVideo)),
-  check_87 = (value) => typeof value == "string" && value === "start_recording",
-  check_88 = (value) =>
+    (value.recordVideo === void 0 || !("recordVideo" in value) || check_8(value.recordVideo)),
+  check_93 = (value) => typeof value == "string" && value === "start_recording",
+  check_94 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1299,16 +1343,13 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_62, unique_63) => External[33].test(unique_62) || !1,
     ) &&
-    check_89(value.action) &&
+    check_95(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_74(value.resourceHandle) &&
-    (value.delayMs === void 0 || !("delayMs" in value) || check_90(value.delayMs)) &&
-    (value.stopOnError === void 0 || !("stopOnError" in value) || check_33(value.stopOnError)),
-  check_89 = (value) => typeof value == "string" && value === "replay_trajectory",
-  check_90 = (value) =>
-    Number.isInteger(value) &&
-    (!(Number.isFinite(value) || typeof value == "bigint") || (value >= 0 && value <= 1e4)),
-  check_91 = (value) =>
+    check_80(value.resourceHandle) &&
+    (value.delayMs === void 0 || !("delayMs" in value) || check_26(value.delayMs)) &&
+    (value.stopOnError === void 0 || !("stopOnError" in value) || check_8(value.stopOnError)),
+  check_95 = (value) => typeof value == "string" && value === "replay_trajectory",
+  check_96 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1319,36 +1360,36 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_64, unique_65) => External[34].test(unique_64) || !1,
     ) &&
-    check_92(value.action) &&
+    check_97(value.action) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    check_32(value.windowRef) &&
-    check_32(value.observationId) &&
-    check_93(value.steps),
-  check_92 = (value) => typeof value == "string" && value === "run_steps",
-  check_93 = (value) =>
+    check_39(value.windowRef) &&
+    check_39(value.observationId) &&
+    check_98(value.steps),
+  check_97 = (value) => typeof value == "string" && value === "run_steps",
+  check_98 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_66, index) => check_94(unique_66)) &&
+    value.every((unique_66, index) => check_99(unique_66)) &&
     value.length >= 1 &&
     value.length <= 64,
-  check_94 = (value) => check_95(value) || check_96(value),
-  check_95 = (value) =>
+  check_99 = (value) => check_100(value) || check_101(value),
+  check_100 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     "click" in value &&
     Object.getOwnPropertyNames(value).length === 1 &&
-    check_32(value.click),
-  check_96 = (value) =>
+    check_39(value.click),
+  check_101 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     "type" in value &&
     "elementRef" in value &&
     Object.getOwnPropertyNames(value).length === 2 &&
-    check_32(value.type) &&
-    check_32(value.elementRef),
-  check_97 = (value) => check_98(value),
-  check_98 = (value) =>
+    check_39(value.type) &&
+    check_39(value.elementRef),
+  check_102 = (value) => check_103(value),
+  check_103 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1356,18 +1397,18 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_67, unique_68) => External[35].test(unique_67) || !1,
     ) &&
-    check_99(value.ok) &&
-    (value.cursorX === void 0 || !("cursorX" in value) || check_80(value.cursorX)) &&
-    (value.cursorY === void 0 || !("cursorY" in value) || check_80(value.cursorY)) &&
-    (value.effect === void 0 || !("effect" in value) || check_100(value.effect)) &&
-    (value.observation === void 0 || !("observation" in value) || check_101(value.observation)) &&
-    (value.escalation === void 0 || !("escalation" in value) || check_108(value.escalation)) &&
-    (value.details === void 0 || !("details" in value) || check_110(value.details)),
-  check_99 = (value) => typeof value == "boolean",
-  check_100 = (value) =>
+    check_104(value.ok) &&
+    (value.cursorX === void 0 || !("cursorX" in value) || check_86(value.cursorX)) &&
+    (value.cursorY === void 0 || !("cursorY" in value) || check_86(value.cursorY)) &&
+    (value.effect === void 0 || !("effect" in value) || check_105(value.effect)) &&
+    (value.observation === void 0 || !("observation" in value) || check_106(value.observation)) &&
+    (value.escalation === void 0 || !("escalation" in value) || check_113(value.escalation)) &&
+    (value.details === void 0 || !("details" in value) || check_115(value.details)),
+  check_104 = (value) => typeof value == "boolean",
+  check_105 = (value) =>
     typeof value == "string" &&
     (value === "confirmed" || value === "unverifiable" || value === "suspected_noop"),
-  check_101 = (value) =>
+  check_106 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1375,23 +1416,23 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_69, unique_70) => External[36].test(unique_69) || !1,
     ) &&
-    check_102(value.kind) &&
+    check_107(value.kind) &&
     (value.base64 === void 0 || !("base64" in value) || check_5(value.base64)) &&
-    (value.format === void 0 || !("format" in value) || check_103(value.format)) &&
-    (value.width === void 0 || !("width" in value) || check_8(value.width)) &&
-    (value.height === void 0 || !("height" in value) || check_8(value.height)) &&
+    (value.format === void 0 || !("format" in value) || check_108(value.format)) &&
+    (value.width === void 0 || !("width" in value) || check_11(value.width)) &&
+    (value.height === void 0 || !("height" in value) || check_11(value.height)) &&
     (value.observationId === void 0 ||
       !("observationId" in value) ||
-      check_9(value.observationId)) &&
-    (value.elements === void 0 || !("elements" in value) || check_104(value.elements)),
-  check_102 = (value) =>
+      check_12(value.observationId)) &&
+    (value.elements === void 0 || !("elements" in value) || check_109(value.elements)),
+  check_107 = (value) =>
     typeof value == "string" && (value === "window" || value === "screen" || value === "browser"),
-  check_103 = (value) => typeof value == "string" && (value === "jpeg" || value === "png"),
-  check_104 = (value) =>
+  check_108 = (value) => typeof value == "string" && (value === "jpeg" || value === "png"),
+  check_109 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_71, index) => check_105(unique_71)) &&
+    value.every((unique_71, index) => check_110(unique_71)) &&
     value.length <= 2e3,
-  check_105 = (value) =>
+  check_110 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1401,12 +1442,12 @@ var External = [
     Object.getOwnPropertyNames(value).every(
       (unique_72, unique_73) => External[37].test(unique_72) || !1,
     ) &&
-    check_32(value.elementRef) &&
-    check_32(value.role) &&
+    check_39(value.elementRef) &&
+    check_39(value.role) &&
     (value.label === void 0 || !("label" in value) || check_5(value.label)) &&
     (value.value === void 0 || !("value" in value) || check_5(value.value)) &&
-    check_106(value.bounds),
-  check_106 = (value) =>
+    check_111(value.bounds),
+  check_111 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1415,34 +1456,34 @@ var External = [
     "width" in value &&
     "height" in value &&
     Object.getOwnPropertyNames(value).length === 4 &&
-    check_107(value.x) &&
-    check_107(value.y) &&
-    check_47(value.width) &&
-    check_47(value.height),
-  check_107 = (value) => Number.isFinite(value),
-  check_108 = (value) =>
+    check_112(value.x) &&
+    check_112(value.y) &&
+    check_53(value.width) &&
+    check_53(value.height),
+  check_112 = (value) => Number.isFinite(value),
+  check_113 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     "recommended" in value &&
     "reasonCode" in value &&
     Object.getOwnPropertyNames(value).length === 2 &&
-    check_109(value.recommended) &&
-    check_32(value.reasonCode),
-  check_109 = (value) =>
+    check_114(value.recommended) &&
+    check_39(value.reasonCode),
+  check_114 = (value) =>
     typeof value == "string" &&
     (value === "window-pixel" || value === "foreground" || value === "desktop"),
-  check_110 = (value) =>
+  check_115 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     Object.entries(value).every(
-      ([unique_74, unique_75], _) => !External[38].test(unique_74) || check_111(unique_75),
+      ([unique_74, unique_75], _) => !External[38].test(unique_74) || check_116(unique_75),
     ) &&
     Object.getOwnPropertyNames(value).length <= 64,
-  check_111 = (value) => !0,
-  check_112 = (value) => check_113(value),
-  check_113 = (value) =>
+  check_116 = (value) => !0,
+  check_117 = (value) => check_118(value),
+  check_118 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1454,15 +1495,15 @@ var External = [
     "observations" in value &&
     "features" in value &&
     Object.getOwnPropertyNames(value).length === 7 &&
-    check_114(value.contractVersion) &&
-    check_115(value.provider) &&
-    check_118(value.actions) &&
-    check_120(value.targets) &&
-    check_122(value.deliveryModes) &&
-    check_124(value.observations) &&
-    check_126(value.features),
-  check_114 = (value) => Number.isFinite(value) && value === 2,
-  check_115 = (value) =>
+    check_119(value.contractVersion) &&
+    check_120(value.provider) &&
+    check_123(value.actions) &&
+    check_125(value.targets) &&
+    check_127(value.deliveryModes) &&
+    check_129(value.observations) &&
+    check_131(value.features),
+  check_119 = (value) => Number.isFinite(value) && value === 2,
+  check_120 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1470,23 +1511,23 @@ var External = [
     "label" in value &&
     "generation" in value &&
     Object.getOwnPropertyNames(value).length === 3 &&
-    check_116(value.id) &&
-    check_117(value.label) &&
-    check_117(value.generation),
-  check_116 = (value) =>
+    check_121(value.id) &&
+    check_122(value.label) &&
+    check_122(value.generation),
+  check_121 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)) &&
     (value.length <= 128 || (value.length <= 256 && CodePointCount(value) <= 128)),
-  check_117 = (value) =>
+  check_122 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)) &&
     (value.length <= 256 || (value.length <= 512 && CodePointCount(value) <= 256)),
-  check_118 = (value) =>
+  check_123 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_76, index) => check_119(unique_76)) &&
+    value.every((unique_76, index) => check_124(unique_76)) &&
     value.length <= 41 &&
     new Set(value.map(Hash)).size === value.length,
-  check_119 = (value) =>
+  check_124 = (value) =>
     typeof value == "string" &&
     (value === "screenshot" ||
       value === "left_click" ||
@@ -1529,29 +1570,29 @@ var External = [
       value === "replay_trajectory" ||
       value === "invoke_menu" ||
       value === "run_steps"),
-  check_120 = (value) =>
+  check_125 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_77, index) => check_121(unique_77)) &&
+    value.every((unique_77, index) => check_126(unique_77)) &&
     value.length <= 4 &&
     new Set(value.map(Hash)).size === value.length,
-  check_121 = (value) =>
+  check_126 = (value) =>
     value === "screen" || value === "window" || value === "element" || value === "browser",
-  check_122 = (value) =>
+  check_127 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_78, index) => check_123(unique_78)) &&
+    value.every((unique_78, index) => check_128(unique_78)) &&
     value.length <= 2 &&
     new Set(value.map(Hash)).size === value.length,
-  check_123 = (value) =>
+  check_128 = (value) =>
     typeof value == "string" && (value === "background" || value === "foreground"),
-  check_124 = (value) =>
+  check_129 = (value) =>
     Array.isArray(value) &&
-    value.every((unique_79, index) => check_125(unique_79)) &&
+    value.every((unique_79, index) => check_130(unique_79)) &&
     value.length <= 3 &&
     new Set(value.map(Hash)).size === value.length,
-  check_125 = (value) =>
+  check_130 = (value) =>
     typeof value == "string" &&
     (value === "image" || value === "accessibility" || value === "browser"),
-  check_126 = (value) =>
+  check_131 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1559,11 +1600,11 @@ var External = [
     "agentCursor" in value &&
     "multiDisplay" in value &&
     Object.getOwnPropertyNames(value).length === 3 &&
-    check_99(value.recording) &&
-    check_99(value.agentCursor) &&
-    check_99(value.multiDisplay),
-  check_127 = (value) => check_128(value),
-  check_128 = (value) =>
+    check_104(value.recording) &&
+    check_104(value.agentCursor) &&
+    check_104(value.multiDisplay),
+  check_132 = (value) => check_133(value),
+  check_133 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1571,58 +1612,38 @@ var External = [
       (unique_80, unique_81) => External[39].test(unique_80) || !1,
     ) &&
     (value.executionId === void 0 || !("executionId" in value) || check_4(value.executionId)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_7(value.screenIndex)) &&
-    (value.maxWidth === void 0 || !("maxWidth" in value) || check_8(value.maxWidth)) &&
-    (value.quality === void 0 || !("quality" in value) || check_80(value.quality)) &&
-    (value.format === void 0 || !("format" in value) || check_103(value.format)),
-  check_129 = (value) => check_130(value),
-  check_130 = (value) =>
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_10(value.screenIndex)) &&
+    (value.maxWidth === void 0 || !("maxWidth" in value) || check_11(value.maxWidth)) &&
+    (value.quality === void 0 || !("quality" in value) || check_86(value.quality)) &&
+    (value.format === void 0 || !("format" in value) || check_108(value.format)),
+  check_134 = (value) => check_135(value),
+  check_135 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     "format" in value &&
     "base64" in value &&
-    check_131(value.format) &&
-    check_32(value.base64) &&
+    check_136(value.format) &&
+    check_39(value.base64) &&
     (value.displayFrameId === void 0 ||
       !("displayFrameId" in value) ||
       check_5(value.displayFrameId)) &&
-    (value.screenIndex === void 0 || !("screenIndex" in value) || check_80(value.screenIndex)) &&
-    (value.width === void 0 || !("width" in value) || check_80(value.width)) &&
-    (value.height === void 0 || !("height" in value) || check_80(value.height)) &&
-    (value.capturedAtMs === void 0 || !("capturedAtMs" in value) || check_7(value.capturedAtMs)),
-  check_131 = (value) => typeof value == "string" && (value === "jpeg" || value === "png"),
-  check_132 = (value) => check_133(value),
-  check_133 = (value) =>
-    check_134(value) || check_136(value) || check_141(value) || check_144(value),
-  check_134 = (value) =>
+    (value.screenIndex === void 0 || !("screenIndex" in value) || check_86(value.screenIndex)) &&
+    (value.width === void 0 || !("width" in value) || check_86(value.width)) &&
+    (value.height === void 0 || !("height" in value) || check_86(value.height)) &&
+    (value.capturedAtMs === void 0 || !("capturedAtMs" in value) || check_10(value.capturedAtMs)),
+  check_136 = (value) => typeof value == "string" && (value === "jpeg" || value === "png"),
+  check_137 = (value) => check_138(value),
+  check_138 = (value) =>
+    check_139(value) || check_141(value) || check_146(value) || check_149(value),
+  check_139 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
     "operation" in value &&
     Object.getOwnPropertyNames(value).length === 1 &&
-    check_135(value.operation),
-  check_135 = (value) => typeof value == "string" && value === "capabilities",
-  check_136 = (value) =>
-    typeof value == "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    "operation" in value &&
-    "providerGeneration" in value &&
-    "params" in value &&
-    Object.getOwnPropertyNames(value).length === 3 &&
-    check_137(value.operation) &&
-    check_117(value.providerGeneration) &&
-    check_138(value.params),
-  check_137 = (value) => typeof value == "string" && value === "snapshot",
-  check_138 = (value) => check_128(value) && check_139(value),
-  check_139 = (value) =>
-    typeof value == "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    "executionId" in value &&
-    check_140(value.executionId),
-  check_140 = (value) => typeof value == "string" && External[40].test(value),
+    check_140(value.operation),
+  check_140 = (value) => typeof value == "string" && value === "capabilities",
   check_141 = (value) =>
     typeof value == "object" &&
     value !== null &&
@@ -1632,11 +1653,31 @@ var External = [
     "params" in value &&
     Object.getOwnPropertyNames(value).length === 3 &&
     check_142(value.operation) &&
-    check_117(value.providerGeneration) &&
+    check_122(value.providerGeneration) &&
     check_143(value.params),
-  check_142 = (value) => typeof value == "string" && value === "act",
-  check_143 = (value) => check_1(value) && check_139(value),
+  check_142 = (value) => typeof value == "string" && value === "snapshot",
+  check_143 = (value) => check_133(value) && check_144(value),
   check_144 = (value) =>
+    typeof value == "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "executionId" in value &&
+    check_145(value.executionId),
+  check_145 = (value) => typeof value == "string" && External[40].test(value),
+  check_146 = (value) =>
+    typeof value == "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "operation" in value &&
+    "providerGeneration" in value &&
+    "params" in value &&
+    Object.getOwnPropertyNames(value).length === 3 &&
+    check_147(value.operation) &&
+    check_122(value.providerGeneration) &&
+    check_148(value.params),
+  check_147 = (value) => typeof value == "string" && value === "act",
+  check_148 = (value) => check_1(value) && check_144(value),
+  check_149 = (value) =>
     typeof value == "object" &&
     value !== null &&
     !Array.isArray(value) &&
@@ -1644,20 +1685,20 @@ var External = [
     "executionId" in value &&
     "reason" in value &&
     Object.getOwnPropertyNames(value).length === 3 &&
-    check_145(value.operation) &&
-    check_140(value.executionId) &&
-    check_146(value.reason),
-  check_145 = (value) => typeof value == "string" && value === "close",
-  check_146 = (value) =>
+    check_150(value.operation) &&
+    check_145(value.executionId) &&
+    check_151(value.reason),
+  check_150 = (value) => typeof value == "string" && value === "close",
+  check_151 = (value) =>
     typeof value == "string" &&
     (value.length >= 2 || (value.length >= 1 && CodePointCount(value) >= 1)) &&
     (value.length <= 64 || (value.length <= 128 && CodePointCount(value) <= 64)),
   validateComputerActParams = (value) => check_0(value),
-  validateComputerActResult = (value) => check_97(value),
-  validateComputerUseCapabilityDescriptor = (value) => check_112(value),
-  validateScreenSnapshotParams = (value) => check_127(value),
-  validateScreenSnapshotResult = (value) => check_129(value),
-  isNodeWorkerComputerInput = (value) => check_132(value);
+  validateComputerActResult = (value) => check_102(value),
+  validateComputerUseCapabilityDescriptor = (value) => check_117(value),
+  validateScreenSnapshotParams = (value) => check_132(value),
+  validateScreenSnapshotResult = (value) => check_134(value),
+  isNodeWorkerComputerInput = (value) => check_137(value);
 export {
   isNodeWorkerComputerInput,
   validateComputerActParams,

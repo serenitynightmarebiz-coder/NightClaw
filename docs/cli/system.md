@@ -53,12 +53,12 @@ A one-shot reminder can receive the event even if it must wait for its active
 hours. If another reminder can run before that window opens, it can receive the
 notice instead. When both one-shots must wait, the one whose window opens first
 can receive the notice even if it was due later. A reminder with an empty window
-(equal start and end) cannot. OpenClaw skips recurring reminders whose schedules
+(equal start and end) cannot. NightClaw skips recurring reminders whose schedules
 miss their active hours. When the schedule and active hours use different time
-zones, OpenClaw checks up to 366 upcoming active windows for a scheduled run.
+zones, NightClaw checks up to 366 upcoming active windows for a scheduled run.
 This can cover several years for monthly reminders. It accounts for seasonal
 clock changes, scheduled seconds and the reminder’s stagger delay.
-For interval reminders, OpenClaw checks both the original
+For interval reminders, NightClaw checks both the original
 schedule and the next run. It can still assign the event to a reminder if only
 the original schedule fits. If a delay shifts every later run outside the
 window, the event can wait indefinitely.

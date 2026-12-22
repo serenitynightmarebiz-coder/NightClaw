@@ -14,7 +14,7 @@ CLI backends. Part of the [Plugin SDK overview](/plugins/sdk-overview).
 ## Gateway discovery registration
 
 `api.registerGatewayDiscoveryService(...)` lets a plugin advertise the active
-Gateway on a local discovery transport such as mDNS/Bonjour. OpenClaw calls the
+Gateway on a local discovery transport such as mDNS/Bonjour. NightClaw calls the
 service during Gateway startup when local discovery is enabled, passes the
 current Gateway ports and non-secret TXT hint data, and calls the returned
 `stop` handler during Gateway shutdown.
@@ -103,7 +103,7 @@ api.registerCli(
 
 A root descriptor can also declare `machineOutput({ argv, stdoutIsTTY })` when
 the command reserves stdout for JSON, JSONL, or another machine-readable format
-without relying exclusively on a literal `--json` flag. OpenClaw evaluates this
+without relying exclusively on a literal `--json` flag. NightClaw evaluates this
 resolver before plugin activation so startup diagnostics can be routed to
 stderr. The resolver must be synchronous, pure, and dependency-light: inspect
 only the supplied raw argv and stdout TTY state. Reuse the same resolver in
@@ -147,7 +147,7 @@ to the host before registration remain caller-owned; command identity and
 function-valued argument or option data do not change. Reload or disablement
 rejects new callback invocations while admitted asynchronous actions finish.
 
-OpenClaw reports errors that escape plugin command actions and command hooks:
+NightClaw reports errors that escape plugin command actions and command hooks:
 the message goes to stderr, or into the standard JSON failure envelope on stdout
 in `--json` or `machineOutput` mode, and the command exits with code 1. `--debug`
 adds the stack. Throw an `Error` with a user-facing message; catch it locally only
@@ -173,7 +173,7 @@ AI CLI backend such as `claude-cli` or `my-cli`.
 - Use `normalizeConfig` when registered static fields need a runtime-aware
   normalization pass.
 - Use `resolveExecutionArgs` for request-scoped argv rewrites that belong to
-  the CLI dialect, such as mapping OpenClaw thinking levels to a native effort
+  the CLI dialect, such as mapping NightClaw thinking levels to a native effort
   flag. The hook receives `ctx.executionMode`; use `"side-question"` to add
   backend-native isolation flags for ephemeral `/btw` calls. If those flags
   reliably disable native tools for an otherwise always-on CLI, declare
@@ -190,7 +190,7 @@ AI CLI backend such as `claude-cli` or `my-cli`.
   It receives the exact command, leading and configured arguments, working directory, environment,
   and abort signal. Throw an actionable error when the installed runtime cannot
   enforce the backend's contract.
-- Use `encodeInput` when the CLI accepts structured input. OpenClaw supplies the
+- Use `encodeInput` when the CLI accepts structured input. NightClaw supplies the
   prepared text and authorized image bytes; the backend returns stdin, input-format
   arguments, and an optional matching output format, or leaves the configured
   transport unchanged by returning `undefined`. Plugin-owned execution receives the same images through
@@ -201,7 +201,7 @@ AI CLI backend such as `claude-cli` or `my-cli`.
   `ctx.toolAvailability.openClaw` names. Declare
   `toolAvailabilityEnforcement: "execution-args"` and enforce the contract in
   final fresh/resume argv, or declare `"prepare-execution"`, enforce it in
-  staged policy, and return `toolAvailabilityEnforced: true`. OpenClaw disables
+  staged policy, and return `toolAvailabilityEnforced: true`. NightClaw disables
   native tools for runtime caps such as cron `toolsAllow` and blocks execution when
   the declared enforcement path is incomplete.
 

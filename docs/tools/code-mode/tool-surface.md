@@ -105,7 +105,7 @@ calls including MCP) that resolve within the deadline drain inside the same call
 so a cell awaiting several tools usually completes in one model turn.
 
 Native-channel exec approvals do not return `waiting`. While the operator
-decides, OpenClaw pauses both the Code Mode budget and the agent-run budget,
+decides, NightClaw pauses both the Code Mode budget and the agent-run budget,
 then resumes the original `exec` with its unused budget. If the guest yields
 while a sibling call awaits approval, the next `wait` also pauses for that
 decision. Paused time never adds execution budget.
@@ -215,7 +215,7 @@ session with `action: "poll"` in a new `exec`. Do not launch the command again.
 
 ## Tool catalog
 
-The hidden catalog holds tools after policy filtering, in this order: OpenClaw
+The hidden catalog holds tools after policy filtering, in this order: NightClaw
 core tools, bundled plugin tools, external plugin tools, MCP tools, then
 client-provided tools for the run.
 
@@ -237,7 +237,7 @@ handles. Remote descriptions and schemas stay out of the quick index.
 
 ## Tool Search interaction
 
-When Code Mode engages (forced `true` or `"auto"`), it replaces the OpenClaw
+When Code Mode engages (forced `true` or `"auto"`), it replaces the NightClaw
 Tool Search model surface for that run:
 
 - `tool_search`, `tool_describe`, and `dispatch_action` are not model-visible.

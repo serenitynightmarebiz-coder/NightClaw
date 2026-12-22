@@ -35,7 +35,7 @@ The Control UI is an **admin surface** (chat, config, exec approvals). Do not ex
 
 - After onboarding, the CLI auto-opens the dashboard and prints a clean link. On a fresh
   single-agent setup, opening chat from either the CLI or browser setup assistant takes you to
-  **🦞 Welcome to OpenClaw**. Your configured agent greets you after the chat opens; no first message is required.
+  **🦞 Welcome to NightClaw**. Your configured agent greets you after the chat opens; no first message is required.
 - Re-open or repair a browser anytime: `openclaw dashboard`. It copies/opens a single-use pairing link
   that grants administrator access to that exact signed browser, including recovery from a previously
   limited credential, without granting blanket remote auto-approval.
@@ -75,7 +75,7 @@ fails because authentication is missing, the Control UI makes one same-origin re
 Existing credentials are tried first. Explicit credentials, remote Gateway selections,
 pairing failures, and rejected credentials do not trigger this recovery.
 
-This endpoint belongs to the deployment's authenticated proxy or handoff service. OpenClaw
+This endpoint belongs to the deployment's authenticated proxy or handoff service. NightClaw
 does not expose an unauthenticated credential issuer. The service must independently verify
 the browser's identity and authorization before using the host's `openclaw dashboard --json --browser-only`
 handoff. Return only its single-use browser credential:

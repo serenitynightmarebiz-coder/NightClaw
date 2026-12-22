@@ -3,7 +3,7 @@ summary: "Build simple typed agent tools with defineToolPlugin and openclaw plug
 title: "Tool plugins"
 sidebarTitle: "Tool Plugins"
 read_when:
-  - You want to build a simple OpenClaw plugin that only adds agent tools
+  - You want to build a simple NightClaw plugin that only adds agent tools
   - You want to use defineToolPlugin instead of hand-writing plugin manifest metadata
   - You need to create, generate, validate, test, or publish a tool-only plugin
   - You need the plugin tool context's memory audience and currency guards
@@ -11,7 +11,7 @@ read_when:
 
 `defineToolPlugin` builds a plugin that only adds agent-callable tools: no
 channel, model provider, hook, service, or setup backend. It generates the
-manifest metadata OpenClaw needs to discover tools without loading plugin
+manifest metadata NightClaw needs to discover tools without loading plugin
 runtime code.
 
 For provider, channel, hook, service, or mixed-capability plugins, start with
@@ -127,7 +127,7 @@ export default defineToolPlugin({
 Tool names are the stable API. Pick names that are unique, lowercase, and
 specific enough to avoid collisions with core tools or other plugins.
 
-OpenClaw bounds tool input schemas to 128 nested schema levels, including
+NightClaw bounds tool input schemas to 128 nested schema levels, including
 expanded local references. Deeper subschemas become permissive `{}` schemas
 so the tool remains callable. A one-time warning names the affected tool;
 validation beyond the cutoff is unavailable. Keep schemas shallow enough to
@@ -196,7 +196,7 @@ instead of "blocked".
 
 Set `optional: true` when users should explicitly allowlist the tool before it
 is sent to a model. `openclaw plugins build` writes the matching
-`toolMetadata.<tool>.optional` manifest entry, so OpenClaw can see that the
+`toolMetadata.<tool>.optional` manifest entry, so NightClaw can see that the
 tool is optional without loading plugin runtime code.
 
 ```typescript
@@ -324,7 +324,7 @@ retired.
 
 Set `async: false` on a concrete tool the model uses to wait, as
 `sessions_yield` does. On GPT-6 Astra requests that use
-[async function calls](/providers/openai/models), OpenClaw marks other direct
+[async function calls](/providers/openai/models), NightClaw marks other direct
 function tools async but keeps this one synchronous, so the response pauses at
 the call and the next request delivers earlier async results first. Other
 providers, Code Mode, and calls through the Tool Search catalog are unchanged;
@@ -336,7 +336,7 @@ On a personal Control UI turn, `toolContext.requesterProfile?.id` identifies the
 ### Owner-authorized continuations
 
 To participate when the exact parent resumes after an explicit `sessions_yield`,
-register an `OpenClawPluginToolFactory<2>` descriptor through `api.registerTool`:
+register an `NightClawPluginToolFactory<2>` descriptor through `api.registerTool`:
 
 ```typescript
 api.registerTool(
@@ -351,7 +351,7 @@ api.registerTool(
 );
 ```
 
-The `OpenClawPluginToolContext<2>` type requires `assertInvocationCurrent` and
+The `NightClawPluginToolContext<2>` type requires `assertInvocationCurrent` and
 may provide `memoryAudience` with `assertMemoryAudienceCurrent`.
 Carry `assertInvocationCurrent` through awaited work and invoke it in the final
 synchronous write or request guard, before effects—not only before starting work
@@ -388,7 +388,7 @@ availability check, never a substitute for the required final-effect guard.
 
 Set `hideFromChannelProgress: true` on the concrete factory tool to keep its
 transient activity out of channel progress drafts. Lifecycle events and the
-final tool result still flow normally. OpenClaw preserves the current factory's
+final tool result still flow normally. NightClaw preserves the current factory's
 flag when normalizing its schema; omitted or `false` leaves normal progress
 behavior in place. See [Progress drafts](/concepts/progress-drafts).
 
@@ -398,12 +398,12 @@ with hooks, services, providers, or commands.
 
 ## Return values
 
-`defineToolPlugin` wraps plain return values into the OpenClaw tool-result
+`defineToolPlugin` wraps plain return values into the NightClaw tool-result
 format:
 
 - Return a string when the model should see that exact text.
 - Return a JSON-compatible value when you want the model to see formatted JSON
-  and OpenClaw to keep the original value in `details`.
+  and NightClaw to keep the original value in `details`.
 
 ```typescript
 tool({
@@ -463,7 +463,7 @@ schema into a bounded TypeScript-style output hint. That lets a model call and
 transform a known result in one program instead of spending another model turn
 observing its shape.
 
-OpenClaw compiles the schema before executing a catalog call, then validates the
+NightClaw compiles the schema before executing a catalog call, then validates the
 final `details` value after tool hooks before returning it through the bridge.
 An invalid schema cannot run the tool; a result mismatch fails the completed
 call. Include every non-throwing result variant, including structured error
@@ -480,7 +480,7 @@ Factory tools declare `outputSchema` on the concrete `AnyAgentTool` they
 return. The static `tool({ factory })` declaration does not accept a separate
 output schema because it could drift from the runtime tool.
 
-OpenClaw also grades the call outcome from `details`, so `status`, `ok`,
+NightClaw also grades the call outcome from `details`, so `status`, `ok`,
 `success`, `error`, `timedOut`, and `exitCode` are reserved names. A `status`
 of `blocked`, `denied`, `invalid`, `cancelled`, or any other failure value
 marks the call failed unless `ok` or `success` is explicitly `true`, even when
@@ -489,7 +489,7 @@ uses one of those names belongs under a wrapper key, such as `{ card }`,
 instead of at the top level of `details`.
 
 For a tool-owned timeout, return `timedOut: true` and a positive integer
-`timeoutMs` in `details`. If the agent provides no final reply, OpenClaw includes
+`timeoutMs` in `details`. If the agent provides no final reply, NightClaw includes
 that duration in the fallback warning without exposing raw error text. Return
 `partial: true` with a nonempty `results` array when usable partial results are
 available; the warning includes their count. These diagnostics do not turn an
@@ -501,14 +501,14 @@ If your tool can return content from a network service, set
 `resultContentSource: "network"` on the tool object you pass to `api.registerTool`.
 With `defineToolPlugin`, set it on the object returned by `factory`. The static
 `tool({ execute })` declaration does not forward this field. Without the marker,
-OpenClaw does not count the result as network-sourced, so it does not set
+NightClaw does not count the result as network-sourced, so it does not set
 [`ctx.turnTainted`](/plugins/hooks/prompt-and-session) for the turn.
 
 ## Deliver the reply directly
 
 By default the model reads every tool result and writes the user-visible reply
 itself. A tool that already produces the finished reply, such as a report or a
-confirmation text, can hand it to OpenClaw instead and end the turn without
+confirmation text, can hand it to NightClaw instead and end the turn without
 that extra model step.
 
 Declare the capability on the tool and return the reply in
@@ -537,7 +537,7 @@ api.registerTool({
 });
 ```
 
-OpenClaw waits for every tool call from the same model step to settle. The
+NightClaw waits for every tool call from the same model step to settle. The
 host skips the next model step only when the whole batch can finish without
 further model work, then delivers the admitted replies to the conversation.
 If a sibling fails, is rejected, or returns an ordinary or progress result,
@@ -553,7 +553,7 @@ reply. A reply needs `text`, `mediaUrl`, or `mediaUrls` inside `sourceReply`;
 `sourceReply`, leaving it empty, or returning `sourceReply.final: false` keeps
 the normal model path.
 
-OpenClaw reads the reply after tool hooks and result middleware run, so
+NightClaw reads the reply after tool hooks and result middleware run, so
 middleware can rewrite or withdraw it. Only the tool author can grant the
 capability: `canDeliverSourceReply` lives on the tool definition, never in a
 result. A call made from inside a Code Mode program returns to that program and
@@ -571,7 +571,7 @@ contract.
 
 ## Configuration
 
-`configSchema` is optional. Omit it and OpenClaw applies a strict empty object
+`configSchema` is optional. Omit it and NightClaw applies a strict empty object
 schema; the generated manifest still includes `configSchema`.
 
 ```typescript
@@ -606,19 +606,19 @@ export default defineToolPlugin({
 });
 ```
 
-OpenClaw reads plugin config from the plugin's entry in the Gateway config. Do
+NightClaw reads plugin config from the plugin's entry in the Gateway config. Do
 not hard-code secrets in source or docs examples; use config, environment
 variables, or SecretRefs per the plugin's security model.
 
 ## Generated metadata
 
-OpenClaw discovers tool names from `openclaw.plugin.json` without importing
+NightClaw discovers tool names from `openclaw.plugin.json` without importing
 the plugin entry. Generating that manifest works differently.
 `openclaw plugins build`, `openclaw plugins build --check`, and
 `openclaw plugins validate` load the selected entry and can run its code.
 Run these commands only on plugins you trust.
 
-OpenClaw still supports the deprecated `openclaw/plugin-sdk/tool-plugin`
+NightClaw still supports the deprecated `openclaw/plugin-sdk/tool-plugin`
 import. Keep using it for `defineToolPlugin` until a replacement can describe
 the tools without running the entry. `getToolPluginMetadata` reads an entry
 you have already loaded. There is no removal date.
@@ -653,7 +653,7 @@ Generated manifest for a one-tool plugin:
 }
 ```
 
-`contracts.tools` is the important discovery contract: it tells OpenClaw which
+`contracts.tools` is the important discovery contract: it tells NightClaw which
 plugin owns each tool without loading every installed plugin's runtime. A
 stale manifest means a tool can go missing from discovery, or a registration
 error gets blamed on the wrong plugin.
@@ -694,7 +694,7 @@ openclaw plugins validate --entry ./dist/index.js
 npm test
 ```
 
-OpenClaw SDK compatibility fields carry TypeScript `@deprecated` annotations,
+NightClaw SDK compatibility fields carry TypeScript `@deprecated` annotations,
 which editors surface as migration warnings. To enforce them in CI, enable a
 type-aware rule such as
 [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/).
@@ -710,7 +710,7 @@ The generated `plugins init` starter leaves this rule for you to configure.
 
 ## Install and inspect locally
 
-From a separate OpenClaw checkout or installed CLI, install the package path:
+From a separate NightClaw checkout or installed CLI, install the package path:
 
 ```bash
 openclaw plugins install ./stock-quotes
@@ -748,7 +748,7 @@ openclaw plugins install your-org/stock-quotes
 ```
 
 ClawHub is the default source for package specs and the preferred
-discovery and distribution surface for OpenClaw plugins. Use `npm:<package>`
+discovery and distribution surface for NightClaw plugins. Use `npm:<package>`
 for an npm install. See [ClawHub publishing](/clawhub/publishing) for owner scope and
 release review.
 

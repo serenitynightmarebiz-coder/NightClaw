@@ -1,12 +1,12 @@
 ---
-summary: "How OpenClaw sandboxing works: modes, scopes, workspace access, and images"
+summary: "How NightClaw sandboxing works: modes, scopes, workspace access, and images"
 title: "Sandboxing"
 sidebarTitle: "Sandboxing"
 read_when: "You want a dedicated explanation of sandboxing or need to tune agents.defaults.sandbox."
 status: active
 ---
 
-OpenClaw can run tool execution inside a sandbox backend to limit the damage tools can cause. Sandboxing is off by default and controlled by `agents.defaults.sandbox` (global), `agents.entries.*.sandbox` (per-agent), or a required creator-role sandbox policy. The Gateway process always stays on the host; only tool execution moves into the sandbox when enabled.
+NightClaw can run tool execution inside a sandbox backend to limit the damage tools can cause. Sandboxing is off by default and controlled by `agents.defaults.sandbox` (global), `agents.entries.*.sandbox` (per-agent), or a required creator-role sandbox policy. The Gateway process always stays on the host; only tool execution moves into the sandbox when enabled.
 
 <Note>
 This is not a perfect security boundary, but it materially limits filesystem and process access when the model does something dumb.
@@ -76,7 +76,7 @@ Debugging:
 
 Each agent can override sandbox + tools: `agents.entries.*.sandbox` and `agents.entries.*.tools` (plus `agents.entries.*.tools.sandbox.tools` for sandbox tool policy). See [Multi-Agent Sandbox & Tools](/tools/multi-agent-sandbox-tools) for precedence.
 
-Core Goal controls (`get_goal`, `create_goal`, and `update_goal`) are included in the default sandbox tool allowlist. They operate on the current session’s OpenClaw Goal; explicit denies and custom allowlists still apply.
+Core Goal controls (`get_goal`, `create_goal`, and `update_goal`) are included in the default sandbox tool allowlist. They operate on the current session’s NightClaw Goal; explicit denies and custom allowlists still apply.
 
 ### Managed GitHub identity
 
@@ -85,7 +85,7 @@ Publication-eligible managed sessions can use `github_publish` under the default
 Sandboxed execution excludes the agent's managed GitHub identity by default.
 Set `agents.entries.<id>.tools.github.allowInSandbox: true` on that agent's
 managed identity to allow it inside the agent's own Docker or Podman sandbox.
-OpenClaw mounts the selected profile read-only at `/openclaw/github`, sets
+NightClaw mounts the selected profile read-only at `/openclaw/github`, sets
 `GH_CONFIG_DIR` to that path, and provides the same managed token and Git author
 as host execution. The container needs `gh` installed for GitHub CLI commands.
 
@@ -130,5 +130,5 @@ ownership and ACLs on the named host path and its parent directories. Older
 Docker or Podman containers may have left `.openclaw/sandbox-skills` owned by
 root. The gateway user needs directory search (execute) access through every
 parent and write access where the scaffold is created. Have the workspace owner
-or administrator correct those permissions, then retry. OpenClaw does not change
+or administrator correct those permissions, then retry. NightClaw does not change
 ownership or bypass the filesystem boundary to recover from this error.

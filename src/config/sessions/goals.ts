@@ -32,6 +32,9 @@ type SessionGoalStoreOptions = {
 type CreateSessionGoalOptions = SessionGoalStoreOptions & {
   objective: string;
   tokenBudget?: number;
+  origin?: "owner" | "bot";
+  reason?: string;
+  runtimeBudgetMs?: number;
 };
 
 type SessionGoalMutationTarget = SessionGoalStoreOptions & {
@@ -180,7 +183,13 @@ export async function createSessionGoal(options: CreateSessionGoalOptions): Prom
     (entry) => {
       created = buildCreatedSessionGoal(
         entry,
-        { objective, tokenBudget: options.tokenBudget },
+        {
+          objective,
+          tokenBudget: options.tokenBudget,
+          origin: options.origin,
+          reason: options.reason,
+          runtimeBudgetMs: options.runtimeBudgetMs,
+        },
         now,
       );
       return { goal: created };

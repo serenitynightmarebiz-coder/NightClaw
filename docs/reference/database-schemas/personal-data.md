@@ -171,14 +171,14 @@ app build runs Forget, since that build does not know these tables. Older
 builds otherwise ignore the tables. The Share extension and the Watch do not
 use composer drafts.
 
-## Apple OpenClaw ID node enrollment
+## Apple NightClaw ID node enrollment
 
 The shared Apple node adapter owns an app-private database at
-`URL.applicationSupportDirectory/OpenClaw/node-enrollment.sqlite`. On macOS this
+`URL.applicationSupportDirectory/NightClaw/node-enrollment.sqlite`. On macOS this
 is the app's Application Support directory (normally
-`~/Library/Application Support/OpenClaw/node-enrollment.sqlite`); on iOS it is
+`~/Library/Application Support/NightClaw/node-enrollment.sqlite`); on iOS it is
 inside the app's sandbox. Tests supply an isolated URL. This file uses
-`OpenClawNativeStateSQLite`, not the TypeScript-owned Gateway database or the
+`NightClawNativeStateSQLite`, not the TypeScript-owned Gateway database or the
 separate client-credential format: node enrollment has its own app lifecycle and
 contains no client/operator credentials.
 
@@ -221,7 +221,7 @@ it is never the phone's client/operator key. It stays in a non-synchronizing,
 `AfterFirstUnlockThisDeviceOnly` Keychain item, never in SQLite or config.
 
 Reopen restores refresh inputs, not dialing authority. With the retained W,
-`OpenClawIDNodeEnrollmentClient.refresh` sends a signed descriptor GET without a
+`NightClawIDNodeEnrollmentClient.refresh` sends a signed descriptor GET without a
 new invite or redemption POST. The shared verifier checks fresh signed descriptor
 and membership evidence against the retained pins/high-water marks and persists
 stronger evidence before returning a target. Saved evidence and routes cannot

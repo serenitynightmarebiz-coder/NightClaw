@@ -79,7 +79,7 @@ api.registerService({
 });
 ```
 
-OpenClaw namespaces this as `plugin.<plugin-id>.changed`. Event names are one
+NightClaw namespaces this as `plugin.<plugin-id>.changed`. Event names are one
 lowercase segment, payloads must be bounded JSON, and the scope must be
 `operator.read`, `operator.write`, or `operator.admin`. The emitter exists only
 for the service lifetime and is revoked after stop or failed start. Prefer
@@ -87,7 +87,7 @@ version or invalidation payloads over full records so authorized clients reread
 stored state through the plugin's scoped Gateway methods.
 
 Discovery mode builds a non-activating registry snapshot. It may still
-evaluate the plugin entry and the channel plugin object so OpenClaw can
+evaluate the plugin entry and the channel plugin object so NightClaw can
 register channel capabilities and static CLI descriptors. Treat module
 evaluation in discovery as trusted but lightweight: no network clients,
 subprocesses, listeners, database connections, background workers,

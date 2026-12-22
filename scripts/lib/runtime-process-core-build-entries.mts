@@ -69,13 +69,6 @@ const privateChunkRuntimeProcessEntrypoints = [
   runtimeProcessEntrypoints.serviceChildGroupAnchor,
   runtimeProcessEntrypoints.gitOperations,
   runtimeProcessEntrypoints.spawnBroker,
-  {
-    ...pluginRuntimeProcessManifest.codexCatalogPage,
-    currentModuleUrl: new URL(
-      `../../${pluginRuntimeProcessManifest.codexCatalogPage.ownerSource}`,
-      import.meta.url,
-    ).href,
-  },
 ];
 
 const individualRuntimeProcessBuildEntries = createRuntimeProcessBuildEntries([

@@ -62,7 +62,7 @@ For a trusted same-LAN setup, use an authenticated `gateway.bind: "lan"` instead
 4. The official app connects automatically. If **Pending approval** shows a request, review its role and scopes before approving it.
    - If **Settings → Gateway** says your role limits access, ask an administrator to change your [role](/gateway/operator-scopes), then reconnect. Pairing again cannot change your role.
    - If the device has limited access, choose **Upgrade access** and pair again with a full-access code. Plaintext LAN `ws://` setup limits device access, so configure `wss://` or Tailscale Serve first.
-   - Full-access connections also set up the **OpenClaw Share** extension. Limited connections need separate Share approval. To restore revoked Share access, set up the app again with a full-access code, then run `openclaw devices approve`.
+   - Full-access connections also set up the **NightClaw Share** extension. Limited connections need separate Share approval. To restore revoked Share access, set up the app again with a full-access code, then run `openclaw devices approve`.
 
 The Control UI button requires an already paired session with `operator.admin`. As a terminal fallback, pick a discovered Gateway in the app (or enable Manual Host and enter host/port), then approve the request on the Gateway host:
 
@@ -215,19 +215,19 @@ A paired node can attach PDF, plain text, Markdown, HTML, CSV, or JSON files to 
 
 ### Start live voice with Siri or Shortcuts
 
-After you [pair and connect](/platforms/ios#quick-start-pair-+-connect), choose **Start Live Voice** in **Shortcuts → Apps → OpenClaw**, or ask Siri: **"Start live voice with OpenClaw"**. It opens the current chat and starts Talk with your [Talk mode configuration](/nodes/talk). Allow microphone access, unlock if asked, and keep OpenClaw in the foreground while Talk starts. You can also assign it to **Settings → Action Button → Shortcut** or **Add to Home Screen**.
+After you [pair and connect](/platforms/ios#quick-start-pair-+-connect), choose **Start Live Voice** in **Shortcuts → Apps → NightClaw**, or ask Siri: **"Start live voice with NightClaw"**. It opens the current chat and starts Talk with your [Talk mode configuration](/nodes/talk). Allow microphone access, unlock if asked, and keep NightClaw in the foreground while Talk starts. You can also assign it to **Settings → Action Button → Shortcut** or **Add to Home Screen**.
 
 ## Apple Watch voice and chat
 
 - **Talk to Claw** relays dictated text through the paired iPhone and reads replies aloud, one turn at a time.
 - **Talk on Watch** starts a realtime audio call from the Watch without the iPhone.
 
-Pair the Watch with the iPhone in Apple's Watch app, install OpenClaw from **Watch app -> My Watch -> Available Apps**, then open OpenClaw once on both devices.
+Pair the Watch with the iPhone in Apple's Watch app, install NightClaw from **Watch app -> My Watch -> Available Apps**, then open NightClaw once on both devices.
 
 ### Talk to Claw with the iPhone
 
 1. Connect the iPhone to your Gateway and select the chat you want to use.
-2. On the Watch, open **Talk to Claw**, then tap the voice button beside **Message OpenClaw**.
+2. On the Watch, open **Talk to Claw**, then tap the voice button beside **Message NightClaw**.
 3. Dictate and submit. Keep Chat open on the Watch to hear the reply.
 
 The iPhone must stay available to relay messages, and both apps must be up to date. A **queued** label does not mean the Gateway processed the message. The spoken-reply wait expires after 90 seconds with **Spoken reply timed out. Check Chat on iPhone.**; the Gateway run continues. Messages expire 48 hours after submission.
@@ -240,15 +240,15 @@ Standalone voice needs Gateway-controlled WebRTC Talk, an iPhone connection with
 
 1. Configure realtime [Talk mode](/nodes/talk) with `webrtc` transport and a provider/authentication combination that supports `gateway-control-v1` and returns an ICE-lite answer with UDP candidates.
 2. On iPhone, open **Settings → Accessories → Apple Watch → Connect Apple Watch**.
-3. Open OpenClaw on the Watch before the setup code expires. Open **Talk on Watch** and wait for **Ready to talk**.
-4. Tap **Start**, allow microphone access, and keep OpenClaw on screen until it shows **Connected**.
+3. Open NightClaw on the Watch before the setup code expires. Open **Talk on Watch** and wait for **Ready to talk**.
+4. Tap **Start**, allow microphone access, and keep NightClaw on screen until it shows **Connected**.
 5. Use **Mute** or **Unmute** as needed, and tap **End** to finish.
 
 The Watch gets its own node credential and an operator credential with exactly `operator.read` and `operator.talk`. Audio is WebRTC with Opus over UDP between the Watch and provider; UDP must be reachable, with no TURN relay or TCP fallback. OpenAI calls have a 30-minute session limit, after which the Watch shows **Call unavailable**; tap **Try Again** to start a new call.
 
 ## Optional direct Apple Watch node
 
-Direct mode gives the Watch its own node identity and Gateway connection, so node commands work over Watch Wi-Fi or cellular while OpenClaw is active, even without the iPhone.
+Direct mode gives the Watch its own node identity and Gateway connection, so node commands work over Watch Wi-Fi or cellular while NightClaw is active, even without the iPhone.
 
 Requirements:
 
@@ -260,7 +260,7 @@ Setup:
 
 1. On iPhone, open **Settings → Accessories → Apple Watch**.
 2. Tap **Connect Apple Watch**.
-3. Open OpenClaw on the Watch before the setup code expires.
+3. Open NightClaw on the Watch before the setup code expires.
 4. Verify the separate Apple Watch row with `openclaw nodes status`.
 
 The setup code holds a short-lived bootstrap credential; treat it like a password. Companion chat, approvals, and `watch.*` notifications stay on the iPhone relay. A `watch.notify` receipt reports Watch delivery or queuing, not completion of the best-effort iPhone notification mirror; cancellation cannot recall work already handed to WatchConnectivity.
@@ -294,7 +294,7 @@ Custom relays need a separate iOS build whose relay URL matches the Gateway's `g
 
 ## Authentication and trust flow
 
-The relay ensures that only genuine OpenClaw iOS builds from Apple can use it, and that a Gateway can push only to devices paired with it.
+The relay ensures that only genuine NightClaw iOS builds from Apple can use it, and that a Gateway can push only to devices paired with it.
 
 1. `iOS app -> gateway`: the app pairs normally and calls `gateway.identity.get`.
 2. `iOS app -> relay`: the app registers with App Attest proof and a StoreKit app transaction JWS. Local Xcode builds cannot pass this check.
@@ -329,7 +329,7 @@ When iOS wakes the app for a silent push, background refresh, or significant-loc
 - Queued chat messages get up to 8 seconds to send during a push or refresh wake.
 - A connected node skips the beacon if the last one is less than 10 minutes old. Significant-location wakes run only while disconnected, at most once every 3 minutes.
 - The app counts a beacon as recorded only when the response includes `handled: true`.
-- Turning off Background App Refresh for OpenClaw stops refresh wakes, not push or location wakes.
+- Turning off Background App Refresh for NightClaw stops refresh wakes, not push or location wakes.
 
 ## Computer Use relationship
 
@@ -341,7 +341,7 @@ The iOS app is a mobile node, not a Codex Computer Use backend. Agents use it th
 - Pairing prompt never appears: run `openclaw devices list` and approve manually.
 - `Gateway setup incomplete`: the Gateway did not provide both node and operator credentials. Generate a new setup code from **Devices -> Connect a device** in the Control UI or `openclaw qr`, then scan it in **Settings -> Gateway**. Automatic reconnect stays paused until you retry setup.
 - If setup cannot safely replace the Gateway's offline data, it stops before applying new credentials. Resolve the device-storage problem, then retry.
-- Watch shows no iPhone state: confirm the iPhone reports `watchPaired: true` and `watchAppInstalled: true` in `watch.status`. Pair the Watch in Apple's Watch app or install the companion from **My Watch -> Available Apps**, then open OpenClaw on the Watch once.
+- Watch shows no iPhone state: confirm the iPhone reports `watchPaired: true` and `watchAppInstalled: true` in `watch.status`. Pair the Watch in Apple's Watch app or install the companion from **My Watch -> Available Apps**, then open NightClaw on the Watch once.
 - Reconnect fails after reinstall: the Keychain pairing token was cleared; re-pair the node.
 
 ## Related docs

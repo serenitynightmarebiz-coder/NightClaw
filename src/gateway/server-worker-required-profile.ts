@@ -22,7 +22,7 @@ import type { coordinateWorkerPlacementDispatch } from "./worker-environments/pl
 export function createRequiredWorkerSessionPreparation(options: {
   getConfig: () => OpenClawConfig;
   dispatch: Pick<ReturnType<typeof coordinateWorkerPlacementDispatch>, "ensurePlacement">;
-  /** Refuses a target that can't host OpenClaw sessions (native Windows) before provisioning. */
+  /** Refuses a target that can't host NightClaw sessions (native Windows) before provisioning. */
   targetError?: (profileId: string) => string | undefined;
 }): NonNullable<SessionPlacementAdmissionProvider["withRequiredSession"]> {
   return async (identity, task, authorize, signal, preparation) => {

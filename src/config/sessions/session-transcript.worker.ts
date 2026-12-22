@@ -491,11 +491,6 @@ export const startHostedWorker = serveOwnedWorkerTasks(
           ),
         };
       }
-      if (request.kind === "voice-sessions") {
-        const { readOpenVoiceSessions } =
-          await import("../../talk/client-voice-session-lookup.worker.js");
-        return readOpenVoiceSessions({ ...request.database, env: request.env }, request.request);
-      }
       if (request.kind === "session-membership-facts") {
         const { withOpenClawAgentDatabaseReadOnly } =
           await import("../../state/openclaw-agent-db-readonly.js");

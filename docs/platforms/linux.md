@@ -9,20 +9,20 @@ title: "Linux app"
 ---
 
 The Gateway is fully supported on Linux. Node is the default and recommended
-runtime; Bun 1.4.4+ builds with WAL-reset-safe `node:sqlite` can run OpenClaw as
+runtime; Bun 1.4.4+ builds with WAL-reset-safe `node:sqlite` can run NightClaw as
 an explicit opt-in. Use `pnpm` rather than Bun for dependency installation.
 
 ## Desktop companion
 
-The OpenClaw Linux companion is a Tauri desktop app for local and remote
+The NightClaw Linux companion is a Tauri desktop app for local and remote
 Gateways. On Windows, use the native [Windows Hub](/platforms/windows#recommended-windows-hub);
 stable Windows downloads for this cross-platform
 [Tauri app](/platforms/windows#backup-tauri-desktop-app) are paused. On Linux, it:
 
 - sets up a local Gateway automatically on fresh installs, with manual local,
   discovered remote, direct URL, and SSH choices if setup fails
-- installs the OpenClaw CLI and runs fresh local installs on the bundled
-  OpenClaw Bun fork, without a global CLI install; release builds install their
+- installs the NightClaw CLI and runs fresh local installs on the bundled
+  NightClaw Bun fork, without a global CLI install; release builds install their
   matching stable version, development builds use Development
 - exposes the app-managed CLI in new terminals; a terminal PATH error leaves the
   CLI installed and reports the incomplete step
@@ -60,8 +60,8 @@ runtime; the Windows Tauri build does not provide this installer. See
 
 ### Desktop compatibility
 
-The companion defaults to JIT: the pinned OpenClaw Bun fork plus its matching
-OpenClaw package. Windows Tauri releases use the signed Windows fork. See
+The companion defaults to JIT: the pinned NightClaw Bun fork plus its matching
+NightClaw package. Windows Tauri releases use the signed Windows fork. See
 [Bun compatibility](/install/bun-compatibility).
 
 An experimental AOT build is available from source: set
@@ -122,8 +122,8 @@ dashboard storage, so device pairing survives restarts; removing the Gateway
 discards it.
 
 If a saved Gateway fails to load, the window returns to its connection editor.
-The macOS Tauri build is named **OpenClaw-Tauri** and keeps its connections
-separate from the native **OpenClaw** app.
+The macOS Tauri build is named **NightClaw-Tauri** and keeps its connections
+separate from the native **NightClaw** app.
 
 <a id="adopt-the-bundled-runtime" />
 
@@ -157,7 +157,7 @@ app is separate from the [native macOS app](/platforms/mac/bundled-gateway).
 Toggle **Settings → This computer → Capabilities → Desktop sharing** (**This
 Mac** on the macOS Tauri build). Sharing starts enabled; an existing
 `desktop.host.enabled: false` stays off until you enable it in the app. It
-requires a local OpenClaw CLI, even with a remote Gateway, and an authenticated
+requires a local NightClaw CLI, even with a remote Gateway, and an authenticated
 local VNC server (on macOS, enable **Screen Sharing**). Approve the desktop
 capability on the Primary Gateway, then open it from **Systems**. See
 [paired node desktops](/gateway/config-browser-ui-desktop#paired-node-desktops).
@@ -226,13 +226,13 @@ logind or the system bus, this hook stays off and the app runs normally.
 
 ### Download
 
-Stable releases attach `OpenClaw-<version>-amd64.deb`,
-`OpenClaw-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
+Stable releases attach `NightClaw-<version>-amd64.deb`,
+`NightClaw-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
 [GitHub release](https://github.com/openclaw/openclaw/releases). Linux bundles
 can appear after the Gateway release; download only a release that lists them.
 
 ```bash
-sudo apt install ./OpenClaw-<version>-amd64.deb
+sudo apt install ./NightClaw-<version>-amd64.deb
 ```
 
 Or mark the AppImage executable and run it. AppImages need FUSE 2
@@ -286,7 +286,7 @@ Return sends, Shift-Return adds a newline, `Ctrl+Enter` sends and opens the
 dashboard, and `Esc` dismisses the bar. Replies stream above the composer; you
 can draft the next message while one streams. Type `/stop` and press Return to
 stop a reply. If Quick Chat says the conversation changed, stop the reply from
-the original conversation in OpenClaw.
+the original conversation in NightClaw.
 
 Quick Chat keeps its own device identity and Gateway device token in a mode
 `0600` file in the app config directory. It uses the CLI's shared token or
@@ -402,7 +402,7 @@ Write a unit by hand only for a custom setup. Minimal user-unit example
 
 ```ini
 [Unit]
-Description=OpenClaw Gateway (profile: <profile>)
+Description=NightClaw Gateway (profile: <profile>)
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=10
@@ -437,7 +437,7 @@ In custom units:
 - Use one `EnvironmentFile=` per absolute path; systemd ignores relative paths
   and expands globs, so backslash-escape literal glob characters.
 - Write `%%` for a literal percent sign.
-- Managed working-directory paths must not end in spaces or tabs; OpenClaw
+- Managed working-directory paths must not end in spaces or tabs; NightClaw
   rejects them.
 - Hand-written units do not get the adaptive heap sizing that
   `openclaw gateway install` writes. Prefer the managed installer, or set an
@@ -466,10 +466,10 @@ Use `330` to allow the full drain at the cost of slower shutdowns. Run
 ### Agent exec resource isolation
 
 On systemd 254+ with cgroup v2, managed units use `Delegate=yes` and
-`DelegateSubgroup=gateway`. OpenClaw then runs agent tool commands and their
+`DelegateSubgroup=gateway`. NightClaw then runs agent tool commands and their
 PTYs in a sibling `agent-exec` cgroup, separate from the `gateway` cgroup.
 Gateway-internal commands stay in `gateway`. No setting is needed; without
-writable delegation OpenClaw continues without isolation and logs the missing
+writable delegation NightClaw continues without isolation and logs the missing
 prerequisite once at startup.
 
 | Limit         | `agent-exec` value                                                                                                                                                          |
@@ -495,7 +495,7 @@ The `agent exec cgroup cleanup: source=...` log reports `reclaimed`, `removed`,
 `skippedPopulated`, `errors`, and `watching` counts for per-command cgroups;
 `reclaimed` counts successful reclaim requests, not bytes. A
 helper or daemon that stays alive keeps its cgroup populated and is skipped.
-If `memory.reclaim` is unavailable, OpenClaw logs a warning and removes the
+If `memory.reclaim` is unavailable, NightClaw logs a warning and removes the
 empty cgroup anyway.
 
 To enable isolation on an older managed unit, run `openclaw doctor --fix` or
@@ -527,7 +527,7 @@ commands run in the Gateway cgroup with a partial-isolation warning.
 ### Child-first OOM policy
 
 When a host, VM, or container runs out of memory, the kernel picks a process to
-kill. OpenClaw makes transient children the preferred victim so the Gateway,
+kill. NightClaw makes transient children the preferred victim so the Gateway,
 which owns sessions and channel connections, survives. Eligible children get
 `oom_score_adj` `1000` (unprivileged; a process may raise its own score):
 
@@ -535,7 +535,7 @@ which owns sessions and channel connections, survives. Eligible children get
 - PTY shell children
 - MCP stdio server children
 - managed local model and embedding service children
-- OpenClaw-launched browser/Chrome processes
+- NightClaw-launched browser/Chrome processes
 - the directory watch helper and SQLite read-only helpers
 
 Sandbox backends keep their own OOM policy. Managed local model and embedding

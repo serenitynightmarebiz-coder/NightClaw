@@ -1,17 +1,17 @@
 ---
 summary: "Native permission decisions, remembered approvals, and MCP elicitation limits"
 read_when:
-  - You are routing Codex native permission requests through OpenClaw
+  - You are routing Codex native permission requests through NightClaw
   - You need the MCP elicitation form and URL limits
 title: "Codex native permissions and elicitations"
 sidebarTitle: "Permissions and elicitations"
 ---
 
-How native permission requests and MCP elicitations reach the OpenClaw approval flow. Part of the [Codex harness](/plugins/codex-harness) guide.
+How native permission requests and MCP elicitations reach the NightClaw approval flow. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Native permissions and MCP elicitations
 
-For `PermissionRequest`, OpenClaw only returns explicit allow or deny
+For `PermissionRequest`, NightClaw only returns explicit allow or deny
 decisions when policy decides. A no-decision result is not an allow: Codex
 treats it as no hook decision and falls through to its own guardian or user
 approval path.
@@ -27,12 +27,12 @@ Unanswered requests expire without running the command. The compatibility
 `PermissionRequest` hook still requires an active parent turn.
 
 When an operator chooses `allow-always` for a Codex native permission
-request, OpenClaw remembers that exact provider/session/tool input/cwd
+request, NightClaw remembers that exact provider/session/tool input/cwd
 fingerprint for a bounded session window. The remembered decision is
 intentionally exact-match only: a changed command, arguments, tool payload, or
 cwd creates a fresh approval.
 
-Codex MCP tool approval elicitations route through OpenClaw's plugin approval
+Codex MCP tool approval elicitations route through NightClaw's plugin approval
 flow when Codex marks `_meta.codex_approval_kind` as `"mcp_tool_call"`.
 Plugin, account, Computer Use, and MCP approval classification runs before
 ordinary input handling. A denied policy or unmappable approval schema returns
@@ -40,11 +40,11 @@ an explicit decline and never becomes a general-purpose form.
 
 For native app tools, see the
 [approval decision order](/plugins/codex-native-plugins#approval-decision-order)
-for OpenClaw defaults, native per-tool overrides, remembered approvals, and
+for NightClaw defaults, native per-tool overrides, remembered approvals, and
 how eligible hosted app tools reach consent while disabled tools remain blocked.
 
-OpenClaw supports app-server MCP elicitation modes `form`, `openai/form`, and
-`url`. Standard and extended forms can contain at most 12 fields. OpenClaw
+NightClaw supports app-server MCP elicitation modes `form`, `openai/form`, and
+`url`. Standard and extended forms can contain at most 12 fields. NightClaw
 normalizes field names to Gateway-safe question IDs, retains the original names
 in accepted content, and presents fields in sequential batches of up to three.
 Each field may offer at most four choices; fields and choices over those limits
@@ -57,23 +57,23 @@ accepted response is returned. Optional fields, required fields, and valid
 defaults retain their schema meaning.
 
 Forms with no fields show the original request message with **Allow** and
-**Decline** choices. OpenClaw returns an empty content object only after an
+**Decline** choices. NightClaw returns an empty content object only after an
 explicit Allow answer. Declining or cancelling the prompt never confirms the
 request, and late answers cannot confirm a request whose turn has ended.
 
 `openai/form` also supports a single-select `openai/imagePicker` field with up
-to four bounded item IDs and titles. OpenClaw uses only those IDs and titles; it
+to four bounded item IDs and titles. NightClaw uses only those IDs and titles; it
 does not fetch or render item images. An unknown extended field type produces a
 visible operator message and an explicit decline. This visible fallback is part
 of the `openai/form` capability contract.
 
 URL elicitations are shown as literal text with explicit Continue and Decline
-choices. OpenClaw does not fetch or open the URL. URLs are limited to 2,048
+choices. NightClaw does not fetch or open the URL. URLs are limited to 2,048
 characters, must use HTTP or HTTPS, cannot include credentials, and cannot
 contain control or invisible characters. Invalid URLs produce a visible
 explanation and an explicit decline.
 
-When the current turn can execute OpenClaw's `ask_user`, OpenClaw disables
+When the current turn can execute NightClaw's `ask_user`, NightClaw disables
 Codex's duplicate blocking `request_user_input` by default because its normal
 mode restriction rejects Default-mode questions. A retained tool declaration
 alone does not count as a callable tool. Explicit native opt-ins through
@@ -87,7 +87,7 @@ Ordinary managed sessions use fixed Default mode without the native mode
 announcement or transition boilerplate. Their collaboration guidance mentions
 `request_user_input` only when the tool is enabled and Default-mode questions
 are allowed. Enabling tool registration alone does not make it usable in Default
-mode. OpenClaw's `ask_user` retains its own tool contract; native question rules
+mode. NightClaw's `ask_user` retains its own tool contract; native question rules
 are not transferred to it.
 
 The managed guidance preserves autonomous execution, genuinely required input,
@@ -108,13 +108,13 @@ cancel the current owner. Late answers cannot resolve a queued replacement.
 Only an explicit field `isSecret: true` or Codex question
 `isSecret: true` enables secret handling. Secret form fields are requested one
 at a time through the warned ephemeral text-reply path and never create durable
-Gateway question records. OpenClaw does not infer secrecy from field names.
+Gateway question records. NightClaw does not infer secrecy from field names.
 
 ## Async questions
 
 When the selected Codex model advertises `request_user_input_async`, Codex can
 ask structured questions while continuing work. The tool returns immediately.
-OpenClaw preserves the questions on the async assistant message, and the Control
+NightClaw preserves the questions on the async assistant message, and the Control
 UI shows suggested answers and a free-text field. Selecting a suggestion does
 not send it; the user must explicitly submit an answer.
 

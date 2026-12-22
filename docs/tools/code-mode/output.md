@@ -9,7 +9,7 @@ read_when:
 
 ## Declared output contracts
 
-OpenClaw tools can declare `outputSchema` for the structured value in
+NightClaw tools can declare `outputSchema` for the structured value in
 `AgentToolResult.details`. Code Mode and Tool Search use it; it is not a
 provider-native response schema and does not change direct tool exposure.
 
@@ -111,7 +111,7 @@ The contract rules are strict:
   quick-index hint. Open, oversized, or otherwise partial schemas stay
   available through `API.read` declarations but do not enable one-turn field
   use.
-- OpenClaw compiles the schema before running the tool, then validates final
+- NightClaw compiles the schema before running the tool, then validates final
   `details` after tool hooks. An invalid schema prevents the tool from running;
   a mismatch fails without printing the value.
 - Host refusals are outside the output contract. A turn-authority gate returns

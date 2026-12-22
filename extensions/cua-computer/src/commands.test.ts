@@ -727,12 +727,17 @@ describe("cua-computer desktop frames", () => {
       const point = { x: screen.width / 2, y: screen.height / 2 };
       const nativePoint = { x: Math.round(native[0] / 2), y: Math.round(native[1] / 2) };
       const act = (action: string, params: Record<string, unknown> = {}) =>
-        invoke("computer.act", { action, ...frame, ...point, ...params });
+        invoke("computer.act", { action, actionCheck: false, ...frame, ...point, ...params });
 
       await act("left_click");
-      await act("mouse_move");
+      await act("mouse_move", { pointerMode: "teleport" });
       await act("scroll", { scrollDirection: "down", scrollAmount: 4 });
-      await act("left_click_drag", { fromX: 0, fromY: 0, durationMs: 500 });
+      await act("left_click_drag", {
+        fromX: 0,
+        fromY: 0,
+        durationMs: 500,
+        pointerMode: "teleport",
+      });
 
       expect(input.click).toHaveBeenCalledExactlyOnceWith(
         { ...nativePoint, button: ClickButton.Left, count: 1 },
@@ -767,7 +772,7 @@ describe("cua-computer desktop frames", () => {
     async ({ action, button, count }) => {
       const { computer, screen, getDesktopState, getScreenSize, click } = await desktopExecution();
       await computer.send(action, { ...frameTarget(screen), x: 10, y: 20 });
-      expect(getDesktopState).toHaveBeenCalledOnce();
+      expect(getDesktopState).toHaveBeenCalled();
       expect(getScreenSize).toHaveBeenCalledOnce();
       expect(click).toHaveBeenCalledExactlyOnceWith({ x: 10, y: 20, button, count }, undefined);
     },
@@ -776,7 +781,7 @@ describe("cua-computer desktop frames", () => {
   it("dispatches text and key inputs", async () => {
     const { session, typeText, pressKey } = driver();
     const computer = await execution(session);
-    await computer.send("type", { text: "hello" });
+    await computer.send("type", { text: "hello", typingProfile: "instant" });
     await computer.send("key", { keys: "ctrl+enter" });
     expect(typeText).toHaveBeenCalledWith("hello", undefined);
     expect(pressKey).toHaveBeenCalledWith({ key: "enter", modifiers: ["ctrl"] }, undefined);
@@ -975,7 +980,7 @@ describe("execution authority preflight", () => {
     session.prepareExecution = vi.fn(async () => {});
     const fresh = await computer.capture();
     expect(fresh.displayFrameId).not.toBe(before.displayFrameId);
-    await computer.send({ ...action, displayFrameId: fresh.displayFrameId });
+    await computer.send({ ...action, displayFrameId: fresh.displayFrameId, actionCheck: false });
     expect(click).toHaveBeenCalledTimes(1);
   });
 
@@ -1067,5 +1072,99 @@ describe("execution authority preflight", () => {
     await rejected;
     await expect(closing).resolves.toBeUndefined();
     expect(callTool.mock.calls.some(([name]) => name === "stop_recording")).toBe(false);
+  });
+
+  it("moves the pointer on a curved path by default and settles on the target", async () => {
+    const { session, moveCursor, getCursorPosition } = driver();
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    getCursorPosition.mockResolvedValue(result({ x: 0, y: 0 }));
+    await computer.send("mouse_move", { ...frameTarget(screen), x: 80, y: 40 });
+    expect(moveCursor.mock.calls.length).toBeGreaterThan(1);
+    expect(moveCursor.mock.calls.at(-1)?.[0]).toEqual({ x: 80, y: 40 });
+  });
+
+  it("uses teleport pointer mode as one call", async () => {
+    const { session, moveCursor } = driver();
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    await computer.send("mouse_move", {
+      ...frameTarget(screen),
+      x: 80,
+      y: 40,
+      pointerMode: "teleport",
+    });
+    expect(moveCursor).toHaveBeenCalledExactlyOnceWith({ x: 80, y: 40 }, undefined);
+  });
+
+  it("types by grapheme and preserves Unicode text with the natural profile", async () => {
+    const { session, typeText } = driver();
+    const computer = await execution(session);
+    await computer.send("type", {
+      text: "a\u{1F600}b",
+      typingProfile: "fast",
+      typingJitter: false,
+    });
+    expect(typeText.mock.calls.map((call) => call[0])).toEqual(["a", "\u{1F600}", "b"]);
+  });
+
+  it("stops with blocked: display locked when the desktop is locked", async () => {
+    const { session, getSessionState, click } = driver();
+    getSessionState.mockResolvedValueOnce({ captureScope: 2, effectiveScope: 1, desktopUnlocked: false });
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    await expect(clickFrame(computer, screen)).rejects.toThrow("blocked: display locked");
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it("stops after a click when the screen does not change (Action Check)", async () => {
+    const { session, getDesktopState, click } = driver();
+    const fixed = result({ geometry: true }, true);
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    getDesktopState.mockResolvedValue(fixed);
+    await expect(clickFrame(computer, screen, { actionCheck: true })).rejects.toThrow(
+      /COMPUTER_BLOCKED: action check failed: the screen did not change/,
+    );
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it("lets the owner yield the desk from the Control UI and blocks the next action", async () => {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const dir = mkdtempSync(path.join(os.tmpdir(), "nightclaw-yield-test-"));
+    const file = path.join(dir, "yield.json");
+    const previous = process.env.NIGHTCLAW_YIELD_DESK_FILE;
+    process.env.NIGHTCLAW_YIELD_DESK_FILE = file;
+    onTestFinished(() => {
+      if (previous === undefined) {
+        delete process.env.NIGHTCLAW_YIELD_DESK_FILE;
+      } else {
+        process.env.NIGHTCLAW_YIELD_DESK_FILE = previous;
+      }
+      rmSync(dir, { recursive: true, force: true });
+    });
+    const { requestManualYield } = await import("./yield-desk.js");
+    const { session, click } = driver();
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    requestManualYield({ intendedAction: "click next", target: "(10, 20)" });
+    await expect(clickFrame(computer, screen)).rejects.toThrow(/COMPUTER_BLOCKED: desk yielded/);
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it("chunks a long scroll into bounded wheel steps", async () => {
+    const { session, scroll } = driver();
+    const computer = await execution(session);
+    const screen = await computer.capture();
+    await computer.send("scroll", {
+      ...frameTarget(screen),
+      x: 10,
+      y: 20,
+      scrollDirection: "down",
+      scrollAmount: 12,
+    });
+    expect(scroll.mock.calls.map((call) => call[0].amount)).toEqual([5n, 5n, 2n]);
   });
 });

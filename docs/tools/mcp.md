@@ -1,23 +1,23 @@
 ---
-summary: "Connect MCP servers to OpenClaw from the Control UI, CLI, or config"
+summary: "Connect MCP servers to NightClaw from the Control UI, CLI, or config"
 title: "Connect MCP servers"
 read_when:
-  - Adding an MCP server for OpenClaw agents
+  - Adding an MCP server for NightClaw agents
   - Choosing between Settings and `openclaw mcp`
   - Troubleshooting MCP transport, OAuth, or tool discovery
 ---
 
-The Model Context Protocol (MCP) is how an agent borrows tools from another program: an MCP server exposes tools, resources, and prompts, and OpenClaw connects to it and makes those tools available to your agents. Server definitions live under `mcp.servers` in config, and the tools they expose go through the same tool-profile and tool-policy controls as everything else — connecting a server does not bypass your policy.
+The Model Context Protocol (MCP) is how an agent borrows tools from another program: an MCP server exposes tools, resources, and prompts, and NightClaw connects to it and makes those tools available to your agents. Server definitions live under `mcp.servers` in config, and the tools they expose go through the same tool-profile and tool-policy controls as everything else — connecting a server does not bypass your policy.
 
 When a server publishes usage instructions, the agent receives them with its
 tools: in the system prompt for direct tools, or through discovery for tools
 behind Tool Search or Code Mode. If discovery shows an `instructionsHint`, load
 the guidance with `tool_describe` or the Code Mode handle's `describe()` before
-calling the tool. OpenClaw keeps the first 2,000 characters per server; native
+calling the tool. NightClaw keeps the first 2,000 characters per server; native
 Claude CLI connections receive the complete guidance.
 
 <Note>
-This guide is about connecting third-party MCP servers **to OpenClaw**. For the reverse — exposing OpenClaw channel conversations to another MCP client — use [`openclaw mcp serve`](/cli/mcp#openclaw-as-an-mcp-server).
+This guide is about connecting third-party MCP servers **to NightClaw**. For the reverse — exposing NightClaw channel conversations to another MCP client — use [`openclaw mcp serve`](/cli/mcp#openclaw-as-an-mcp-server).
 </Note>
 
 ## Add a server from Settings
@@ -47,13 +47,13 @@ with a recovery step, and the tool inventory shows the diagnostic. If a connecte
 server exits, the agent keeps its last listed tools while recovery runs; calls
 still report the server as unavailable.
 
-When a server cannot start, OpenClaw retries in the background with exponential
+When a server cannot start, NightClaw retries in the background with exponential
 backoff (30 seconds, doubling up to 10 minutes); turns never wait for retries,
 and recovered tools appear at the next turn. A successful connection, config
 change, or `openclaw mcp reload` clears the backoff. Reload the process that owns
 the connection; a CLI reload does not reset a separate Gateway.
 
-After an OAuth authorization failure, OpenClaw hides that server's tools until
+After an OAuth authorization failure, NightClaw hides that server's tools until
 you sign in again, update the credential, change the server configuration, or
 reload MCP. Run `openclaw mcp status --verbose` or `openclaw mcp doctor <name>`
 for authorization status and sign-in instructions.
@@ -120,7 +120,7 @@ Local `claude-cli` turns receive configured server tools through the Gateway's
 MCP bridge as `<server>__<tool>`, including when `tools.exec.host` is `"node"`,
 so Claude does not start duplicate stdio servers. See [CLI backend MCP overlays](/gateway/cli-backends#bundle-mcp-overlays).
 Native ACP chats, such as Antigravity, get the same tools inside the turn's
-`openclaw` server; see [OpenClaw tools in native chat](/tools/acp-agents-setup#openclaw-tools-in-native-chat).
+`openclaw` server; see [NightClaw tools in native chat](/tools/acp-agents-setup#openclaw-tools-in-native-chat).
 
 ## Interactive apps and plugin extensions
 
@@ -146,7 +146,7 @@ Override a server with `openclaw mcp configure <server> --approval approve|promp
 
 ### A tool returns an error
 
-When an MCP tool returns `isError: true`, OpenClaw passes its error content to
+When an MCP tool returns `isError: true`, NightClaw passes its error content to
 the agent so it can follow the server's recovery guidance. The tool's
 `outputSchema` validates successful structured results only; structured error
 details do not need to match that schema.
@@ -176,7 +176,7 @@ Set `auth: "oauth"` plus any required `oauth` metadata. In **Settings → MCP**,
 
 **Authentication saved** means credentials were saved on the Gateway; it does not prove the server is reachable. Run a check or use the server next. A Gateway restart ends an unfinished browser sign-in but keeps saved credentials.
 
-Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked claw's address when reached through [OpenClaw ID](/gateway/remote#openclaw-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
+Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked claw's address when reached through [NightClaw ID](/gateway/remote#openclaw-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
 
 You can also sign in from the terminal of the installation that owns the server. The running Gateway owns the shared sign-in; no stop or restart is needed:
 
@@ -188,11 +188,11 @@ Follow the printed authorization URL. With a running Gateway, the provider redir
 
 Online CLI login supports both configured and plugin-declared shared OAuth servers. With the Gateway stopped, the CLI keeps its local loopback flow for `mcp.servers` entries; use its printed `--code` instructions if that callback cannot reach the terminal.
 
-To sign out of a plugin-declared server, open the plugin's page and select **Accounts** → **Sign out**. OpenClaw removes the saved credentials on the Gateway; the plugin's tools need a new sign-in before their next call. Uninstalling the plugin also removes the saved sign-ins for its servers, so a reinstall starts signed out. A server under `mcp.servers` with the same name and URL keeps its credentials.
+To sign out of a plugin-declared server, open the plugin's page and select **Accounts** → **Sign out**. NightClaw removes the saved credentials on the Gateway; the plugin's tools need a new sign-in before their next call. Uninstalling the plugin also removes the saved sign-ins for its servers, so a reinstall starts signed out. A server under `mcp.servers` with the same name and URL keeps its credentials.
 
 ### A stdio server needs a new sign-in
 
-A server that manages its own credentials, such as a local stdio server, can ask for a new sign-in through MCP URL-mode elicitation (including a `-32042` URL elicitation error). The owner sees a sign-in button in a direct chat: **Sign in** on a card below the reply in the Control UI, showing the destination domain, or a `Connect <server>` button in other channels. OpenClaw never opens the address itself or shows it to the model. After signing in, ask again. Group chats and other senders get no button.
+A server that manages its own credentials, such as a local stdio server, can ask for a new sign-in through MCP URL-mode elicitation (including a `-32042` URL elicitation error). The owner sees a sign-in button in a direct chat: **Sign in** on a card below the reply in the Control UI, showing the destination domain, or a `Connect <server>` button in other channels. NightClaw never opens the address itself or shows it to the model. After signing in, ask again. Group chats and other senders get no button.
 
 With the [MCP Apps host](/cli/mcp/apps) enabled, a server can ask you to fill in a form while your agent calls a tool, reads a resource, or retrieves a prompt. Answer in the same chat to let the server continue; the card shows the server's message above the fields. With the built-in `openclaw` runtime, channel runs such as Telegram also get the question: a single-choice form shows a button per choice where supported, and other forms arrive as text.
 

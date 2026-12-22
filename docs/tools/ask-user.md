@@ -16,7 +16,7 @@ original task.
 
 The tool is available in primary sessions, including visible sessions created
 with `sessions_spawn`, on a surface that supports question input: Discord,
-Slack, Telegram, and WebChat (including the Control UI and native OpenClaw
+Slack, Telegram, and WebChat (including the Control UI and native NightClaw
 clients). Hidden subagents, ACP sessions, and other non-primary runs do not
 receive it, and an explicit tool denial still takes precedence.
 
@@ -24,7 +24,7 @@ On the ACP bridge, iMessage, Mattermost, Signal, WhatsApp, and other surfaces wi
 question input, the agent asks in ordinary plain text instead of calling
 `ask_user`. Approval reactions are separate and remain available. Native agent
 runtimes can have their own question tools; this availability rule applies to
-OpenClaw's built-in `ask_user` tool.
+NightClaw's built-in `ask_user` tool.
 
 ## Answer a question
 
@@ -62,14 +62,14 @@ You can answer from any supported conversation surface:
 - Discord and Slack render native buttons for a single-choice, single-question
   prompt.
 - On a supported messaging channel, a plain-text reply can answer a question
-  created by an active OpenClaw run when your current permissions match the
+  created by an active NightClaw run when your current permissions match the
   creator's. Reply with a number, an option label, or your own answer. For
   multi-select questions, separate choices with commas.
 
 With `messages.queue.allowCollaborativeSteering: false`, native channel buttons for a channel-started turn accept answers only from the person who started that turn. Other admitted participants can answer when collaborative steering is enabled. This does not change questions started by Gateway clients, including `chat.send` with `deliver: true`.
 
 Questions from a standalone [attached MCP client](/cli/attach) do not carry an
-OpenClaw run's creator binding. Answer those using the question controls in the
+NightClaw run's creator binding. Answer those using the question controls in the
 Control UI, TUI, or native app, not an ordinary channel message.
 
 Guests with `operator.sessions.write` can answer ordinary questions from their
@@ -94,7 +94,7 @@ the actual question or human-action request in the question arguments. Send
 preamble, progress, context, commands, and explanatory prose in a regular
 assistant message **before calling the tool**, not in the question or its options.
 
-For ordinary decision questions, OpenClaw enables a free-text **Other** answer. The agent must not add an
+For ordinary decision questions, NightClaw enables a free-text **Other** answer. The agent must not add an
 `Other` option to the authored option list.
 
 Never answer `ask_user` with a credential. When the agent needs an API key it
@@ -117,7 +117,7 @@ flow for permission requests.
 
 Opening the link does not answer the question. **Ready to recheck** returns
 `status: "ready_to_verify"`: the agent must re-observe the original target through
-its owning tool. The OpenClaw agent runtime refreshes its tool catalog before
+its owning tool. The NightClaw agent runtime refreshes its tool catalog before
 continuing so a completed sign-in can make its tools available. The answer is not proof of authentication, permission, or
 successful completion, and it grants no additional authority. The agent
 continues from the conversation's recorded progress only when the prerequisite

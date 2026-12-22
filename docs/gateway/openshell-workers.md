@@ -1,5 +1,5 @@
 ---
-summary: "Run an OpenShell-sandboxed device node for OpenClaw sessions without OCE or Kubernetes"
+summary: "Run an OpenShell-sandboxed device node for NightClaw sessions without OCE or Kubernetes"
 title: "OpenShell worker inference"
 read_when:
   - Running native worker inference with an OpenShell credential broker
@@ -9,7 +9,7 @@ read_when:
 # OpenShell worker inference
 
 <Warning>
-OpenClaw sessions no longer run on worker-local inference: model calls and
+NightClaw sessions no longer run on worker-local inference: model calls and
 model credentials stay on the Gateway, and the node runs commands and files.
 `worker configure` writes a Gateway-inference profile and refuses an existing
 profile whose `settings.inference` is set to anything but `"gateway"`; remove
@@ -19,10 +19,10 @@ The broker and `worker.model` setup below only bootstraps the node; configure
 the session model and its credentials on the Gateway.
 </Warning>
 
-The OpenShell plugin can prepare and run a dedicated device node for OpenClaw
+The OpenShell plugin can prepare and run a dedicated device node for NightClaw
 sessions. Unlike its
 [sandbox-only backend](/gateway/openshell), the session's commands and file
-tools run on a paired node inside OpenShell; the agent loop runs on the Gateway. The OpenClaw Gateway keeps session authority,
+tools run on a paired node inside OpenShell; the agent loop runs on the Gateway. The NightClaw Gateway keeps session authority,
 transcripts, and placement. **OCE and Kubernetes are not required.**
 
 The commands use OpenShell's shared gateway API through its CLI. Select a
@@ -42,8 +42,8 @@ plugin package’s general host/API version bounds are not a guarantee that an
 older host or image implements native worker inference, required profiles, or
 the private pairing-file command. Follow the selected build’s
 [Node requirements](/install/node-compatibility); a generic image containing an
-older Node or OpenClaw executable is not sufficient. For example, the released
-OpenClaw `v2026.10.1` does not include the native worker-inference stack or
+older Node or NightClaw executable is not sufficient. For example, the released
+NightClaw `v2026.10.1` does not include the native worker-inference stack or
 `cloudWorkers.requiredProfile`. Installing this plugin alone on that release
 does not backport those features.
 
@@ -60,7 +60,7 @@ downgrade compatibility.
 
 ## Prerequisites
 
-- OpenShell **v0.1.5 or newer**, configured for the OS user running OpenClaw.
+- OpenShell **v0.1.5 or newer**, configured for the OS user running NightClaw.
   Creating a sandbox records its admitted creation source with
   `openshell sandbox create --annotation`, which older OpenShell releases reject.
   The repository E2E suite uses OpenShell v0.1.11. Existing verified sandboxes keep
@@ -69,9 +69,9 @@ downgrade compatibility.
   enforcement, including Landlock. Docker or Podman alone does not provide those
   kernel capabilities. Native Windows worker-local inference is unsupported; a
   container-engine choice is not a platform-compatibility guarantee.
-- Compatible OpenClaw Gateway and node builds supporting native worker inference,
+- Compatible NightClaw Gateway and node builds supporting native worker inference,
   required profiles, and `connect --target-file`.
-- An OpenShell source image with Node, OpenClaw, Git, `ps`, and `sleep` on
+- An OpenShell source image with Node, NightClaw, Git, `ps`, and `sleep` on
   `PATH`. Git backs managed workspaces; process tooling verifies workspace
   quiescence. The image owns these installations; the plugin does not download
   an unpinned node runtime.
@@ -81,7 +81,7 @@ downgrade compatibility.
 - A sandbox policy permitting the node's outbound Gateway connection, DNS/TLS,
   workspace writes, and a private node-state directory.
 
-Complete package installation during the image build, including OpenClaw lifecycle
+Complete package installation during the image build, including NightClaw lifecycle
 scripts, and check `openclaw --version` as the intended non-root runtime user.
 Do not rely on first-run package repair inside a read-only sandbox.
 
@@ -280,7 +280,7 @@ identity and rejects a mismatch. The canonical config writer saves a
 introduced; conflicting profiles, or profiles with any inference but Gateway,
 are not replaced.
 
-`--worker-profile` selects the worker profile. OpenClaw's global `--profile` flag
+`--worker-profile` selects the worker profile. NightClaw's global `--profile` flag
 selects a configuration profile and is not a worker selector.
 
 **`--required` affects every session on this Gateway:** unavailable workers
@@ -288,7 +288,7 @@ block turns. Omit it for optional administrator-selected dispatch. No config is
 written without `--apply`; other required destinations and unrelated settings
 are preserved. Existing placement snapshots do not change.
 
-Select the model and the OpenClaw runtime in the Gateway agent configuration,
+Select the model and the NightClaw runtime in the Gateway agent configuration,
 with its provider credentials on the Gateway: the Gateway makes every model call
 for these sessions. A required profile blocks turns until that model is
 available on the Gateway.
@@ -319,7 +319,7 @@ Stop the old node and deliberately prepare a new private state directory and
 pairing, or reconcile its canonical configuration yourself. Never use another
 application's state directory.
 
-Reclaim active OpenClaw placements before removing profiles or deleting sandboxes.
+Reclaim active NightClaw placements before removing profiles or deleting sandboxes.
 Reclaim releases the device worker's logical lease, **not** its sandbox or pairing.
 Remove the paired node through the Gateway and retire the sandbox/providers through
 OpenShell when no longer needed. Failed or uncertain creation never blindly deletes

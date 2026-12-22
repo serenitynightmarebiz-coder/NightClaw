@@ -70,7 +70,7 @@ docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
 ```
 
 The native installer writes `claude` to `/home/node/.local/bin/claude`. The
-OpenClaw image includes `/home/node/.local/bin` on `PATH`, so the bundled
+NightClaw image includes `/home/node/.local/bin` on `PATH`, so the bundled
 Anthropic plugin resolves it without an adapter config override.
 
 Log in and verify from the same persisted home:
@@ -119,7 +119,7 @@ local storage; a named volume can still use a network-backed driver. Avoid NAS
 mounts over NFS, SMB, or CIFS: they do not provide the shared-memory coordination
 SQLite WAL requires, which can cause corruption.
 
-OpenClaw automatically uses rollback journaling (`journal_mode=DELETE`) on
+NightClaw automatically uses rollback journaling (`journal_mode=DELETE`) on
 detected NFS/SMB/CIFS mounts. This protection does not make network storage the
 recommended deployment or remove its locking requirements. [Doctor](/gateway/doctor/checks)
 warns about confirmed network-backed SQLite paths without blocking updates. To
@@ -143,7 +143,7 @@ The auth-profile secret directory stores the local encryption key used to recove
 
 Current OAuth token material is stored as plaintext in SQLite under `OPENCLAW_CONFIG_DIR`, including access, refresh, and ID-token values. The separate key mount does not encrypt current SQLite rows or protect these tokens from a state-only backup or copy. Treat the config directory and its backups as credentials.
 
-Installed downloadable plugins store package state under the mounted OpenClaw home, so install records and package roots survive container replacement; gateway startup does not regenerate bundled-plugin dependency trees.
+Installed downloadable plugins store package state under the mounted NightClaw home, so install records and package roots survive container replacement; gateway startup does not regenerate bundled-plugin dependency trees.
 
 For full VM persistence details, see [Docker VM Runtime - What persists where](/install/docker-vm-runtime#what-persists-where).
 

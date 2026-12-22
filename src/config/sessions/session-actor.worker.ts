@@ -73,7 +73,7 @@ import { sessionMemberAccessFacts } from "./session-member-access-facts.js";
 import type { SessionParticipantRecord } from "./session-membership-facts.types.js";
 import { readStagedSessionTranscriptAuthority } from "./session-transcript-authority.js";
 import type { SessionTurnPlan } from "./session-turn.types.js";
-import { prepareSessionTurn, prepareVoiceTranscriptCommit } from "./session-turn.worker.js";
+import { prepareSessionTurn } from "./session-turn.worker.js";
 import { collectSessionEntryLookupKeys } from "./store-entry.js";
 
 type Command = SqliteWorkerCommand<SessionActorOperations>;
@@ -399,9 +399,6 @@ export function createSessionActorWorker(
         return;
       }
       if ("turn" in command.input && command.input.turn) {
-        if (command.input.turn.options.voiceTranscript) {
-          await prepareVoiceTranscriptCommit();
-        }
       }
     },
     execute(command: Command): SessionActorOperations[keyof SessionActorOperations]["output"] {

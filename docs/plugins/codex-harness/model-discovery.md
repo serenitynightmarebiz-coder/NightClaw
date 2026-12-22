@@ -14,14 +14,14 @@ How the Codex model catalog is discovered, and what happens when discovery fails
 
 By default, the Codex plugin asks the app-server for available models. Model
 availability is owned by Codex app-server, so the list can change when
-OpenClaw upgrades the bundled `@openai/codex` version, when OpenClaw selects a
+NightClaw upgrades the bundled `@openai/codex` version, when NightClaw selects a
 [newer installed Codex](/plugins/codex-harness/app-server-transport#newer-installed-codex),
 or when a deployment points `appServer.command` at a different Codex binary.
 Availability can also be account-scoped. Use `/codex models` on a running
 gateway to see the live catalog for that harness and account.
 
 The OpenAI provider's ChatGPT subscription list is separate. It sends the same
-OpenClaw version used by Responses requests as `client_version`. If that version
+NightClaw version used by Responses requests as `client_version`. If that version
 is unavailable or is not a calendar version with a four-digit year of 2026 or
 later, it sends `99.0.0` instead.
 Only the numeric release is sent: `2026.11.5-beta.1` lists as `2026.11.5`. Labels
@@ -31,10 +31,10 @@ from ChatGPT counts as a failed listing, so the last listed models stay.
 
 GPT-6.3 Astra requires Codex `0.177.0` or newer. A Codex-harness
 turn with an older version can fail and ask you to update Codex with
-`npm i -g @openai/codex` and restart the Gateway; OpenClaw then
+`npm i -g @openai/codex` and restart the Gateway; NightClaw then
 [selects the newer installed Codex](/plugins/codex-harness/app-server-transport#newer-installed-codex).
 In Control UI, **Start a new session** on that failure opens a session on the
-OpenClaw harness that asks the agent to run the update. The OpenClaw harness
+NightClaw harness that asks the agent to run the update. The NightClaw harness
 runs these models without a Codex update.
 
 Automatic discovery and hosted-search model selection use visible picker entries.
@@ -73,15 +73,15 @@ policies remain in effect. Clients and accounts stay isolated by agent home.
 
 Use the Models page **Refresh** action (`models.list` with `view: "all"` and
 `refresh: true`) to publish the full catalog for the selected agent. Prepared-only
-reads do not start discovery. Native configuration changes outside OpenClaw
+reads do not start discovery. Native configuration changes outside NightClaw
 require the native owner's supported reload/restart and a catalog refresh;
-OpenClaw does not poll native home files for readiness. Authored host routes and
+NightClaw does not poll native home files for readiness. Authored host routes and
 explicit profile selections retain their existing auth and compatibility checks.
 
 When a local Codex app-server starts with a pinned `model_catalog_json` catalog
 and explicitly lists no faster tiers for a model, the composer hides the speed
 selector for that model on Codex. A missing tier list is not a Standard-only
-declaration. The same model can still offer Fast on the OpenClaw runtime.
+declaration. The same model can still offer Fast on the NightClaw runtime.
 
 For the Codex runtime, the composer shows **Ultrafast** only when authenticated
 account discovery advertises that service tier for the selected model, account,
@@ -99,7 +99,7 @@ metadata leave this capability unknown. The composer hides Ultrafast in those
 cases rather than offering a disabled option. Discovery support describes
 availability, not a guarantee that an upstream request will receive that tier.
 
-The embedded OpenClaw runtime uses the available API-key OpenAI Responses route
+The embedded NightClaw runtime uses the available API-key OpenAI Responses route
 to offer Ultrafast without catalog metadata, whether the key comes from an auth
 profile, environment, or provider config (including SecretRefs). This remains
 subject to observed provider downgrades for the selected credential and route;
@@ -111,7 +111,7 @@ Native catalog identifiers are runtime identifiers, not privacy labels. A
 deployment using a broker-owned alias must supply an alias-safe native catalog
 before starting app-server: both `id` and `model` in `model/list` must be the
 alias, with the desired `displayName`. Different native runtime identifiers are
-preserved in OpenClaw model parameters. Renaming the picker label does not hide
+preserved in NightClaw model parameters. Renaming the picker label does not hide
 those identifiers from requests or session state.
 
 Codex's startup `model_catalog_json` setting can supply a native catalog; a

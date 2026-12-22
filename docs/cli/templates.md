@@ -9,7 +9,7 @@ title: "Templates"
 
 # `openclaw templates`
 
-A Template is a portable setup for a new OpenClaw agent. It can include agent
+A Template is a portable setup for a new NightClaw agent. It can include agent
 instructions, workspace files, skills, plugins, MCP servers, and automations.
 **Add is a one-way action:** it creates an ordinary agent and installs its
 requirements. It does not create an installed Template to manage. Adding the same
@@ -87,7 +87,7 @@ failed import.
 ## Create with an agent
 
 Choose **Create template** from an agent's sidebar menu, or ask the agent to
-save itself as a template. OpenClaw prepares a private draft in the same
+save itself as a template. NightClaw prepares a private draft in the same
 conversation. Review requires an administrator connection and a workspace on the
 Gateway host.
 
@@ -102,7 +102,7 @@ publishing.
 
 Portable MCP connections keep their endpoint or command, arguments, tool filters,
 and timeouts. Templates include only the names of environment variables and HTTP
-headers; recipients supply the values. OpenClaw warns when it skips unsupported
+headers; recipients supply the values. NightClaw warns when it skips unsupported
 names or arguments, local scripts, packages without exact versions, or remote
 non-HTTPS connections.
 
@@ -140,10 +140,10 @@ and publisher are separate identities. A described Template includes only the
 files authored for that proposal. Known private paths and credential-like text
 are rejected; review the rest for personal facts.
 
-Review shows the agent's local or embedded portrait on the card; OpenClaw never
+Review shows the agent's local or embedded portrait on the card; NightClaw never
 fetches a remote portrait, and the original stays on the source computer. It
 must be a PNG, JPEG, GIF, WebP, or self-contained SVG of at most 2 MiB whose
-contents match its extension. OpenClaw re-encodes it as a PNG of at most 512
+contents match its extension. NightClaw re-encodes it as a PNG of at most 512
 pixels and 512 KiB, without the original metadata, stored as `assets/icon.png`
 (the ClawHub listing icon) and mapped to `avatars/avatar.png` for each created
 agent. Links and paths outside the workspace are refused. An unusable image
@@ -203,7 +203,7 @@ also read a package whose selector names a nested `CLAW.md`. `create` writes
 only `package.json` and `CLAW.md` and refuses to merge into a nonempty directory.
 Validation rejects package scripts and lifecycle hooks. `dev` builds the package
 and checks Add requirements locally without installing, contacting ClawHub,
-starting an agent turn, or changing OpenClaw state; requirements that need online
+starting an agent turn, or changing NightClaw state; requirements that need online
 checks appear as blockers. `build` creates a deterministic `.tgz` and refuses to
 overwrite an existing file. `validate` and `build` accept a symlinked project
 directory.
@@ -298,7 +298,7 @@ automations:
 
 ### Optional scripts in public Templates
 
-When you publish a draft, OpenClaw moves workspace and bundled skill scripts
+When you publish a draft, NightClaw moves workspace and bundled skill scripts
 to `template-scripts/` in the package. The rest of each path is where the
 script belongs in the new workspace. For example, `template-scripts/scripts/brief.py`
 becomes `scripts/brief.py` only after the recipient turns it on. Keep these
@@ -426,7 +426,7 @@ Prompts use the shared metadata limits: at most three nonempty strings, each at
 most 128 Unicode code points after whitespace normalization. Declare them in
 `CLAW.md`, not in `profiles/openclaw.yml`.
 
-OpenClaw 2026.11.4 and older reject `recommendedPrompts`; omit it to support
+NightClaw 2026.11.4 and older reject `recommendedPrompts`; omit it to support
 those versions.
 See [agent welcome settings](/gateway/config-agents/entries-and-multi-agent#chat-welcome).
 
@@ -463,7 +463,7 @@ Offline Add does not start scheduled execution and keeps explicitly disabled
 automations disabled.
 
 A registry name resolves to the latest release's exact version and digest.
-OpenClaw applies registry trust checks, verifies the download, and extracts it to a
+NightClaw applies registry trust checks, verifies the download, and extracts it to a
 temporary location. Previews need network access but create nothing. Review the
 version, digest, requirements, and trust warnings in `--dry-run --json` output.
 A previewing client without `operator.admin` does not see dependency
@@ -598,7 +598,7 @@ There is no Template ownership record or reverse-install operation.
 ## Agents from the earlier lifecycle
 
 Agents created by the earlier `claws add` or `claws migrate` commands still carry
-a Template consent record. OpenClaw refuses to run such an agent after its
+a Template consent record. NightClaw refuses to run such an agent after its
 configuration changes, for example after
 `openclaw config set agents.entries.<id>.tools.exec '{"mode":"full"}'`, and the
 error names the agent. Undo the change, or release the agent with the Gateway

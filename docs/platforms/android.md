@@ -9,21 +9,21 @@ title: "Android app"
 ---
 
 <Note>
-The official Android app is available on [Google Play](https://play.google.com/store/apps/details?id=ai.openclaw.app&hl=en_IN) and, for sideloading, as a signed standalone APK on selected [GitHub Releases](https://github.com/openclaw/openclaw/releases). Not every release includes the APK and checksum. See [Install outside Google Play](/platforms/android#install-outside-google-play) to find and verify both files. It is a companion node and requires a running OpenClaw Gateway. Source: [apps/android](https://github.com/openclaw/openclaw/tree/main/apps/android) ([build instructions](https://github.com/openclaw/openclaw/blob/main/apps/android/README.md)).
+The official Android app is available on [Google Play](https://play.google.com/store/apps/details?id=ai.openclaw.app&hl=en_IN) and, for sideloading, as a signed standalone APK on selected [GitHub Releases](https://github.com/openclaw/openclaw/releases). Not every release includes the APK and checksum. See [Install outside Google Play](/platforms/android#install-outside-google-play) to find and verify both files. It is a companion node and requires a running NightClaw Gateway. Source: [apps/android](https://github.com/openclaw/openclaw/tree/main/apps/android) ([build instructions](https://github.com/openclaw/openclaw/blob/main/apps/android/README.md)).
 </Note>
 
 ## Support snapshot
 
 - Role: companion node app (Android does not host the Gateway).
 - Gateway required: yes (run it on macOS, Linux, or Windows via WSL2).
-- Install: [Google Play](https://play.google.com/store/apps/details?id=ai.openclaw.app&hl=en_IN) or `OpenClaw-Android.apk` from a [GitHub Release](https://github.com/openclaw/openclaw/releases) that lists both required assets (see [Install outside Google Play](/platforms/android#install-outside-google-play)), [Getting Started](/start/getting-started) for the Gateway, then [Pairing](/channels/pairing).
+- Install: [Google Play](https://play.google.com/store/apps/details?id=ai.openclaw.app&hl=en_IN) or `NightClaw-Android.apk` from a [GitHub Release](https://github.com/openclaw/openclaw/releases) that lists both required assets (see [Install outside Google Play](/platforms/android#install-outside-google-play)), [Getting Started](/start/getting-started) for the Gateway, then [Pairing](/channels/pairing).
 - Gateway: [Runbook](/gateway) + [Configuration](/gateway/configuration).
   - Protocols: [Gateway protocol](/gateway/protocol) (nodes + control plane).
 - System control (launchd/systemd) lives on the Gateway host — see [Gateway](/gateway).
 
 ## Install outside Google Play
 
-Android releases are independent of Gateway releases. Selected GitHub Releases include a universal `OpenClaw-Android.apk` and `OpenClaw-Android-SHA256SUMS.txt`. The APK is built from the release tag, signed with the OpenClaw Android release key, and carries GitHub Actions provenance. Select a release by its listed assets, not by the latest Gateway release tag.
+Android releases are independent of Gateway releases. Selected GitHub Releases include a universal `NightClaw-Android.apk` and `NightClaw-Android-SHA256SUMS.txt`. The APK is built from the release tag, signed with the NightClaw Android release key, and carries GitHub Actions provenance. Select a release by its listed assets, not by the latest Gateway release tag.
 
 List published releases that contain both required assets:
 
@@ -31,8 +31,8 @@ List published releases that contain both required assets:
 gh api --paginate "repos/openclaw/openclaw/releases?per_page=50" \
   --jq '.[] | select(.draft | not) | {
     tag: .tag_name,
-    apk: ([.assets[].name] | any(. == "OpenClaw-Android.apk")),
-    checksum: ([.assets[].name] | any(. == "OpenClaw-Android-SHA256SUMS.txt"))
+    apk: ([.assets[].name] | any(. == "NightClaw-Android.apk")),
+    checksum: ([.assets[].name] | any(. == "NightClaw-Android-SHA256SUMS.txt"))
   } | select(.apk and .checksum)'
 ```
 
@@ -42,10 +42,10 @@ Pick a release that lists both assets, then download and verify that exact tag b
 release_tag=vYYYY.M.PATCH
 gh release download "$release_tag" \
   --repo openclaw/openclaw \
-  --pattern OpenClaw-Android.apk \
-  --pattern OpenClaw-Android-SHA256SUMS.txt
-sha256sum --check OpenClaw-Android-SHA256SUMS.txt
-gh attestation verify OpenClaw-Android.apk \
+  --pattern NightClaw-Android.apk \
+  --pattern NightClaw-Android-SHA256SUMS.txt
+sha256sum --check NightClaw-Android-SHA256SUMS.txt
+gh attestation verify NightClaw-Android.apk \
   --repo openclaw/openclaw \
   --signer-workflow openclaw/openclaw/.github/workflows/android-release.yml \
   --source-ref "refs/tags/${release_tag}" \
@@ -59,7 +59,7 @@ Google Play and standalone APK installs use different update channels and may ha
 </Warning>
 
 <Note>
-Building a release artifact (APK or app bundle) from source or a fork requires your own Android signing identity. Debug builds use an automatically generated debug signing key. The official OpenClaw release key is not included in the repository. See [Sign your app](https://developer.android.com/studio/publish/app-signing).
+Building a release artifact (APK or app bundle) from source or a fork requires your own Android signing identity. Debug builds use an automatically generated debug signing key. The official NightClaw release key is not included in the repository. See [Sign your app](https://developer.android.com/studio/publish/app-signing).
 </Note>
 
 ## App and Gateway compatibility
@@ -264,7 +264,7 @@ Open **Overview** from the sidebar's **Pages** menu to find the **Files** card. 
 ## Settings
 
 - **Settings → Providers & Models** shows the selected agent's credential status. Use **Refresh** to recheck model availability.
-- **Settings → OpenClaw** opens a Gateway settings assistant when the operator connection has `operator.admin` and the Gateway supports `openclaw.chat`. Secret replies use masked input and are redacted locally.
+- **Settings → NightClaw** opens a Gateway settings assistant when the operator connection has `operator.admin` and the Gateway supports `openclaw.chat`. Secret replies use masked input and are redacted locally.
 - **Settings → Gateway** shows connection details. Tap **Instance ID** to copy this phone's identifier.
 - On **Health**, **Chat: Not ready** means chat health is unconfirmed; the Gateway can still be **Online**.
 
@@ -287,10 +287,10 @@ The Wear OS companion uses the paired phone's Gateway connection; the watch neve
 
 ## Assistant entrypoints
 
-Android supports launching OpenClaw from the system assistant trigger (Google Assistant). Holding the home button (or another `ACTION_ASSIST` trigger) opens the app; saying "Hey Google, ask OpenClaw `<prompt>`" puts the prompt into the chat composer without sending it. This uses Android **App Actions** (`shortcuts.xml` capability) and needs no Gateway configuration.
+Android supports launching NightClaw from the system assistant trigger (Google Assistant). Holding the home button (or another `ACTION_ASSIST` trigger) opens the app; saying "Hey Google, ask NightClaw `<prompt>`" puts the prompt into the chat composer without sending it. This uses Android **App Actions** (`shortcuts.xml` capability) and needs no Gateway configuration.
 
 <Note>
-App Actions availability depends on the device, Google Play Services version, and whether the user has set OpenClaw as the default assistant app.
+App Actions availability depends on the device, Google Play Services version, and whether the user has set NightClaw as the default assistant app.
 </Note>
 
 ## Notification forwarding
@@ -302,18 +302,18 @@ A forwarded notification can start an agent turn. Its title and preview may cont
 | Setting                     | Description                                                                                                                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Forward Notification Events | Master toggle. Off by default; requires Notification Listener Access to be granted first.                                                                                                              |
-| Package Filter              | **Allowlist** (only listed package IDs forwarded) or **Blocklist** (default: all packages except listed IDs). OpenClaw's own package is always excluded in Blocklist mode to prevent forwarding loops. |
+| Package Filter              | **Allowlist** (only listed package IDs forwarded) or **Blocklist** (default: all packages except listed IDs). NightClaw's own package is always excluded in Blocklist mode to prevent forwarding loops. |
 | Quiet Hours                 | Local HH:mm start/end window that suppresses forwarding. Disabled by default; defaults to `22:00`-`07:00` once enabled.                                                                                |
 | Max Events / Minute         | Per-device rate limit on forwarded notifications. Default 20.                                                                                                                                          |
 | Send Alerts To              | Optional. Choose the thread that receives forwarded notifications. **Use Main Thread** sends them to the system agent's main thread again. Saved per Gateway.                                          |
 
 The Gateway passes each forwarded notification to the agent as a `Notification posted` line whose key, package, title, and text sit inside an external-content boundary (`Source: Device notification`), so the agent treats it as data, not instructions.
 
-WhatsApp, WhatsApp Business, Telegram, Telegram X, Discord, and Signal notifications are always excluded, because native OpenClaw channels already handle them.
+WhatsApp, WhatsApp Business, Telegram, Telegram X, Discord, and Signal notifications are always excluded, because native NightClaw channels already handle them.
 
 ## Mirror and control Android from a remote Mac
 
-[scrcpy](https://github.com/Genymobile/scrcpy) mirrors an Android screen in a macOS window and forwards input through Android Debug Bridge (ADB). This is separate from the OpenClaw node connection and works when both devices share a Tailscale tailnet.
+[scrcpy](https://github.com/Genymobile/scrcpy) mirrors an Android screen in a macOS window and forwards input through Android Debug Bridge (ADB). This is separate from the NightClaw node connection and works when both devices share a Tailscale tailnet.
 
 Before you begin:
 

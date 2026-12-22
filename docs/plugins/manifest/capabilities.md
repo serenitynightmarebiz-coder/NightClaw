@@ -12,7 +12,7 @@ Manifest fields that declare what a plugin owns and when the activation planner 
 
 ## contracts reference
 
-Use `contracts` only for static capability ownership metadata that OpenClaw can read without importing the plugin runtime.
+Use `contracts` only for static capability ownership metadata that NightClaw can read without importing the plugin runtime.
 
 `contracts.codeModeExecutors` declares the supported executor supplied by a plugin's
 `code-mode-executor-api` public artifact. Plugins currently implement `quickjs`;
@@ -108,7 +108,7 @@ declare `scheduledTurns` in `contracts.commandRuntimeCapabilities` and
 such a command: hosts without it reject the registration. Hosts that also
 advertise `command-scheduled-turns-restart-v1` keep accepted schedules across a
 Gateway restart when the same plugin code loads again, including core-bundled
-plugins on the same OpenClaw build; each accepted schedule reports this as
+plugins on the same NightClaw build; each accepted schedule reports this as
 `survivesRestart`. See
 [requester-admitted scheduled commands](/plugins/sdk-runtime/background-work#requester-admitted-scheduled-commands).
 
@@ -132,7 +132,7 @@ Worker providers must declare each `api.registerWorkerProvider(...)` id in `cont
 
 `contracts.selectDictationOnInstall` takes one ID from the same plugin’s `contracts.realtimeTranscriptionProviders`, for example `"selectDictationOnInstall": ["parakeet-local"]`. Approving a fresh, direct install that enables the plugin replaces `talk.transcription.provider` for chat dictation. Selection does not mean the provider is ready. Live Talk, Voice Call, and voice notes keep their settings. Updates and re-enabling the plugin leave later choices alone. Older hosts ignore the opt-in.
 
-To request a one-time model and runtime download, also set `"downloadDictationModelOnInstall": ["parakeet-local"]` and use the `voice` category for catalog card disclosure. The Install button discloses both effects. Declare an optional `dictationInstallRequest` object in the plugin config schema with three required strings: `id` (unique request ID), `provider`, and `version`. OpenClaw writes it with the selection, including when that provider is already selected.
+To request a one-time model and runtime download, also set `"downloadDictationModelOnInstall": ["parakeet-local"]` and use the `voice` category for catalog card disclosure. The Install button discloses both effects. Declare an optional `dictationInstallRequest` object in the plugin config schema with three required strings: `id` (unique request ID), `provider`, and `version`. NightClaw writes it with the selection, including when that provider is already selected.
 
 Before starting work, use `api.runtime.config.mutateConfigFile` to remove the matching request from `plugins.entries.<id>.config`. Only act after a successful write that consumed that ID, for the declared provider and matching `api.version`. Discard stale requests. Never infer download consent from the selected provider. The plugin owns download, activation, and readiness.
 
@@ -184,7 +184,7 @@ and leaves `modelCatalog.discovery` unset for that provider: the Gateway lists
 
 `capabilities` is optional static metadata. It describes provider support for
 discovery and guidance; it does not prove that credentials or the runtime are
-ready, and its limits do not raise OpenClaw's host admission bounds.
+ready, and its limits do not raise NightClaw's host admission bounds.
 
 | Field                     | Required | Accepted value                                                             | Omission semantics                                                                                        |
 | ------------------------- | -------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -212,7 +212,7 @@ model descriptor.
 
 For a [grouped feature tool](/plugins/feature-plugins#define-operations-once), `policyOperations` lists its additional plugin-local operation IDs. Profiles and plugin groups include those operations; an exact tool-name policy still grants only the matching operation.
 
-`toolMetadata` uses the same `configSignals` and `authSignals` shapes as generation provider metadata, keyed by tool name. `contracts.tools` declares ownership. `toolMetadata` declares cheap availability evidence so OpenClaw can avoid importing a plugin runtime just to have its tool factory return `null`.
+`toolMetadata` uses the same `configSignals` and `authSignals` shapes as generation provider metadata, keyed by tool name. `contracts.tools` declares ownership. `toolMetadata` declares cheap availability evidence so NightClaw can avoid importing a plugin runtime just to have its tool factory return `null`.
 
 ```json
 {
@@ -264,7 +264,7 @@ of the hint.
 
 These fields supplement the shared `configSignals` and `authSignals` fields above.
 
-If a tool has no `toolMetadata`, OpenClaw preserves the existing behavior and loads the owning plugin when the tool contract matches policy. For hot-path tools whose factory depends on auth/config, plugin authors should declare `toolMetadata` instead of making core import runtime to ask.
+If a tool has no `toolMetadata`, NightClaw preserves the existing behavior and loads the owning plugin when the tool contract matches policy. For hot-path tools whose factory depends on auth/config, plugin authors should declare `toolMetadata` instead of making core import runtime to ask.
 
 ## activation reference
 

@@ -5,10 +5,10 @@ sidebarTitle: "CLI backend plugins"
 read_when:
   - You are building a local AI CLI backend plugin
   - You want to register a backend for model refs such as acme-cli/model
-  - You need to map a third-party CLI into OpenClaw's text fallback runner
+  - You need to map a third-party CLI into NightClaw's text fallback runner
 ---
 
-CLI backend plugins let OpenClaw call a local AI CLI as a text inference
+CLI backend plugins let NightClaw call a local AI CLI as a text inference
 backend. The backend appears as a provider prefix in model refs:
 
 ```text
@@ -32,7 +32,7 @@ A CLI backend plugin has three contracts:
 
 | Contract             | File                   | Purpose                                                   |
 | -------------------- | ---------------------- | --------------------------------------------------------- |
-| Package entry        | `package.json`         | Points OpenClaw at the plugin runtime module              |
+| Package entry        | `package.json`         | Points NightClaw at the plugin runtime module              |
 | Manifest ownership   | `openclaw.plugin.json` | Declares the backend id before runtime loads              |
 | Runtime registration | `index.ts`             | Calls `api.registerCliBackend(...)` with command defaults |
 
@@ -80,7 +80,7 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
     {
       "id": "acme-cli",
       "name": "Acme CLI",
-      "description": "Run Acme's local AI CLI through OpenClaw",
+      "description": "Run Acme's local AI CLI through NightClaw",
       "cliBackends": ["acme-cli"],
       "setup": {
         "cliBackends": ["acme-cli"],
@@ -96,7 +96,7 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
     }
     ```
 
-    `cliBackends` is the runtime ownership list; it lets OpenClaw auto-load the
+    `cliBackends` is the runtime ownership list; it lets NightClaw auto-load the
     plugin when model selection or `agentRuntime.id` mentions `acme-cli`.
 
     `setup.cliBackends` is the descriptor-first setup surface. Add it when
@@ -108,9 +108,9 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
 
   <Step title="Register the backend">
     ```typescript index.ts
-    import { definePluginEntry, type OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
+    import { definePluginEntry, type NightClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
 
-    function buildAcmeCliBackend(): Parameters<OpenClawPluginApi["registerCliBackend"]>[0] {
+    function buildAcmeCliBackend(): Parameters<NightClawPluginApi["registerCliBackend"]>[0] {
       return {
         id: "acme-cli",
         modelProvider: "acme-cli",
@@ -160,7 +160,7 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
     export default definePluginEntry({
       id: "acme-cli",
       name: "Acme CLI",
-      description: "Run Acme's local AI CLI through OpenClaw",
+      description: "Run Acme's local AI CLI through NightClaw",
       register(api) {
         api.registerCliBackend(buildAcmeCliBackend());
       },
@@ -168,14 +168,14 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
     ```
 
     The backend id must match the manifest `cliBackends` entry. The registered
-    adapter is authoritative plugin code; OpenClaw config selects the backend
+    adapter is authoritative plugin code; NightClaw config selects the backend
     but does not rewrite its command contract.
 
     Set `modelProvider` to the canonical model provider whose models the CLI
     executes. It can match the backend id, as above, or a separate provider id.
     Omitting it or supplying a blank value emits a warning during runtime or
     setup-only registration: direct CLI references still work, but no
-    provider-to-runtime binding is created. OpenClaw does not infer this field
+    provider-to-runtime binding is created. NightClaw does not infer this field
     from `id`.
 
   </Step>
@@ -183,7 +183,7 @@ runtime behavior. Runtime behavior starts when the plugin entry calls
 
 ## Config shape
 
-`CliBackendConfig` describes how OpenClaw should launch and parse the CLI. The
+`CliBackendConfig` describes how NightClaw should launch and parse the CLI. The
 worked example above intentionally exercises the same command, resume, JSONL,
 model-alias, session, and image fields as the bundled
 `google-gemini-cli` adapter:
@@ -200,10 +200,10 @@ model-alias, session, and image fields as the bundled
 | `maxPromptArgChars`                                       | Max prompt length for `arg` mode before falling back to stdin                     |
 | `env` / `clearEnv`                                        | Extra env vars to inject, or names to strip before launch                         |
 | `modelArg`                                                | Flag used before the model id                                                     |
-| `modelAliases`                                            | Map OpenClaw model ids to CLI-native ids                                          |
+| `modelAliases`                                            | Map NightClaw model ids to CLI-native ids                                          |
 | `sessionArgs`                                             | How to pass a session id using `{sessionId}`                                      |
 | `sessionMode`                                             | `always`, `existing`, or `none`                                                   |
-| `sessionIdFields`                                         | JSON fields OpenClaw reads from CLI output                                        |
+| `sessionIdFields`                                         | JSON fields NightClaw reads from CLI output                                        |
 | `systemPromptArg` / `systemPromptFileArg`                 | System prompt transport                                                           |
 | `systemPromptFileConfigArg` / `systemPromptFileConfigKey` | Config-override transport for a system prompt file (for example `-c`)             |
 | `systemPromptMode`                                        | `append` or `replace`                                                             |
@@ -215,7 +215,7 @@ model-alias, session, and image fields as the bundled
 | `freshSessionRecovery`                                    | Fresh recovery policy after a recoverable resumed-session failure                 |
 | `reliability.watchdog`                                    | No-output timeout tuning, separate for fresh vs resumed runs                      |
 
-`claude-stream-json` is more than a parser choice: it declares that the backend's `result` records carry Claude Code's terminal semantics, including `terminal_reason`. A reply-less `result` whose `terminal_reason` is `hook_stopped`, `stop_hook_prevented`, `aborted_tools`, `aborted_streaming`, `budget_exhausted`, or `max_turns` is a recorded turn stop: OpenClaw reports that reason to the user and does not replay the turn on a fallback model, because the backend's tool actions may already have run.
+`claude-stream-json` is more than a parser choice: it declares that the backend's `result` records carry Claude Code's terminal semantics, including `terminal_reason`. A reply-less `result` whose `terminal_reason` is `hook_stopped`, `stop_hook_prevented`, `aborted_tools`, `aborted_streaming`, `budget_exhausted`, or `max_turns` is a recorded turn stop: NightClaw reports that reason to the user and does not replay the turn on a fallback model, because the backend's tool actions may already have run.
 
 Omit `reliability.watchdog` to inherit the standard profiles, including the
 longer resumed-run budget for cron and explicit timeouts. Set it only when a
@@ -229,7 +229,7 @@ timeout.
 `freshSessionRecovery` is a backend-owned compatibility contract:
 
 - Leave it undefined or set it to `"replace-binding"` to preserve the legacy
-  clear-and-reseed behavior. OpenClaw clears the persisted binding and retries
+  clear-and-reseed behavior. NightClaw clears the persisted binding and retries
   with a fresh session when the failure is eligible for recovery.
 - Set it to `"invalidated-only"` to suppress fresh replacement unless the
   shared invalidation check proves the old session is dead. Only
@@ -254,14 +254,14 @@ only for behavior that really belongs to the backend.
 | `prepareExecution(ctx)`            | Create temporary auth, config, or environment bridges before launch               |
 | `transformSystemPrompt(ctx)`       | Apply a final CLI-specific system prompt transform                                |
 | `textTransforms`                   | Bidirectional prompt/output replacements                                          |
-| `defaultAuthProfileId`             | Prefer a specific OpenClaw auth profile                                           |
+| `defaultAuthProfileId`             | Prefer a specific NightClaw auth profile                                           |
 | `authEpochMode`                    | Decide how auth changes invalidate stored CLI sessions                            |
 | `nativeToolMode`                   | Declare whether native tools are absent, always on, or host-selectable            |
 | `toolAvailabilityEnforcement`      | Declare whether exact tool caps are enforced in argv or execution staging         |
-| `projectNativeToolAuthority`       | Map the observed native tool list to standard OpenClaw capabilities for cron caps |
+| `projectNativeToolAuthority`       | Map the observed native tool list to standard NightClaw capabilities for cron caps |
 | `sideQuestionToolMode`             | Declare disabled native tools for side-question calls                             |
-| `bundleMcp` / `bundleMcpMode`      | Opt into OpenClaw's loopback MCP tool bridge                                      |
-| `ownsNativeCompaction`             | Backend owns its own automatic compaction - OpenClaw defers                       |
+| `bundleMcp` / `bundleMcpMode`      | Opt into NightClaw's loopback MCP tool bridge                                      |
+| `ownsNativeCompaction`             | Backend owns its own automatic compaction - NightClaw defers                       |
 | `manualCompaction`                 | Atomic command, transport, and positive-acknowledgement contract                  |
 | `subscriptionAuthDispatch`         | Opted-in embedded runs on subscription credentials execute via this backend       |
 | `runtimeArtifact`                  | Bound a script launcher to its complete bundled package tree                      |
@@ -295,17 +295,17 @@ are private prompt-build additions and bounded saved session notes, separate fro
 the ordinary `prompt`. Saved notes are quoted reference data and may repeat on
 resumed turns; they do not assert that a native turn previously consumed them. Transport
 them through the native runtime's private context mechanism; never record them as
-operator-authored input. OpenClaw's policy and observation hooks still receive the
-complete logical prompt. `promptOrigin: "host"` marks input OpenClaw generated
+operator-authored input. NightClaw's policy and observation hooks still receive the
+complete logical prompt. `promptOrigin: "host"` marks input NightClaw generated
 or forwarded from another session, such as a command completion, cron run, restart
 recovery or subagent completion; mark it with the native runtime's non-user input
 marker, if it has one, so native history does not attribute it to the operator. Native tool actions must use the provided, run-bound
 `requestToolPermission` callback rather than creating independent approval
-authority. OpenClaw retains cancellation, watchdogs, session policy, and MCP
+authority. NightClaw retains cancellation, watchdogs, session policy, and MCP
 grant ownership. `CliBackendExecuteContextV2.worktrees` supplies separately
 admitted host worktree creation and lossless removal. Pass the native request's
 repository and name to `worktrees.create`, use its returned path, and pass that
-path to `worktrees.remove`. Before each inherited OpenClaw MCP tool call, pass the
+path to `worktrees.remove`. Before each inherited NightClaw MCP tool call, pass the
 native runtime's working directory and tool input to `worktrees.bindMcpToolCall`
 and forward the returned input unchanged. Refuse the tool call if binding fails.
 Expected worktree refusals use `CliBackendWorktreeRefusalError` from
@@ -318,7 +318,7 @@ when the child hands back the checkout or its filesystem identity changes. The h
 owner-selected destination, and execution environment. Repository settings and
 plugin-local checks cannot authorize this host action.
 
-For a plugin transport, OpenClaw uses `executeV2` when both methods are present.
+For a plugin transport, NightClaw uses `executeV2` when both methods are present.
 Return `executeV2` from `prepareExecution` and implement `CliBackendExecuteV2`
 with `CliBackendExecuteContextV2` to use the host worktree capability.
 An existing plugin that returns only `execute` still runs. That method,
@@ -347,7 +347,7 @@ the input never started, so the host replays it as an ordinary queued turn rathe
 than losing it; the host records a started input in the session transcript, so a
 runtime must not also write it there. If the runtime records its own transcript,
 `queueMessage` can return `{ cliSessionId, externalId }` to identify the
-acknowledged input in that transcript. OpenClaw uses those IDs to match a message
+acknowledged input in that transcript. NightClaw uses those IDs to match a message
 with attachments to its native row without comparing text.
 `options.promptOrigin` and
 `options.promptContext` belong to that queued input, with the same contracts as the
@@ -360,7 +360,7 @@ registration lives as long as the run.
 A runtime that can end its current turn without closing the session can offer
 `ctx.registerTurnInterrupt({ interrupt })`; `interrupt(reason)` requests a graceful
 turn end, after which the stream must finish normally and the session remain
-reusable. OpenClaw calls it with `"yield"` after observing the completed `sessions_yield`
+reusable. NightClaw calls it with `"yield"` after observing the completed `sessions_yield`
 tool result, or with `"source_reply"` after a confirmed final `message` reply to the
 current conversation when no sibling tool is still running. It suppresses subsequent
 reply text and drops the registration when the run closes.
@@ -397,7 +397,7 @@ only when a live inference turn mints or revalidates verified setup authority;
 normal CLI runs do not require it. A backend without this declaration cannot
 mint verified CLI setup authority. A `bundled-package-tree` declaration names
 the exact `package.json` owner and requires the package entrypoint to be the
-command. OpenClaw hashes the bounded complete installed package tree, including
+command. NightClaw hashes the bounded complete installed package tree, including
 nested dependencies, and rejects redirecting symlinks,
 launchers outside the declared package, required external dependency
 declarations, oversized trees, and unknown scripts. Declare this only when that
@@ -417,7 +417,7 @@ ephemeral one-shot calls such as isolated completions. Use it when the CLI
 needs different one-shot flags, such as disabling native tools, session
 persistence, or resume behavior. If a backend normally has
 `nativeToolMode: "always-on"` but its side-question argv reliably disables
-those tools, also set `sideQuestionToolMode: "disabled"`; otherwise OpenClaw
+those tools, also set `sideQuestionToolMode: "disabled"`; otherwise NightClaw
 refuses to run when a call requires a no-tools CLI run. `/btw` and Side chat
 fork the chat instead; they run on a CLI backend only when it declares
 `subscriptionAuthDispatch`.
@@ -425,9 +425,9 @@ fork the chat instead; they run on a CLI backend only when it declares
 Set `nativeToolMode: "selectable"` only when the backend can disable every
 backend-native tool for an individual run. Restricted runs receive a shared
 contract: `ctx.toolAvailability.native` is the exact backend-native list and
-`ctx.toolAvailability.openClaw` is the exact list of OpenClaw tool names. The
+`ctx.toolAvailability.openClaw` is the exact list of NightClaw tool names. The
 host independently limits the generated MCP configuration and grant to that
-OpenClaw list; plugins must not translate it in core or add transport prefixes.
+NightClaw list; plugins must not translate it in core or add transport prefixes.
 
 Declare how the backend enforces that contract:
 
@@ -438,10 +438,10 @@ Declare how the backend enforces that contract:
 - `toolAvailabilityEnforcement: "prepare-execution"` requires
   `prepareExecution`. The hook must stage an exact per-run policy and return
   `toolAvailabilityEnforced: true`; missing acknowledgement blocks launch and
-  OpenClaw cleans up the staged resources.
+  NightClaw cleans up the staged resources.
 
 Runtime caps such as cron `toolsAllow` are normalized and group-expanded by
-OpenClaw before this contract is built. Native tools are disabled, and a
+NightClaw before this contract is built. Native tools are disabled, and a
 backend without a complete declared enforcement path fails before execution.
 
 A backend whose native tools are model-callable may declare
@@ -461,7 +461,7 @@ turn. Updating the snapshot invalidates earlier cached tool projections.
 Project only equivalent capabilities: Claude's `Glob` locates paths and
 `NotebookEdit` edits notebook cells, so neither grants general `read` or `edit`.
 The native list contains tool names, not permission-rule patterns.
-Codex native code mode projects `read` and `exec` after OpenClaw explicitly
+Codex native code mode projects `read` and `exec` after NightClaw explicitly
 requests the shell and rejects managed requirements or legacy managed settings
 that disable it. The effective setting and its source are checked at each
 preflight; a user-local shell disable is overridden for native mode, while a
@@ -493,13 +493,13 @@ for backend-owned lifecycle records instead.
 
 A native tool start gives the running command the same bounded quiet time as
 other tool calls. Report its result with the same call ID to end that allowance.
-OpenClaw displays these events, but does not treat them as host tool execution,
+NightClaw displays these events, but does not treat them as host tool execution,
 trusted diagnostics, loopback correlation, or message-delivery evidence.
 
 ### `classifyErrorCode`: backend-native failure details
 
 Set `classifyErrorCode(message)` to attach a diagnostic code to a selected CLI
-failure. OpenClaw calls it for structured terminal errors and failed process
+failure. NightClaw calls it for structured terminal errors and failed process
 exits, after extracting the error message. Return `undefined` for unrecognized
 errors. This hook does not select the failover reason or change retry policy;
 host-owned terminal-stop, context-overflow, and empty-exit codes take precedence.
@@ -518,20 +518,20 @@ The current lifecycle contract supports native compaction start and end records.
 An end record includes `completed` so channels can distinguish successful and
 incomplete compaction without inferring an outcome from later messages.
 
-### `ownsNativeCompaction`: opting out of OpenClaw compaction
+### `ownsNativeCompaction`: opting out of NightClaw compaction
 
 If your backend runs an agent that compacts its **own** transcript, set
-`ownsNativeCompaction: true` so OpenClaw's safeguard summarizer never runs
+`ownsNativeCompaction: true` so NightClaw's safeguard summarizer never runs
 against its sessions - automatic CLI compaction defers to the backend and the
 turn proceeds. `claude-cli` declares it because Claude Code compacts
 internally with no harness endpoint. It also declares
-`manualCompaction`, so an explicit OpenClaw `/compact` resumes the
+`manualCompaction`, so an explicit NightClaw `/compact` resumes the
 bound Claude Code session and invokes its native `/compact` command without
 recording a conversation turn. Native-harness sessions such as Codex keep
 routing to their harness compaction endpoint instead.
 
 **Only declare it when all of the following hold**, or a deferred
-over-budget session can stay over budget or go stale (OpenClaw no longer
+over-budget session can stay over budget or go stale (NightClaw no longer
 rescues it):
 
 - the backend reliably compacts or bounds its own transcript as it nears its
@@ -563,7 +563,7 @@ this capability for a command that creates a separate session or requires an
 ordinary model turn.
 
 A JSONL backend can implement `createJsonlValidator()` to read records beyond
-the raw capture limit. OpenClaw calls its `observeLine(line)` for each complete
+the raw capture limit. NightClaw calls its `observeLine(line)` for each complete
 line and uses `finish()` for the validation result. Return
 `{ ok: true, resumeCheckpointId }` when a new transcript row can anchor a fork.
 Omit the checkpoint to preserve the stored value, or return `null` for the
@@ -572,7 +572,7 @@ when the command skipped compaction. Include an optional `reason` to explain the
 
 ## MCP tool bridge
 
-CLI backends do not receive OpenClaw tools by default. If the CLI can consume
+CLI backends do not receive NightClaw tools by default. If the CLI can consume
 an MCP configuration, opt in explicitly:
 
 ```typescript
@@ -598,7 +598,7 @@ Supported bridge modes:
 
 Only enable the bridge when the CLI can actually consume it. If the CLI has
 its own built-in tool layer that cannot be disabled, set `nativeToolMode:
-"always-on"` so OpenClaw can refuse to run when a caller requires no native
+"always-on"` so NightClaw can refuse to run when a caller requires no native
 tools. If it can disable every native tool per run, use `"selectable"` with the
 `resolveExecutionArgs` contract above.
 
@@ -621,7 +621,7 @@ provider model's `agentRuntime.id`. Adapter mechanics remain in the plugin:
 }
 ```
 
-Put credentials in OpenClaw auth profiles or plugin-owned config. Check that the
+Put credentials in NightClaw auth profiles or plugin-owned config. Check that the
 registered command is on the gateway service's `PATH`; deployments that need a
 different path or argv should change or wrap the plugin registration.
 

@@ -170,7 +170,7 @@ Leave it off if consent has not already been arranged for every outbound call.
 
 The plugin sends Twilio's existing `Record=true` call-creation parameter.
 Twilio stores the audio; manage recording access, retention, deletion, and
-recording charges in your Twilio account. OpenClaw does not download recordings
+recording charges in your Twilio account. NightClaw does not download recordings
 or retain recording links in call status. See the
 [Twilio Call resource](https://www.twilio.com/docs/voice/api/call-resource#record).
 

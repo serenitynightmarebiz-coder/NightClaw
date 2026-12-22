@@ -151,7 +151,7 @@ higher supported effort, or the highest available one.
 <AccordionGroup>
   <Accordion title="api.runtime.llm">
     Run a host-owned text completion without importing provider internals or
-    duplicating OpenClaw model/auth/base URL preparation.
+    duplicating NightClaw model/auth/base URL preparation.
 
     ```typescript
     const result = await api.runtime.llm.complete({

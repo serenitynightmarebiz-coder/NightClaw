@@ -49,7 +49,6 @@ import { createGatewaySidecarStopOwner } from "./server-sidecar-owners.js";
 import { createGatewayReadyAnnouncer } from "./server-startup-readiness.js";
 import { refreshGatewayHealthSnapshot } from "./server/health-state.js";
 import { createSessionViewerPresenceDeclarations } from "./session-viewer-presence.js";
-import { prepareTalkConnectionClose } from "./talk/session-registry.js";
 import { withAgentTerminalOpenAdmission } from "./terminal/open-admission.js";
 import { disposeGatewayDelegationCredentials } from "./trusted-proxy-delegation.js";
 
@@ -70,7 +69,6 @@ export async function prepareGatewayLifecycle(params: {
   const requestEntryLifetime = new GatewayRequestEntryLifetime();
   const worktreeRunEnd = prepareWorktreeRunEndClose();
   const sandboxRegistry = prepareSandboxRegistryClose();
-  const talkClose = prepareTalkConnectionClose(runtime.clients, log);
   const {
     transportBridge,
     sessionMessageSubscribers,
@@ -409,7 +407,6 @@ export async function prepareGatewayLifecycle(params: {
     authRateLimiter.dispose();
     disposeGatewayDelegationCredentials();
     browserAuthRateLimiter.dispose();
-    talkClose.beginClose();
     void runtimeState.maintenance?.stopPeriodicTasks();
     healthWork.beginClose();
     broadcast("shutdown", notice);
@@ -455,7 +452,6 @@ export async function prepareGatewayLifecycle(params: {
   const runClosePrelude = async () => {
     await beginClosePrelude();
     try {
-      await step("talk-persistence", () => talkClose.drain());
     } finally {
       stopNodeConnectionNotifications();
       await watchNodeHttpRuntime.close();

@@ -2,7 +2,7 @@
 summary: "CLI reference for `openclaw config` (get/set/patch/unset/file/schema/validate)"
 read_when:
   - You want to read or edit config non-interactively
-  - You manage config externally and want OpenClaw to leave it unchanged
+  - You manage config externally and want NightClaw to leave it unchanged
 title: "Config"
 sidebarTitle: "Config"
 ---
@@ -27,13 +27,13 @@ Stop the Gateway first (through its service manager, then rerun) for:
 `--dry-run` never contacts the Gateway. See [Config RPC](/gateway/configuration/config-rpc).
 
 <Note>
-When `OPENCLAW_CONFIG_READONLY=1` or `OPENCLAW_NIX_MODE=1`, OpenClaw treats `openclaw.json` as immutable. Read-only commands (`config get`, `config file`, `config schema`, `config validate`) still work; config writers refuse.
+When `OPENCLAW_CONFIG_READONLY=1` or `OPENCLAW_NIX_MODE=1`, NightClaw treats `openclaw.json` as immutable. Read-only commands (`config get`, `config file`, `config schema`, `config validate`) still work; config writers refuse.
 </Note>
 
 ## Externally managed config
 
 Set `OPENCLAW_CONFIG_READONLY=1` in the environment of both the Gateway and any
-OpenClaw CLI processes when a deployment system manages your config:
+NightClaw CLI processes when a deployment system manages your config:
 
 ```bash
 export OPENCLAW_CONFIG_READONLY=1
@@ -105,7 +105,7 @@ Reads a value from the redacted config snapshot (secrets never print). `--json` 
 
 Pass exactly one config path; extra or empty (`""`) arguments are rejected.
 
-- An unset but valid path says the runtime default applies and suggests `openclaw config set`. Automatically managed metadata (`meta`, `meta.migrations`, `meta.lastTouchedVersion`, `meta.migrations.modelPolicyAllowlist`, `meta.migrations.utilityModelSeparation`, `meta.migrations.skillWorkshopPlugin`, `meta.migrations.skillLibraryToolSplit`) instead says OpenClaw manages the value.
+- An unset but valid path says the runtime default applies and suggests `openclaw config set`. Automatically managed metadata (`meta`, `meta.migrations`, `meta.lastTouchedVersion`, `meta.migrations.modelPolicyAllowlist`, `meta.migrations.utilityModelSeparation`, `meta.migrations.skillWorkshopPlugin`, `meta.migrations.skillLibraryToolSplit`) instead says NightClaw manages the value.
 - An unknown path suggests `openclaw config schema`. An out-of-range array index reports the valid range or says the array is empty.
 - With `--json`, errors use the [CLI JSON failure envelope](/cli#json-failures) on stdout and exit `1`; otherwise diagnostics go to stderr.
 - Nested paths inside open-ended parameter bags, such as `agents.defaults.params.custom.nested`, are valid before they are set. This does not confirm that a provider supports the parameter.
@@ -398,7 +398,7 @@ Example patch:
 }
 ```
 
-The `agentRuntime` pin selects the embedded OpenClaw runtime; `fastMode` alone does not.
+The `agentRuntime` pin selects the embedded NightClaw runtime; `fastMode` alone does not.
 
 Use `--replace-path <path>` when one object or array must become exactly the provided value instead of being recursively patched:
 
@@ -545,7 +545,7 @@ After every successful `config set` / `config patch` / `config unset`, the CLI p
 
 In the default `hybrid` reload mode, `plugins.entries.<id>` edits replace the affected plugin automatically; a plugin's own restart policy or `gateway.reload.mode: "off"` can still require a restart. The hint describes expected behavior, not a confirmation from the Gateway. See [Config hot reload](/gateway/configuration/hot-reload).
 
-When a running Gateway commits a write that moves a configured model consumer to another billing route (metered API key, subscription/OAuth or token profile, or a CLI runtime's own credentials), the CLI prints the Gateway's warning on stderr, naming the consumer path, model, and old and new route. The `config.set`, `config.patch`, and `config.apply` Gateway methods return the same lines as `billingRouteWarnings` and write them to the Gateway log. Offline writes (no running Gateway) write the same lines to the OpenClaw log.
+When a running Gateway commits a write that moves a configured model consumer to another billing route (metered API key, subscription/OAuth or token profile, or a CLI runtime's own credentials), the CLI prints the Gateway's warning on stderr, naming the consumer path, model, and old and new route. The `config.set`, `config.patch`, and `config.apply` Gateway methods return the same lines as `billingRouteWarnings` and write them to the Gateway log. Offline writes (no running Gateway) write the same lines to the NightClaw log.
 
 `config set` or `config unset` with no effective change prints `No change` and leaves the file untouched. `config unset` on a path absent from the authored config exits `1`. Setting an absent key to its runtime default still saves the explicit value.
 
@@ -553,11 +553,11 @@ Model references are normalized before saving. Unrelated edits leave provider ca
 
 ## Write safety
 
-`openclaw config set` and other OpenClaw-owned config writers validate the full post-change config before committing it to disk. If the new payload fails schema validation or looks like a destructive clobber, the active config is left alone and the rejected payload is saved beside it as `openclaw.json.rejected.*`.
+`openclaw config set` and other NightClaw-owned config writers validate the full post-change config before committing it to disk. If the new payload fails schema validation or looks like a destructive clobber, the active config is left alone and the rejected payload is saved beside it as `openclaw.json.rejected.*`.
 
 Writes refuse malformed UTF-8 in the root config or an included file. If a save fails, existing backups are untouched; if the error reports partial publication, inspect the named backup location before saving again. If the file was saved but later processing failed, the error names the file and whether the write was rolled back; if not confirmed, inspect that file before retrying.
 
-OpenClaw writes reserialize JSON5 as standard JSON. When the source has comments, the writer warns before removing them; use an editor when comments matter.
+NightClaw writes reserialize JSON5 as standard JSON. When the source has comments, the writer warns before removing them; use an editor when comments matter.
 
 <Warning>
 The active config path must be a regular file. Symlinked `openclaw.json` layouts are unsupported for writes; use `OPENCLAW_CONFIG_PATH` to point directly at the real file instead.

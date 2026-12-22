@@ -111,6 +111,52 @@ function buildComputerToolSchema(
       `type: text to type; ${supportsHold ? "key/hold_key" : "key"}: key combo such as "cmd+shift+t" or "Return"; ` +
         'click/scroll actions: modifier keys to hold ("shift", "ctrl", "alt", "cmd").',
     ),
+    typingProfile: optionalStringEnum(
+      ["natural", "fast", "programmer", "slow", "custom", "instant"] as const,
+      {
+        description:
+          "type: typing pace profile. Default natural. instant sends the whole text in one call.",
+      },
+    ),
+    typingWpm: optionalFiniteNumberSchema({
+      minimum: 10,
+      maximum: 200,
+      description: "type: words per minute for the custom profile.",
+    }),
+    typingJitter: Type.Optional(
+      Type.Boolean({ description: "type: apply bounded character timing jitter (default true)." }),
+    ),
+    typingPauseMs: optionalFiniteNumberSchema({
+      minimum: 0,
+      maximum: 10_000,
+      description: "type: extra pause per punctuation/newline in milliseconds.",
+    }),
+    typingMistakes: Type.Optional(
+      Type.Boolean({
+        description: "type: opt-in mistake simulation at 3%. Off unless explicitly enabled.",
+      }),
+    ),
+    pointerMode: optionalStringEnum(["curved", "teleport"] as const, {
+      description:
+        "mouse_move and left_click_drag: curved moves the pointer on a bounded Bezier path (default); teleport moves instantly.",
+    }),
+    dwellMs: Type.Optional(
+      Type.Integer({
+        minimum: 0,
+        maximum: 30_000,
+        description: "Wait this many milliseconds before the action (reading/thinking dwell).",
+      }),
+    ),
+    actionCheck: Type.Optional(
+      Type.Boolean({
+        description:
+          "Desktop click, type, drag, and scroll: wait for the screen to change and stop with a blocker when it does not (default true). Set false only for an action that should not change the screen.",
+      }),
+    ),
+    readingDwell: optionalStringEnum(["auto", "off"] as const, {
+      description:
+        "Reading dwell before the next click, drag, type, or scroll. auto is the default and pauses about 200-300 words per minute after a screen change; off disables it.",
+    }),
     scrollDirection: optionalStringEnum(COMPUTER_SCROLL_DIRECTIONS),
     scrollAmount: optionalPositiveIntegerSchema({
       maximum: 100,

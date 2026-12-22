@@ -7,7 +7,7 @@ read_when:
 title: "Camera capture"
 ---
 
-OpenClaw supports camera capture for agent workflows on paired **iOS**, **Android**, **macOS**, and **Linux** nodes: capture a photo (`jpg`) or a short video clip (`mp4`, with optional audio) via Gateway `node.invoke`.
+NightClaw supports camera capture for agent workflows on paired **iOS**, **Android**, **macOS**, and **Linux** nodes: capture a photo (`jpg`) or a short video clip (`mp4`, with optional audio) via Gateway `node.invoke`.
 
 When a capture request includes `deviceId`, an unknown ID fails instead of capturing from a different camera. Device IDs change when cameras reconnect; run `camera.list` to refresh them.
 
@@ -133,13 +133,13 @@ openclaw nodes camera clip --node <id> --no-audio
 - Photo payloads are recompressed to keep base64 under 5MB.
 - Clips that would not fit the Gateway's 25 MiB result frame (about 18.75 MiB of MP4) fail with `UNAVAILABLE: camera.clip payload too large; reduce durationMs` and the node stays connected.
 
-If an external camera starts a photo session in portrait, OpenClaw switches to a matching landscape format when the camera offers one. `--max-width` only limits the returned JPEG width.
+If an external camera starts a photo session in portrait, NightClaw switches to a matching landscape format when the camera offers one. `--max-width` only limits the returned JPEG width.
 
 ### macOS physical PTZ
 
 The Mac app supports PTZ on USB cameras with standard UVC absolute pan/tilt or zoom controls. It uses the same **Allow Camera** setting as capture. Other node platforms do not advertise these commands. PTZ moves the hardware; it does not transform captured images.
 
-Always pass an explicit `deviceId` returned by `camera.list`. OpenClaw never chooses a default camera for physical movement.
+Always pass an explicit `deviceId` returned by `camera.list`. NightClaw never chooses a default camera for physical movement.
 
 - `camera.ptz.status` reads the current position without moving the camera. Request: `{ "deviceId": "<camera-id>" }`.
   - The response contains only executable `pan`, `tilt`, and `zoom` axes under `axes`.

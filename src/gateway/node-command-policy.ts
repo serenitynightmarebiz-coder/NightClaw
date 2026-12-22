@@ -1,6 +1,5 @@
 import {
   normalizeLowercaseStringOrEmpty,
-  normalizeOptionalLowercaseString,
   normalizeOptionalString,
 } from "@openclaw/normalization-core/string-coerce";
 import {
@@ -60,12 +59,7 @@ const PERSONAL_DATA_COMMANDS = [
   "motion.pedometer",
 ];
 
-export const TALK_PTT_COMMANDS = [
-  "talk.ptt.start",
-  "talk.ptt.stop",
-  "talk.ptt.cancel",
-  "talk.ptt.once",
-];
+export const TALK_PTT_COMMANDS: string[] = [];
 
 export const IOS_WATCH_RELAY_COMMANDS = ["watch.status", "watch.notify"];
 
@@ -331,17 +325,6 @@ function isLiveNodeSession(node: NodeCommandPolicyNode | undefined): boolean {
   );
 }
 
-function hasTalkSurface(node?: NodeCommandPolicyNode): boolean {
-  return (
-    (node?.caps ?? []).some(
-      (capability) => normalizeOptionalLowercaseString(capability) === "talk",
-    ) ||
-    (node?.commands ?? []).some((command) =>
-      normalizeOptionalLowercaseString(command)?.startsWith("talk."),
-    )
-  );
-}
-
 function resolveNodeCommandAllowlistInternal(
   cfg: OpenClawConfig,
   node?: NodeCommandPolicyNode,
@@ -357,7 +340,7 @@ function resolveNodeCommandAllowlistInternal(
     platformId === "ios" && normalizeDeviceMetadataForPolicy(node?.deviceFamily) === "iphone"
       ? IOS_WATCH_RELAY_COMMANDS
       : [];
-  const talkCommands = hasTalkSurface(node) ? TALK_PTT_COMMANDS : [];
+  const talkCommands: string[] = [];
   const pluginPolicy = getPreparedPluginNodePolicy();
   const pluginDefaults = pluginPolicy?.defaults.get(platformId) ?? [];
   const approved =

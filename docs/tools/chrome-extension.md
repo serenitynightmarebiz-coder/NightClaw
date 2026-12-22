@@ -2,14 +2,14 @@
 summary: "Chrome extension: securely automate signed-in tabs with automatic local pairing"
 read_when:
   - You want an agent to drive your signed-in Chrome without remote-debugging prompts
-  - You are installing, pairing, disabling, or troubleshooting the OpenClaw Chrome extension
+  - You are installing, pairing, disabling, or troubleshooting the NightClaw Chrome extension
   - You need the Chrome native bootstrap security and platform support model
 title: "Chrome Extension"
 ---
 
 # Chrome extension
 
-The OpenClaw Chrome extension lets the browser tool automate eligible tabs in
+The NightClaw Chrome extension lets the browser tool automate eligible tabs in
 your signed-in Chrome profile. It uses `chrome.debugger`, so Chrome does not show
 its blocking remote-debugging consent prompt.
 
@@ -20,13 +20,13 @@ Pause/Allow action for the current tab, and a Settings link.
 ## Requirements
 
 - Google Chrome, Chrome for Testing, or Chromium
-- OpenClaw installed on the same machine as Chrome, or an OpenClaw browser node
+- NightClaw installed on the same machine as Chrome, or an NightClaw browser node
   on that machine
-- macOS/Linux, or Windows with the self-contained OpenClaw native bootstrap executable
+- macOS/Linux, or Windows with the self-contained NightClaw native bootstrap executable
 - For browsers other than Google Chrome on macOS, launch the browser at least
   once so its user-data directory exists
 
-On Windows, setup uses `OpenClaw.BrowserBootstrap.exe`, not a batch or PowerShell
+On Windows, setup uses `NightClaw.BrowserBootstrap.exe`, not a batch or PowerShell
 launcher. Setup finds the packaged helper or the Windows companion installation;
 portable installations can pass its absolute path with `--native-host-executable`.
 The standalone CLI and the Companion (managed-WSL mode) are separate setup modes
@@ -51,15 +51,15 @@ Keep the command running while you finish setup in Chrome.
 - **macOS:** the command registers the native host, then asks Google Chrome to
   install the official Store extension. Chrome reads the request at startup, so
   fully quit and reopen Chrome if it is running, then approve or enable
-  **OpenClaw**. The request applies to every profile in that Chrome user-data
+  **NightClaw**. The request applies to every profile in that Chrome user-data
   directory; each profile approves separately. Google Chrome on macOS can be
   prepared before its first launch.
 - **Linux and other Chromium browsers:** after native-host registration succeeds,
-  add [OpenClaw from the Chrome Web Store](https://chromewebstore.google.com/detail/openclaw/kcdjddhmeafeomebliikmbpblkmkfoig).
+  add [NightClaw from the Chrome Web Store](https://chromewebstore.google.com/detail/openclaw/kcdjddhmeafeomebliikmbpblkmkfoig).
   Linux does not support the per-user Store installation request.
 - **Windows:** add the Store extension after the native executable passes setup.
 
-OpenClaw never restarts Chrome or approves its permission prompt. Use the Store
+NightClaw never restarts Chrome or approves its permission prompt. Use the Store
 link if Chrome does not offer the install. If you removed the extension before,
 Chrome remembers that; add it again from the Store. Once enabled, the extension
 pairs on its first native call, with no key to copy.
@@ -67,7 +67,7 @@ pairs on its first native call, with no key to copy.
 The installer verifies the exact Store ID in the profile's `Preferences` and
 `Secure Preferences` files. The extension name is never trusted, and existing
 native-host files with the same name are overwritten only when they are
-verifiably OpenClaw-owned.
+verifiably NightClaw-owned.
 
 | Flag         | Effect                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ For extension development, run `install --no-store` and load the copy unpacked:
 
 An unpacked ID is accepted only when it is a 32-character Chrome extension ID,
 Chrome records the location as unpacked, the recorded path resolves exactly to
-the installed or bundled OpenClaw extension directory, and the ID equals
+the installed or bundled NightClaw extension directory, and the ID equals
 Chromium's path-derived ID for that path.
 
 Install results do not prove a live connection. Check the extension's connected
@@ -185,7 +185,7 @@ Fresh automatic pairings use **All tabs**. Existing pairings keep their access
 mode.
 
 Native bootstrap connects the extension through the local Gateway's
-`/browser/extension` route, which starts the profile's loopback relay. OpenClaw
+`/browser/extension` route, which starts the profile's loopback relay. NightClaw
 and local clients such as mcporter then use that relay port. Keep
 `openclaw gateway run` or the managed Gateway service running; no prewarm step is
 needed.
@@ -236,11 +236,11 @@ legacy credentials.
   paused for the current browser session. Use **Pause on this tab** and
   **Allow on this tab** in the popup. Pauses survive extension reloads and
   updates, and end when you restart Chrome.
-- **Selected tabs** uses the **OpenClaw** tab group as the boundary. Moving a tab
+- **Selected tabs** uses the **NightClaw** tab group as the boundary. Moving a tab
   into the group grants access; moving it out revokes it.
 
 Change the mode in the extension's Settings page. Switching to Selected tabs
-detaches ungrouped tabs at once. Agent-created tabs stay in the OpenClaw group in
+detaches ungrouped tabs at once. Agent-created tabs stay in the NightClaw group in
 either mode.
 
 The extension excludes incognito tabs, internal pages such as `chrome://` and
@@ -275,14 +275,14 @@ setup** switch.
   bootstrap and standalone relay wake-up.
 - **Disconnect and disable automatic setup** revokes the pairing, detaches
   debugger sessions, and saves the opt-out.
-- **Use local OpenClaw** clears the opt-out and retries the native host.
+- **Use local NightClaw** clears the opt-out and retries the native host.
 - Saving a manual pairing also clears the opt-out.
 
 ### Upgrades from the retired tab copilot
 
 If Settings says automation is paused to protect a pre-upgrade copilot session,
 confirm old runs are finished. Click **Disconnect and disable automatic setup**,
-then **Use local OpenClaw**. Until then, the extension blocks relay connections,
+then **Use local NightClaw**. Until then, the extension blocks relay connections,
 native setup, manual pairing, tab access changes, and debugger attachment.
 
 Chromium caches a missing native host for the running browser process. If the
@@ -301,7 +301,7 @@ openclaw browser extension status --json
 
 | JSON field             | Values                                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `storeInstallRequests` | `requested` (verified OpenClaw request), `missing`, `foreign` (unrecognized), `invalid` (cannot be read or validated) |
+| `storeInstallRequests` | `requested` (verified NightClaw request), `missing`, `foreign` (unrecognized), `invalid` (cannot be read or validated) |
 | `storeDiscovered`      | `enabled` and `awaitingApproval`, reported separately                                                                 |
 
 None of these prove an authenticated relay connection. An `owned` native-host
@@ -334,8 +334,8 @@ discover personal browser profiles; use `extension install` for first-time setup
 
 | Command                                      | Removes                                                                                                                            |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `openclaw browser extension uninstall-store` | macOS only: OpenClaw's Chrome Store request. Chrome may remove the extension on next start. Native registration and dev copy stay. |
-| `openclaw browser extension uninstall-host`  | OpenClaw-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
+| `openclaw browser extension uninstall-store` | macOS only: NightClaw's Chrome Store request. Chrome may remove the extension on next start. Native registration and dev copy stay. |
+| `openclaw browser extension uninstall-host`  | NightClaw-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
 | `extension uninstall-host --remove-store`    | Windows: owned Store requests, then owned native registration.                                                                     |
 
 Both commands refuse foreign or malformed files. Remove the extension itself in
@@ -360,7 +360,7 @@ must be able to wake it (see [standalone relay](#standalone-direct-loopback-rela
 Gateway route as automatic bootstrap, for desktop helpers. It needs a local Gateway config and rejects
 `--gateway-url`. Its output contains the relay credential; do not log it.
 
-For a laptop with Chrome but no OpenClaw or browser node, pair directly to a
+For a laptop with Chrome but no NightClaw or browser node, pair directly to a
 remote Gateway:
 
 ```bash
@@ -375,7 +375,7 @@ exact `/browser/extension` WebSocket path without a path-rewriting proxy prefix.
 ## External CDP clients
 
 The relay supports Browser Relay Authentication v2 clients such as mcporter.
-OpenClaw and external clients can stay connected together, but they share the
+NightClaw and external clients can stay connected together, but they share the
 same tabs: navigation by one client can invalidate another client's snapshot
 refs. This is not an isolated browser per client.
 
@@ -393,7 +393,7 @@ refs. This is not an isolated browser per client.
   matched to pages. Pages Chrome refuses to debug, such as the Chrome Web Store
   or tabs reported as "Cannot attach to this target.", are skipped with a
   one-time warning. An updated extension returns the same refusal for tabs
-  containing a protected OpenClaw extension frame, so older Gateways keep
+  containing a protected NightClaw extension frame, so older Gateways keep
   listing healthy tabs during a staggered upgrade.
 
 After the extension connection drops or Chrome closes a target, attachments are
@@ -404,7 +404,7 @@ reattach until cleanup succeeds; restore Chrome access, then retry or
 **Disconnect**. Debugger teardown does not guarantee that pending network
 requests are canceled.
 
-These protections need both a current extension and a current OpenClaw. Update
+These protections need both a current extension and a current NightClaw. Update
 the Store extension, or rerun `openclaw browser extension install` and reload an
 unpacked copy from `chrome://extensions`.
 
@@ -450,13 +450,13 @@ writes one response and exits.
   request can supply a host, executable path, or credential.
 - Responses stay below Chrome's 1 MiB native-message limit. Pairing keys never
   appear in launcher arguments, manifests, status JSON, or diagnostics.
-- On POSIX, the launcher and manifest live in an OpenClaw-owned mode-`0700`
+- On POSIX, the launcher and manifest live in an NightClaw-owned mode-`0700`
   directory; manifests are mode `0600`. Symlinks, foreign ownership, unsafe
   modes, path traversal, wildcard origins, and foreign same-name registrations
   are rejected.
 - The manifest allows the official Chrome Web Store origin plus path-derived
   development origins. Development IDs follow Chromium's
-  `crx_file::id_util::GenerateIdForPath` for approved OpenClaw-owned paths.
+  `crx_file::id_util::GenerateIdForPath` for approved NightClaw-owned paths.
 - The relay uses connection-bound HMAC proofs. The per-host key is never sent in
   a URL, header, subprotocol, or frame during v2 authentication. On POSIX, a
   foreign-owned or non-regular key file is refused, and a group/other-readable
@@ -486,10 +486,10 @@ openclaw doctor
 - **Extension version mismatch:** reload the unpacked extension from
   `chrome://extensions` and rerun browser doctor. Fully restart Chrome if the
   versions still differ.
-- **Waiting for local OpenClaw:** run `extension status`, then install or repair
+- **Waiting for local NightClaw:** run `extension status`, then install or repair
   the native host.
 - **Automatic setup disabled:** enable it in Settings or click **Use local
-  OpenClaw**.
+  NightClaw**.
 - **Manual setup required:** use the advanced pairing flow. This is expected for
   direct remote Gateway setups. On Windows, first check that the native
   executable and matching local CLI are installed and pass their ACL and context

@@ -8,11 +8,11 @@ title: "Codex app-server transport"
 sidebarTitle: "App-server transport"
 ---
 
-How OpenClaw starts and reaches the Codex app-server. Field defaults are in [Codex plugin config fields](/plugins/codex-harness/config-fields). Part of the [Codex harness](/plugins/codex-harness) guide.
+How NightClaw starts and reaches the Codex app-server. Field defaults are in [Codex plugin config fields](/plugins/codex-harness/config-fields). Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## App-server transport
 
-For ordinary harness turns, OpenClaw starts a managed Codex binary: a newer
+For ordinary harness turns, NightClaw starts a managed Codex binary: a newer
 Codex you installed yourself, or the one shipped with the official plugin
 (currently `@openai/codex` `0.179.0`):
 
@@ -20,7 +20,7 @@ Codex you installed yourself, or the one shipped with the official plugin
 codex app-server --listen stdio://
 ```
 
-OpenClaw resolves the shipped `@openai/codex/bin/codex.js` from the
+NightClaw resolves the shipped `@openai/codex/bin/codex.js` from the
 loader-selected plugin root using Node package resolution, including
 npm-hoisted and pnpm-linked dependencies. On Windows, Node runs the same package
 entrypoint without requiring a `codex.cmd` shim. Set `appServer.command` only
@@ -28,11 +28,11 @@ when you intentionally want a different executable.
 
 ### Newer installed Codex
 
-New OpenAI models can require a newer Codex version than your OpenClaw release
+New OpenAI models can require a newer Codex version than your NightClaw release
 bundles. [GPT-6.3 Astra](https://github.com/openai/codex/blob/58a34cdec07973026e933ce8ee6d436df11d22b9/codex-rs/models-manager/models.json#L4-L80)
 requires Codex `0.177.0` or newer. The bundled version meets that minimum.
 
-To get a newer compatible Codex between OpenClaw releases, install it on the
+To get a newer compatible Codex between NightClaw releases, install it on the
 Gateway host:
 
 ```bash
@@ -48,7 +48,7 @@ Check that `/status` shows `Runtime: OpenAI Codex`, then use `/codex models`
 to inspect the live catalog for your account. Installing Codex alone does not
 fix automatic routing or grant account access to a model.
 
-ChatGPT gates new models on the Codex version that runs the turn, so OpenClaw
+ChatGPT gates new models on the Codex version that runs the turn, so NightClaw
 uses a newer Codex from `PATH` (for example `npm i -g @openai/codex`, a Bun
 global install, Homebrew, or the standalone installer) when it is safe, and the
 shipped binary otherwise. Once per Gateway process it checks the first `codex`
@@ -66,7 +66,7 @@ on `PATH` and uses it only when all of these hold:
   Equal, older, unparseable, and prerelease versions are skipped.
 - It has the same major version as the shipped binary. The app-server protocol
   has no negotiated version, so a new major is treated as incompatible. A newer
-  release with the same major can still change a request that OpenClaw uses
+  release with the same major can still change a request that NightClaw uses
   after `initialize`; these checks do not detect that. If a newer Codex
   misbehaves, set `appServer.command` to a specific binary or remove the newer
   `codex` from the Gateway's `PATH`.
@@ -78,13 +78,13 @@ on `PATH` and uses it only when all of these hold:
   because those sources can override this location. An absent macOS preferences
   domain is not a restriction. No auth or turn is involved.
 
-Otherwise OpenClaw uses the shipped binary. The Gateway logs one line with the
+Otherwise NightClaw uses the shipped binary. The Gateway logs one line with the
 chosen binary, its version, and the reason, for example
 `Codex app-server: using installed /usr/local/bin/codex 0.180.0 (newer than bundled 0.179.0)`
 or `Codex app-server: using bundled 0.179.0 (installed /usr/local/bin/codex 0.159.0 is not newer)`.
 
 If the selected Codex later fails to start, fails `initialize`, or reports
-another version (for example after an in-place upgrade), OpenClaw starts the
+another version (for example after an in-place upgrade), NightClaw starts the
 shipped binary for that request before any thread or turn exists, logs one
 warning, and keeps using the shipped binary until the Gateway restarts. A start
 that stops because its request was cancelled or became stale, such as a session
@@ -94,16 +94,16 @@ Gateway restart repeats the selection, which picks up Codex installs, upgrades,
 and removals.
 
 The binary selection does not decide which OpenAI models the picker shows. The
-ChatGPT subscription model list reports the OpenClaw version, with a `99.0.0`
+ChatGPT subscription model list reports the NightClaw version, with a `99.0.0`
 fallback when it is unavailable or not a calendar version with a four-digit
 year of 2026 or later (see
 [Model discovery](/plugins/codex-harness/model-discovery)), so it can
 list a model that the selected Codex binary is too old to run. A Codex-harness
 turn on such a model fails with a message that names the running Codex version
-and asks you to update your global Codex and restart the Gateway. OpenClaw does
+and asks you to update your global Codex and restart the Gateway. NightClaw does
 not switch that turn to another harness. In Control UI, the failure offers
-**Start a new session**: a new session on the OpenClaw harness, with the same
-agent and model, that asks the agent to update Codex for you. OpenClaw itself
+**Start a new session**: a new session on the NightClaw harness, with the same
+agent and model, that asks the agent to update Codex for you. NightClaw itself
 never installs or updates Codex.
 
 `appServer.command`, `OPENCLAW_CODEX_APP_SERVER_BIN`, and remote app-servers
@@ -121,11 +121,11 @@ selection even when a macOS desktop bundle is installed. When
 `"user"` and can load native Computer Use state, managed startup instead prefers
 the desktop app binary that owns the required macOS permissions. The same
 desktop-first rule applies when an isolated agent home's effective Codex config
-enables native Computer Use. If no desktop app bundle is installed, OpenClaw
+enables native Computer Use. If no desktop app bundle is installed, NightClaw
 falls back to the package selection. A desktop-first start that finds the
 desktop app does not check `PATH`: the shipped binary is its fallback.
 
-Before cutting over a staged OpenClaw package, run the opt-in managed-binary
+Before cutting over a staged NightClaw package, run the opt-in managed-binary
 check against the candidate installation:
 
 ```bash
@@ -155,9 +155,9 @@ with native clients. A private supervised binding uses the supervision
 connection regardless of the ordinary harness default. Independent App Server
 processes retain separate live status and approval state.
 
-For managed local app-servers with an agent home, OpenClaw sets
+For managed local app-servers with an agent home, NightClaw sets
 `thread_unload_delay_secs=0`, overriding native post-unsubscribe retention.
-OpenClaw keeps warm subscriptions and protects active child work itself. When a
+NightClaw keeps warm subscriptions and protects active child work itself. When a
 conversation needs new configuration, it waits up to ten seconds for that
 thread's unload notification before resuming its history, so a failed thread can
 recover while a sibling continues. If unloading is not confirmed, the binding is
@@ -192,12 +192,12 @@ Codex classifies WebSocket transport as experimental and unsupported. Prefer
 managed stdio or the local Unix control socket for production workloads.
 
 During configuration handoff for a saved WebSocket thread in a system-error
-state, OpenClaw releases its subscription and waits for the app-server to unload
-the failed runtime. Retry your message after OpenClaw confirms the unload to
+state, NightClaw releases its subscription and waits for the app-server to unload
+the failed runtime. Retry your message after NightClaw confirms the unload to
 continue the saved conversation.
 After the last subscriber leaves an idle thread, the server waits for
 `thread_unload_delay_secs`. Codex 0.177.3 defaults to 60 seconds and 0.164.0 to
-30 minutes. The server can outlast OpenClaw’s check even with no other clients.
+30 minutes. The server can outlast NightClaw’s check even with no other clients.
 If the thread stays loaded, check for other subscribers and confirm the previous
 turn’s outcome before retrying.
 
@@ -228,10 +228,10 @@ before converting existing strings to arrays.
 
 `appServer.serviceTier` is used only when no shared Fast-mode run control is
 supplied. On Codex harness turns, shared Fast on starts from `priority`, Fast off
-sends `null` to clear the OpenClaw-owned tier, and auto decides for each model
+sends `null` to clear the NightClaw-owned tier, and auto decides for each model
 call. `/codex fast off` is separate: it persists `flex` in the bound native
 conversation preference for later conversation-bound turns and does not change
-the shared OpenClaw session policy. These values describe native configuration
+the shared NightClaw session policy. These values describe native configuration
 and preference state, not observed provider routing.
 
 Ultrafast requires an effective shared Fast-mode selection of `"ultrafast"`.
@@ -258,9 +258,9 @@ starts from `priority` until the shared selection explicitly requests Ultrafast.
 Standard (`false`) and inactive Auto remain off.
 
 `appServer.networkProxy` is explicit because it changes the Codex sandbox
-contract. When enabled, OpenClaw also sets `features.network_proxy.enabled` and
+contract. When enabled, NightClaw also sets `features.network_proxy.enabled` and
 `default_permissions` in the Codex thread config so the generated permission
-profile can start Codex-managed networking. OpenClaw generates a
+profile can start Codex-managed networking. NightClaw generates a
 collision-resistant `openclaw-network-<fingerprint>` profile name from the
 profile body by default; use `profileName` only when a stable local name is
 required.
@@ -308,14 +308,14 @@ parseable semantic version of `0.149.0` or newer. Older, malformed, and
 unversioned handshakes are rejected. Newer versions log a compatibility warning
 and continue through normal runtime and capability validation.
 
-OpenClaw treats non-loopback WebSocket app-server URLs as remote and requires
+NightClaw treats non-loopback WebSocket app-server URLs as remote and requires
 identity-bearing WebSocket auth through `appServer.authToken` or an
 `Authorization` header. `appServer.authToken` and each `appServer.headers.*`
 value can be a SecretInput; the secrets runtime resolves SecretRefs and env
-shorthand before OpenClaw builds app-server start options, and unresolved
+shorthand before NightClaw builds app-server start options, and unresolved
 structured SecretRefs fail before any token or header is sent.
 
-When native Codex plugins are configured, OpenClaw caches one
+When native Codex plugins are configured, NightClaw caches one
 runtime-and-workspace-scoped `plugin/installed` snapshot. This snapshot covers
 installed plugins from Codex-discovered marketplaces, including disabled ownership;
 `plugin/read` resolves only exact configured plugin identities. Failed or
@@ -327,23 +327,23 @@ configured curated plugins retain their automatic recovery path. The model's
 plugin-discovery tool cannot install, enable, or authenticate a plugin.
 
 `app/installed` reports installed app runtime state, and `app/read` returns
-authenticated metadata for at most 100 requested app IDs per call. OpenClaw
+authenticated metadata for at most 100 requested app IDs per call. NightClaw
 force-refreshes the first cold installed snapshot and consolidates successful
 curated installations into one app-inventory refresh. Later cached reads do
 not force repeated connector refreshes.
 
 Deny-by-default Codex app policy is evaluated per thread, so an explicitly
 allowed app can be installed and authenticated before it becomes callable.
-OpenClaw provisionally admits only ownership-proven, policy-approved apps,
+NightClaw provisionally admits only ownership-proven, policy-approved apps,
 creates the thread with `_default.enabled = false` and explicit app overrides,
 then calls `app/installed` once with that thread's ID and `forceRefresh: false`.
-If that snapshot reports missing, disabled, or non-callable apps, OpenClaw logs
+If that snapshot reports missing, disabled, or non-callable apps, NightClaw logs
 one warning and continues with the remaining tools. Codex still enforces
 managed restrictions, workspace policy, and app/tool permissions; unavailable
 apps gain no access.
 
-The check completes before OpenClaw injects history, starts a turn, or
-persists the native thread binding. If the snapshot request fails, OpenClaw deletes a persistent
+The check completes before NightClaw injects history, starts a turn, or
+persists the native thread binding. If the snapshot request fails, NightClaw deletes a persistent
 provisional thread with `thread/delete` or unsubscribes an ephemeral thread
 with `thread/unsubscribe`. If safe cleanup cannot be confirmed, it retires the
 owning app-server connection. Supervised branches also clean up their temporary
@@ -351,12 +351,12 @@ check and retain recovery state when cleanup fails.
 
 With `allow_all_plugins`, an explicitly disabled configured workspace plugin
 still denies its owned apps. When `app/read` does not expose that ownership,
-OpenClaw uses its `plugin/installed` snapshot and reads only the exact
+NightClaw uses its `plugin/installed` snapshot and reads only the exact
 configured plugin's details to reserve the denied app IDs. It does not scan
 unrelated marketplaces or install, enable, or authenticate the disabled plugin;
 missing ownership blocks account-wide access.
 
-Only connect OpenClaw to a `0.149.0` or newer remote app-server trusted to accept
+Only connect NightClaw to a `0.149.0` or newer remote app-server trusted to accept
 configured marketplace plugin installs and inventory refreshes. Missing modern
 inventory methods and server, authentication, or transport failures block the request.
 

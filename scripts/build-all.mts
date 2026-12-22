@@ -721,13 +721,20 @@ if (isDirectRunUrl(process.argv[1], import.meta.url)) {
     console.log(buildAllUsage());
   } else if (args) {
     const { runLegacySourceUpdateBuild } = await import("./lib/source-update-build.mts");
-    const legacyExit = await runLegacySourceUpdateBuild(args.profile, (env) =>
-      runBuildAllSteps(args.profile, { env }),
+    const { getNightclawResourceGuard } = await import("../src/infra/nightclaw-resource-guard.ts");
+    const exitCode = await getNightclawResourceGuard().runHeavyJob(
+      { kind: "build", priority: "owner" },
+      async () => {
+        const legacyExit = await runLegacySourceUpdateBuild(args.profile, (env) =>
+          runBuildAllSteps(args.profile, { env }),
+        );
+        return (
+          legacyExit ??
+          (await withDistArtifactOwnership(process.cwd(), () => runBuildAllSteps(args.profile)))
+            .exitCode
+        );
+      },
     );
-    const exitCode =
-      legacyExit ??
-      (await withDistArtifactOwnership(process.cwd(), () => runBuildAllSteps(args.profile)))
-        .exitCode;
     if (exitCode !== 0) {
       process.exitCode = exitCode;
     }

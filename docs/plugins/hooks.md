@@ -6,10 +6,10 @@ read_when:
   - You are building a plugin that needs before_tool_call, before_agent_reply, message hooks, or lifecycle hooks
   - You need to block, rewrite, or require approval for tool calls from a plugin
   - You are deciding between internal hooks and plugin hooks
-  - You are projecting OpenClaw cron wakes into an external host scheduler
+  - You are projecting NightClaw cron wakes into an external host scheduler
 ---
 
-Plugin hooks let a native OpenClaw plugin observe or change agent runs, tool
+Plugin hooks let a native NightClaw plugin observe or change agent runs, tool
 calls, message delivery, and lifecycle events. Register a typed handler with
 `api.on("hook_name", handler)` and return the result documented for that hook.
 
@@ -182,7 +182,7 @@ plugin instance and reruns registration with the new settings.
 
 The catalog is the registration API, not a promise that every runtime emits
 every hook. For example, `before_agent_run` is implemented by the embedded and
-CLI runners and by Gateway admission for OpenClaw worker turns. Workers with the
+CLI runners and by Gateway admission for NightClaw worker turns. Workers with the
 `worker-turn-admission-v1` capability report their final system prompt after
 completing host runtime facts and skill references. The Gateway supplies its
 authoritative prepared triggering prompt, history, channel, account, sender, and

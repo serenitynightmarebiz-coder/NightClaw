@@ -1,4 +1,5 @@
 import { getRuntimeConfig } from "../config/config.js";
+import { isOwnerActiveWithin } from "./owner-activity.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import { outboundDeliveryNotifications } from "../infra/delivery-queue-cache.js";
@@ -38,6 +39,8 @@ import {
 import type { GatewayCronState } from "./server-cron-contract.js";
 import type { GatewayCronReconciliation } from "./server-cron-reconciled.js";
 import { scheduleGatewayIdleTask } from "./server-idle-task.js";
+import { startNightclawDreamingIdleTask } from "./server-nightclaw-dreaming.js";
+import { readUrgentGoals, resolveNightclawDreamingStateDir } from "../infra/nightclaw-dreaming-state.js";
 import {
   clearGatewayMaintenanceHandles,
   type GatewayMaintenanceHandles,
@@ -184,6 +187,45 @@ export function scheduleGatewayPostReadyMaintenance(params: {
         },
       );
     },
+  });
+  scheduleGatewayIdleTask({
+    id: "nightclaw:dreaming-sync",
+    scheduler: params.scheduler,
+    delayMs: params.delayMs,
+    retryDelayMs: Math.max(1_000, params.delayMs),
+    isClosing: () => params.signal.aborted || params.isClosing(),
+    isBusy: () => isRecovering() || isMemoryPressureHigh(),
+    log: params.log,
+    errorMessage: "NightClaw dreaming sync failed",
+    run: async () => {
+      const { syncNightclawDreamingInputs, createNightclawDreamingSyncProviders } = await import("../infra/nightclaw-dreaming-sync.js");
+      const { getNightclawDreamingProviders, registerNightclawDreamingProvider } = await import("../infra/nightclaw-dreaming-provider-registry.js");
+      const { getRuntimeConfig } = await import("../config/config.js");
+      const cfg = getRuntimeConfig();
+      const { readNightclawUrgentGoals } = await import("./nightclaw-urgent-goals.js");
+      registerNightclawDreamingProvider({
+        readUrgentGoals: () => readNightclawUrgentGoals(cfg),
+      });
+      const workspaceDir = process.env.OPENCLAW_WORKSPACE_DIR ?? process.cwd();
+      const registry = getNightclawDreamingProviders();
+      const providers = createNightclawDreamingSyncProviders(workspaceDir);
+      if (registry.readCompletedCards) providers.readCompletedCards = registry.readCompletedCards as any;
+      if (registry.readUrgentGoals) providers.readUrgentGoals = registry.readUrgentGoals as any;
+      if (registry.readFacts) providers.readFacts = registry.readFacts as any;
+      await syncNightclawDreamingInputs({
+        stateDir: resolveNightclawDreamingStateDir(),
+        providers,
+      });
+    },
+  });
+  startNightclawDreamingIdleTask({
+    scheduler: params.scheduler,
+    delayMs: params.delayMs,
+    isBusy: () => isRecovering() || isMemoryPressureHigh(),
+    isClosing: () => params.signal.aborted || params.isClosing(),
+    log: params.log,
+    ownerActive: () => isOwnerActiveWithin(5 * 60 * 1000),
+    urgentGoalActive: async () => (await readUrgentGoals(resolveNightclawDreamingStateDir())).length > 0,
   });
   params.scheduler.schedule({
     id: "startup:maintenance",

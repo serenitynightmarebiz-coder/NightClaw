@@ -1,21 +1,21 @@
 ---
-summary: "Run the OpenClaw Gateway on Boat, or select Boat for Crabbox cloud workers"
+summary: "Run the NightClaw Gateway on Boat, or select Boat for Crabbox cloud workers"
 read_when:
-  - You want to run OpenClaw on a Boat Ubuntu sandbox
+  - You want to run NightClaw on a Boat Ubuntu sandbox
   - You want a Boat cloud worker while keeping the Gateway elsewhere
 title: "Boat"
 ---
 
 [Boat](https://boat.dev), formerly ASCII Box, provides Ubuntu virtual machines
-with SSH and Docker. There are two different ways to use it with OpenClaw:
+with SSH and Docker. There are two different ways to use it with NightClaw:
 
 - **Host the Gateway on Boat**: the Gateway, channels, credentials, and workspace
   live on the VM. Follow the hosting steps below.
 - **Keep your Gateway elsewhere and run cloud sessions on Boat**: use the existing
   [Crabbox cloud worker provider](#cloud-workers-through-crabbox). Do not install
-  another OpenClaw sandbox provider plugin.
+  another NightClaw sandbox provider plugin.
 
-Boat owns VM allocation, billing, stop/resume, and snapshots. OpenClaw is not a
+Boat owns VM allocation, billing, stop/resume, and snapshots. NightClaw is not a
 Boat model provider and does not route inference through Boat's integrated agents.
 
 ## Host the Gateway on Boat
@@ -33,11 +33,11 @@ Copy the returned sandbox ID and use it explicitly in later commands. The
 examples below use `bx_23456789`; replace it with your own ID.
 
 - `--no-env` avoids injecting Boat account environments and credentials into the
-  new VM. Configure your OpenClaw connections during onboarding instead.
+  new VM. Configure your NightClaw connections during onboarding instead.
 - `--no-auto-stop` is for an always-on Gateway and requires an eligible Boat plan.
   It keeps compute billing active until you stop the sandbox. For a bounded test,
   omit it and check the auto-stop deadline with `boat info`; the default is one hour.
-  OpenClaw activity does not automatically extend Boat's deadline.
+  NightClaw activity does not automatically extend Boat's deadline.
 
 ```bash
 boat ssh bx_23456789
@@ -45,7 +45,7 @@ boat ssh bx_23456789
 
 ### Install and onboard
 
-Inside the Boat SSH shell, use the standard OpenClaw installer and onboarding:
+Inside the Boat SSH shell, use the standard NightClaw installer and onboarding:
 
 ```bash
 curl -fsSL https://openclaw.ai/install.sh | bash -s -- --no-onboard
@@ -55,7 +55,7 @@ openclaw gateway status
 
 For an existing installation, use `openclaw configure` to change connections
 instead of repeating onboarding. The installer checks the Node runtime;
-Boat's preinstalled Node is not a guarantee that it meets OpenClaw's current
+Boat's preinstalled Node is not a guarantee that it meets NightClaw's current
 [requirements](/install/node).
 
 Keep the Gateway bound to loopback. If a user service cannot be installed in
@@ -101,16 +101,16 @@ deadline after resume, verify `openclaw gateway status`, and restart your servic
 or foreground Gateway if needed. Restart the port forward too. Boat can assign
 a new IP address and SSH host key; `boat ssh` refreshes its own connection data.
 
-Back up your OpenClaw state and workspace independently before deleting a VM or
+Back up your NightClaw state and workspace independently before deleting a VM or
 relying on a stopped snapshot long term. Boat's stopped-disk retention is bounded;
 see [Boat snapshots](https://docs.boat.dev/snapshots) and
-[OpenClaw migration and backups](/install/migrating).
+[NightClaw migration and backups](/install/migrating).
 
 ## Cloud workers through Crabbox
 
 For a Gateway running elsewhere, Boat uses the bundled `crabbox` worker provider,
 not a new Boat plugin. Crabbox accepts `boat` as a provider selector while its
-canonical catalog and durable lease identity remain `ascii-box`. OpenClaw resolves
+canonical catalog and durable lease identity remain `ascii-box`. NightClaw resolves
 the aliases advertised by Crabbox for OS and machine discovery; it does not
 maintain a second vendor catalog.
 
@@ -119,7 +119,7 @@ the Gateway. Follow the [Crabbox Boat guide](https://github.com/openclaw/crabbox
 the adapter retains legacy `ASCII_BOX_API_KEY` / `CRABBOX_ASCII_BOX_API_KEY`,
 `asciiBox` configuration, and endpoint names. A standalone `boat login` or
 `BOAT_API_KEY` alone is not the documented Crabbox authentication contract.
-Keep these credentials out of OpenClaw profile settings and setup commands.
+Keep these credentials out of NightClaw profile settings and setup commands.
 
 Merge this profile into your existing configuration:
 
@@ -147,9 +147,9 @@ Merge this profile into your existing configuration:
 
 This starts cold, without prepared reserves or automatic snapshot capture. Size
 selection is left to Crabbox. Add `settings.class` only after checking your
-installed Crabbox's Boat sizing contract; when its catalog is unmapped, OpenClaw
+installed Crabbox's Boat sizing contract; when its catalog is unmapped, NightClaw
 does not invent CPU/RAM values or machine choices. Boat's own desktop and saved
-snapshots do not imply support for OpenClaw's `settings.desktop` or warm images.
+snapshots do not imply support for NightClaw's `settings.desktop` or warm images.
 
 Cloud workers need a Gateway reachable over public TLS and the normal node
 pairing and execution approvals. Validate the profile, then follow the

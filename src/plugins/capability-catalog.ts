@@ -7,8 +7,6 @@ import { getPluginValueInstance, wrapCurrentPluginInstance } from "./plugin-inst
 
 const CAPABILITY_CATALOG_FAMILIES = [
   { family: "speechProviders", method: "synthesize" },
-  { family: "realtimeTranscriptionProviders", method: "createSession" },
-  { family: "realtimeVoiceProviders", method: "createBridge" },
 ] as const;
 
 export const capabilityCatalogFamilies: readonly (typeof CAPABILITY_CATALOG_FAMILIES)[number]["family"][] =

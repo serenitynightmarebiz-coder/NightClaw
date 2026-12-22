@@ -31,7 +31,7 @@ openclaw dns setup --apply
 | `--domain <domain>` | Wide-area discovery domain (for example `openclaw.internal`).                       |
 | `--apply`           | Install/update CoreDNS config and (re)start the service. Requires sudo, macOS only. |
 
-Without `--domain`, OpenClaw uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
+Without `--domain`, NightClaw uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
 
 If no domain is configured, `--domain` is not a valid DNS name, or `--apply`
 runs off macOS or without a tailnet IP, the CLI prints the specific reason on

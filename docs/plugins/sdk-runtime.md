@@ -26,7 +26,7 @@ register(api) {
 }
 ```
 
-`api.runtime.version` is the OpenClaw product version, the same value the CLI reports.
+`api.runtime.version` is the NightClaw product version, the same value the CLI reports.
 
 `api.runtime.capabilities` is an optional, read-only list of host capability IDs (absent on older hosts and during metadata-only registration). Check for a documented ID before relying on the behavior; an absent ID means unsupported, whatever the product version.
 
@@ -242,7 +242,7 @@ Native plugins run in the Gateway process and are not sandboxed. `plugins.allow`
 
 These fields are optional in the SDK type; feature-detect them. Diagnostic subscriptions from `onDiagnosticEvent` or `onInternalDiagnosticEvent` are removed automatically on disposal.
 
-Release your own timers, listeners, sockets, watchers, and child processes in `onDispose` or the service's `stop()`; OpenClaw does not track native resources. Also drop stored handles, because Node can keep an old ESM module and its variables after replacement:
+Release your own timers, listeners, sockets, watchers, and child processes in `onDispose` or the service's `stop()`; NightClaw does not track native resources. Also drop stored handles, because Node can keep an old ESM module and its variables after replacement:
 
 ```ts
 clearInterval(timer);
@@ -271,9 +271,9 @@ Declare it for new plugins and any plugin that meets these rules:
 - **Disposal releases everything the plugin started.** Register cleanup with `api.lifecycle.onDispose` and wait for your own workers and timers there.
 - **A context engine keeps turn state durable.** The new version's engine finishes the turn: it receives `commitTurn` for the whole turn and runs maintenance once.
 
-OpenClaw never runs two versions at once, and calls that arrive during the swap wait for the new version. A long tool call still delays handover, and a turn hands over only when every replaced plugin it uses declares the field. If the new version drops the turn's context engine, the turn ends with an error. Reload status and logs name the plugins that kept a turn waiting.
+NightClaw never runs two versions at once, and calls that arrive during the swap wait for the new version. A long tool call still delays handover, and a turn hands over only when every replaced plugin it uses declares the field. If the new version drops the turn's context engine, the turn ends with an error. Reload status and logs name the plugins that kept a turn waiting.
 
-An explicit reload validates metadata and config, then waits for in-flight work. If that times out, the reload fails and the old instance keeps running. Otherwise OpenClaw stops services and channels, runs `gateway_stop`, sends `cleanup` callbacks `reason: "restart"`, and registers the new instance, restoring the previous code and config if registration fails. A plugin cannot reload itself from its own active call.
+An explicit reload validates metadata and config, then waits for in-flight work. If that times out, the reload fails and the old instance keeps running. Otherwise NightClaw stops services and channels, runs `gateway_stop`, sends `cleanup` callbacks `reason: "restart"`, and registers the new instance, restoring the previous code and config if registration fails. A plugin cannot reload itself from its own active call.
 
 Plugins can declare [`generationOverlap: true`](/plugins/manifest#generation-overlap) when each generation owns its registration, services, state, and cleanup independently. Both generations must opt in. New work moves to the successor while admitted turns finish on the predecessor. Shared module globals and exclusive ports are still unsafe.
 
@@ -322,7 +322,7 @@ const result = await api.runtime.system.postSessionNotice({
 
 ### Memory runtime replacement
 
-Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingProviders })` returning `drain()` (which may return `{ errors }`) and `resume()`. Fence acquisition of managers whose acquired embedding adapter objects retire, not by provider ID. Retiring managers must not publish into a replacement's caches. Without this hook, OpenClaw calls `closeAllMemorySearchManagers`, when provided.
+Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingProviders })` returning `drain()` (which may return `{ errors }`) and `resume()`. Fence acquisition of managers whose acquired embedding adapter objects retire, not by provider ID. Retiring managers must not publish into a replacement's caches. Without this hook, NightClaw calls `closeAllMemorySearchManagers`, when provided.
 
 ## Storage helpers
 
@@ -344,7 +344,7 @@ Memory runtimes may implement `prepareReload({ retireRuntime, retiringEmbeddingP
 
 Unscoped writes and schema changes invalidate all write tokens. Tokens never grant effect authority.
 
-The deprecated `withOpenClawAgentDatabaseRuntime` and `withOpenClawAgentDatabaseAsync` work through 2026-12-31 and are removed in the first January 2027 stable release; see the [SQLite migration guide](/plugins/sdk-migration/sqlite-async#debug-proxy-capture-and-raw-sqlite).
+The deprecated `withNightClawAgentDatabaseRuntime` and `withNightClawAgentDatabaseAsync` work through 2026-12-31 and are removed in the first January 2027 stable release; see the [SQLite migration guide](/plugins/sdk-migration/sqlite-async#debug-proxy-capture-and-raw-sqlite).
 
 `openclaw database port` and the built-in backup and restore cover only the families in the [PostgreSQL support matrix](/gateway/postgresql#support-matrix); private PostgreSQL stores need their own. See [Database engine adapters](/plugins/sdk-overview/infrastructure#database-engine-adapters-experimental). A worker created outside core transports, such as with `createCpuTrackedWorker`, opens its own PostgreSQL pool and reports the `openclaw.postgres.pool.self-root` diagnostic and `postgresPoolSelfRootCount`.
 
@@ -425,7 +425,7 @@ Both errors come from `openclaw/plugin-sdk/agent-harness-runtime`. Return them a
 | Error                                    | When to return it                                                                                                                                                                                                                                                                       |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AgentHarnessModelRequestPolicyError`    | The harness confirmed a deployment model-request gate refusal. Stops credential and model fallback and shows fixed operator guidance. Not for ordinary upstream 401/403 or an unverified code.                                                                                          |
-| `AgentHarnessRuntimeUpdateRequiredError` | The harness runtime is too old for the requested model. The message must name the update. The failure notice records `harness_update_required`, and Control UI offers **Start a new session** on the OpenClaw harness to perform the update. OpenClaw never updates the runtime itself. |
+| `AgentHarnessRuntimeUpdateRequiredError` | The harness runtime is too old for the requested model. The message must name the update. The failure notice records `harness_update_required`, and Control UI offers **Start a new session** on the NightClaw harness to perform the update. NightClaw never updates the runtime itself. |
 
 The harness host's `preparedEnvironment()` returns non-secret execution facts. When `hostExecutionRequired` is true, use the host's `createToolSurfaceAsync()` execution tools instead of a native shell environment overlay; the host binds credential selection at child launch and tool overrides cannot replace it.
 
@@ -455,7 +455,7 @@ The harness host's `preparedEnvironment()` returns non-secret execution facts. W
 <ParamField path="api.name" type="string">
   Plugin display name.
 </ParamField>
-<ParamField path="api.config" type="OpenClawConfig">
+<ParamField path="api.config" type="NightClawConfig">
   Read-only config snapshot from registration. With the default hybrid reload mode, changes to `plugins.entries.<id>` replace the instance and rerun registration. In long-lived callbacks, prefer the supplied `cfg` or `api.runtime.config.current()`.
 </ParamField>
 <ParamField path="api.pluginConfig" type="Record<string, unknown>">

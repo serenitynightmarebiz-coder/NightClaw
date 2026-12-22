@@ -1,15 +1,15 @@
 ---
-summary: "Enable OpenClaw Code Mode, override one model, and recover from tool errors"
+summary: "Enable NightClaw Code Mode, override one model, and recover from tool errors"
 title: "Code Mode quickstart"
 read_when:
-  - You want to enable OpenClaw code mode for an agent run
+  - You want to enable NightClaw code mode for an agent run
   - You need the per-agent or per-model override example
   - A code-mode tool call failed and you need the recovery steps
 ---
 
 ## Enable code mode
 
-When `tools.codeMode` is absent, OpenClaw uses the `"auto"` tier: Code Mode
+When `tools.codeMode` is absent, NightClaw uses the `"auto"` tier: Code Mode
 engages only for models marked preferred in the provider catalog. No
 configuration is required for this default.
 
@@ -243,7 +243,7 @@ UTF-16 units. Syntax errors and uncaught nested tool failures become failed
 `exec` or `wait` results. The model can read the error, correct its code, and
 continue with the normal tool surface.
 
-OpenClaw does not replay a failed program. Earlier calls may have changed
+NightClaw does not replay a failed program. Earlier calls may have changed
 state, and a failed call may have partially applied. Inspect state and do not
 repeat completed actions. This also applies after `wait` resumes a cell.
 
@@ -273,7 +273,7 @@ for orchestrating concurrent sub-agents with normal JavaScript control flow.
 Swarm is enabled by default; Code Mode activation is separate.
 
 The Swarm globals, `API.read("agents.d.ts")`, and Swarm prompt hints appear only
-when Swarm is enabled and the native OpenClaw `sessions_spawn` tool is in the
+when Swarm is enabled and the native NightClaw `sessions_spawn` tool is in the
 catalog and allowed for the run. An MCP tool with the same name does not
 qualify. `agents.run()` does not require the standalone `agents_wait` tool;
 direct low-level Swarm use requires both tools.

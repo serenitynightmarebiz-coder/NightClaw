@@ -16,7 +16,7 @@ export async function resolveSessionToolPreviewSandboxPolicy(params: {
     | Pick<SessionEntry, "sessionId" | "sandbox" | "sandboxMode" | "createdActor">
     | undefined;
   context?: SessionWorkerPlacementContext;
-  /** Effective agent runtime; OpenClaw (or unset) runs the native runner. */
+  /** Effective agent runtime; NightClaw (or unset) runs the native runner. */
   agentRuntime?: string;
 }): Promise<SandboxToolPolicy | undefined> {
   const sandbox = resolvePreparedSandboxRuntimeStatus({

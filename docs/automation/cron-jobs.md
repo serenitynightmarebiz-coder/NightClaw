@@ -3,13 +3,13 @@ doc-schema-version: 1
 summary: "Automations: scheduled jobs, webhooks, and Gmail PubSub triggers for the Gateway scheduler"
 read_when:
   - Scheduling background jobs or wakeups
-  - Wiring external triggers (webhooks, Gmail) into OpenClaw
+  - Wiring external triggers (webhooks, Gmail) into NightClaw
   - Migrating heartbeat monitoring to ordinary scheduled jobs
 title: "Automations"
 sidebarTitle: "Automations"
 ---
 
-Automations are OpenClaw's built-in scheduler. The scheduler persists jobs, wakes the agent at the right time, and can deliver output to a chat channel, a webhook, or nowhere.
+Automations are NightClaw's built-in scheduler. The scheduler persists jobs, wakes the agent at the right time, and can deliver output to a chat channel, a webhook, or nowhere.
 
 Manage automations with the `openclaw automations` CLI; `openclaw cron` remains an alias for the same commands.
 
@@ -176,7 +176,7 @@ The choice is reported in full and compact job reads and does not change the
 conversation's saved Access. Current role, account, model, and runtime grants
 still apply when the job runs; saving a choice does not grant access.
 OpenAI CLI runtimes reject explicit Daybreak because they cannot honor that choice;
-select Standard or use the OpenClaw or native Codex runtime.
+select Standard or use the NightClaw or native Codex runtime.
 
 Jobs with explicit Access persist with a private `accessAgentTurn` payload kind.
 Readers from before this feature reject that unknown kind and quarantine the job

@@ -160,7 +160,7 @@ In an idle, empty composer, the waveform replaces Send and starts Talk (realtime
 
 GPT-Live tries a ChatGPT OAuth subscription profile before Platform API-key access. The browser never receives a provider API key or OAuth token. Provider, model, voice, transport, and VAD defaults live in **Settings → Communications → Talk** (requires `operator.admin`). See [Talk mode](/nodes/talk).
 
-- While Talk is live, the waveform shows the microphone level. Screen readers announce `Connecting voice input…`, `Listening…`, or `Asking OpenClaw…` while a realtime tool call consults the larger model.
+- While Talk is live, the waveform shows the microphone level. Screen readers announce `Connecting voice input…`, `Listening…`, or `Asking NightClaw…` while a realtime tool call consults the larger model.
 - If the selected microphone fails, **Use System default for this call** retries once with the system default without changing your preference.
 - Status chimes (**Listening**, **Call end**, **Ready for reply**) can be turned off under **Settings → Talk → Status chimes**.
 - **Video Talk** works with OpenAI Platform Realtime WebRTC and Google Live (GPT-Live is audio-only). Camera frames go directly from the browser to the provider, never through the Gateway.
@@ -336,7 +336,7 @@ The agent requests cards through `message`:
 | Field    | Description                                                                                                                                                                      |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`  | Required search text, unless `plugin` is set.                                                                                                                                    |
-| `kind`   | `app`, `plugin`, or `skill`. Omit to check plugins, then skills. `app` matches only official plugins whose title names the app (for example **Gmail for OpenClaw**).             |
+| `kind`   | `app`, `plugin`, or `skill`. Omit to check plugins, then skills. `app` matches only official plugins whose title names the app (for example **Gmail for NightClaw**).             |
 | `plugin` | Exact ClawHub package name, such as `@expediagroup/expedia-openclaw`. Cannot be combined with `query` or `kind`. Community plugins show **View details** instead of **Install**. |
 
 Omit `channel` and `target` to reply to the current conversation. ClawHub supplies the official badge and the Gateway checks installation status; the agent cannot set either. No match or an unavailable catalog returns an explanation in chat.

@@ -20,8 +20,6 @@ import type {
   ImageGenerationProviderPlugin,
   MediaUnderstandingProviderPlugin,
   MusicGenerationProviderPlugin,
-  RealtimeTranscriptionProviderPlugin,
-  RealtimeVoiceProviderPlugin,
   SpeechProviderPlugin,
   TranscriptSourceProvider,
   VideoGenerationProviderPlugin,
@@ -170,7 +168,7 @@ type OpenClawPluginLifecycleApi = Partial<
 
 /**
  * Main registration API injected into native plugin entry files.
- * @experimental All plugin APIs are experimental. Pin and test OpenClaw host versions.
+ * @experimental All plugin APIs are experimental. Pin and test NightClaw host versions.
  * @see https://docs.openclaw.ai/plugins/sdk-overview#api-stability
  */
 export type OpenClawPluginApi = {
@@ -281,16 +279,6 @@ export type OpenClawPluginApi = {
     provider:
       | SpeechProviderPlugin
       | ((context: PluginCapabilityCatalogHostContext) => SpeechProviderPlugin),
-  ) => void;
-  registerRealtimeTranscriptionProvider: (
-    provider:
-      | RealtimeTranscriptionProviderPlugin
-      | ((context: PluginCapabilityCatalogHostContext) => RealtimeTranscriptionProviderPlugin),
-  ) => void;
-  registerRealtimeVoiceProvider: (
-    provider:
-      | RealtimeVoiceProviderPlugin
-      | ((context: PluginCapabilityCatalogHostContext) => RealtimeVoiceProviderPlugin),
   ) => void;
   registerMediaUnderstandingProvider: (provider: MediaUnderstandingProviderPlugin) => void;
   registerTranscriptSourceProvider: (provider: TranscriptSourceProvider) => void;

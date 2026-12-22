@@ -1,15 +1,15 @@
 ---
-summary: "OpenClaw database locations, schema versions, integrity checks, and downgrade recovery"
+summary: "NightClaw database locations, schema versions, integrity checks, and downgrade recovery"
 read_when:
   - Diagnosing a newer database schema error
   - Checking database compatibility before an update or downgrade
   - Proposing a SQLite or persistent-store change
   - Preparing storage operations for another database backend
-  - Recovering a database for an older OpenClaw release
+  - Recovering a database for an older NightClaw release
 title: "Database schemas"
 ---
 
-OpenClaw stores control-plane state in the shared state database and agent data in one database per agent. SQLite is the default; shared state and agent stores also support the [PostgreSQL engine](/gateway/postgresql). SQLite schema migrations run forward when a database opens. Doctor supports owner-supplied consecutive forward migrations for PostgreSQL state and agent schemas, with exact predecessor backups. Older OpenClaw builds refuse databases written by a newer schema.
+NightClaw stores control-plane state in the shared state database and agent data in one database per agent. SQLite is the default; shared state and agent stores also support the [PostgreSQL engine](/gateway/postgresql). SQLite schema migrations run forward when a database opens. Doctor supports owner-supplied consecutive forward migrations for PostgreSQL state and agent schemas, with exact predecessor backups. Older NightClaw builds refuse databases written by a newer schema.
 
 Linux [durable background exec](/gateway/background-process) stores its restart
 ownership facts in the first-use `durable_background_processes` shared-state table.

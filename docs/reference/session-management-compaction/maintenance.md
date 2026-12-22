@@ -109,7 +109,7 @@ writes can proceed between them. Each scan keeps its original age cutoff;
 newly due entries retain their deadline for the next scan. Explicit cleanup
 remains exhaustive.
 
-OpenClaw no longer creates automatic `sessions.json.bak.*` rotation backups during Gateway writes. The current schema rejects the legacy `session.maintenance.rotateBytes` key, and `openclaw doctor --fix` removes it from older configs.
+NightClaw no longer creates automatic `sessions.json.bak.*` rotation backups during Gateway writes. The current schema rejects the legacy `session.maintenance.rotateBytes` key, and `openclaw doctor --fix` removes it from older configs.
 
 Migration recovery originals and exact pre-Doctor recovery files are separate
 from ordinary session retention: they are excluded from the live session disk
@@ -284,7 +284,7 @@ reclamation.
 Use Doctor's offline `compact` operation when a full rewrite is needed.
 
 If any archive chunk is missing or its recorded size or hash does not match, reading
-or restoring that transcript fails explicitly. OpenClaw does not substitute an
+or restoring that transcript fails explicitly. NightClaw does not substitute an
 empty transcript. Restore the matching file from a backup, or restore a
 complete supported database backup; a checksum cannot reconstruct deleted
 bytes. Keep independent backups before enabling extraction.
@@ -325,7 +325,7 @@ pinned, or referenced sessions stay online. Storage status reports a SQL-only
 eligibility preview for a bounded batch. It does not verify on-disk files,
 count every candidate, or guarantee detachment.
 
-OpenClaw verifies the transcript files and writes a detached-session manifest
+NightClaw verifies the transcript files and writes a detached-session manifest
 next to them in `cold/` before removing the database rows. Detached chats no
 longer appear in lists, history, or search and cannot be restored online. This
 reduces the live database footprint, not the space used by transcript files.
@@ -335,7 +335,7 @@ are no longer referenced by the database.
 
 ### Downgrading After The SQLite Flip
 
-Stop the Gateway and back up its state. Using the current SQLite-capable OpenClaw
+Stop the Gateway and back up its state. Using the current SQLite-capable NightClaw
 version, restore archived legacy session stores and transcript artifacts before
 starting an older file-backed version:
 
@@ -362,7 +362,7 @@ disposal; see [Pre-update backups](/install/updating#before-updating-create-a-ve
 Restore does not export changes made only in SQLite after migration. Sessions
 created after the SQLite flip are SQLite-only and will not appear to an older
 file-backed runtime. If you re-upgrade after a downgrade, run the Doctor
-inspection and validation sequence again so OpenClaw can verify restored legacy
+inspection and validation sequence again so NightClaw can verify restored legacy
 artifacts before importing.
 
 ## Cron sessions and run logs

@@ -6,7 +6,7 @@ read_when:
   - You need a read-only health report for CI or preflight automation
 ---
 
-Run `openclaw doctor` to repair and migrate an OpenClaw install. This page covers the
+Run `openclaw doctor` to repair and migrate an NightClaw install. This page covers the
 command, its automation flags, and the read-only lint mode.
 
 You can run Doctor after an update without first starting the Gateway. Plugin
@@ -39,7 +39,7 @@ database even when no migration is pending. A different file owner or unsupporte
 immutable flags. Fix the reported access problem and rerun Doctor; use `openclaw doctor --lint` for read-only diagnostics meanwhile.
 
 When the System agent runs Doctor, it uses a separate process from the same
-OpenClaw installation. Bulk diagnostic checks can then run without blocking the
+NightClaw installation. Bulk diagnostic checks can then run without blocking the
 Gateway's event loop. This uses the existing `--non-interactive` behavior,
 including its safe migrations; it does not enable additional repairs. Once
 started, Doctor finishes and releases its resources before a cancelled caller

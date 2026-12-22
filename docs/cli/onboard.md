@@ -1,7 +1,7 @@
 ---
 summary: "CLI reference for `openclaw onboard` (interactive onboarding)"
 read_when:
-  - You want to establish inference, then finish setup with OpenClaw
+  - You want to establish inference, then finish setup with NightClaw
 title: "Onboard"
 ---
 
@@ -9,7 +9,7 @@ title: "Onboard"
 
 Guided setup that establishes inference first: it detects existing AI access,
 waits for your provider choice, verifies that connection, persists only the working route, and then starts
-OpenClaw to configure the rest. `openclaw setup` reaches this flow on fresh
+NightClaw to configure the rest. `openclaw setup` reaches this flow on fresh
 systems or whenever an onboarding option is present; configured systems use
 bare `openclaw setup` for system-agent chat. `openclaw setup --baseline` only
 writes the baseline config/workspace.
@@ -128,7 +128,7 @@ instead of writing `auth-profiles.json` or modifying SQLite directly.
   clients can send it in either `auth.token` or `auth.password`.
 - `--flow import`: runs a detected migration provider (for example Hermes via `--import-from hermes`) against a fresh setup. After confirmation, onboarding stages config, credentials, workspace files, memory, and skills under private temporary targets; imported inference must pass a live completion before workspace and agent state are promoted and configuration is committed. Failure or cancellation before promotion leaves the live target untouched. External activation steps that cannot be rolled back, such as Codex plugin installation, run afterward and remain retryable from the migration report. Migration import options (`--flow import`, `--import-from`, `--import-source`, and `--import-secrets`) cannot be combined with `--reset`; run the import without `--reset`. Use [`openclaw migrate`](/cli/migrate) for dry-run plans, overwrite mode, verified backups, reports, and exact mappings.
 - `--remote-url`, `--remote-token`, and `--remote-password`: prefill the classic remote Gateway step and override stored remote values for this run. Pass either a token or a password, not both. Equivalent URL spellings, such as a trailing slash or an explicit default port, preserve saved credentials and transport settings. Changing the host, path, or query selects a different credential target. A newly discovered SSH tunnel also selects a new target, even with the same loopback URL. The interactive step asks for one **Gateway secret**, whether the remote Gateway calls it a token or password, and stores it as `gateway.remote.token`. Credentials stay masked and follow the plaintext or SecretRef storage choice. Leave the secret blank and confirm to keep an existing credential. To connect without a shared secret, leave it blank, decline keeping an existing credential if offered, then explicitly confirm **Continue without a Gateway secret?**. Reference storage offers the same confirmation before asking for the reference.
-- `--modern` is a compatibility alias for the OpenClaw conversational setup
+- `--modern` is a compatibility alias for the NightClaw conversational setup
   assistant. It uses the same live-inference gate as `openclaw setup` and
   accepts only `--workspace`, `--agent-name`, `--accept-risk`,
   `--non-interactive`, and `--json`. Other setup flags are rejected instead of
@@ -147,7 +147,7 @@ environment variables, and supported local CLIs. Detection only presents choices
 it does not run live inference, install plugins, choose a model, or persist credentials.
 A provider marked **Setup and utility**, such as Apple Foundation Models, is
 verified and saved as `utilityModel` without replacing the primary model. On a
-fresh installation, it powers the OpenClaw setup assistant; choose a separate
+fresh installation, it powers the NightClaw setup assistant; choose a separate
 primary model before opening regular agent chat. Existing primary models and
 credentials remain unchanged when you add a utility model.
 
@@ -160,7 +160,7 @@ The provider picker includes installed and installable official providers.
 Choose **More…** to search every available provider group, including the ones
 on the first screen; regions, plans, and auth methods
 then appear in a second menu. Supported browser or device sign-in and masked
-API-key or token methods use the same live completion path. OpenClaw persists
+API-key or token methods use the same live completion path. NightClaw persists
 only the verified model route and its credential after the test succeeds; a
 failed candidate does not replace the configured model or save the attempted
 credential. In local onboarding, **Skip for now** prepares the agent's
@@ -168,9 +168,9 @@ workspace and local Gateway configuration, then exits without starting the Gatew
 or AI chat. Rerun `openclaw onboard` when you are ready to connect AI; interrupted
 baseline setup resumes under its existing onboarding owner.
 
-In guided mode, `--workspace <dir>` supplies OpenClaw's proposed workspace
+In guided mode, `--workspace <dir>` supplies NightClaw's proposed workspace
 and the isolated inference context. It is not persisted until you approve the
-OpenClaw setup proposal. Classic and noninteractive onboarding persist their
+NightClaw setup proposal. Classic and noninteractive onboarding persist their
 workspace through their normal setup flow. A workspace must be a directory or
 a new path beneath directories; a file, non-directory ancestor, dangling
 symbolic link, or symlink loop is rejected before setup or reset, with the
@@ -210,7 +210,7 @@ copy-pasteable dashboard URL, including an SSH port-forward command for a
 loopback Gateway, and waits up to five minutes. A successful connection
 continues in the browser; an unreachable Gateway or a timeout falls back to the
 terminal. Pass `--tui` to go straight there. On a fresh single-agent setup with a
-running Gateway, whichever client opens shows **🦞 Welcome to OpenClaw**, an empty
+running Gateway, whichever client opens shows **🦞 Welcome to NightClaw**, an empty
 saved conversation. Your configured model then writes the greeting without waiting
 for you to type. The agent uses the name you supplied or wrote in `IDENTITY.md`, or
 Molty with the lobster avatar by default. If you pass `--tui` and decline the
@@ -218,13 +218,13 @@ background service, no Gateway is running, so the terminal opens an ordinary fir
 chat without the saved welcome.
 If applying setup fails after inference succeeds, the status identifies workspace,
 Gateway, or general setup failure rather than an AI check failure. The detailed
-error keeps its recovery guidance, and onboarding falls back to the conversational OpenClaw
+error keeps its recovery guidance, and onboarding falls back to the conversational NightClaw
 chat to finish interactively. Channels, agents,
-plugins, and other optional features remain OpenClaw chat territory: run
+plugins, and other optional features remain NightClaw chat territory: run
 `openclaw` and use `open channel wizard for <channel>` to hand channel
 credential collection to a masked terminal wizard. To change the model
-provider or its authentication, exit OpenClaw and run `openclaw onboard`;
-OpenClaw does not open the guided or classic provider flows.
+provider or its authentication, exit NightClaw and run `openclaw onboard`;
+NightClaw does not open the guided or classic provider flows.
 
 On a configured install, running `openclaw onboard` again offers the current
 default model in the detected-connections group. Choose it for a verification
@@ -238,7 +238,7 @@ remote Gateway setup, imports, or full Gateway controls. For conversational
 non-inference setup and repair, run `openclaw setup`; `openclaw onboard
 --modern` is a compatibility alias through the same inference gate. The classic
 wizard can optionally verify the default model with a live completion, but
-OpenClaw will not start until its own live inference check passes.
+NightClaw will not start until its own live inference check passes.
 
 After a manual package upgrade, classic local setup checks whether the existing agent
 database needs migration before saving setup choices. If prompted, stop the Gateway
@@ -250,11 +250,11 @@ state:
 - If the active config file is missing or has no authored settings (empty or
   metadata-only), it starts guided onboarding.
 - If the config file exists but fails validation, it starts the classic
-  onboarding path with `openclaw doctor` guidance. OpenClaw needs working
+  onboarding path with `openclaw doctor` guidance. NightClaw needs working
   inference and is not used to repair this pre-inference state.
 - If the config file is valid, it opens the normal agent TUI. A reachable
   configured Gateway with an agent and model goes directly to that UI without
-  onboarding or OpenClaw. On a configured install, reach OpenClaw with
+  onboarding or NightClaw. On a configured install, reach NightClaw with
   `/openclaw` inside the TUI or `openclaw setup`.
 
 Remote setup reuses device pairing for the selected Gateway, including a
@@ -354,7 +354,7 @@ openclaw onboard --non-interactive --accept-risk --skip-health \
 ```
 
 Set `OPENAI_API_KEY` before running this example. The `codex` selector uses
-OpenClaw's official plugin catalog. If the required plugin is already installed
+NightClaw's official plugin catalog. If the required plugin is already installed
 but needs approval to enable it, use
 `openclaw plugins enable <plugin-id> --accept-capabilities` instead. The flag
 approves only that plugin operation; it is not a global bypass. The same
@@ -377,7 +377,7 @@ openclaw onboard --non-interactive --accept-risk --skip-health \
   --custom-image-input
 ```
 
-`--custom-api-key` is optional; if omitted, onboarding checks `CUSTOM_API_KEY` in env. For an endpoint that does not enforce authentication, pass `--custom-no-auth` instead. This persists `auth: "none"` and skips credential lookup, including `CUSTOM_API_KEY`. Do not combine it with `--custom-api-key`. Explicit no-auth requires the effective `openai-completions` adapter; Responses and Azure OpenAI routes are rejected before reset or persistence. OpenClaw marks common vision model IDs (GPT-4o/4.1/5.x, Claude 3/4, Gemini, Qwen-VL, LLaVA, Pixtral, and similar) as image-capable automatically. Pass `--custom-image-input` for unknown custom vision IDs, or `--custom-text-input` to force text-only metadata. Use `--custom-compatibility openai-responses` for OpenAI-compatible endpoints that support `/v1/responses` but not `/v1/chat/completions`; valid values are `openai` (default), `openai-responses`, `anthropic`.
+`--custom-api-key` is optional; if omitted, onboarding checks `CUSTOM_API_KEY` in env. For an endpoint that does not enforce authentication, pass `--custom-no-auth` instead. This persists `auth: "none"` and skips credential lookup, including `CUSTOM_API_KEY`. Do not combine it with `--custom-api-key`. Explicit no-auth requires the effective `openai-completions` adapter; Responses and Azure OpenAI routes are rejected before reset or persistence. NightClaw marks common vision model IDs (GPT-4o/4.1/5.x, Claude 3/4, Gemini, Qwen-VL, LLaVA, Pixtral, and similar) as image-capable automatically. Pass `--custom-image-input` for unknown custom vision IDs, or `--custom-text-input` to force text-only metadata. Use `--custom-compatibility openai-responses` for OpenAI-compatible endpoints that support `/v1/responses` but not `/v1/chat/completions`; valid values are `openai` (default), `openai-responses`, `anthropic`.
 
 For `openai` and `openai-responses`, omit `--custom-model-id` to discover models from the base URL's `/models` endpoint (for example, `/v1/models`). Onboarding saves all discovered models and uses the first as the default. An explicit `--custom-model-id` skips discovery and configures that model. Discovery sends the supplied API key and times out after five seconds. If the endpoint is unavailable, returns invalid data, or lists no models, rerun with `--custom-model-id`. Anthropic-compatible setup always requires that flag.
 
@@ -530,7 +530,7 @@ Output: `--suppress-gateway-token-output` disables the automatic Control UI hand
 `--json` does not imply non-interactive mode in guided or classic onboarding.
 Without an interactive terminal, both onboarding modes return a structured
 JSON error; add `--non-interactive --accept-risk` for automation.
-With `--modern`, JSON is a one-shot OpenClaw overview and exits after that
+With `--modern`, JSON is a one-shot NightClaw overview and exits after that
 single result. Use `--non-interactive` for other scripts. Invalid existing
 configuration also returns one JSON failure; repair guidance remains on stderr.
 Non-interactive provider setup failures, including an unreachable local model

@@ -50,7 +50,7 @@ service afterward. Declining continues with read-only `--lint` checks and exits
 apply. While a question is waiting, phase progress messages pause.
 
 If the shared state database uses a newer schema, Doctor refuses before offering
-an update. Run Doctor from the OpenClaw install that wrote the state, or another
+an update. Run Doctor from the NightClaw install that wrote the state, or another
 compatible build. See [Database schemas](/reference/database-schemas).
 
 When Doctor asks **Apply recommended config repairs now?** and the config file
@@ -83,7 +83,7 @@ that Gateway, then run `openclaw doctor --fix` from an independent shell.
   a running service is reconciled through the native installer. Services that
   were offline keep their launcher and stop state; use the reported
   `openclaw gateway install --force` command for their drift.
-- On Linux, Doctor backs up and refreshes outdated OpenClaw unit policy and runs
+- On Linux, Doctor backs up and refreshes outdated NightClaw unit policy and runs
   `daemon-reload`; operator drop-ins are unchanged. The current stop policy is 330
   seconds. For a Gateway with a shorter or unreported shutdown budget (such as
   2026.9.5), Doctor asks it to drain work and waits up to the update's per-step
@@ -91,7 +91,7 @@ that Gateway, then run `openclaw doctor --fix` from an independent shell.
   a warning; a session write in progress refuses the stop and names its phase.
 - A loaded, enabled macOS job is stopped before repair and resumed afterward.
 - Read-only database snapshots and initial integrity scans time out after 30
-  seconds per database. Stop that database's Gateway and other OpenClaw processes
+  seconds per database. Stop that database's Gateway and other NightClaw processes
   and retry; a timeout does not prove corruption.
 - Package-root discovery, config loading and Tailscale inspection each time out
   after 60 seconds, naming the phase and recommending
@@ -105,7 +105,7 @@ that Gateway, then run `openclaw doctor --fix` from an independent shell.
 If migration or config repair cannot finish, Doctor leaves the service stopped
 and exits `1`, naming the path and next action:
 
-- **Unsupported workspace version:** use an OpenClaw build that supports
+- **Unsupported workspace version:** use an NightClaw build that supports
   that version. Preserve the shared database unchanged.
 - **Unreadable or conflicting exec policy:** stop the Gateway and node hosts,
   then reconcile the named legacy file or interrupted claim with a verified copy

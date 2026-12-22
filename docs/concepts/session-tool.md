@@ -7,7 +7,7 @@ read_when:
 title: "Session tools"
 ---
 
-OpenClaw gives agents tools to work across sessions, inspect status, and orchestrate sub-agents.
+NightClaw gives agents tools to work across sessions, inspect status, and orchestrate sub-agents.
 
 `sessions_list`, `sessions_history`, `sessions_search`, `session_status`,
 `sessions_send`, `sessions`, `sessions_create`, and `sessions_spawn` accept an optional
@@ -102,7 +102,7 @@ message them as you. The Gateway rejects the old
 upgrading.
 
 Start the Gateway with the ID of one existing agent you trust, such as `research`.
-OpenClaw rejects agents whose creation record names another agent or a template as
+NightClaw rejects agents whose creation record names another agent or a template as
 the creator. Agents without a creation record, including those installed with
 Template Add, are accepted.
 
@@ -365,7 +365,7 @@ the preview in its queued event and creates no chat bubble.
 
 A supervised child's `sessions_send` to the parent that receives its final result never starts a parent turn and returns no reply. If the parent is running, the message joins that run; otherwise the parent reads it on its next turn. Sessions made with `sessions_create` are not supervised, so their sends to their creator start a turn.
 
-To post in another conversation and have the agent handle it there, call `message` with `action: "send"`, an explicit `channel` and `target`, a text `message`, and `run: true` (plus `threadId` for a topic when the channel supports it and `tools.sessions.allowThreadTargets` is on). The target must already have its own session for this agent (not the main session or a shared session; direct chats need `session.dmScope: "per-account-channel-peer"` without an identity link), and the agent needs the `message` send action and `sessions_send`. Only after the channel confirms the whole post does OpenClaw start a separate turn in that session, with the posted text as input from the sending session; its answer is delivered in the target conversation. `run.status` is `started`, `not_started` (with `posted` and a reason) or `unknown`. Nothing is retried: if the post succeeded but the turn did not start, do not resend. Media, multiple targets, a missing `channel`, channels delivered through another Gateway, the current conversation, the completion-report recipient and conversations without a session are refused before posting.
+To post in another conversation and have the agent handle it there, call `message` with `action: "send"`, an explicit `channel` and `target`, a text `message`, and `run: true` (plus `threadId` for a topic when the channel supports it and `tools.sessions.allowThreadTargets` is on). The target must already have its own session for this agent (not the main session or a shared session; direct chats need `session.dmScope: "per-account-channel-peer"` without an identity link), and the agent needs the `message` send action and `sessions_send`. Only after the channel confirms the whole post does NightClaw start a separate turn in that session, with the posted text as input from the sending session; its answer is delivered in the target conversation. `run.status` is `started`, `not_started` (with `posted` and a reason) or `unknown`. Nothing is retried: if the post succeeded but the turn did not start, do not resend. Media, multiple targets, a missing `channel`, channels delivered through another Gateway, the current conversation, the completion-report recipient and conversations without a session are refused before posting.
 
 Waited and delayed replies return the run's full answer, not its 4,096-character
 preview. If the full answer is not available under the requester's access, the
@@ -448,7 +448,7 @@ Inspect that run before retrying.
 
 Delegated turns write to the target session's transcript. When a same-session
 target already sent its final reply to the source conversation through `message`,
-OpenClaw skips the duplicate. Otherwise the reply goes to the requesting turn's
+NightClaw skips the duplicate. Otherwise the reply goes to the requesting turn's
 channel, account, recipient, and thread. Resetting, deleting, or replacing the
 original session stops replies that have not started sending.
 
@@ -495,11 +495,11 @@ When route metadata is available, `session_status` includes a `Route context` JS
 
 - `origin` is where the session was created.
 - `active` is the current live-run route, reported only for the session being handled now.
-- `deliveryContext` is the stored delivery route that OpenClaw can reuse for later delivery.
+- `deliveryContext` is the stored delivery route that NightClaw can reuse for later delivery.
 
 ## Session state changes
 
-OpenClaw keeps a durable log of material session state changes (direct human messages to watched sessions, child-run outcomes, goal changes, compaction). `sessions_list` rows and `session_status` expose `stateVersion`, and `session_status` accepts `changesSince: <version>` to return the events after that version, with `historyGap` when the version predates retained history. Watchers receive one coalesced stale-state notice when another actor changes a watched session. Events expose `outcome`, `channel`, or `turns`. See [Session state awareness](/concepts/session-state).
+NightClaw keeps a durable log of material session state changes (direct human messages to watched sessions, child-run outcomes, goal changes, compaction). `sessions_list` rows and `session_status` expose `stateVersion`, and `session_status` accepts `changesSince: <version>` to return the events after that version, with `historyGap` when the version predates retained history. Watchers receive one coalesced stale-state notice when another actor changes a watched session. Events expose `outcome`, `channel`, or `turns`. See [Session state awareness](/concepts/session-state).
 
 `sessions_yield` ends the current turn so the next message can be an announced child completion event. Use it for announcing sub-agents, not [Swarm collectors](/tools/swarm), which need `agents_wait` or an awaited `agents.run()` in Code Mode.
 
@@ -522,7 +522,7 @@ Key options:
 
 Sub-agents below the default depth limit of `5` receive `sessions_spawn`, `subagents`, `sessions_list`, and `sessions_history` so they can manage their own children. Set a lower `maxSpawnDepth` to make sessions leaves sooner.
 
-Announcing runs return a completion event to the requester. Collectors need explicit collection, thread-bound sessions reply in the bound thread, and quiet runs send no completion notification. If the completion origin identifies only a channel, OpenClaw can reuse the requester session's stored route (`lastChannel` / `lastTo`).
+Announcing runs return a completion event to the requester. Collectors need explicit collection, thread-bound sessions reply in the bound thread, and quiet runs send no completion notification. If the completion origin identifies only a channel, NightClaw can reuse the requester session's stored route (`lastChannel` / `lastTo`).
 
 For ACP-specific behavior, see [ACP Agents](/tools/acp-agents).
 

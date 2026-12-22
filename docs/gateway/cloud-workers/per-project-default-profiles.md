@@ -28,7 +28,7 @@ An explicit `profileId` or `deviceId` in `sessions.dispatch` always wins. A targ
 
 The enrolled node stores its identity, durable device token, endpoint, worker bundles, and workspaces under an isolated per-lease state directory on the disposable box. Allocation retries use the fixed Crabbox lease and existing setup identity; first-device redemption requires its enrollment to remain live. Cleanup can retain that resource identity after cancellation without restarting the old dispatch.
 
-OpenClaw derives one fixed `cbx_...` lease ID from the durable provision operation and passes it to `crabbox warmup --lease-id`; the generated slug is display metadata only. If warmup commits but its response is lost, Gateway reconciliation repeats the same fixed-ID operation and Crabbox returns or adopts only the exactly attested lease. Intent drift, terminal ID reuse, and ambiguous unverified resources are rejected without allocating a replacement.
+NightClaw derives one fixed `cbx_...` lease ID from the durable provision operation and passes it to `crabbox warmup --lease-id`; the generated slug is display metadata only. If warmup commits but its response is lost, Gateway reconciliation repeats the same fixed-ID operation and Crabbox returns or adopts only the exactly attested lease. Intent drift, terminal ID reuse, and ambiguous unverified resources are rejected without allocating a replacement.
 
 Graceful Gateway shutdown cancels in-flight provisioning and releases its resources.
 Startup does not reconstruct or replay that dispatch. The root session’s resume
@@ -36,4 +36,4 @@ input can request provisioning again after checking current state. Durable resou
 identity, leases, and cleanup intent still prevent lost allocations from being
 blindly replaced; explicit **Stop cloud device…** keeps its destruction behavior.
 
-An interrupted legacy dispatch may have allocated a random lease without recording its ID. OpenClaw cannot identify that allocation safely from the old operation alone. It refuses reconstruction and slug adoption, retaining the unresolved allocation and cleanup record across restarts instead of treating the resource as gone. Identify and clean up any prior lease before starting a new dispatch; do not guess by slug. Automatic identification or settlement of the old record is not supported. Legacy records already marked failed are not reopened automatically.
+An interrupted legacy dispatch may have allocated a random lease without recording its ID. NightClaw cannot identify that allocation safely from the old operation alone. It refuses reconstruction and slug adoption, retaining the unresolved allocation and cleanup record across restarts instead of treating the resource as gone. Identify and clean up any prior lease before starting a new dispatch; do not guess by slug. Automatic identification or settlement of the old record is not supported. Legacy records already marked failed are not reopened automatically.

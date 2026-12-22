@@ -1,14 +1,14 @@
 ---
-summary: "End-to-end architecture of OpenClaw memory: tiers, provenance, recall lanes, the user model, and standing intents"
+summary: "End-to-end architecture of NightClaw memory: tiers, provenance, recall lanes, the user model, and standing intents"
 title: "Memory architecture"
 sidebarTitle: "Memory architecture"
 read_when:
-  - You want the complete picture of how OpenClaw memory works end to end
+  - You want the complete picture of how NightClaw memory works end to end
   - You want to understand why memory behaves differently for trusted and untrusted content
   - You are deciding which memory surface a new feature or plugin should write to
 ---
 
-Memory Core, OpenClaw's default memory plugin, uses plain files and one SQLite
+Memory Core, NightClaw's default memory plugin, uses plain files and one SQLite
 index, organized into tiers with different trust levels, write rules, and injection behavior. This
 page explains the whole system: what gets written where, how content earns its
 way into long-term memory, how recall works on every turn, and how the system
@@ -36,7 +36,7 @@ Five rules shape everything below:
    with far heavier designs; what degrades memory systems is unreliable
    write-time curation. Long-horizon evaluations consistently show that what
    was written matters more than how it is indexed (LongMemEval,
-   arXiv:2410.10813). OpenClaw therefore moves curation off the busy reply
+   arXiv:2410.10813). NightClaw therefore moves curation off the busy reply
    path and into a dedicated background pass.
 3. **Workspace access and session provenance have different jobs.** Workspace
    permissions control who can edit memory files. Session ingestion records
@@ -220,7 +220,7 @@ evicts the least-recent key beyond that cap. This set is ephemeral runtime
 state: it is not persisted or restored, so a new session or process starts with
 an empty set. The current repository identity remains a separate prepared fact
 used for write annotations; new repository-specific memories receive only that
-current key, not the whole active set. OpenClaw passes that key to memory prompt
+current key, not the whole active set. NightClaw passes that key to memory prompt
 sections as `projectKey`, and `memory-core` owns the instruction that asks the
 agent to add the annotation. Other memory providers receive the same key but get
 no annotation instruction from core, so they can store project scope in their
@@ -277,7 +277,7 @@ storing intentions as prose in a memory file is the least reliable design
 available: prospective recall degrades sharply with context length even
 while retrospective recall stays near perfect, and models cannot be trusted
 to re-infer cancellation (TriggerBench, arXiv:2606.23459; ProEvent-class
-event benchmarks). OpenClaw therefore compiles intentions out of the model:
+event benchmarks). NightClaw therefore compiles intentions out of the model:
 
 - **Time-based intents** ("remind me Friday") become cron jobs via
   [scheduled tasks](/automation/cron-jobs) at the moment they are uttered.
@@ -302,7 +302,7 @@ Memory is the persistence layer an injection attack wants: plant an
 instruction once, have it re-injected forever. Memory poisoning is a
 recognized attack class (OWASP Agentic Applications ASI06; memory injection
 research such as MINJA, arXiv:2503.03704), and detection-based defenses
-measure poorly. OpenClaw defends structurally:
+measure poorly. NightClaw defends structurally:
 
 - **Unforgeable provenance.** Origin labels live in SQLite columns written
   by classification code, never parsed out of memory text. Prose claiming

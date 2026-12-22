@@ -1,22 +1,22 @@
 ---
-summary: "OpenClaw is an open-source AI assistant that runs on your own hardware and meets you in every chat app you already use."
+summary: "NightClaw is an independent fork of OpenClaw. It is not affiliated with, endorsed by, or sponsored by OpenClaw or the OpenClaw Foundation."
 read_when:
-  - Introducing OpenClaw to newcomers
-title: "OpenClaw"
+  - Introducing NightClaw to newcomers
+title: "NightClaw"
 ---
 
-# OpenClaw 🦞
+# NightClaw
 
 <p align="center">
     <img
         src="/assets/openclaw-hero-light.png"
-        alt="OpenClaw"
+        alt="NightClaw"
         width="500"
         class="dark:hidden"
     />
     <img
         src="/assets/openclaw-hero-dark.png"
-        alt="OpenClaw"
+        alt="NightClaw"
         width="500"
         class="hidden dark:block"
     />
@@ -27,12 +27,12 @@ title: "OpenClaw"
 <p align="center">
   <strong>Your AI assistant, on your own hardware, in every chat app you already use.</strong><br />
   One Gateway. Any model. Any device. No hosted service in the middle.<br />
-  Developed in the open by the <a href="https://openclaw.org">OpenClaw Foundation</a>, an independent 501(c)(3). No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off, no lab owns it.
+  NightClaw is an independent fork of OpenClaw, developed in the open. No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off.
 </p>
 
 <Columns>
   <Card title="Get Started" href="/start/getting-started" icon="rocket">
-    Install OpenClaw and bring up the Gateway in minutes.
+    Install NightClaw and bring up the Gateway in minutes.
   </Card>
   <Card title="Run Onboarding" href="/start/onboarding#cli-onboarding" icon="list-checks">
     Guided setup with `openclaw onboard` and pairing flows.
@@ -89,9 +89,9 @@ these hub links to reach the same top-level docs areas from the page body.
   </Card>
 </Columns>
 
-## What is OpenClaw?
+## What is NightClaw?
 
-OpenClaw is a **self-hosted gateway** that connects your favorite chat apps — Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more via channel plugins — to AI coding agents. You run a single Gateway process on your own machine (or a server), and it becomes the bridge between your messaging apps and an always-available AI assistant.
+NightClaw is a **self-hosted gateway** that connects your favorite chat apps — Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more via channel plugins — to AI coding agents. You run a single Gateway process on your own machine (or a server), and it becomes the bridge between your messaging apps and an always-available AI assistant.
 
 **Who is it for?** Developers, power users, and teams who want an AI assistant they can message from anywhere — without giving up control of their data or relying on a hosted service. The same gateway runs as a personal claw on one laptop or as a shared [multiplayer claw](/start/multiplayer); configuration is the only difference.
 
@@ -102,7 +102,7 @@ OpenClaw is a **self-hosted gateway** that connects your favorite chat apps — 
 - **Agent-native**: built for coding agents with tool use, sessions, memory, and multi-agent routing
 - **Open source**: MIT licensed, community-driven
 
-The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why OpenClaw](/start/why-openclaw).
+The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why NightClaw](/start/why-openclaw).
 
 **What do you need?** [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a WAL-reset-safe linked SQLite library. Node 26 is recommended. For security, Node 24.24.0+ on 24.x or Node 26.15.1+ is strongly recommended. You also need an API key from your chosen provider and 5 minutes. For best quality and security, use the strongest latest-generation model available.
 
@@ -111,7 +111,7 @@ The full architecture case — a trusted gateway, untrusted execution, policy en
 ```mermaid
 flowchart LR
   A["Chat apps + plugins"] --> B["Gateway"]
-  B --> C["OpenClaw agent"]
+  B --> C["NightClaw agent"]
   B --> D["CLI"]
   B --> E["Web Control UI"]
   B --> F["macOS app"]
@@ -155,7 +155,7 @@ The Gateway is the single source of truth for sessions, routing, and channel con
 ## Quick start
 
 <Steps>
-  <Step title="Install OpenClaw">
+  <Step title="Install NightClaw">
     <Tabs>
       <Tab title="macOS / Linux / WSL2">
         ```bash
@@ -169,7 +169,7 @@ The Gateway is the single source of truth for sessions, routing, and channel con
       </Tab>
     </Tabs>
 
-    The installer detects your OS, installs Node if needed, installs OpenClaw,
+    The installer detects your OS, installs Node if needed, installs NightClaw,
     and then starts onboarding. Other install methods (npm, pnpm, bun, Docker,
     Nix, from source) are on the [Install](/install) page.
 
@@ -215,14 +215,14 @@ Open the browser Control UI after the Gateway starts.
 - Remote access: [Web surfaces](/web) and [Tailscale](/gateway/tailscale)
 
 <p align="center">
-  <img src="/whatsapp-openclaw.jpg" alt="OpenClaw" width="420" />
+  <img src="/whatsapp-openclaw.jpg" alt="NightClaw" width="420" />
 </p>
 
 ## Configuration (optional)
 
 Config lives at `~/.openclaw/openclaw.json`.
 
-- If you **do nothing**, OpenClaw uses the bundled OpenClaw agent runtime; DMs share the agent's main session, and each group chat gets its own session.
+- If you **do nothing**, NightClaw uses the bundled NightClaw agent runtime; DMs share the agent's main session, and each group chat gets its own session.
 - If you want to lock it down, start with `channels.whatsapp.allowFrom` and (for groups) mention rules.
 
 Example:

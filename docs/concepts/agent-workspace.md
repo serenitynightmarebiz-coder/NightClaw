@@ -18,7 +18,7 @@ The workspace is the **default cwd**, not a hard sandbox. Tools resolve relative
 When sandboxing is enabled and `workspaceAccess` is not `"rw"`, tools operate inside a sandbox workspace under `~/.openclaw/sandboxes`, not your host workspace.
 </Warning>
 
-On the host, workspace-contained OpenClaw file tools also allow registered Git
+On the host, workspace-contained NightClaw file tools also allow registered Git
 linked worktrees of the workspace's repository. Each write checks the current
 registration and resolves filesystem aliases; a copied `.git` file alone grants
 no access. Other repositories and Git metadata remain outside this scope.
@@ -67,7 +67,7 @@ If you already manage the workspace files yourself, disable bootstrap file creat
 ## Sharing generated memory files
 
 The bundled Dreaming writer that used `agents.defaults.workspaceFileMode` and
-`agents.entries.<agentId>.workspaceFileMode` was retired. OpenClaw still accepts
+`agents.entries.<agentId>.workspaceFileMode` was retired. NightClaw still accepts
 these settings but bundled memory no longer uses them. Existing files keep their
 permissions. New session imports are private (`0600`), even in a workspace that
 previously used `0660` for shared reports. Review excerpts before sharing them.
@@ -84,11 +84,11 @@ Keep each agent's workspace path explicit when retaining older directories. Befo
 
 Use **Settings → Agents → Files** in the Control UI to edit these files. **Preview** shows the current draft; **Edit** returns to the editor so you can continue typing, while **Close** returns to **Preview**.
 
-Standard files OpenClaw expects inside the workspace:
+Standard files NightClaw expects inside the workspace:
 
 <AccordionGroup>
   <Accordion title="AGENTS.md - operating instructions">
-    Workspace rules and priorities, loaded at the start of each session. The selected memory plugin provides instructions for saving and recalling information. If you switch plugins, review any memory instructions left in your files. OpenClaw preserves your edits. [Native Codex](/plugins/codex-harness/workspace-bootstrap-files) reads project instructions directly from disk, so an older workspace can still supply its original file-saving directions. Template: [AGENTS.md](/reference/templates/AGENTS).
+    Workspace rules and priorities, loaded at the start of each session. The selected memory plugin provides instructions for saving and recalling information. If you switch plugins, review any memory instructions left in your files. NightClaw preserves your edits. [Native Codex](/plugins/codex-harness/workspace-bootstrap-files) reads project instructions directly from disk, so an older workspace can still supply its original file-saving directions. Template: [AGENTS.md](/reference/templates/AGENTS).
   </Accordion>
   <Accordion title="SOUL.md - persona and tone">
     Persona, tone, and boundaries. Loaded every session. Guide: [SOUL.md personality guide](/concepts/soul).
@@ -123,7 +123,7 @@ Standard files OpenClaw expects inside the workspace:
 </AccordionGroup>
 
 <Note>
-If a required bootstrap file is missing, OpenClaw injects a "missing file" marker into the session and continues. Optional `USER.md` and `MEMORY.md` files are omitted when absent. Large bootstrap files are truncated when injected; adjust general limits with `agents.defaults.bootstrapMaxChars` (default: `20000`) and `agents.defaults.bootstrapTotalMaxChars` (default: `60000`). `USER.md` keeps its separate 4,000-character cap. `openclaw setup` can recreate missing defaults without overwriting existing files.
+If a required bootstrap file is missing, NightClaw injects a "missing file" marker into the session and continues. Optional `USER.md` and `MEMORY.md` files are omitted when absent. Large bootstrap files are truncated when injected; adjust general limits with `agents.defaults.bootstrapMaxChars` (default: `20000`) and `agents.defaults.bootstrapTotalMaxChars` (default: `60000`). `USER.md` keeps its separate 4,000-character cap. `openclaw setup` can recreate missing defaults without overwriting existing files.
 </Note>
 
 The workspace document editor and `agents.files.set` accept up to 2 MiB of UTF-8 text per file, with `IDENTITY.md` keeping its 4 MiB identity-document bound. Larger saves are rejected before replacing the existing document. This byte limit is separate from prompt truncation settings and the identity form's avatar support.
@@ -142,7 +142,7 @@ These live under `~/.openclaw/` and should NOT be committed to the workspace rep
 
 If you need to migrate sessions or config, copy them separately and keep them out of version control.
 
-Older OpenClaw releases wrote `openclaw-workspace-state.json` and `.attested`
+Older NightClaw releases wrote `openclaw-workspace-state.json` and `.attested`
 workspace sidecars. Current
 runtime uses only the shared SQLite database for that state. If Doctor reports
 one of these files, run `openclaw doctor --fix`; Doctor imports valid legacy

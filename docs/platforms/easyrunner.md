@@ -1,20 +1,20 @@
 ---
-summary: "Run the OpenClaw Gateway on EasyRunner with Podman and Caddy"
+summary: "Run the NightClaw Gateway on EasyRunner with Podman and Caddy"
 read_when:
-  - Deploying OpenClaw on EasyRunner
+  - Deploying NightClaw on EasyRunner
   - Running the Gateway behind EasyRunner's Caddy proxy
   - Choosing persistent volumes and auth for a hosted Gateway
 title: "EasyRunner"
 ---
 
-EasyRunner hosts the OpenClaw Gateway as a small containerized app behind its
+EasyRunner hosts the NightClaw Gateway as a small containerized app behind its
 Caddy proxy. This guide assumes an EasyRunner host that runs Podman-compatible
 Compose apps and terminates HTTPS through Caddy.
 
 ## Before you begin
 
 - An EasyRunner server with a domain routed to it.
-- The official OpenClaw image (`ghcr.io/openclaw/openclaw`) or your own build.
+- The official NightClaw image (`ghcr.io/openclaw/openclaw`) or your own build.
 - A persistent config volume for `/home/node/.openclaw`.
 - A persistent workspace volume for `/home/node/.openclaw/workspace`.
 - A strong Gateway token or password.
@@ -59,7 +59,7 @@ detected-container default is `auto`, which resolves to `0.0.0.0`; the explicit
 `--bind lan --port 1455` pins the listener that Caddy expects instead of
 depending on container detection.
 
-## Configure OpenClaw
+## Configure NightClaw
 
 Inside the persistent config volume, declare the external proxy origin and
 require auth:
@@ -100,7 +100,7 @@ SecretRef, plugin, or channel auth failures.
 
 ## Updates and backups
 
-- Pull or build the new OpenClaw image, then redeploy the EasyRunner app.
+- Pull or build the new NightClaw image, then redeploy the EasyRunner app.
 - Back up the `openclaw-config` volume before updates. It holds
   `openclaw.json`, shared auth in `state/openclaw.sqlite`, agent-local profiles
   in `agents/<agentId>/agent/openclaw-agent.sqlite`, and installed plugin package state.

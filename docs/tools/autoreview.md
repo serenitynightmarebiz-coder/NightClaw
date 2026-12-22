@@ -52,7 +52,7 @@ the installation. Do not substitute host shell access or a reviewer child.
 Supply the review target and only explicitly requested overrides. The installed
 canonical helper owns model, thinking, severity, prompts, pass planning, and
 review timeout settings. Updating that helper updates its defaults without an
-OpenClaw release. `mode`, `base`, `commit`, `model`, `thinking`, `maxPriority`,
+NightClaw release. `mode`, `base`, `commit`, `model`, `thinking`, `maxPriority`,
 `passes`, `timeoutSeconds`, `prompt`, `promptFiles`, `datasets`, `sourceContext`,
 and `sourceContextFiles` map to its matching options. File inputs are relative
 to the current sandbox repository. The original session deadline and cancellation
@@ -63,7 +63,7 @@ lifetime, covering preparation, every planned pass, and report completion.
 It is not shortened to the generic 90-second tool default or 600-second cap.
 An unlimited initiating run stays unlimited; Stop and authority revocation
 still cancel the review. With an updated helper, an explicit timeout limits each
-reviewer process from launch through exit; OpenClaw owns that timer, and
+reviewer process from launch through exit; NightClaw owns that timer, and
 preparation and delivery of an exited reviewer's result use the parent lifetime
 instead of starting another copy of the reviewer timer. An explicit timeout also
 bounds the whole call: helper capture, prepared-pass admission, every reviewer

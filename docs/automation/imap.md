@@ -2,7 +2,7 @@
 doc-schema-version: 1
 summary: "Watch an IMAP mailbox and route authenticated incoming email to an isolated restricted reader agent"
 read_when:
-  - Triggering OpenClaw from Fastmail, iCloud, or another IMAP mailbox
+  - Triggering NightClaw from Fastmail, iCloud, or another IMAP mailbox
   - Configuring sender authentication and isolated email reader sessions
   - Troubleshooting IMAP IDLE, mailbox credentials, or rejected senders
 title: "IMAP email trigger"
@@ -109,7 +109,7 @@ authenticator errors: at an `asserted` floor, a matching header can admit mail e
 when local DMARC verification returns `none` or `fail`. Authserv ids are hostnames,
 so `trustedAuthservIds` matching is case-insensitive in both directions. The
 receiving boundary MTA must strip or overwrite untrusted inbound
-`Authentication-Results` values that claim a configured authserv id. OpenClaw cannot
+`Authentication-Results` values that claim a configured authserv id. NightClaw cannot
 establish header-hop provenance from the message alone. RFC-style comments around the
 authserv id, including nested or escaped comments, are treated as whitespace; their
 contents never supply an id or an authentication result. Malformed comments do not

@@ -1,7 +1,7 @@
 ---
 summary: "Runtime config reads and writes, plus the shared process, error, and model-picker utilities"
 read_when:
-  - You are reading or writing OpenClaw config from plugin code
+  - You are reading or writing NightClaw config from plugin code
   - You need a shared process, error, or timing utility instead of a host import
   - You are wiring model-picker persistence or bot-loop protection
 title: "Plugin runtime config and utilities"
@@ -156,7 +156,7 @@ health, and not for externally managed endpoints. On other platforms, and hosts
 that cannot read process start identities, it leaves processes untouched.
 
 For a subprocess that requires Node.js, await `resolveNodeRuntimeExecutableAsync`
-from the same subpath. It uses the current Node executable when OpenClaw
+from the same subpath. It uses the current Node executable when NightClaw
 supports it, or finds a supported Node binary, skipping older versions and Bun's
 `node` shim. It returns `undefined` when none is available; report the missing
 requirement. The synchronous `resolveNodeRuntimeExecutable` is for CLI tooling;
@@ -164,7 +164,7 @@ Gateway request paths should use the async form.
 
 Interactive process adapters can use `spawnTerminalPty` from the same subpath.
 On macOS and Linux, Bun uses its native PTY only on builds that provide
-`Bun.Terminal.pause()` and `resume()`, such as the OpenClaw Bun fork builds.
+`Bun.Terminal.pause()` and `resume()`, such as the NightClaw Bun fork builds.
 Other Bun releases need an installed Node runtime. Node and Windows use
 `node-pty`. See [Bun compatibility](/install/bun-compatibility#known-limitations).
 Pass a signal and an authority check in the second argument. The caller handles
@@ -182,7 +182,7 @@ runtime-process manifest. Keep each worker in its own entry module; do not pass
 source with `eval: true`.
 
 `resolvePackageRuntimeProcessEntrypointUrl(name, packageRoot)` resolves a
-declared host entry inside an OpenClaw package, preferring the built entry
+declared host entry inside an NightClaw package, preferring the built entry
 (including one embedded in a standalone executable) and falling back to the
 source entry in a checkout. A package with neither is rejected. Pass the result
 to `resolveRuntimeWorkerArgv` to use the host's Node/Bun loader policy.
@@ -301,7 +301,7 @@ fallbacks, and tool policy then apply as they do for a typed message. The defaul
 
 Pass `senderIsOwner: false` to keep a consult on guest permissions even when
 `senderId` matches `commands.ownerAllowFrom`. Omit `senderIsOwner` to let
-OpenClaw look up the sender in the configured owner list. Set it to `true`
+NightClaw look up the sender in the configured owner list. Set it to `true`
 only for an authenticated owner. Keep passing `senderId` for `toolsBySender`
 rules.
 

@@ -10,7 +10,7 @@ sidebarTitle: "Steer"
 
 `/steer` first tries to send guidance to an already-active run. It is for
 "adjust this run while it is still working" moments. If the current runtime
-cannot accept steering, OpenClaw sends the message as a normal prompt instead
+cannot accept steering, NightClaw sends the message as a normal prompt instead
 of dropping it.
 
 `/tell` is an alias of `/steer`. The two names are interchangeable everywhere
@@ -55,7 +55,7 @@ It does not answer a pending question, join a collect batch, or change the saved
 `/queue` mode. The new turn keeps its submitter and uses the policy applicable
 when it is admitted.
 
-OpenClaw reports whether the message was queued, started, or rejected. A queued
+NightClaw reports whether the message was queued, started, or rejected. A queued
 notice means the message entered the queue, not that it changed the active run.
 Queue capacity and cancellation still apply. This command also works in
 `openclaw chat` and `openclaw tui --local`.

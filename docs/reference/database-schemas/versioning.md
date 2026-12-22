@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "How OpenClaw records schema versions, when a bump is required, and how updaters cross one"
+summary: "How NightClaw records schema versions, when a bump is required, and how updaters cross one"
 read_when:
   - "Deciding whether a storage change needs a schema-version bump"
   - "Diagnosing a refused update or a newer schema version error"
@@ -64,7 +64,7 @@ Schema changes are additive by default. The `schema-reader-floor` CI check
 - A fresh PostgreSQL agent floor (`agentEngineSchema.minReader`) other than the policy's.
 - Agent PostgreSQL step SQL that writes `openclaw_schema_meta` (where the PostgreSQL floor lives),
   or a released step whose SQL changes.
-- A `getOpenClawAgentMigrationSchema` result that changes for a released version, or a current
+- A `getNightClawAgentMigrationSchema` result that changes for a released version, or a current
   version that differs from `openclaw-agent-schema.sql`.
 - An agent port descriptor that does not publish floors through `readAgentPortMinReader` and
   `writeAgentSqliteMinReader` (`src/infra/database-engine/agent-port-floor.ts`).
@@ -94,7 +94,7 @@ defaults, generated columns, keys and references remain non-additive. PostgreSQL
 newer-reader admission verifies the writer's unchanged whole-catalog seal and
 floor, without scratch DDL or resealing; an unsealed newer store is refused.
 
-OpenClaw applies forward-only migrations to older supported stores. Gateway
+NightClaw applies forward-only migrations to older supported stores. Gateway
 startup checks registered stores before serving. Explicit
 [`openclaw update`](/cli/update) target checks still compare writer versions;
 launcher rollback uses admission instead. Doctor maintenance still refuses a newer
@@ -360,7 +360,7 @@ certificate as an older proof. Existing rows are not backfilled or reinterpreted
 The companion row is pruned with its launch under the same retention policy; the
 schema version is unchanged.
 
-Matching numeric versions are necessary but not sufficient. A release can add a lazy or startup-repairable table, column, index, or trigger without advancing `user_version`, so two databases at the same version can still have different shapes. OpenClaw validates the required table definitions, constraints, indexes, triggers, virtual tables, and table options owned by the running release.
+Matching numeric versions are necessary but not sufficient. A release can add a lazy or startup-repairable table, column, index, or trigger without advancing `user_version`, so two databases at the same version can still have different shapes. NightClaw validates the required table definitions, constraints, indexes, triggers, virtual tables, and table options owned by the running release.
 
 The per-agent companion table `session_reactions` stores message reaction rows
 at the same schema version. The shared database-open additive schema installs it on
@@ -840,10 +840,10 @@ current subscription still has that binding. The table is lazily created on
 first use, rows cascade away with their approval or subscription, and older
 readers ignore it safely.
 
-Installing OpenClaw manually through npm bypasses the updater guard. Database open checks still refuse an incompatible build.
+Installing NightClaw manually through npm bypasses the updater guard. Database open checks still refuse an incompatible build.
 
 The per-agent `session_goal_operations` table stays in the agent schema for
-compatibility, but OpenClaw no longer creates or writes it. Structured
+compatibility, but NightClaw no longer creates or writes it. Structured
 [Goal controls](/tools/goal#gateway-requests-and-retries) are compare-and-set
 writes on the session row. Older releases create the table lazily when they
 need it, and older readers ignore it.
@@ -862,7 +862,7 @@ cannot make a downgrade and re-upgrade safe.
 
 ### Schema bumps and older updaters
 
-OpenClaw 2026.9.2 introduced the update ledger but reopens it with old code after
+NightClaw 2026.9.2 introduced the update ledger but reopens it with old code after
 running the target's Doctor, including a final read after recording its terminal
 outcome. The shared state database runner lets this updater finish by applying
 migration content first and publishing the new schema version later. This rule

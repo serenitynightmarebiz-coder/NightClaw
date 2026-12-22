@@ -67,7 +67,7 @@ If your provider exposes an OpenAI-compatible `/models` API, opt the
 single-provider helper into shared discovery. Bundled providers with such an
 API must list models live, through this option or a `buildProvider` that
 discovers, so the account's listing decides which models appear and new vendor
-models need no OpenClaw release:
+models need no NightClaw release:
 
 ```typescript
 catalog: {
@@ -92,7 +92,7 @@ behaviors:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Credentials    | Discovery uses the catalog's resolved provider credential, preferring `discoveryApiKey` when auth supplies one. Secret-reference markers are never sent as tokens. The default request uses `Authorization: Bearer <token>`; use `buildRequestHeaders` for another vendor auth scheme.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Endpoint       | The default URL is `models` relative to the effective provider `baseUrl`, including an operator override when `allowExplicitBaseUrl` is enabled. Use `endpointPath` for another relative path. Use `endpointUrl: { url, requireBaseUrl }` only for a fixed vendor URL; discovery is skipped unless the effective base URL still equals `requireBaseUrl`, so a custom proxy credential is not sent to the vendor.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Network limits | Fetches use OpenClaw's SSRF guard, one 5-second timeout budget across pagination, a 4 MiB response limit per page, and a 50-page limit. Cross-origin pagination links are rejected; credentials are removed after a cross-origin redirect.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Network limits | Fetches use NightClaw's SSRF guard, one 5-second timeout budget across pagination, a 4 MiB response limit per page, and a 50-page limit. Cross-origin pagination links are rejected; credentials are removed after a cross-origin redirect.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Cache          | Successful, non-empty catalogs are cached for 60 seconds by provider, endpoint, and resolved credential. Empty or unusable results are not cached.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Filtering      | The listing decides which models exist. Exact live IDs keep their trusted static metadata. Disabled, archived, deprecated, and past-`shutdown_date` rows are excluded. A row is declared non-chat when it declares non-text output, disabled chat support, or a non-chat kind (`type`, `mode`, `model_type`, `pipeline_tag`, `metadata.tags`, or a `capabilities` list such as `embedding` or `reranking`), even if it also lists text output; it gets `inference.chat: false`, chat pickers hide it, and a turn on it is refused before any request. A row with no capability evidence is unknown and treated as chat. Weak evidence makes a row the static catalog does not publish unlikely chat (`inference: { chat: true, chatEvidence: "unlikely" }`): an ID naming a non-text family (for example `embed`, `tts`, or `whisper`), a value in a field that other rows of the same listing use for a chat kind (`chat` or `text`), or the plugin's `unknownModelChatEvidence` prior. Unlikely rows stay out of default pickers and setup choices, appear in `all` views, and run when typed or configured. Treating missing evidence as non-chat would hide listed chat models. Use `readRows` only to select rows from a nonstandard response envelope; provider-specific model semantics still belong in a custom catalog. |
 | Admission      | Optional. Set `acceptUnknownModel: ({ id, record }) => boolean` when your request shaping is model-version specific, so discovery cannot publish a model you cannot yet build a valid request for. It is called only for IDs your static catalog does not already publish; known IDs bypass it and keep their published metadata. Return `false` to drop the row. Providers that omit it keep the previous behavior unchanged. Prefer comparing the vendor's advertised capabilities against your own contract checks over a hand-maintained model list, and reject the row when it carries no capability data.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -367,7 +367,7 @@ rows carry their ID elsewhere or the provider must reject some listed rows.
 During model-runtime preparation, `staticCatalog.run` and `prepareSyntheticAuth`
 receive an optional `signal`. Shutdown and plugin/config replacement abort it.
 Stop awaited acquisition when it aborts and finish resource cleanup before the
-hook settles. OpenClaw discards cancelled results and joins cleanup before a
+hook settles. NightClaw discards cancelled results and joins cleanup before a
 replacement can acquire the same agent resources.
 
 Simple completions copy the selected model from that prepared generation and
@@ -505,10 +505,10 @@ This top-level selector is separate from the `catalog.run` callback context.
 When `ctx.providerIds` is present, it contains the normalized provider
 identities selected for that catalog owner. Return `null` before resolving
 credentials or making network requests when the hook serves none of them;
-OpenClaw also filters returned identities to that scope. An absent scope
+NightClaw also filters returned identities to that scope. An absent scope
 means the caller requested the full catalog.
 
-If the upstream provider uses different control tokens than OpenClaw, add a
+If the upstream provider uses different control tokens than NightClaw, add a
 small bidirectional `textTransforms` declaration on that provider instead of replacing the stream path:
 
 ```typescript
@@ -536,7 +536,7 @@ These transforms apply only to this provider. The removed
 
 `input` rewrites the final system prompt and text message content before
 transport. `output` rewrites assistant text deltas and final text before
-OpenClaw parses its own control markers or channel delivery.
+NightClaw parses its own control markers or channel delivery.
 
 For bundled providers that only register one text provider with API-key
 auth plus a single catalog-backed runtime, prefer the narrower
@@ -580,21 +580,21 @@ export default defineSingleProviderPluginEntry({
 });
 ```
 
-`buildProvider` is the live catalog path used when OpenClaw can resolve real
+`buildProvider` is the live catalog path used when NightClaw can resolve real
 provider auth. It may perform provider-specific discovery. Use
 `buildStaticProvider` only for offline rows that are safe to show before auth
 is configured; it must not require credentials or make network requests.
-OpenClaw's `models list --all` display currently executes static catalogs
+NightClaw's `models list --all` display currently executes static catalogs
 only for bundled provider plugins, with an empty config, empty env, and no
 agent/workspace paths.
 
-OpenClaw calls both builders without arguments. If your plugin uses the
-standard manifest builder, OpenClaw applies bundled profile defaults to
+NightClaw calls both builders without arguments. If your plugin uses the
+standard manifest builder, NightClaw applies bundled profile defaults to
 exact model IDs in the static catalog and after live discovery. A custom
 builder or live `projectRows` function controls its own output.
 
 For a custom catalog, use `catalog.run(ctx)` and `catalog.staticRun(ctx)`.
-OpenClaw supplies `ctx.manifestModelDefaults` when it admits a bundled
+NightClaw supplies `ctx.manifestModelDefaults` when it admits a bundled
 profile association. This read-only value contains model IDs and
 `compat.defaultThinkingLevel` values.
 

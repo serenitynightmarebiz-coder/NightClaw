@@ -101,7 +101,7 @@ Keep plugin dependency trees "pure JS/TS" and avoid packages that require
 `postinstall` builds.
 
 Optional: `openclaw.setupEntry` can point at a lightweight setup-only module.
-When OpenClaw needs setup surfaces for a disabled channel plugin, or
+When NightClaw needs setup surfaces for a disabled channel plugin, or
 when a channel plugin is enabled but still unconfigured, it loads `setupEntry`
 instead of the full plugin entry. This keeps startup and setup lighter
 when your main plugin entry also wires tools, hooks, or other runtime-only
@@ -176,7 +176,7 @@ Useful `openclaw.channel` fields beyond the minimal example:
 - `forceAccountBinding`: require explicit account binding even when only one account exists
 - `preferSessionLookupForAnnounceTarget`: prefer session lookup when resolving announce targets
 
-OpenClaw can also merge **external channel catalogs** (for example, an MPM
+NightClaw can also merge **external channel catalogs** (for example, an MPM
 registry export). Drop a JSON file at one of:
 
 - `~/.openclaw/mpm/plugins.json`
@@ -200,9 +200,9 @@ hand-built entries and catalog shims do not have to synthesize it.
 This lets onboarding and diagnostics explain source-plane state without
 importing plugin runtime.
 
-The running OpenClaw installation owns its official channel catalog. For an
+The running NightClaw installation owns its official channel catalog. For an
 official entry, setup automatically uses a local development path only when it
-belongs to the selected OpenClaw source build. You can still explicitly choose
+belongs to the selected NightClaw source build. You can still explicitly choose
 an available local path. Its capability review shows the directory that will
 load.
 

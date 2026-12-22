@@ -36,19 +36,19 @@ Plugins can add prompt context after compaction through `before_prompt_build`.
 
 ### Tool pairing
 
-The compaction cut point keeps assistant tool calls paired with their matching `toolResult` entries: if the cut would land between a call and its result, OpenClaw moves it so the pair stays together in the retained tail.
+The compaction cut point keeps assistant tool calls paired with their matching `toolResult` entries: if the cut would land between a call and its result, NightClaw moves it so the pair stays together in the retained tail.
 
 ## When compaction happens
 
-The built-in OpenClaw runtime compacts before requests, during overflow recovery, and on `/compact`:
+The built-in NightClaw runtime compacts before requests, during overflow recovery, and on `/compact`:
 
 1. **Before a model request**: when the estimated request reaches the smaller of 85% of the context window and the window minus the compaction reserve. The check runs at each request boundary, including between settled tool rounds, and resumes the same turn after saving a checkpoint. A 1M window starts compaction at 850,000 tokens. If compaction fails and the request still fits, the turn continues; if it does not fit, the turn ends with an error.
 
    The request-boundary check also runs when active history reaches 80% of the 16 MiB or 10,000-entry history load limit, even below the token threshold. It uses the same saved-history guard across Control UI, channel groups and topics, and scheduled runs. A failed history-guard compaction stops the request rather than letting unsummarized history silently leave the loaded window. See [when compaction runs](/concepts/compaction#when-compaction-runs).
 
-2. **Overflow recovery**: the provider rejects a request as too large (`request_too_large`, `context length exceeded`, `input exceeds the maximum number of tokens`, `input is too long for the model`, `ollama error: context length exceeded`, and other provider-shaped variants). OpenClaw compacts once and retries once; a second rejection surfaces a clear error.
+2. **Overflow recovery**: the provider rejects a request as too large (`request_too_large`, `context length exceeded`, `input exceeds the maximum number of tokens`, `input is too long for the model`, `ollama error: context length exceeded`, and other provider-shaped variants). NightClaw compacts once and retries once; a second rejection surfaces a clear error.
 
-   One provider shape is terminal rather than compaction-recoverable. When the refusal states a single request larger than the provider's entire token limit - Groq answers an oversized request with an HTTP 413 naming TPM and stating `Limit <n>, Requested <m>` - no bucket state can admit it. Compaction budgets against the model's context window rather than that per-request ceiling, and its own summarization request is refused by the same ceiling, so it can only spend further calls that cannot succeed. OpenClaw shows the requested and allowed token counts instead of compacting, adopting a successor transcript, or retrying. With prior conversation history, start a fresh chat with `/new` or `/reset`. On a first turn, try another model or provider. Ordinary TPM throttling, which states a requested size within the limit, stays a rate limit and keeps its normal backoff.
+   One provider shape is terminal rather than compaction-recoverable. When the refusal states a single request larger than the provider's entire token limit - Groq answers an oversized request with an HTTP 413 naming TPM and stating `Limit <n>, Requested <m>` - no bucket state can admit it. Compaction budgets against the model's context window rather than that per-request ceiling, and its own summarization request is refused by the same ceiling, so it can only spend further calls that cannot succeed. NightClaw shows the requested and allowed token counts instead of compacting, adopting a successor transcript, or retrying. With prior conversation history, start a fresh chat with `/new` or `/reset`. On a first turn, try another model or provider. Ordinary TPM throttling, which states a requested size within the limit, stays a rate limit and keeps its normal backoff.
 
 3. **Manual `/compact`**, with optional focus text.
 
@@ -96,7 +96,7 @@ stays intact.
 }
 ```
 
-OpenClaw enforces a built-in reserve for embedded runs and caps it at one quarter of the active model context window. The default reserve remains 20,000 tokens for windows of 80,000 tokens or larger. Smaller windows retain at least three quarters of their capacity for prompts and conversation, while the reserve leaves room for compaction summaries and housekeeping such as the memory flush.
+NightClaw enforces a built-in reserve for embedded runs and caps it at one quarter of the active model context window. The default reserve remains 20,000 tokens for windows of 80,000 tokens or larger. Smaller windows retain at least three quarters of their capacity for prompts and conversation, while the reserve leaves room for compaction summaries and housekeeping such as the memory flush.
 
 Optional maintenance for chat replies and managed Gateway agent commands has a
 fresh session owner and shares the turn's remaining timeout allowance across
@@ -105,7 +105,7 @@ settle, even if the bounded follow-up admission wait has already expired.
 The completed reply returns first. A new foreground turn cancels and settles
 optional maintenance before acquiring the session lane. Restart and session
 replacement also cancel stale work. Accepted compaction commits remain accounted
-for, and an unlimited command timeout remains unlimited. One-shot local commands using OpenClaw's managed loop
+for, and an unlimited command timeout remains unlimited. One-shot local commands using NightClaw's managed loop
 record an intentional skip without marking a memory flush successful.
 
 A newly created isolated sub-agent skips transcript-based compaction estimation
@@ -118,9 +118,9 @@ Set `enabled: false` to disable compaction before model requests. Overflow-recov
 
 `keepRecentTokens` (default: `20000`) sets how much recent conversation stays verbatim after the checkpoint.
 
-OpenClaw adopts an explicit successor identity returned by a context engine. The built-in SQLite compactor keeps the current session identity. Compaction summaries and token savings remain in transcript history; ordinary session forking remains available.
+NightClaw adopts an explicit successor identity returned by a context engine. The built-in SQLite compactor keeps the current session identity. Compaction summaries and token savings remain in transcript history; ordinary session forking remains available.
 
-Compaction checkpoint browsing, branching, and restoration are no longer available. OpenClaw does not create new checkpoint metadata or snapshot files.
+Compaction checkpoint browsing, branching, and restoration are no longer available. NightClaw does not create new checkpoint metadata or snapshot files.
 
 Custom summary construction belongs to a [context engine](/concepts/context-engine).
 

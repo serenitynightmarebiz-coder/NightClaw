@@ -15,7 +15,7 @@ Inference Providers and optional Hub tools for models, datasets, Spaces, and pap
 ## Distribution
 
 - Package: `@openclaw/huggingface-provider`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

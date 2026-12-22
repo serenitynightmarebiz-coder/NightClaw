@@ -16,7 +16,7 @@ What `workspaceAccess` exposes to the sandbox, how a role-required sandbox caps 
 | `ro`             | Mounts the agent workspace read-only at `/agent` (disables `write`/`edit`/`apply_patch`).                                 |
 | `rw`             | Mounts the agent workspace read/write at `/workspace`.                                                                    |
 
-For a role-required sandbox, OpenClaw caps configured `rw` workspace access at
+For a role-required sandbox, NightClaw caps configured `rw` workspace access at
 `ro` and logs an `agent/sandbox` warning. The guest keeps a separate sandbox
 workspace, while the shared agent workspace is available only as a read-only
 mount. This prevents guests from sharing the writable agent workspace; `none`
@@ -89,7 +89,7 @@ current checkpoint or reconciliation finishes. An operation that already owns
 the workspace must release it before requesting another checkpoint.
 
 Rewind and branch switching keep that managed workspace and its accepted edits.
-OpenClaw settles pending sandbox edits and retires the old runtime before changing
+NightClaw settles pending sandbox edits and retires the old runtime before changing
 the conversation history. The next turn reuses the same private checkout under
 the new conversation incarnation. Conflicting edits remain saved and block the
 history change until the conflict is resolved.
@@ -107,7 +107,7 @@ retry preparation. Git still owns the registered worktree,
 index, HEAD, and snapshot refs; ordinary trusted maintainer checkouts are unchanged.
 Host-side comparisons inspect submodule commit IDs without running Git inside
 populated submodules. When complete nested-content verification is required,
-OpenClaw retains the local branch or rebuilds a fresh source checkout instead
+NightClaw retains the local branch or rebuilds a fresh source checkout instead
 of reusing an unverified template. Source-only host staging cannot preserve
 submodule worktrees; stage and publish those changes inside the sandbox or from
 a trusted local checkout.
@@ -181,7 +181,7 @@ available from the live checkout; command finalization and file saves continue t
 report the checkpoint failure until correction allows normal reconciliation. Existing conflict checks protect concurrent
 canonical edits, and subsequent preparation imports those accepted changes.
 This continuation does not bypass staged conflicts, journal recovery, or the
-session's current permissions, and OpenClaw does not rename or omit the file.
+session's current permissions, and NightClaw does not rename or omit the file.
 
 Host recovery snapshots retain host data under their existing rules, but
 restoration does not admit that data to the guest. Use the
@@ -347,7 +347,7 @@ Other sandbox backends cannot use this local managed-project projection and
 fail with an explanation rather than falling back to host execution.
 
 The managed worktree remains the source of truth for files, snapshots, and
-publication. OpenClaw pauses the exact execution and browser runtimes that mount
+publication. NightClaw pauses the exact execution and browser runtimes that mount
 this checkout when capture or application requires a stable live tree. An existing session first
 checks both workspaces against their accepted baseline without pausing. If both
 are unchanged and no recovery is pending, its runtimes keep running. Changed or
@@ -388,7 +388,7 @@ exclusive `reuse.*` entries in `phaseDurationsMs` and `reuseDominantPhase`, cove
 both unchanged probes, capture preparation, and reconciliation phases. Custody
 waits remain in the existing `workspaceWait` field. These timings include work
 performed while guests run;
-they are not pause durations. OpenClaw records pending results and
+they are not pause durations. NightClaw records pending results and
 rollback journals in SQLite. Imports into the private checkout keep runtimes paused
 through settlement. A conflict-free retry whose file edits are already applied
 accepts the remaining receipt without writing another recovery journal. Conflicted
@@ -423,7 +423,7 @@ temporary-tree and accepted-result cleanup. Recovery of interrupted guest mutati
 still keeps the guest paused until both workspaces accept the transfer.
 
 GitHub PR preparation and base refresh download commit history and missing objects
-with the guest running. After those downloads finish, OpenClaw checks the guest's
+with the guest running. After those downloads finish, NightClaw checks the guest's
 current Git state and reacquires the pause for the workspace transfer. If another
 operation changed the host HEAD or pending integration in between, preparation
 fails with a retry message and preserves the workspace. Immutable object downloads
@@ -431,7 +431,7 @@ do not hold the guest frozen; capture, file application, and pending-transfer
 recovery still require consistency pauses.
 
 On a first PR import, canonical Git snapshot and manifest checks run under the
-host lease while the guest continues running. OpenClaw then observes the guest's
+host lease while the guest continues running. NightClaw then observes the guest's
 Git state and pauses it to capture its manifest. An intervening checkpoint
 invalidates the prepared canonical view and asks for a retry. Both manifests remain necessary
 to preserve authored empty directories and other differences outside Git trees.
@@ -539,7 +539,7 @@ reload changes sandbox policy, workspace selection, or the media size limit befo
 a copy, staging stops with the same warning while the original remains available.
 
 <Note>
-**Skills**: the `read` tool is sandbox-rooted. With `workspaceAccess: "none"`, OpenClaw mirrors eligible skills into the sandbox workspace (`.../skills`) as read-only instruction roots; other private workspace files remain writable. With `"rw"`, workspace skills are readable from `/workspace/skills`, and eligible managed, bundled, or plugin skills are materialized into the generated read-only path `/workspace/.openclaw/sandbox-skills/skills`.
+**Skills**: the `read` tool is sandbox-rooted. With `workspaceAccess: "none"`, NightClaw mirrors eligible skills into the sandbox workspace (`.../skills`) as read-only instruction roots; other private workspace files remain writable. With `"rw"`, workspace skills are readable from `/workspace/skills`, and eligible managed, bundled, or plugin skills are materialized into the generated read-only path `/workspace/.openclaw/sandbox-skills/skills`.
 
 Local container mounts and sandbox file tools enforce these read-only roots.
 Generated skill copies carry their own Git ignore rule, so ordinary Git discovery

@@ -15,7 +15,7 @@ sessions sidebar, open **Dashboard → Settings → This Mac → App** and enabl
 The choice applies to **Open Dashboard**, **New Gateway Window…**, Gateway menus,
 full chat opens, and dashboard launch links. Switching hides the other
 experience's windows and keeps their drafts. **Settings…** (Cmd-,) always opens
-web Dashboard settings. **Connection…** and **About OpenClaw** open the native
+web Dashboard settings. **Connection…** and **About NightClaw** open the native
 Connection window, so you can repair connectivity without a working Dashboard.
 
 Saved web drafts stay with the same Gateway address and account. They are not
@@ -107,7 +107,7 @@ returns to one agent's threads.
 ### Session catalogs
 
 Plugins can add session catalogs to the sidebar for a selected agent. **Open in
-OpenClaw** opens a session; sending its first message adopts it. Right-click a
+NightClaw** opens a session; sending its first message adopts it. Right-click a
 catalog heading to group by **Project**, **Person**, or **None**, filter by
 owner, or **Hide from sidebar**. Restore it under **View options → Session
 catalogs**. **Session sources…** opens Dashboard Appearance settings. Catalogs
@@ -125,7 +125,7 @@ approve anything. Approval cards apply only to the Gateway that requested them.
 
 The identity card at the bottom shows the current Gateway and **Primary** when
 applicable. Click it for the Gateway list, **Manage Gateways…**, **Open
-Dashboard**, **Settings…**, **Usage**, and **About OpenClaw**. **Retry now**
+Dashboard**, **Settings…**, **Usage**, and **About NightClaw**. **Retry now**
 appears while disconnected.
 
 ### Toolbar and composer
@@ -241,21 +241,21 @@ configured `ws://`/`wss://` route or app-managed SSH tunnel in remote mode.
 ## Launch and debugging
 
 Run these from the repository root after `./scripts/package-mac-app.sh` builds
-`dist/OpenClaw.app`.
+`dist/NightClaw.app`.
 
 - Manual: menu bar → **Open Dashboard**.
-- Auto-open: `dist/OpenClaw.app/Contents/MacOS/OpenClaw --chat` (`--webchat` is a
+- Auto-open: `dist/NightClaw.app/Contents/MacOS/NightClaw --chat` (`--webchat` is a
   legacy alias).
 - Background automation:
 
   ```bash
-  dist/OpenClaw.app/Contents/MacOS/OpenClaw --no-activate --chat
+  dist/NightClaw.app/Contents/MacOS/NightClaw --no-activate --chat
   ```
 
   `--no-activate` keeps app windows behind the active app. Combine it with
   `--chat` or `--dashboard`; `--background-only` still suppresses automatic
   windows. Capture a window with `screencapture -l <windowId>`. Through Launch
-  Services, use `open -g -n dist/OpenClaw.app --args --no-activate --chat`.
+  Services, use `open -g -n dist/NightClaw.app --args --no-activate --chat`.
   Permission prompts, file dialogs, interactive Keychain access, and external
   navigation are deferred; relaunch without the flag for those.
 
@@ -279,7 +279,7 @@ Run these from the repository root after `./scripts/package-mac-app.sh` builds
 - Unread state clears after a session's history loads. Update all connected apps
   before relying on manual unread markers.
 - Offline storage: sessions and transcripts are cached per Gateway in
-  `~/Library/Application Support/OpenClaw/databases/gateway-cache.sqlite`;
+  `~/Library/Application Support/NightClaw/databases/gateway-cache.sqlite`;
   pending commands and routing state are in `client-state.sqlite` in the same
   directory.
 - Remote mode forwards only the Gateway WebSocket control port over SSH.

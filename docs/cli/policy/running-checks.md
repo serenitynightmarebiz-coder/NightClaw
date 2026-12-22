@@ -27,7 +27,7 @@ and attestation hashes. The same findings also appear in
 In a multi-agent fleet with explicit ownership, pass `--agent <id>` so the
 command reads governed declarations and `policy.jsonc` from that agent's
 workspace. A sole-agent or retained legacy-owner configuration still resolves
-without the flag; OpenClaw never selects an arbitrary first agent.
+without the flag; NightClaw never selects an arbitrary first agent.
 
 `policy check`, `policy compare`, and `policy watch` emit JSON when `--json` is
 set or stdout is piped. Command-owned failures after option parsing emit `ok: false` and

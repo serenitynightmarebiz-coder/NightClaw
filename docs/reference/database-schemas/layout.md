@@ -17,7 +17,7 @@ title: "Database layout"
 
 The client root is local even when the Gateway uses PostgreSQL or runs remotely.
 CLI clients normally use the selected state directory. The macOS app preserves
-its existing identity root in `~/Library/Application Support/OpenClaw` and its
+its existing identity root in `~/Library/Application Support/NightClaw` and its
 existing exec-host state root; configured roots remain explicit. iOS and extension
 clients retain their existing application-container roots. Each exact root has
 one credential owner; no timestamp reconciliation joins different roots.
@@ -259,7 +259,7 @@ turn. No separate table, cache, sidecar, or configuration option is added.
 
 Messages without the field retain legacy replay behavior. The version-1 reader
 rejects malformed or unsupported projection formats before provider dispatch
-and asks for a compatible OpenClaw version or a new session. This stored-shape
+and asks for a compatible NightClaw version or a new session. This stored-shape
 addition leaves the numeric database schema version unchanged. Older builds
 that do not understand the optional field can still read the original user
 content, but cannot reproduce the recorded model prompt and may lose prompt
@@ -644,10 +644,10 @@ row. See [Run history and reports](/cli/update#run-history-and-reports).
 ### Update installation control
 
 Managed update leases use a separate machine-local `managed-update-handoffs.sqlite`
-database under the secure OpenClaw temporary directory. This owner must remain
+database under the secure NightClaw temporary directory. This owner must remain
 available while an update replaces an installation or changes its runtime state.
 The macOS Gateway LaunchAgent runs with its state's `tmp` as `TMPDIR`. For that
-managed `TMPDIR`, OpenClaw uses the operating system's per-user temporary directory
+managed `TMPDIR`, NightClaw uses the operating system's per-user temporary directory
 (`getconf DARWIN_USER_TEMP_DIR`) instead, the directory terminal commands already
 use, so the Gateway, terminals, and every profile share one database. Any other
 explicit `TMPDIR` is still honored. Update admission also takes the installation

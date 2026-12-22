@@ -15,7 +15,7 @@ Learned skills each agent saves from its own work.
 ## Distribution
 
 - Package: `@openclaw/skill-workshop`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

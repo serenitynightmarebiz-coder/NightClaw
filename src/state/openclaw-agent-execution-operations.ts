@@ -19,7 +19,6 @@ import {
   type TranscriptInitialization,
 } from "./openclaw-agent-execution-transcript.worker.js";
 import { loadUsageCacheOperations } from "./openclaw-agent-execution-usage.worker.js";
-import { loadAgentVoiceSessionOperations } from "./openclaw-agent-execution-voice-operations.js";
 import type { AgentWorkerOperationContext } from "./openclaw-agent-operation-context.js";
 import type {
   WorkerOperationHandlers,
@@ -569,8 +568,6 @@ export function createAgentWorkerOperationLoaders(
     "authProfiles.read": loadAgentAuthProfileOperations,
     "session.entry.read": loadAgentEntryReadOperations,
     "session.entry.readResult": loadAgentEntryReadOperations,
-    "voice.session.read": loadAgentVoiceSessionOperations,
-    "voice.session.mutate": loadAgentVoiceSessionOperations,
     "session.entry.patch.prepare": loadAgentEntryPatchOperations,
     "session.entry.patch.commit": loadAgentEntryPatchOperations,
     "session.turn.prepare": loadAgentTurnOperations,

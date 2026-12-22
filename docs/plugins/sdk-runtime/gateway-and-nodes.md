@@ -30,9 +30,9 @@ api.registerService({
 });
 ```
 
-Import `OpenClawPluginServiceV2`, `OpenClawPluginServiceContextV2`, and
+Import `NightClawPluginServiceV2`, `NightClawPluginServiceContextV2`, and
 `PluginServiceSchedulerV1` from `openclaw/plugin-sdk/plugin-entry` when naming
-these contracts. `OpenClawPluginService` and `OpenClawPluginServiceContext`
+these contracts. `NightClawPluginService` and `NightClawPluginServiceContext`
 still work; their scheduler field is optional. The Gateway supplies a scheduler
 to both versions.
 
@@ -445,7 +445,7 @@ admission.
     concurrent sends keep message boundaries.
 
     Register the single message listener right after `openDuplex` resolves.
-    Until then, OpenClaw buffers at most eight messages and 1 MiB total;
+    Until then, NightClaw buffers at most eight messages and 1 MiB total;
     exceeding either closes the invocation. The unsubscribe callback removes the
     listener. Listeners may return `Promise<void>`. A listener error, caller
     abort, `close()`, node disconnect, pairing change, plugin reload, or Gateway
@@ -676,7 +676,7 @@ cleanup. The payload is a change notice; await `api.runtime.agent.session.getSes
 for the full entry, and handle refresh failures in your handler. The synchronous `getSessionEntry`
 is deprecated through 2026-12-31; see the [session reader migration](/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes).
 
-OpenClaw calls `stop()` at most once per start, including when a replacement times out; a cleanup
+NightClaw calls `stop()` at most once per start, including when a replacement times out; a cleanup
 failure is recorded, not retried.
 
 If a replacement fails, the Gateway may call `start()` again on the previous service. Recreate

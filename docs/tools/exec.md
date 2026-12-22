@@ -15,7 +15,7 @@ Completed calls return command output directly. Use `process` only when `exec` r
 On the Gateway or in its sandbox:
 
 - Workdir errors and failed foreground results include a concise diagnostic in `message`, separate from command output in `aggregated`.
-- A successful foreground command returns exactly what it wrote in `aggregated`. Notes OpenClaw adds about the call are in `warningText`.
+- A successful foreground command returns exactly what it wrote in `aggregated`. Notes NightClaw adds about the call are in `warningText`.
 - A foreground command that ran for 10 seconds or more (without timing out) ends its model-visible text with its duration, such as `(took 1m14s)`. `durationMs` carries the exact value.
 
 Headless node-host commands terminated by a signal include the signal name in the result. Output printed before termination does not mean the command succeeded.
@@ -30,7 +30,7 @@ On Linux, Gateway-hosted foreground, PTY, background, and durable exec commands 
 - **Swap allowance:** the smallest of host swap, the inherited swap limit, and one quarter of capacity. Swap does not enlarge the RAM allowance.
 - **Accounting:** each process is charged its proportional share (PSS) of RAM and swap. Durable units also get hard RAM and swap bounds equal to the shared allowance.
 - **Soft limit:** with writable Linux service delegation, ordinary commands share a `memory.high` limit equal to the RAM allowance, so cache-heavy work can slow under reclaim. If the policy cannot be applied, exec continues with a warning. Changing service delegation requires a Gateway restart.
-- **Enforcement:** usage is sampled every one to five seconds. On excess, OpenClaw cancels a large contributor and the result reports `memory-limit`, with a RAM and swap diagnostic in the process output.
+- **Enforcement:** usage is sampled every one to five seconds. On excess, NightClaw cancels a large contributor and the result reports `memory-limit`, with a RAM and swap diagnostic in the process output.
 
 Sampled enforcement can overshoot during rapid allocation. PTY commands track only the live command's descendants; for supervised long-running work whose children daemonize, use `background: true` without PTY. Dedicated Azure Sandbox workers use the provider's outer memory boundary instead.
 
@@ -75,7 +75,7 @@ A Gateway-hosted service without `pty: true` runs as a [durable process](/gatewa
 
 A durable service has no interactive input (`process write`, `send-keys`, `submit`, and `paste` are refused); use `pty: true` when it needs input. A managed GitHub identity token is injected at launch and is not refreshed. Output appends under `$OPENCLAW_STATE_DIR/processes/`.
 
-On Linux, a durable unit's launch environment is held in user-manager unit properties that the same Unix user can read with `systemctl --user show`. On macOS it is written to a private (`0600`) spec file under `$OPENCLAW_STATE_DIR/processes/` that the wrapper deletes before the command starts; it is never placed in the launchd job definition. Launch environment values are not copied into OpenClaw state-database records or logs.
+On Linux, a durable unit's launch environment is held in user-manager unit properties that the same Unix user can read with `systemctl --user show`. On macOS it is written to a private (`0600`) spec file under `$OPENCLAW_STATE_DIR/processes/` that the wrapper deletes before the command starts; it is never placed in the launchd job definition. Launch environment values are not copied into NightClaw state-database records or logs.
 </ParamField>
 
 <ParamField path="timeoutSeconds" type="number" default="tools.exec.timeoutSeconds">
@@ -89,7 +89,7 @@ The kill deadline applies even after `background` or `yieldMs` returns a session
 </ParamField>
 
 <ParamField path="pty" type="boolean" default="false">
-Run in a pseudo-terminal when available, for TTY-only CLIs, coding agents, and terminal UIs. On a paired Linux node that supports PTYs, the command gets a terminal but cannot receive follow-up input. In a sandbox, on an unsupported paired device, or on an OpenClaw cloud worker, the command runs without a PTY and returns a warning; use noninteractive flags.
+Run in a pseudo-terminal when available, for TTY-only CLIs, coding agents, and terminal UIs. On a paired Linux node that supports PTYs, the command gets a terminal but cannot receive follow-up input. In a sandbox, on an unsupported paired device, or on an NightClaw cloud worker, the command runs without a PTY and returns a warning; use noninteractive flags.
 </ParamField>
 
 <ParamField path="host" type="'auto' | 'sandbox' | 'gateway' | 'node'" default="auto">
@@ -117,7 +117,7 @@ Escape the sandbox onto the configured host path (`gateway`, or `node` when `too
 - `gateway` and `node` approvals are controlled by the [host approvals file](/tools/exec-approvals).
 - With `host=node` and no target or binding, exec selects the only connected device that supports `system.run`. If several qualify, set `tools.exec.node`, the agent's `exec.node`, or `/exec node=...`. It never selects an SSH machine automatically or uses the active Canvas target. Results identify the device.
 - If the Gateway is unreachable (for example `openclaw agent --local` with no Gateway running) or the target is unavailable, `host=node` is refused and never falls back to local execution. To use the configured host instead, omit both `node` and `host`.
-- Remote `host=node` calls ignore `background`/`yieldMs` and return a warning with the result. For background work on a paired device, use an [OpenClaw worker session](/nodes/session-hosting); see [Worker environments](/gateway/background-process#worker-environments).
+- Remote `host=node` calls ignore `background`/`yieldMs` and return a warning with the result. For background work on a paired device, use an [NightClaw worker session](/nodes/session-hosting); see [Worker environments](/gateway/background-process#worker-environments).
 - In Gateway allowlist mode, `exec denied: executable could not be resolved` means static analysis could not locate the executable. Check spelling and the Gateway's `PATH`, or use an absolute path.
 
 ### Shell and environment
@@ -180,7 +180,7 @@ In every security mode, including `full`, `exec` rejects commands it cannot insp
 
 - Raw carriage returns, vertical tabs, or form feeds in ambiguous shell text. On POSIX, a simple command can pass them inside an ordinary quoted argument. Convert CRLF to LF or use escapes such as `printf '\r'`. Windows exec accepts CRLF line endings in PowerShell and CMD commands.
 - Commands longer than 131,072 UTF-16 code units or nested more than two shell wrappers deep (such as `bash -c`). Split the command or use a script file.
-- Every command while the Bash command parser cannot load. The next call retries; if failures persist, restart OpenClaw, then reinstall or update it.
+- Every command while the Bash command parser cannot load. The next call retries; if failures persist, restart NightClaw, then reinstall or update it.
 
 Exec does not read or lint script files. When a chain or pipeline runs Python or Node from a file or stdin, approval policy on the Gateway host treats it as an allowlist miss where it asks (`security=allowlist` with `ask=on-miss`).
 
@@ -190,7 +190,7 @@ Exec does not read or lint script files. When a chain or pipeline runs Python or
 - The exit wake carries the exit code, duration, and last 2,000 characters of output. For longer Gateway-host output, it ends with `Full output: <path> (<N> bytes)`; read the needed part with `read`.
 - Gateway-host commands write stdout and stderr to an owner-only file in the conversation's temp folder, up to 64 MiB. The file is kept only when a result omits output, and is removed with the conversation. Durable commands use their saved log instead. Sandbox and node commands have no output file. With `tools.fs.workspaceOnly`, `read` still opens these files.
 - With `tools.exec.notifyOnExit=false`, or `tools.exec.notifyOnExitEmptySuccess=false` for silent successes, the running result gives manual-collection guidance in its text and structured `followUp`. Collect the result with `process poll` and a timeout before ending the turn.
-- Results keep execution warnings in structured `warningText`, including processes a foreground command left running and cleanup OpenClaw could not confirm.
+- Results keep execution warnings in structured `warningText`, including processes a foreground command left running and cleanup NightClaw could not confirm.
 - Hidden subagent runs and isolated cron runs are one-shot. Their running result tells the agent to call `sessions_yield`, which waits for the run's commands and resumes the same run with the exit result. A command with `timeoutSeconds: 0` gets manual-collection guidance instead. Without `sessions_yield`, a hidden subagent sees the exit only in its next turn, and a finished cron run gets no completion turn. A cron job with delivery `none` suppresses exec completion.
 - A background command's continuation uses the original requester's current authority. Revoked authority prevents further execution. Durable completions adopted after a Gateway restart run under the session owner's current authority instead.
 - Approved asynchronous commands continue with the normal agent run timeout from `agents.defaults.timeoutSeconds`.
@@ -312,7 +312,7 @@ To restrict an agent, open **Settings → Agents**, choose the agent, then open 
 
 Ask the agent to list available nodes, then choose a machine. For example, `{"node":"ssh:Lab","command":"hostname"}` runs one command on Lab. An admin can also select Lab in **New session**; the chat and workspace stay on the Gateway. SSH runs foreground commands only, without `env` overrides or `pty`.
 
-Your exec approval settings apply. In `full` mode, ordinary SSH commands run without a prompt. In `ask` and `auto` modes, a person must approve each SSH command, and saved allowlist entries don't authorize it. OpenClaw checks the destination and the agent's access again before connecting.
+Your exec approval settings apply. In `full` mode, ordinary SSH commands run without a prompt. In `ask` and `auto` modes, a person must approve each SSH command, and saved allowlist entries don't authorize it. NightClaw checks the destination and the agent's access again before connecting.
 
 If a command times out, check the remote machine before retrying. The command may still be running.
 

@@ -18,6 +18,7 @@ import {
   workspaceField,
 } from "./tools-card-mutations.js";
 import { createWorkboardOrchestrationTools } from "./tools-orchestration.js";
+import { attachVisualEvidence, purgeVisualEvidence } from "./visual-evidence.js";
 
 function contextOwner(ctx: OpenClawPluginToolContext | undefined): string {
   return ctx?.agentId || ctx?.sessionKey || ctx?.sessionId || "agent";
@@ -219,6 +220,23 @@ const toolSchemas = {
       { description: "Target Workboard status." },
     ),
     token: claimTokenField("Claim token for claimed cards."),
+  }),
+  visual_evidence: strictObject({
+    id: cardIdField(),
+    beforeFileName: Type.String({ description: "Before screenshot file name." }),
+    beforeBase64: Type.String({ description: "Before PNG screenshot as base64." }),
+    afterFileName: Type.String({ description: "After screenshot file name." }),
+    afterBase64: Type.String({ description: "After PNG screenshot as base64." }),
+    summary: Type.String({ description: "Short summary of the visual change." }),
+    screenText: Type.Optional(
+      Type.String({ description: "Optional visible screen text used to check for secrets." }),
+    ),
+    token: ScopedClaimTokenField,
+  }),
+  visual_evidence_purge: strictObject({
+    id: cardIdField(),
+    force: Type.Optional(Type.Boolean({ description: "Purge even when the card is still open." })),
+    token: ScopedClaimTokenField,
   }),
 };
 
@@ -438,6 +456,54 @@ export function createWorkboardTools(params: {
         const attachmentId = readStringParam(record, "attachmentId", { required: true });
         return store.deleteAttachment(id, attachmentId, scope);
       }),
+    },
+    {
+      name: "workboard_visual_evidence",
+      label: "Workboard Visual Evidence",
+      description:
+        "Attach before and after PNG screenshots and a summary to a Workboard card for visual UI changes. Refuses screenshots that may show secrets and purges them when the card closes.",
+      parameters: toolSchemas.visual_evidence,
+      execute: async (_toolCallId, rawParams) => {
+        const { record, id, scope } = await readScopedCardToolParams(rawParams);
+        const screenText = record.screenText;
+        const result = await attachVisualEvidence(
+          store,
+          {
+            cardId: id,
+            before: {
+              filename: readStringParam(record, "beforeFileName", { required: true }),
+              pngBase64: readStringParam(record, "beforeBase64", { required: true }),
+            },
+            after: {
+              filename: readStringParam(record, "afterFileName", { required: true }),
+              pngBase64: readStringParam(record, "afterBase64", { required: true }),
+            },
+            summary: readStringParam(record, "summary", { required: true }),
+            ...(typeof screenText === "string" ? { screenText } : {}),
+          },
+          scope,
+        );
+        if (!result.attached) {
+          throw new Error(result.reason);
+        }
+        return jsonResult(result);
+      },
+    },
+    {
+      name: "workboard_visual_evidence_purge",
+      label: "Workboard Visual Evidence Purge",
+      description:
+        "Purge NightClaw visual evidence attachments from a Workboard card after it closes, or when the owner policy requires it.",
+      parameters: toolSchemas.visual_evidence_purge,
+      execute: async (_toolCallId, rawParams) => {
+        const { record, id, scope } = await readScopedCardToolParams(rawParams);
+        const result = await purgeVisualEvidence(
+          store,
+          { cardId: id, ...(record.force === true ? { force: true } : {}) },
+          scope,
+        );
+        return jsonResult(result);
+      },
     },
     {
       name: "workboard_block",

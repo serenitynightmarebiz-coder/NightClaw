@@ -12,7 +12,7 @@ Manifest fields that describe the models a provider plugin exposes: which shorth
 
 ## modelSupport reference
 
-Use `modelSupport` when OpenClaw should infer your provider plugin from shorthand model ids like `gpt-6-astra` or `claude-sonnet-4.6` before plugin runtime loads.
+Use `modelSupport` when NightClaw should infer your provider plugin from shorthand model ids like `gpt-6-astra` or `claude-sonnet-4.6` before plugin runtime loads.
 
 ```json
 {
@@ -23,7 +23,7 @@ Use `modelSupport` when OpenClaw should infer your provider plugin from shorthan
 }
 ```
 
-OpenClaw applies this precedence:
+NightClaw applies this precedence:
 
 - explicit `provider/model` refs use the owning `providers` manifest metadata
 - `modelPatterns` beat `modelPrefixes`
@@ -41,7 +41,7 @@ Fields:
 
 ## modelCatalog reference
 
-Use `modelCatalog` when OpenClaw should know provider model metadata before loading plugin runtime. This is the manifest-owned source for fixed catalog rows, publication-time metadata sources, provider aliases, suppression rules, and discovery mode. Runtime refresh still belongs in provider runtime code, but the manifest tells core when runtime is required.
+Use `modelCatalog` when NightClaw should know provider model metadata before loading plugin runtime. This is the manifest-owned source for fixed catalog rows, publication-time metadata sources, provider aliases, suppression rules, and discovery mode. Runtime refresh still belongs in provider runtime code, but the manifest tells core when runtime is required.
 
 ```json
 {
@@ -97,24 +97,24 @@ Top-level fields:
 
 | Field            | Type                                                     | What it means                                                                                         |
 | ---------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `modelsDev`      | `Record<string, string>`                                 | Publication-time opt-in mapping from an owned OpenClaw provider id to a models.dev provider id.       |
+| `modelsDev`      | `Record<string, string>`                                 | Publication-time opt-in mapping from an owned NightClaw provider id to a models.dev provider id.       |
 | `providers`      | `Record<string, object>`                                 | Catalog rows for provider ids owned by this plugin. Keys should also appear in top-level `providers`. |
 | `aliases`        | `Record<string, object>`                                 | Provider aliases that should resolve to an owned provider for catalog or suppression planning.        |
 | `suppressions`   | `object[]`                                               | Model rows from another source that this plugin suppresses for a provider-specific reason.            |
 | `discovery`      | `Record<string, "static" \| "refreshable" \| "runtime">` | `static`: read from manifest metadata. `runtime` (and the identical `refreshable`): provider runtime. |
 | `runtimeAugment` | `boolean`                                                | Set to `true` only when the provider runtime must append catalog rows after manifest/config planning. |
 
-The Gateway model-catalog worker loads a `runtimeAugment` plugin bundled with OpenClaw only when it has rows to augment: an owned provider or `aliases` key has a configured `models.providers` entry, rows in the agent's hand-authored `models.json`, a configured model ref (`<provider>/<model>`), a credential, or a saved discovered catalog, or the plugin declares a catalog provider whose `discovery` is `static` or unset. Otherwise the plugin stays unloaded until that input appears. Plugins installed separately are loaded for catalog augmentation whenever they are enabled, whether they set `runtimeAugment` or only declare `providers`.
+The Gateway model-catalog worker loads a `runtimeAugment` plugin bundled with NightClaw only when it has rows to augment: an owned provider or `aliases` key has a configured `models.providers` entry, rows in the agent's hand-authored `models.json`, a configured model ref (`<provider>/<model>`), a credential, or a saved discovered catalog, or the plugin declares a catalog provider whose `discovery` is `static` or unset. Otherwise the plugin stays unloaded until that input appears. Plugins installed separately are loaded for catalog augmentation whenever they are enabled, whether they set `runtimeAugment` or only declare `providers`.
 
 `configuredEndpointDiscovery: ["provider-id"]` opts an owned `runtime` catalog into discovery from the operator-configured origin. Its hook must return inventory from that origin; without an override, the manifest provider URL supplies the default. Retained inventory from another origin is excluded. Static capability declarations remain scoped to their declared endpoints. Providers without this opt-in retain their existing endpoint policy, including runtime-selected account and regional endpoints.
 
-`modelsDev` opts an owned provider into models.dev metadata hydration when the hosted catalog is published. Declare the upstream provider once per OpenClaw provider, not once per model. Omission means no models.dev hydration; there is no central provider fallback. Keys are normalized as OpenClaw provider ids and source ids are trimmed. Empty or non-string source ids and mappings for unowned providers are ignored; an alias alone does not grant ownership. A mapping does not create catalog provider rows or relax their validation.
+`modelsDev` opts an owned provider into models.dev metadata hydration when the hosted catalog is published. Declare the upstream provider once per NightClaw provider, not once per model. Omission means no models.dev hydration; there is no central provider fallback. Keys are normalized as NightClaw provider ids and source ids are trimmed. Empty or non-string source ids and mappings for unowned providers are ignored; an alias alone does not grant ownership. A mapping does not create catalog provider rows or relax their validation.
 
 Hydration adds eligible model ids and fills only undefined metadata. Explicit manifest values remain authoritative, including `false`; models.dev never supplies transport settings or prices. Prices still follow the provider-owned pricing policy. Opt in only when the provider defaults are appropriate for newly imported rows; providers that choose a transport per model should not opt in unless those defaults are safe. If models.dev is unreachable or its response is malformed, publication fails and the last published artifact stays intact. If only a mapped upstream provider is missing or malformed, that provider publishes its manifest rows without hydration and the run logs a warning naming it; other providers still update. Keep each mapping current when models.dev renames a provider. The publisher hydrates opted-in metadata even without `--pricing`; that flag controls price enrichment only. A dry run performs the same metadata hydration without writing the artifact.
 
 This field is publication-time authoring metadata, not a Gateway discovery hook. It does not add runtime network calls or hot reload; the existing [hosted catalog update lifecycle](/concepts/models#hosted-catalog-updates) is unchanged.
 
-`aliases` participates in provider ownership lookup for model-catalog planning. Alias targets must be top-level providers owned by the same plugin. When a provider-filtered list uses an alias, OpenClaw can read the owning manifest and apply alias API/base URL overrides without loading provider runtime. Aliases do not expand unfiltered catalog listings; broad lists emit the owning primary provider rows only.
+`aliases` participates in provider ownership lookup for model-catalog planning. Alias targets must be top-level providers owned by the same plugin. When a provider-filtered list uses an alias, NightClaw can read the owning manifest and apply alias API/base URL overrides without loading provider runtime. Aliases do not expand unfiltered catalog listings; broad lists emit the owning primary provider rows only.
 
 `suppressions` replaces the old provider runtime `suppressBuiltInModel` hook. Suppression entries are honored only when the provider is owned by the plugin or declared as a `modelCatalog.aliases` key that targets an owned provider. Runtime suppression hooks are no longer called during model resolution.
 
@@ -203,7 +203,7 @@ Model fields:
 | `maxTokens`            | `number`                                                       | Maximum output tokens when known.                                                    |
 | `thinkingLevelMap`     | `Record<string, string \| null>`                               | Optional per-thinking-level model-id or param overrides.                             |
 | `cost`                 | `object`                                                       | Optional USD per million token pricing, including optional `tieredPricing`.          |
-| `compat`               | `object`                                                       | Optional compatibility flags matching OpenClaw model config compatibility.           |
+| `compat`               | `object`                                                       | Optional compatibility flags matching NightClaw model config compatibility.           |
 | `upstreamModel`        | `string`                                                       | Optional `provider/model` ref of the same upstream model in another bundled catalog. |
 | `family`               | `string`                                                       | Optional [model family](#model-family) of this row; overrides the provider `family`. |
 | `mediaInput`           | `object`                                                       | Optional per-modality input config. `image` is the only modality.                    |
@@ -240,7 +240,7 @@ hyphen-separated tokens of at most 64 characters; malformed values are dropped.
 
 Declare the provider `family` only when one developer makes every model in the
 catalog. A host serving several developers' models declares `family` per row,
-or leaves it out. Declare only what you know: OpenClaw never infers a family from
+or leaves it out. Declare only what you know: NightClaw never infers a family from
 a model id or name, and a row without one reports no family. A hosted catalog
 overlay cannot add or change a family; it keeps the family of the bundled row
 with the same id.
@@ -259,7 +259,7 @@ uses each model's `vendor`. This does not infer a family for opaque deployments 
 other compatible hosts. The family appears on `models.list` rows and in the
 [requester-admitted model catalog](/plugins/sdk-runtime/models#requester-admitted-model-catalog).
 
-Do not put runtime-only data in `modelCatalog`. Use `static` only when manifest rows are complete enough for provider-filtered list and picker surfaces to skip registry/runtime discovery. Use `runtime` when OpenClaw must load provider runtime to know the list; the account listing is then the only source of which models exist, and manifest rows (with hosted catalog rows) only describe the models it lists. `refreshable` is accepted and behaves exactly like `runtime`.
+Do not put runtime-only data in `modelCatalog`. Use `static` only when manifest rows are complete enough for provider-filtered list and picker surfaces to skip registry/runtime discovery. Use `runtime` when NightClaw must load provider runtime to know the list; the account listing is then the only source of which models exist, and manifest rows (with hosted catalog rows) only describe the models it lists. `refreshable` is accepted and behaves exactly like `runtime`.
 
 The Gateway saves each accepted runtime listing in the agent database. After a restart or plugin reload, those rows are available before discovery runs again. A failed listing, including an ended sign-in, keeps them, and the picker marks them unavailable with the reason; a successful listing replaces them.
 
@@ -411,7 +411,7 @@ Source fields:
 
 | Field                      | Type               | What it means                                                                                                        |
 | -------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `provider`                 | `string`           | External catalog provider id when it differs from the OpenClaw provider id, for example `z-ai` for a `zai` provider. |
+| `provider`                 | `string`           | External catalog provider id when it differs from the NightClaw provider id, for example `z-ai` for a `zai` provider. |
 | `passthroughProviderModel` | `boolean`          | Treat slash-containing model ids as `vendor/model` refs priced at the vendor's rate, for gateways that bill it.      |
 | `modelIdTransforms`        | `"version-dots"[]` | Extra external catalog model-id variants. `version-dots` tries dotted version ids like `claude-opus-4.6`.            |
 
@@ -419,7 +419,7 @@ Prices come from whoever bills the request. A declared provider policy enables
 only its declared source mappings. Without a policy, publication tries the
 provider's models.dev entry, then LiteLLM. The models.dev entry is the one named
 by `modelCatalog.modelsDev`, or by `modelsDev.provider`, and otherwise the
-OpenClaw provider id. OpenRouter's feed describes OpenRouter's billing, including
+NightClaw provider id. OpenRouter's feed describes OpenRouter's billing, including
 its promotions, so it prices only OpenRouter routes.
 
 Gateways with `passthroughProviderModel` use their own price list first when their
@@ -468,9 +468,9 @@ stop publication, leaving the previous hosted catalog intact. Explicit operator
 rates remain unchanged. This authoring metadata adds no operator setting and does
 not change the Gateway's existing refresh and restart lifecycle.
 
-### OpenClaw Provider Index
+### NightClaw Provider Index
 
-The compiled OpenClaw Provider Index is retired. Model metadata comes from plugin manifests, provider-owned discovery, and the hosted model catalog, with configured overrides applied by model resolution. See [Model listing](/cli/models#list) for catalog sources and refresh behavior.
+The compiled NightClaw Provider Index is retired. Model metadata comes from plugin manifests, provider-owned discovery, and the hosted model catalog, with configured overrides applied by model resolution. See [Model listing](/cli/models#list) for catalog sources and refresh behavior.
 
 Provider setup uses installed manifest metadata and the official external plugin catalog. The external catalog supplies install hints and auth-choice labels for plugins that are not installed; installed plugin owners take precedence. Install hints remain in `package.json#openclaw.install`, not in a separate compiled provider index.
 

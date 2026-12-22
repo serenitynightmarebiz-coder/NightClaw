@@ -16,7 +16,7 @@ Fastest path to unstuck, by symptom:
 
 ## Support
 
-For official OpenClaw support, visit [community.openclaw.ai](https://community.openclaw.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
+For official NightClaw support, visit [community.openclaw.ai](https://community.openclaw.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
 
 ## FAQ
 
@@ -26,7 +26,7 @@ For official OpenClaw support, visit [community.openclaw.ai](https://community.o
 
 ## Diagnostics
 
-- [Environment variables](/help/environment) - where OpenClaw loads env vars and precedence
+- [Environment variables](/help/environment) - where NightClaw loads env vars and precedence
 - [Diagnostics flags](/diagnostics/flags) - runtime diagnostics and verbose modes
 - [Node and tsx startup errors](/help/debugging#node-and-tsx-startup-errors) - capture runtime versions and the stack trace for startup failures
 
@@ -39,6 +39,6 @@ For official OpenClaw support, visit [community.openclaw.ai](https://community.o
 
 ## Community and meta
 
-- [OpenClaw lore](/start/lore) - the story
+- [NightClaw lore](/start/lore) - the story
 - [Docs hubs](/start/hubs) - how this documentation is organized
 - [Docs directory](/start/docs-directory) - full file map

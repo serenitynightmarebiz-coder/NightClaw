@@ -149,7 +149,7 @@ Read-only inspection recognizes valid `store` bindings without opening the datab
 - `mode: "json"` (default) expects a JSON object payload and resolves `id` as a JSON pointer.
 - `mode: "singleValue"` expects ref id `"value"` and returns the raw file contents (trailing newline stripped).
 - Path must be a private regular file with one hard link and pass ownership/permission checks. Symlinks and hardlinked files are rejected; `timeoutMs` (default 5000) and `maxBytes` (default 1 MiB) bound the read.
-- Windows ACL checks: resolution fails if ACL verification is unavailable for the path. Move the secret to a path whose ACLs OpenClaw can verify; there is no provider-level bypass.
+- Windows ACL checks: resolution fails if ACL verification is unavailable for the path. Move the secret to a path whose ACLs NightClaw can verify; there is no provider-level bypass.
 
 If an upgrade reports `must not be hardlinked`, copy the contents into a new private
 file and replace the configured path. Changing permissions alone does not break
@@ -184,8 +184,8 @@ its separate, explicit allowance for broker-token hardlinks.
 - [`config validate`](/cli/config#config-validate) checks every manual exec command path without executing providers. Config writes and dry runs check only changed or newly referenced providers, so an unrelated inactive provider does not block repairs. These are path trust checks, not proof that a provider can execute or return a secret.
 - Supports `timeoutMs` (default 5000), `noOutputTimeoutMs` (default equals `timeoutMs`), `maxOutputBytes` (default 1 MiB), `env`/`passEnv` allowlist, and `trustedDirs`.
 - `jsonOnly` defaults to `true`. With `jsonOnly: false` and a single requested id, plain non-JSON stdout is accepted as that id's value.
-- Windows ACL checks: resolution fails if ACL verification is unavailable for the command path. Use a command path whose ACLs OpenClaw can verify; there is no provider-level bypass.
-- Plugin-managed exec providers can use `pluginIntegration` instead of a copied `command`/`args`. OpenClaw resolves the current command details from the installed plugin manifest during startup/reload; if the plugin is disabled, removed, untrusted, or no longer declares the integration, active SecretRefs on that provider cannot resolve.
+- Windows ACL checks: resolution fails if ACL verification is unavailable for the command path. Use a command path whose ACLs NightClaw can verify; there is no provider-level bypass.
+- Plugin-managed exec providers can use `pluginIntegration` instead of a copied `command`/`args`. NightClaw resolves the current command details from the installed plugin manifest during startup/reload; if the plugin is disabled, removed, untrusted, or no longer declares the integration, active SecretRefs on that provider cannot resolve.
 
 Request payload (stdin):
 
@@ -209,7 +209,7 @@ Optional per-id errors:
 }
 ```
 
-`code` is an optional machine-readable diagnostic. OpenClaw displays the recognized
+`code` is an optional machine-readable diagnostic. NightClaw displays the recognized
 codes `NOT_FOUND` and `AMBIGUOUS_DUPLICATE_KEY` with the provider and ref id. Other
 codes and free-form fields such as `message` are accepted for protocol-v1 compatibility
 but are not displayed because resolver output can contain credential material.
@@ -217,7 +217,7 @@ but are not displayed because resolver output can contain credential material.
 </Accordion>
 
 <Accordion title="Store provider">
-- Reads values from OpenClaw's shared state database, using the configured `database.families.state` engine (SQLite or PostgreSQL). CLI commands that authenticate to a local Gateway read store-backed `gateway.auth.*` refs from that same engine.
+- Reads values from NightClaw's shared state database, using the configured `database.families.state` engine (SQLite or PostgreSQL). CLI commands that authenticate to a local Gateway read store-backed `gateway.auth.*` refs from that same engine.
 - The provider has no connection settings. `secrets.defaults.store` selects its default alias.
 - Only team scope is resolved. Identity scope is not supported yet.
 

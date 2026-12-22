@@ -1,13 +1,13 @@
 ---
-summary: "Official OpenClaw support, safe diagnostics, and separate bug and security reporting routes"
+summary: "Official NightClaw support, safe diagnostics, and separate bug and security reporting routes"
 read_when:
-  - You need help with OpenClaw setup or a problem the docs did not resolve
+  - You need help with NightClaw setup or a problem the docs did not resolve
   - You want to know where to ask for support or report a bug
   - You are preparing diagnostics to share
 title: "Get support"
 ---
 
-For official OpenClaw support, visit [community.openclaw.ai](https://community.openclaw.ai/).
+For official NightClaw support, visit [community.openclaw.ai](https://community.openclaw.ai/).
 
 ## Start with self-service help
 
@@ -20,7 +20,7 @@ If those guides do not resolve your problem, use **Support** or **Get support** 
 
 ## What to include
 
-Describe what you were trying to do, what happened, what you expected, and the smallest steps that reproduce the problem. Include your OpenClaw version, operating system, installation method, and relevant error text.
+Describe what you were trying to do, what happened, what you expected, and the smallest steps that reproduce the problem. Include your NightClaw version, operating system, installation method, and relevant error text.
 
 Useful diagnostics include:
 
@@ -29,7 +29,7 @@ openclaw status --all
 openclaw gateway status --deep
 ```
 
-[OpenClaw triage](/cli/triage) can collect a diagnosis and support archive. Review all diagnostics, screenshots, and archives before posting: remove credentials, tokens, private messages, and other personal information. Do not post your full configuration or state directory.
+[NightClaw triage](/cli/triage) can collect a diagnosis and support archive. Review all diagnostics, screenshots, and archives before posting: remove credentials, tokens, private messages, and other personal information. Do not post your full configuration or state directory.
 
 ## Bugs and security reports
 

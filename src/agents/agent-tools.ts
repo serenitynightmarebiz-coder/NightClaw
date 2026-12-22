@@ -11,7 +11,7 @@ export {
   createOpenClawCodingToolsInternalAsync,
 } from "./agent-tools.async.js";
 
-/** @deprecated Use createOpenClawCodingToolsInternalAsync for runtime construction. */
+/** @deprecated Use createNightClawCodingToolsInternalAsync for runtime construction. */
 export function createOpenClawCodingToolsInternal(
   ...args: Parameters<typeof assembleOpenClawCodingTools>
 ): AnyAgentTool[] {
@@ -25,7 +25,7 @@ export function createOpenClawCodingToolsInternal(
   });
 }
 
-/** @deprecated Use createOpenClawCodingToolsAsync to prepare policy through the worker. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
+/** @deprecated Use createNightClawCodingToolsAsync to prepare policy through the worker. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
 export function createOpenClawCodingTools(options?: PluginCodingToolsOptions): AnyAgentTool[] {
   warnPluginSdkDeprecation({
     family: "tool-surface",

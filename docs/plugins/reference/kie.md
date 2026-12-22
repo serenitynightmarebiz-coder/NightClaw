@@ -1,5 +1,5 @@
 ---
-summary: "Adds Kie model provider support to OpenClaw."
+summary: "Adds Kie model provider support to NightClaw."
 read_when:
   - You are installing, configuring, or auditing the kie plugin
 title: "Kie plugin reference"
@@ -10,12 +10,12 @@ Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
 between the openclaw-plugin-reference:manual-start and
 openclaw-plugin-reference:manual-end comment markers. -->
 
-Adds Kie model provider support to OpenClaw.
+Adds Kie model provider support to NightClaw.
 
 ## Distribution
 
 - Package: `@openclaw/kie-provider`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

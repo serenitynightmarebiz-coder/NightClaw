@@ -195,10 +195,10 @@ registered-renderer API become inert HTML source previews.
 
 ### Retired Access plugin
 
-The OpenClaw ID Access page is part of the Control UI at `/access`. Doctor removes
+The NightClaw ID Access page is part of the Control UI at `/access`. Doctor removes
 `openclaw-id-access` (case-insensitive) from `plugins.allow`, `plugins.deny`, and
 `plugins.entries`. An allowlist that named only this plugin becomes empty, which
-allows all plugins. The page is available to owners and members while OpenClaw ID
+allows all plugins. The page is available to owners and members while NightClaw ID
 is on. Old `/plugin?plugin=openclaw-id-access&id=access` links, including their
 `p.member`, `p.device`, and `p.request` parameters, open `/access`.
 
@@ -459,7 +459,7 @@ webhook path, verify delivery, then remove the pin. Use account-level
 standalone channel plugin before you remove its pin; older plugin versions can still
 open the historical default port. Accounts that shared a path and
 secret on different ports need distinct secrets or paths first. Separately installed
-channel plugins need OpenClaw 2026.9.9 or newer. With environment-only Teams
+channel plugins need NightClaw 2026.9.9 or newer. With environment-only Teams
 credentials, `gateway run --ambient-channels` still controls whether Teams runs.
 
 ### Talk realtime inheritance
@@ -558,7 +558,7 @@ Then verify with `openclaw memory status --deep`. Doctor keeps both
 
 ## Retention policy
 
-OpenClaw supports migrations from formats written by releases published on or after
+NightClaw supports migrations from formats written by releases published on or after
 July 1, 2026, by publication date. A format stays supported while any release in that
 window can still write or preserve it. For an older format, Doctor refuses the input,
 leaves it and the database untouched, and names an intermediate release to upgrade
@@ -654,11 +654,11 @@ Back up the file, then replace:
 
 The `keybindings.json` reader refuses retired action names such as `interrupt` and
 `submit`; rename them to `app.interrupt` and `tui.input.submit`. Doctor does not
-rewrite these files. OpenClaw `2026.9.7` keeps the former readers.
+rewrite these files. NightClaw `2026.9.7` keeps the former readers.
 
 ## Schema publication during a 2026.9.2 update
 
-When OpenClaw 2026.9.2 drives an update that needs a newer shared-state schema,
+When NightClaw 2026.9.2 drives an update that needs a newer shared-state schema,
 Doctor applies the migration and reports
 `schema content applied; version publication deferred until update run <id> finishes`.
 The version is published once affected runs are at least five minutes old; a running
@@ -679,7 +679,7 @@ lifecycle, and Codex connection. Unstamped rows, including 2026.9.2-era rows, an
 ambiguous or mismatched work stay in place with a recoverable warning. Terminal
 deliveries already marked `failed` stay historical and are not restarted. Inspect the
 child in its original Codex account, or restore the pre-update backup with its
-matching OpenClaw version.
+matching NightClaw version.
 
 Doctor marks a pending delivery `failed` with `Undeliverable historical delivery` when
 its task finished and its requester binding no longer matches.

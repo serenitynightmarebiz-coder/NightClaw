@@ -1,12 +1,12 @@
 ---
-summary: "Jetson-specific preparation for hosting an OpenClaw Gateway on Linux ARM64"
+summary: "Jetson-specific preparation for hosting an NightClaw Gateway on Linux ARM64"
 read_when:
-  - Setting up OpenClaw on an NVIDIA Jetson
+  - Setting up NightClaw on an NVIDIA Jetson
   - Checking Jetson power, memory, or headless service behavior
 title: "NVIDIA Jetson"
 ---
 
-Run OpenClaw on a Jetson using the standard Linux installation. Start with a
+Run NightClaw on a Jetson using the standard Linux installation. Start with a
 cloud model provider; running a local model server is a separate setup with its
 own memory and GPU requirements.
 
@@ -20,7 +20,7 @@ own memory and GPU requirements.
 2. Use a 64-bit Linux image. Check `uname -m`; it should report `aarch64`.
 3. Check the [Node.js requirements](/install/node). Use a supported Node release
    and linked SQLite library, rather than assuming the image's distro Node is
-   compatible. The [OpenClaw installer](/install#recommended-installer-script)
+   compatible. The [NightClaw installer](/install#recommended-installer-script)
    checks the runtime and installs Node when needed.
 4. Use storage, cooling, and a power supply appropriate for your board. Consider
    an SSD for an always-on host when the board supports it.
@@ -56,7 +56,7 @@ JetPack release before changing modes or clocks; see NVIDIA's
 If the host runs out of memory, inspect available RAM and swap with `free -h`
 and `swapon --show`. Compressed RAM swap (zram) shares physical memory with the
 rest of the system. Size a local-model workload for the memory actually
-available to it; an OpenClaw installation does not validate GPU inference
+available to it; an NightClaw installation does not validate GPU inference
 compatibility or model capacity.
 
 ## Next steps
@@ -64,4 +64,4 @@ compatibility or model capacity.
 - [Local models](/gateway/local-models) — connect a separately configured model server
 - [Linux server](/vps) — remote access and server operation
 - [Backups](/install/backups) — preserve configuration, state, and workspace
-- [Updating](/install/updating) — keep OpenClaw up to date
+- [Updating](/install/updating) — keep NightClaw up to date

@@ -8,7 +8,7 @@ read_when:
 
 ## MCP Apps
 
-OpenClaw can render tools that implement the stable [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps). Apps are opt-in because their HTML comes from the configured MCP server. A view with current App-interaction authority can request app-visible tools and resources from that same server.
+NightClaw can render tools that implement the stable [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps). Apps are opt-in because their HTML comes from the configured MCP server. A view with current App-interaction authority can request app-visible tools and resources from that same server.
 
 Enable the host bridge:
 
@@ -16,7 +16,7 @@ Enable the host bridge:
 openclaw config set mcp.apps.enabled true --strict-json
 ```
 
-Restart the Gateway after changing this setting. When enabled, OpenClaw starts a sandbox-only HTTP(S) listener on the Gateway port plus one (for the default Gateway, `18790`). The Control UI loads Apps from that separate origin; the listener never serves Control UI, authenticated Gateway routes, or user data.
+Restart the Gateway after changing this setting. When enabled, NightClaw starts a sandbox-only HTTP(S) listener on the Gateway port plus one (for the default Gateway, `18790`). The Control UI loads Apps from that separate origin; the listener never serves Control UI, authenticated Gateway routes, or user data.
 
 Direct Gateway connections need access to both ports. The macOS app's Remote over SSH mode forwards the default sandbox port alongside the Gateway port. If a reverse proxy or TLS terminator exposes the Control UI, give Apps a dedicated public origin and proxy only that origin to the sandbox listener:
 
@@ -34,7 +34,7 @@ Direct Gateway connections need access to both ports. The macOS app's Remote ove
 
 The sandbox origin must differ from the Control UI origin. Do not host other authenticated or sensitive content on it.
 
-OpenClaw ID tunnel connections to a linked claw use its dedicated sibling sandbox
+NightClaw ID tunnel connections to a linked claw use its dedicated sibling sandbox
 origin automatically: `https://sbx--<hash>.<claw-domain>`. The hash is the lowercase,
 unpadded RFC 4648 base32 encoding of the first 20 bytes of SHA-256 of the lowercase
 claw host's UTF-8 bytes. This keeps the sandbox's DNS label at 37 characters even
@@ -73,7 +73,7 @@ For example, the official basic React demo can be configured as:
 
 ## Connect a plugin App
 
-Plugin Apps can use your OpenClaw sign-in only with a local app server. For Apps that need an account, open the plugin in OpenClaw Settings and select **Sign in**. If the chat already tried to open the App before you connected, start a new chat and open it there. Reopening the panel in the same chat can reuse the previous connection state.
+Plugin Apps can use your NightClaw sign-in only with a local app server. For Apps that need an account, open the plugin in NightClaw Settings and select **Sign in**. If the chat already tried to open the App before you connected, start a new chat and open it there. Reopening the panel in the same chat can reuse the previous connection state.
 
 ## Plugin extensions
 
@@ -106,13 +106,13 @@ Global and thread entrypoint tools accept `{}`. File entrypoints declare extensi
 
 In Control UI conversations, expanding an App opens it in the existing side panel so the transcript and message composer stay usable. Closing the panel returns the same App inline without reloading its canvas. Narrow layouts use the conversation’s existing mobile panel. Expanded tabs use the owning plugin or MCP server name, with the installed plugin’s portable icon when available. Otherwise, they use advertised App/server artwork or a generic App icon. Ordinary Review panels, board widgets, and standalone App windows keep their own display behavior.
 
-If the browser reloads an App's sandbox, OpenClaw reopens the App automatically. Unsaved state held only in the previous document may be lost.
+If the browser reloads an App's sandbox, NightClaw reopens the App automatically. Unsaved state held only in the previous document may be lost.
 
 App resource metadata can declare supported and preferred display modes. Apps must inspect the actual host capabilities before using an extension: a standalone channel window does not have every capability of a connected Control UI conversation. Do not infer file, messaging, or model-context authority from a successful MCP connection alone.
 
 When an App asks to send a message to the assistant, review its preview and choose **Send** or **Cancel** in the App pane's confirmation strip.
 
-Plain form prompts can include paragraph breaks. OpenClaw folds LF and CRLF breaks to spaces before displaying the prompt; other control characters are still rejected.
+Plain form prompts can include paragraph breaks. NightClaw folds LF and CRLF breaks to spaces before displaying the prompt; other control characters are still rejected.
 
 File saves follow the extension protocol’s optional `ifMatch` precondition. Sending the ETag from the last read prevents a stale save from replacing a newer edit; omitting `ifMatch` performs an unconditional save (last writer wins). App authors should send the ETag when protecting concurrent edits. Both forms still require a writable read, the host-issued file URI, and current session and requester authority.
 
@@ -139,15 +139,15 @@ Standalone App windows opened from a launch link are held to the same current se
 ## Behavior and security boundaries
 
 - App actions that can call tools use the same agent and sandbox admission rules as a new assistant turn. If your role requires a sandbox, create a new conversation instead of reopening an App in an older unsandboxed conversation.
-- OpenClaw advertises the `io.modelcontextprotocol/ui` extension only when Apps are enabled.
+- NightClaw advertises the `io.modelcontextprotocol/ui` extension only when Apps are enabled.
 - Only `ui://` resources with the exact `text/html;profile=mcp-app` MIME type render.
 - UI resources are capped at 2 MiB, placed behind a double-iframe proxy on a dedicated outer origin, loaded into an opaque inner App origin, and constrained by CSP derived from the resource metadata.
-- App-only tools (`_meta.ui.visibility: ["app"]`) stay out of model tool lists. Apps can call only app-visible tools on their owning server that also pass the effective OpenClaw tool policy for the run that created the view.
-- Same-server resource listing and reads require that same current App-interaction authority and the conversation's effective `resources_list` or `resources_read` tool permission. Template listing uses `resources_list`. Loading an allowed App's initial UI document does not require a separate resource-read permission. OpenClaw rechecks App-interaction authority after upstream resource work, so a grant revoked in flight cannot return resource data to the App.
+- App-only tools (`_meta.ui.visibility: ["app"]`) stay out of model tool lists. Apps can call only app-visible tools on their owning server that also pass the effective NightClaw tool policy for the run that created the view.
+- Same-server resource listing and reads require that same current App-interaction authority and the conversation's effective `resources_list` or `resources_read` tool permission. Template listing uses `resources_list`. Loading an allowed App's initial UI document does not require a separate resource-read permission. NightClaw rechecks App-interaction authority after upstream resource work, so a grant revoked in flight cannot return resource data to the App.
 - Origin-bound App permissions such as camera, microphone, and geolocation are not granted while inner App documents use opaque origins for cross-App isolation.
 - App HTML, complete tool arguments, and raw results live in a bounded ten-minute in-memory view lease and are not written to disk or copied into transcript preview metadata. The transcript stores only a bounded server/tool/resource descriptor tied to the original tool-call ID. After a Gateway restart, the Control UI can verify that descriptor against the authenticated session transcript and refetch the `ui://` document for display; reconstructed views cannot call tools or use the resource bridge until a fresh run establishes current App-interaction authority. The Control UI marks inactive views with a recovery message. Entrypoint panels offer **Relaunch**; transcript previews ask you to send a message to interact again.
 - In channel conversations, the latest successful App view in a turn adds one **Open App**-style action to the final assistant reply. Telegram DMs use a native Mini App button; Slack and Discord render the same portable action as a link. Other channels keep the original reply text and append an understandable HTTPS link.
-- Channel launch links are available only when Gateway Tailscale exposure has prepared a published HTTPS origin. `gateway.tailscale.mode: "serve"` is reachable only from the tailnet; password-authenticated `"funnel"` is reachable from the public internet. Externally managed Funnel routes targeting the ordinary Gateway listener must migrate to managed `"funnel"` mode before OpenClaw can publish an internet-reachable origin. See [Tailscale](/gateway/tailscale).
+- Channel launch links are available only when Gateway Tailscale exposure has prepared a published HTTPS origin. `gateway.tailscale.mode: "serve"` is reachable only from the tailnet; password-authenticated `"funnel"` is reachable from the public internet. Externally managed Funnel routes targeting the ordinary Gateway listener must migrate to managed `"funnel"` mode before NightClaw can publish an internet-reachable origin. See [Tailscale](/gateway/tailscale).
 - Launch tickets are opaque, minted only while materializing the final channel reply, and expire after at most two minutes or when the underlying view lease expires, whichever comes first. The URL does not contain Gateway bearer credentials, session keys, view metadata, App HTML, tool input, or tool results.
 - Standalone App windows allow 30 seconds to load the view. Each server's `requestTimeoutMs` applies to individual MCP requests, not to a complete App operation that may refresh the catalog before calling a tool. App request cancellation or closing the window aborts its browser request and propagates to the managed MCP runtime; other callers can still finish a shared catalog refresh. Cancellation cannot undo side effects already performed by the server.
 - Tool requests start after approval and retain their configured active-work timeout, with one shared allowance of up to ten minutes for pending human-input questions per call and each question's own expiry still enforced.

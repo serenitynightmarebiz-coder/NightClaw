@@ -1,4 +1,3 @@
-import { normalizeOptionalLowercaseString } from "@openclaw/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import {
   isPairedDeviceNodeBindingCurrent,
@@ -531,15 +530,7 @@ export function createGatewayNodeSessionRuntime(params: {
     params.broadcast("voicewake.routing.changed", { config }, { dropIfSlow: true });
     sendVoiceWakeEventToCurrentNodes("voicewake.routing.changed", { config });
   };
-  const hasTalkNodeConnected = async () => {
-    return (await nodeRegistry.listCurrentConnected()).some(
-      (node) =>
-        node.caps.some((capability) => normalizeOptionalLowercaseString(capability) === "talk") ||
-        node.commands.some((command) =>
-          normalizeOptionalLowercaseString(command)?.startsWith("talk."),
-        ),
-    );
-  };
+  const hasTalkNodeConnected = async () => false;
 
   return {
     nodeRegistry,

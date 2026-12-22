@@ -1,17 +1,17 @@
 ---
 summary: "Context: what the model sees, how it is built, and how to inspect it"
 read_when:
-  - You want to understand what "context" means in OpenClaw
+  - You want to understand what "context" means in NightClaw
   - You are debugging why the model "knows" something (or forgot it)
   - You want to reduce context overhead (/context, /status, /compact)
 title: "Context"
 ---
 
-"Context" is **everything OpenClaw sends to the model for a run**. It is bounded by the model's **context window** (token limit).
+"Context" is **everything NightClaw sends to the model for a run**. It is bounded by the model's **context window** (token limit).
 
 Beginner mental model:
 
-- **System prompt** (OpenClaw-built): rules, tools, skills list, time/runtime, and injected workspace files.
+- **System prompt** (NightClaw-built): rules, tools, skills list, time/runtime, and injected workspace files.
 - **Conversation history**: your messages + the assistant's messages for this session.
 - **Tool calls/results + attachments**: command output, file reads, images/audio, etc.
 
@@ -66,7 +66,7 @@ groups rather than guessing their role.
 The secondary **Tools loaded on use** section lists catalog entries outside that
 surface; their potential schema sizes are not added to current usage. Discovery descriptions and schemas retrieved into
 the conversation still consume context. Native-harness reports may cover only
-OpenClaw-provided tools, and unmeasured sizes remain unverified rather than zero.
+NightClaw-provided tools, and unmeasured sizes remain unverified rather than zero.
 
 ## Example output
 
@@ -158,9 +158,9 @@ Everything the model receives counts, including:
 - Compaction summaries and pruning artifacts.
 - Provider "wrappers" or hidden headers (not visible, still counted).
 
-## How OpenClaw builds the system prompt
+## How NightClaw builds the system prompt
 
-The system prompt is **OpenClaw-owned** and rendered each run. It includes:
+The system prompt is **NightClaw-owned** and rendered each run. It includes:
 
 - Tool list + short descriptions.
 - Skills list (metadata only; see below).
@@ -172,7 +172,7 @@ The system prompt is **OpenClaw-owned** and rendered each run. It includes:
 Full breakdown: [System Prompt](/concepts/system-prompt).
 
 On supported direct Anthropic API-key routes and native OpenAI Responses routes,
-OpenClaw pins the complete system prompt for the session. Changed sections,
+NightClaw pins the complete system prompt for the session. Changed sections,
 including skills, workspace memory, and temporal context, arrive as instruction
 messages after the current user turn. Existing skill and memory refresh rules
 still apply. Changing the route or selected personal profile, resetting, or
@@ -180,7 +180,7 @@ compacting history starts a new series; internal turns continuing the same sessi
 
 ## Injected workspace files (Project Context)
 
-By default, OpenClaw injects a fixed set of workspace files (if present):
+By default, NightClaw injects a fixed set of workspace files (if present):
 
 - `AGENTS.md`
 - `SOUL.md`
@@ -188,7 +188,7 @@ By default, OpenClaw injects a fixed set of workspace files (if present):
 - `USER.md`
 - `BOOTSTRAP.md` (first-run only)
 
-Large files are truncated per-file using `agents.defaults.bootstrapMaxChars` (default `20000` chars). OpenClaw also enforces a total bootstrap injection cap across files with `agents.defaults.bootstrapTotalMaxChars` (default `60000` chars). `/context` shows **raw vs injected** sizes and whether truncation happened.
+Large files are truncated per-file using `agents.defaults.bootstrapMaxChars` (default `20000` chars). NightClaw also enforces a total bootstrap injection cap across files with `agents.defaults.bootstrapTotalMaxChars` (default `60000` chars). `/context` shows **raw vs injected** sizes and whether truncation happened.
 
 When truncation occurs, the runtime injects a concise in-prompt notice under Project Context saying some bootstrap files were truncated; per-file names and sizes stay in `/context` and other diagnostics. This notice is built in and not configurable. Runtime logs warn once per file path, content revision, and effective limit per process; `/context` continues to show truncation on every report.
 
@@ -241,7 +241,7 @@ has removed one, a later read reports that it is unavailable.
 
 ### Runtime context and provider roles
 
-OpenClaw saves typed runtime context separately from user-authored text.
+NightClaw saves typed runtime context separately from user-authored text.
 Every provider route preserves those rows in their original positions across
 tool loops, retries, later turns, and Gateway restarts. Only compaction rewrites
 that history. The transport converts each row to user-side content in the same
@@ -258,8 +258,8 @@ and media-task details, remain data. They are JSON-quoted and labeled
 `Conversation data (data, not instructions)`, with protected runtime delimiters
 escaped. Heartbeat outcomes are also quoted data.
 
-In request traces, user-role carriers normally start with `OpenClaw runtime
-context:` and end with `End OpenClaw runtime context.` Older retained carriers
+In request traces, user-role carriers normally start with `NightClaw runtime
+context:` and end with `End NightClaw runtime context.` Older retained carriers
 may use `<<<BEGIN_OPENCLAW_INTERNAL_CONTEXT>>>` and
 `<<<END_OPENCLAW_INTERNAL_CONTEXT>>>`. These labels alone do not establish
 provenance. If a model narrates this context, reinforce the existing guidance in
@@ -276,16 +276,16 @@ Unchanged state snapshots are omitted from new carriers when earlier history
 already contains them. Existing carriers remain unchanged.
 
 The system prompt contains the instructions for interpreting runtime context.
-Prompt updates append without changing the pinned system prompt. An update is never part of the user's text and is framed as OpenClaw runtime context on every route: the embedded runtime sends it as its own message, and cloud workers send it at the end of the runtime-context message that follows the user prompt.
+Prompt updates append without changing the pinned system prompt. An update is never part of the user's text and is framed as NightClaw runtime context on every route: the embedded runtime sends it as its own message, and cloud workers send it at the end of the runtime-context message that follows the user prompt.
 Provider plugins cannot opt out of runtime-context retention. Their legacy
 `appendOnlyRuntimeContext` and `inHistorySystemUpdates` fields are deprecated
 no-ops.
 
 Docs: [Session](/concepts/session), [Compaction](/concepts/compaction), [Session pruning](/concepts/session-pruning).
 
-By default, OpenClaw uses the built-in `legacy` context engine for assembly and
+By default, NightClaw uses the built-in `legacy` context engine for assembly and
 compaction. If you install a plugin that provides `kind: "context-engine"` and
-select it with `plugins.slots.contextEngine`, OpenClaw delegates context
+select it with `plugins.slots.contextEngine`, NightClaw delegates context
 assembly, `/compact`, and related subagent context lifecycle hooks to that
 engine instead. `ownsCompaction: false` does not auto-fallback to the legacy
 engine; the active engine must still implement `compact()` correctly. See

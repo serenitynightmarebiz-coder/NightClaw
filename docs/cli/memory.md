@@ -134,7 +134,7 @@ An incomplete or failed rebuild never replaces the published index, and searches
 use the published index while a rebuild runs. On `SIGINT` or `SIGTERM` the CLI
 waits for in-flight work and exits with 130 or 143.
 
-When an embedding provider rate-limits indexing, OpenClaw retries and honors
+When an embedding provider rate-limits indexing, NightClaw retries and honors
 provider cooldown hints (at most 60 seconds per wait); `--verbose` shows each
 wait. Permanent quota errors without a cooldown hint stop indexing.
 
@@ -142,10 +142,10 @@ For OpenAI and OpenAI-compatible embeddings, set
 `OPENCLAW_DEBUG_MEMORY_EMBEDDINGS=1` to log request counts, HTTP status, response
 sizes and vector shape (no headers, URLs, input text or vectors).
 
-After an OpenClaw index-format upgrade, the first search rebuilds the index
+After an NightClaw index-format upgrade, the first search rebuilds the index
 before returning results, which can take longer and incur embedding-provider
-costs. An index written by a newer OpenClaw version stays paused; upgrade
-OpenClaw or reindex. If the rebuild fails, search keeps the prior index and
+costs. An index written by a newer NightClaw version stays paused; upgrade
+NightClaw or reindex. If the rebuild fails, search keeps the prior index and
 reports the error; inspect it with `memory status --deep`.
 
 If status reports an index identity warning after changing embedding settings,

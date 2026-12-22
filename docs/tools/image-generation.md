@@ -14,7 +14,7 @@ providers.
 In chat sessions it runs in the background: the tool returns a task id at once
 and wakes the agent when the provider finishes. The agent then replies with a
 short caption and every generated attachment, or a short failure message. If the
-requesting session is inactive or cannot be woken, OpenClaw sends the images
+requesting session is inactive or cannot be woken, NightClaw sends the images
 directly so the result is not lost. Retries do not post the same images twice.
 In cron runs, the tool waits and returns the images as its result.
 
@@ -43,7 +43,7 @@ quality check before the user sees an image, the agent can opt in per request:
 action=generate deliveryMode=review prompt="..."
 ```
 
-The tool returns a task ID. When generation finishes, OpenClaw holds the
+The tool returns a task ID. When generation finishes, NightClaw holds the
 candidate in the durable delivery queue and wakes the agent with private file
 references instead of a visible send. The agent checks the candidate against the
 request and reference images, then chooses an action for that exact task:
@@ -107,7 +107,7 @@ add providers or bypass file access, and it can use review-before-delivery mode.
     ```
 
     ChatGPT/Codex OAuth uses the same `openai/gpt-image-2` model ref. When an
-    `openai` OAuth profile is configured, OpenClaw routes image requests
+    `openai` OAuth profile is configured, NightClaw routes image requests
     through that OAuth profile instead of first trying `OPENAI_API_KEY`.
     Explicit `models.providers.openai` config (API key, custom/Azure base URL)
     opts back into the direct OpenAI Images API route.
@@ -138,7 +138,7 @@ private-network opt-in above. Redirects are checked, downloads obey the operatio
 deadline and the `agents.defaults.mediaMaxMb` size cap, and the server must
 return an image `Content-Type`. Provider HTTP credentials are not forwarded to
 image URLs, and provider TLS credentials stay on the provider's origin, including
-across redirects. OpenClaw does not send the legacy `response_format`
+across redirects. NightClaw does not send the legacy `response_format`
 parameter to custom endpoints.
 
 ## Common routes
@@ -182,19 +182,19 @@ Run `openclaw infer image providers` to see providers on this host.
 
 | Provider id         | Plugin                                                    | Availability                                                    |
 | ------------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
-| `clawrouter`        | [clawrouter](/plugins/reference/clawrouter)               | Included in OpenClaw                                            |
+| `clawrouter`        | [clawrouter](/plugins/reference/clawrouter)               | Included in NightClaw                                            |
 | `comfy`             | [comfy](/plugins/reference/comfy)                         | [Install separately](/plugins/reference/comfy#distribution)     |
 | `deepinfra`         | [deepinfra](/plugins/reference/deepinfra)                 | [Install separately](/plugins/reference/deepinfra#distribution) |
-| `fal`               | [fal](/plugins/reference/fal)                             | Included in OpenClaw                                            |
-| `google`            | [google](/plugins/reference/google)                       | Included in OpenClaw                                            |
-| `litellm`           | [litellm](/plugins/reference/litellm)                     | Included in OpenClaw                                            |
-| `microsoft-foundry` | [microsoft-foundry](/plugins/reference/microsoft-foundry) | Included in OpenClaw                                            |
-| `minimax`           | [minimax](/plugins/reference/minimax)                     | Included in OpenClaw                                            |
-| `minimax-portal`    | [minimax](/plugins/reference/minimax)                     | Included in OpenClaw                                            |
-| `openai`            | [openai](/plugins/reference/openai)                       | Included in OpenClaw                                            |
-| `openrouter`        | [openrouter](/plugins/reference/openrouter)               | Included in OpenClaw                                            |
+| `fal`               | [fal](/plugins/reference/fal)                             | Included in NightClaw                                            |
+| `google`            | [google](/plugins/reference/google)                       | Included in NightClaw                                            |
+| `litellm`           | [litellm](/plugins/reference/litellm)                     | Included in NightClaw                                            |
+| `microsoft-foundry` | [microsoft-foundry](/plugins/reference/microsoft-foundry) | Included in NightClaw                                            |
+| `minimax`           | [minimax](/plugins/reference/minimax)                     | Included in NightClaw                                            |
+| `minimax-portal`    | [minimax](/plugins/reference/minimax)                     | Included in NightClaw                                            |
+| `openai`            | [openai](/plugins/reference/openai)                       | Included in NightClaw                                            |
+| `openrouter`        | [openrouter](/plugins/reference/openrouter)               | Included in NightClaw                                            |
 | `vydra`             | [vydra](/plugins/reference/vydra)                         | [Install separately](/plugins/reference/vydra#distribution)     |
-| `xai`               | [xai](/plugins/reference/xai)                             | Included in OpenClaw                                            |
+| `xai`               | [xai](/plugins/reference/xai)                             | Included in NightClaw                                            |
 
 <!-- openclaw-plugin-inventory:image-end -->
 
@@ -277,7 +277,7 @@ path), model, delivery mode, or options starts new work. Task results list
 </ParamField>
 
 <Note>
-Not all providers support all parameters. OpenClaw remaps to the closest size,
+Not all providers support all parameters. NightClaw remaps to the closest size,
 aspect ratio, or resolution a provider supports, and drops unsupported output
 hints with a note in the result. Results keep request hints in
 `details.requested`, report each saved image in `details.outputs` (dimensions and
@@ -312,7 +312,7 @@ provider and model; use `action=list` to check.
 
 ### Provider selection order
 
-For `image_generate`, OpenClaw tries providers in this order:
+For `image_generate`, NightClaw tries providers in this order:
 
 1. **`model` parameter** from the tool call. When set, only this model is tried.
 2. **`agents.defaults.mediaModels.image.primary`** from config.
@@ -336,7 +336,7 @@ the supplied reference count are skipped.
   <Accordion title="Auto-detection uses configured providers">
     Auto-detection considers provider defaults whose readiness or auth checks pass.
     Explicit image model configuration limits fallback to the configured list.
-    OpenClaw does not append auto-detected providers.
+    NightClaw does not append auto-detected providers.
   </Accordion>
   <Accordion title="Timeouts">
     Set `agents.defaults.mediaModels.image.timeoutMs` for slow backends. A
@@ -380,7 +380,7 @@ and ComfyUI support 1.
 
     Both variants support generation, edits, `xhigh` and `max` quality,
     PNG/JPEG/WebP output, and transparent backgrounds with PNG or WebP.
-    OpenAI accepts up to 5 reference images through OpenClaw. fal accepts 16.
+    OpenAI accepts up to 5 reference images through NightClaw. fal accepts 16.
     With reference images, fal replaces `/text-to-image` with `/edit`.
     Explicit fal `/edit` paths remain unchanged.
 
@@ -406,17 +406,17 @@ and ComfyUI support 1.
     up to 5 reference images, `xhigh` and `max` quality, `auto` or flexible
     `WIDTHxHEIGHT` sizes, and transparent PNG or WebP backgrounds through the
     [explicit OpenAI API-key route](/providers/openai/image-and-video#gpt-image-2.5).
-    OpenClaw does not yet expose 2.6 `complexity`, markup-guided edits, SVG
+    NightClaw does not yet expose 2.6 `complexity`, markup-guided edits, SVG
     output, or animated GIF output.
 
   </Accordion>
   <Accordion title="OpenAI gpt-image-2 (and gpt-image-1.5)">
     OpenAI image generation defaults to `openai/gpt-image-2`. If an
-    `openai` OAuth profile is configured, OpenClaw reuses the same
+    `openai` OAuth profile is configured, NightClaw reuses the same
     OAuth profile used by Codex subscription chat models and sends the
     image request through the Codex Responses backend. Legacy Codex base
     URLs such as `https://chatgpt.com/backend-api` are converted to
-    `https://chatgpt.com/backend-api/codex` for image requests. OpenClaw
+    `https://chatgpt.com/backend-api/codex` for image requests. NightClaw
     does **not** silently fall back to `OPENAI_API_KEY` for that request -
     to force direct OpenAI Images API routing, configure
     `models.providers.openai` explicitly with an API key, custom base URL,
@@ -428,9 +428,9 @@ and ComfyUI support 1.
 
     `gpt-image-2` supports both text-to-image generation and
     reference-image editing through the same `image_generate` tool.
-    OpenClaw forwards `prompt`, `count`, `size`, `quality`, `outputFormat`,
+    NightClaw forwards `prompt`, `count`, `size`, `quality`, `outputFormat`,
     and reference images to OpenAI. OpenAI does **not** receive
-    `aspectRatio` or `resolution` directly. When possible OpenClaw maps
+    `aspectRatio` or `resolution` directly. When possible NightClaw maps
     those into a supported `size`, otherwise the tool reports them as
     ignored overrides.
 
@@ -445,7 +445,7 @@ and ComfyUI support 1.
     dimensions must be multiples of 16, neither may exceed 3840 pixels,
     the aspect ratio cannot exceed 3:1, and the image must contain
     between 655,360 and 8,294,400 pixels. For example, `1024x640` is
-    valid. When only `aspectRatio` is specified, OpenClaw still selects
+    valid. When only `aspectRatio` is specified, NightClaw still selects
     the closest supported size.
 
     OpenAI-specific options live under the `openai` object:
@@ -465,7 +465,7 @@ and ComfyUI support 1.
 
     `openai.background` accepts `transparent`, `opaque`, or `auto`.
     Transparent outputs require `outputFormat` `png` or `webp` and a
-    transparency-capable OpenAI image model. OpenClaw routes default
+    transparency-capable OpenAI image model. NightClaw routes default
     `gpt-image-2` transparent-background requests to `gpt-image-1.5`.
     `openai.outputCompression` applies to JPEG/WebP outputs and is ignored
     for PNG outputs.
@@ -514,7 +514,7 @@ and ComfyUI support 1.
 
     Prompt-only generation can use a custom deployment name with just the
     Foundry endpoint configured. Edits with custom deployment names need
-    onboarding/model metadata so OpenClaw can verify that the deployment is
+    onboarding/model metadata so NightClaw can verify that the deployment is
     backed by `MAI-Image-2.5-Flash` or `MAI-Image-2.5`.
 
     Current MAI image models are `MAI-Image-2.5-Flash`, `MAI-Image-2.5`,
@@ -544,7 +544,7 @@ and ComfyUI support 1.
     }
     ```
 
-    OpenClaw forwards `prompt`, `count`, reference images, and
+    NightClaw forwards `prompt`, `count`, reference images, and
     Gemini-compatible `aspectRatio` / `resolution` hints to OpenRouter.
     Current built-in OpenRouter image model shortcuts include
     `google/gemini-3.1-flash-image`,
@@ -554,7 +554,7 @@ and ComfyUI support 1.
   </Accordion>
   <Accordion title="fal Krea 2">
     Krea 2 models on fal use fal's native Krea schema instead of the generic
-    `image_size` schema used by Flux. OpenClaw sends:
+    `image_size` schema used by Flux. NightClaw sends:
 
     - `aspect_ratio` for aspect-ratio hints
     - `creativity`, defaulting to `medium`
@@ -578,7 +578,7 @@ and ComfyUI support 1.
     ```
 
     Krea 2 returns one image per request. Prefer `aspectRatio` for
-    Krea. OpenClaw maps `size` to the closest supported Krea aspect ratio and
+    Krea. NightClaw maps `size` to the closest supported Krea aspect ratio and
     rejects `resolution` for Krea rather than dropping it. Use `fal.creativity`
     when you want a native Krea creativity level:
 
@@ -613,9 +613,9 @@ and ComfyUI support 1.
     - Aspect ratios: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`,
       `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`
     - Resolutions: `1K`, `2K`
-    - Outputs: returned as OpenClaw-managed image attachments
+    - Outputs: returned as NightClaw-managed image attachments
 
-    OpenClaw intentionally does not expose xAI-native `quality`, `mask`,
+    NightClaw intentionally does not expose xAI-native `quality`, `mask`,
     `user`, or the `auto` aspect ratio until those controls exist in the shared
     cross-provider `image_generate` contract.
 
@@ -627,7 +627,7 @@ and ComfyUI support 1.
 <Tabs>
   <Tab title="Generate (4K landscape)">
 ```text
-/tool image_generate action=generate model=openai/gpt-image-2 prompt="A clean editorial poster for OpenClaw image generation" size=3840x2160 count=1
+/tool image_generate action=generate model=openai/gpt-image-2 prompt="A clean editorial poster for NightClaw image generation" size=3840x2160 count=1
 ```
   </Tab>
   <Tab title="Generate (transparent PNG)">

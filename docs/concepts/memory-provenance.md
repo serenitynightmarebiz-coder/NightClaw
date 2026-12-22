@@ -225,7 +225,7 @@ current classification.
 ### Memory SDK migration
 
 Memory plugins can remove `supportsWorkspaceMemoryReadSources` and
-`classifyWorkspaceMemoryPaths`; OpenClaw no longer invokes them. The shipped
+`classifyWorkspaceMemoryPaths`; NightClaw no longer invokes them. The shipped
 provenance helpers remain callable with their existing signatures:
 
 | Helper                               | Current behavior                                                            |

@@ -1,12 +1,12 @@
 ---
-summary: "What the OpenClaw system prompt contains and how it is assembled"
+summary: "What the NightClaw system prompt contains and how it is assembled"
 read_when:
   - Editing system prompt text, tools list, or temporal sections
   - Changing workspace bootstrap or skills injection behavior
 title: "System prompt"
 ---
 
-OpenClaw owns the system prompt for every agent run; there is no runtime default prompt. Runtime adapters can reuse session preparation while applying current turn context and explicit refreshes.
+NightClaw owns the system prompt for every agent run; there is no runtime default prompt. Runtime adapters can reuse session preparation while applying current turn context and explicit refreshes.
 
 Assembly has three layers:
 
@@ -16,7 +16,7 @@ Assembly has three layers:
 
 This keeps exported/debug prompt surfaces aligned with live runs without turning every runtime detail into one monolithic builder.
 
-Node-hosted OpenClaw sessions use the same prompt and bootstrap preparation as
+Node-hosted NightClaw sessions use the same prompt and bootstrap preparation as
 Gateway-local sessions. The Gateway selects agent instructions, persona files,
 skills, memory guidance, and conversation context under the session's existing
 privacy and tool policies. The node supplies its own workspace path, host, OS,
@@ -28,7 +28,7 @@ Context-engine selection, history preparation, and turn settlement remain
 Gateway-owned. Direct post-turn hooks run after the node's workspace results
 are accepted and before its placement claim is released.
 
-Provider plugins can contribute cache-aware guidance without replacing the OpenClaw-owned prompt. A provider runtime can:
+Provider plugins can contribute cache-aware guidance without replacing the NightClaw-owned prompt. A provider runtime can:
 
 - replace one of three named core sections: `interaction_style`, `tool_call_style`, `execution_bias`
 - inject a **stable prefix** above the prompt cache boundary
@@ -42,18 +42,18 @@ The built-in GPT-5-family prompt contribution (`resolveGpt5SystemPromptContribut
 
 The prompt is compact, with fixed sections:
 
-- **Communication guidance**: full OpenClaw and harness prompts prefer language suited to the user, direct links or on-screen actions, and terminal commands when requested or needed. This is separate from provider `interaction_style` guidance.
+- **Communication guidance**: full NightClaw and harness prompts prefer language suited to the user, direct links or on-screen actions, and terminal commands when requested or needed. This is separate from provider `interaction_style` guidance.
 - **Tool Call Style**: before each batch of tool calls, the agent tells the user what it will do next in one short sentence.
 - **Tooling**: structured-tool source-of-truth reminder plus runtime tool-use guidance. When `progress_card` is enabled (`tools.updatePlan`, on by default), its own description explains how to maintain one durable plan and status note, mark every running step `in_progress`, and skip routine updates that do not change the picture.
 - **Execution Bias**: do exactly what was asked without pre-refusing, since policy and approvals gate risk, and reuse prior authorization within its scope. No invented requirements or restrictions: extra hardening is suggested rather than applied. Reads and reviews stay read-only, and unrequested external or destructive steps are left out. Before finishing, the agent checks each deliverable against the request (paths, names, formats, ports), stops editing once checks pass, never alters tests or verifiers to make them pass unless asked, and separates what it tested from what it inferred. This is the default for every model in full prompts; minimal prompts omit it, and a provider `execution_bias` override replaces the whole section. User instructions, skill gates, safety rules, and tool policy still win.
 - **Care**: When the agent misses the user’s intent, it examines its instructions, context and assumptions before suggesting new restrictions. Inspect and merge before editing existing config or scheduler files, reuse existing repo checkouts, use or store credentials the user shares as asked, deliver short-lived login codes privately in groups, and a terminal setup route when no control tools are available. For a permission block, the agent says what was blocked and why, gives the smallest verified fix with the exact UI path or configuration key and who can apply it, and continues with work that is not blocked. It does not invent settings or bypass the restriction. This shared guidance stays outside provider section overrides and is also used by native Codex, Copilot, and Agents API prompts. It does not change permissions or guarantee model behavior.
-- **Runtime Context**: common guidance for all providers above the cache boundary; tool-specific instructions stay below it with the current tool capabilities. OpenClaw attaches a separate, typed runtime-context message for the current request. This includes the local date and time zone, compact facts about active exec sessions, active subagents, and media-generation progress, plus advisory approved-executable hints on Windows when `exec` is available. [Runtime context and provider roles](/concepts/context#runtime-context-and-provider-roles) explains the native operator channel, user-role compatibility carriers, and quoted-data boundary. Each current snapshot supersedes older snapshots of the same fact family and scope. An empty snapshot reports no items for its scope and time; it does not prove unqueried work is absent, establish global inactivity, or show whether earlier work ran. Use it without replying to or describing it, keep its internal details private, and continue without waiting for another message.
+- **Runtime Context**: common guidance for all providers above the cache boundary; tool-specific instructions stay below it with the current tool capabilities. NightClaw attaches a separate, typed runtime-context message for the current request. This includes the local date and time zone, compact facts about active exec sessions, active subagents, and media-generation progress, plus advisory approved-executable hints on Windows when `exec` is available. [Runtime context and provider roles](/concepts/context#runtime-context-and-provider-roles) explains the native operator channel, user-role compatibility carriers, and quoted-data boundary. Each current snapshot supersedes older snapshots of the same fact family and scope. An empty snapshot reports no items for its scope and time; it does not prove unqueried work is absent, establish global inactivity, or show whether earlier work ran. Use it without replying to or describing it, keep its internal details private, and continue without waiting for another message.
 - **Skills** (when available): tells the model how to load skill instructions on demand.
-- **OpenClaw Control**: config writes, channels, plugins, agents, and models/providers go through `openclaw`, whose own description lists the exact config commands; `gateway` reads config (`config.get` / `config.schema.lookup`) and runs `update.run`, `restart`, and `update.cleanup` (only on explicit request; `dryRun` previews rollback deletion). For updates the prompt points at the serving installation's own procedure in [Updating from chat](/install/updating#from-chat) instead of restating it, and tells the agent to keep the install method. A refused runtime admission is reported, never bypassed through exec. Other changes use `openclaw` delegation under [effective permissions](/gateway/permission-modes#delegated-setup-and-repair). See [Automation and SSH](/cli/update#automation-and-ssh).
-- **Messaging**: use OpenClaw routing for connected channel replies and actions, not shell or HTTP workarounds. This does not prohibit user-authorized CLI or API actions for other services, such as sending email; normal tool permissions and approvals still apply.
+- **NightClaw Control**: config writes, channels, plugins, agents, and models/providers go through `openclaw`, whose own description lists the exact config commands; `gateway` reads config (`config.get` / `config.schema.lookup`) and runs `update.run`, `restart`, and `update.cleanup` (only on explicit request; `dryRun` previews rollback deletion). For updates the prompt points at the serving installation's own procedure in [Updating from chat](/install/updating#from-chat) instead of restating it, and tells the agent to keep the install method. A refused runtime admission is reported, never bypassed through exec. Other changes use `openclaw` delegation under [effective permissions](/gateway/permission-modes#delegated-setup-and-repair). See [Automation and SSH](/cli/update#automation-and-ssh).
+- **Messaging**: use NightClaw routing for connected channel replies and actions, not shell or HTTP workarounds. This does not prohibit user-authorized CLI or API actions for other services, such as sending email; normal tool permissions and approvals still apply.
 - **Workspace**: working directory (`agents.defaults.workspace`).
 - **Documentation**: local docs/source path and when to read them.
-- **Project Context**: the user-editable workspace files OpenClaw loads, each under its path.
+- **Project Context**: the user-editable workspace files NightClaw loads, each under its path.
 - **Sandbox** (when enabled): sandboxed runtime, sandbox paths, elevated-exec availability.
 - **Exec Approvals** (when `exec` is available): let policy decide, and ask for approval only after a result reports it pending.
 - **Assistant Output Directives**: compact attachment, voice-note, and reply-tag syntax. Reply rules sit together: **Messaging**, then these directives, **Silent Replies**, **Collapsible Details**, Control UI embeds, and **Reactions**.
@@ -84,7 +84,7 @@ Tooling also carries long-running-work guidance:
 - treat a child completion as the end of that run, not proof that the delegated user goal is complete; continue persistent sessions when in-scope work remains
 - do not poll `subagents list` / `sessions_list` in a loop just to wait for completion
 
-`agents.defaults.subagents.delegationMode` can strengthen this. With no explicit setting, OpenClaw uses `"prefer"` in each agent's main session and `"suggest"` elsewhere; an explicit default or per-agent override always wins. `"prefer"` adds a dedicated **Delegation** section telling the agent to stay responsive, delegate only when asked, for independent parallel work, or when it lacks the tool, otherwise run its own builds and tests (collecting long ones in the parent), and use visible sidebar sessions for work the user will follow or return to. This is prompt-only; tool policy still controls whether `sessions_spawn` is available.
+`agents.defaults.subagents.delegationMode` can strengthen this. With no explicit setting, NightClaw uses `"prefer"` in each agent's main session and `"suggest"` elsewhere; an explicit default or per-agent override always wins. `"prefer"` adds a dedicated **Delegation** section telling the agent to stay responsive, delegate only when asked, for independent parallel work, or when it lacks the tool, otherwise run its own builds and tests (collecting long ones in the parent), and use visible sidebar sessions for work the user will follow or return to. This is prompt-only; tool policy still controls whether `sessions_spawn` is available.
 
 At the `ultra` thinking level, a **Proactive Sub-Agent Orchestration** section is also added when `sessions_spawn` is available: it tells the model to parallelize independent investigation, implementation, and verification through sub-agents, keep simple or tightly coupled work local, give each sub-agent a bounded objective, and synthesize results before replying.
 
@@ -147,7 +147,7 @@ On channels with native approval cards/buttons, the prompt tells the agent to re
 
 ## Prompt modes
 
-OpenClaw renders smaller system prompts for sub-agents. The runtime sets a `promptMode` per run (not user-facing config):
+NightClaw renders smaller system prompts for sub-agents. The runtime sets a `promptMode` per run (not user-facing config):
 
 - `full` (default): all sections above.
 - `minimal` is used for sub-agents. It omits **Memory Recall**, **Model Aliases**, **User Identity**, **Assistant Output Directives**, **Messaging**, **Collapsible Details**, and **Silent Replies**. The selected memory plugin can supply brief instructions for the available tools. Memory Core keeps its privacy guidance and explains where to save information when the agent can write files. Tooling, **Care** (including permission-block guidance), **Skills** (when supplied), Workspace, Sandbox, Runtime, and injected context stay available. The current date and time zone still arrive through turn context.
@@ -161,9 +161,9 @@ The **Silent Replies** section applies to external message channels, including m
 
 ## Prompt snapshots
 
-OpenClaw keeps committed prompt snapshots for the Codex runtime happy path under `test/fixtures/agents/prompt-snapshots/codex-runtime-happy-path/`. They render selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack for Telegram direct, Discord group, and heartbeat turns: OpenClaw base instructions, the Codex happy-path permission developer text, parent-local request instructions, OpenClaw developer instructions, native collaboration-mode instructions, user turn input, and references to dynamic tool specs.
+NightClaw keeps committed prompt snapshots for the Codex runtime happy path under `test/fixtures/agents/prompt-snapshots/codex-runtime-happy-path/`. They render selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack for Telegram direct, Discord group, and heartbeat turns: NightClaw base instructions, the Codex happy-path permission developer text, parent-local request instructions, NightClaw developer instructions, native collaboration-mode instructions, user turn input, and references to dynamic tool specs.
 
-These snapshots are not a byte-for-byte raw OpenAI request capture. Codex can add runtime-owned workspace context (`AGENTS.md`, environment context, memories, app/plugin instructions, built-in Default collaboration-mode instructions) after OpenClaw sends thread and turn params.
+These snapshots are not a byte-for-byte raw OpenAI request capture. Codex can add runtime-owned workspace context (`AGENTS.md`, environment context, memories, app/plugin instructions, built-in Default collaboration-mode instructions) after NightClaw sends thread and turn params.
 
 Regenerate with `pnpm prompt:snapshots:gen`; verify drift with `pnpm prompt:snapshots:check`. CI runs the drift check alongside the additional-boundary shards, so prompt changes and snapshot updates land in the same PR.
 
@@ -171,7 +171,7 @@ Regenerate with `pnpm prompt:snapshots:gen`; verify drift with `pnpm prompt:snap
 
 Agent identity, instructions, and memory come from the configured agent workspace. When a session runs in another folder, such as a managed worktree of a project repository or a `workspaceOnly` execution workspace, that folder contributes only its `AGENTS.md` as project context after the agent's files; it does not supply `SOUL.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md`, or `BOOTSTRAP.md`. A cwd override alone does not select bootstrap files.
 
-When the session's recorded root (or `workspaceOnly` execution workspace) is a checkout of the agent workspace's own Git repository, such as a managed worktree created from a Git-backed agent workspace, bootstrap files come from that checkout instead, except the selected [personal `USER.md`](/concepts/user-model#personal-user-files-on-a-shared-gateway): it is always loaded and provenance-checked in the configured agent workspace where the Profile editor saves it. OpenClaw's guarded reads stay inside that root; rejected symlink paths and escapes are treated as missing and logged. Other read failures retain their unreadable diagnostics. Missing files never fall back to the shared checkout or a packaged template. Skill discovery remains anchored to the configured agent workspace. Native Codex project-document discovery follows its own documented cwd and permission rules; this bootstrap selection does not change native discovery or configuration.
+When the session's recorded root (or `workspaceOnly` execution workspace) is a checkout of the agent workspace's own Git repository, such as a managed worktree created from a Git-backed agent workspace, bootstrap files come from that checkout instead, except the selected [personal `USER.md`](/concepts/user-model#personal-user-files-on-a-shared-gateway): it is always loaded and provenance-checked in the configured agent workspace where the Profile editor saves it. NightClaw's guarded reads stay inside that root; rejected symlink paths and escapes are treated as missing and logged. Other read failures retain their unreadable diagnostics. Missing files never fall back to the shared checkout or a packaged template. Skill discovery remains anchored to the configured agent workspace. Native Codex project-document discovery follows its own documented cwd and permission rules; this bootstrap selection does not change native discovery or configuration.
 
 Turn startup seeds missing bootstrap templates only in the configured agent workspace, never in a separate execution folder. This also applies to spawned child sessions and session-bound cron turns.
 
@@ -182,11 +182,11 @@ Turn startup seeds missing bootstrap templates only in the configured agent work
 - `BOOTSTRAP.md` (only on brand-new workspaces)
 - `MEMORY.md` when present
 
-On the native Codex harness, OpenClaw avoids repeating stable workspace files in every user turn. Codex loads the execution folder's `AGENTS.md`, including its `## Tools` section, through native project-doc discovery, so OpenClaw does not inject that file again. When execution uses another folder, OpenClaw adds the configured agent workspace's bounded `AGENTS.md` snapshot to the thread-level developer instructions so native Codex sub-agents inherit it. Shared persona (`SOUL.md`, `IDENTITY.md`, workspace-root `USER.md`) is delivered through refreshable thread developer instructions on every connection, so it stays in the cached prompt prefix and native children can inherit it. A selected personal `users/<profile-id>/USER.md` overlay is parent-only: the managed bundled stdio app-server appends it to the parent's model request instructions, and connections without that managed inference relay, including external and Desktop connections, omit it and log a warning. Older history is preserved. `MEMORY.md` content is not pasted into every native Codex turn either: when memory tools are available for the agent workspace, Codex turns get a small workspace-memory note directing the model to `memory_search` or `memory_get`. If tools are disabled or memory search is unavailable, `MEMORY.md` falls back to the normal bounded turn-context path. `BOOTSTRAP.md` keeps the normal turn-context role.
+On the native Codex harness, NightClaw avoids repeating stable workspace files in every user turn. Codex loads the execution folder's `AGENTS.md`, including its `## Tools` section, through native project-doc discovery, so NightClaw does not inject that file again. When execution uses another folder, NightClaw adds the configured agent workspace's bounded `AGENTS.md` snapshot to the thread-level developer instructions so native Codex sub-agents inherit it. Shared persona (`SOUL.md`, `IDENTITY.md`, workspace-root `USER.md`) is delivered through refreshable thread developer instructions on every connection, so it stays in the cached prompt prefix and native children can inherit it. A selected personal `users/<profile-id>/USER.md` overlay is parent-only: the managed bundled stdio app-server appends it to the parent's model request instructions, and connections without that managed inference relay, including external and Desktop connections, omit it and log a warning. Older history is preserved. `MEMORY.md` content is not pasted into every native Codex turn either: when memory tools are available for the agent workspace, Codex turns get a small workspace-memory note directing the model to `memory_search` or `memory_get`. If tools are disabled or memory search is unavailable, `MEMORY.md` falls back to the normal bounded turn-context path. `BOOTSTRAP.md` keeps the normal turn-context role.
 
 Automation scratch is not a bootstrap file. The ordinary automation owner includes the job's scratch with its scheduled input; unrelated turns do not receive it, and the system prompt contains no heartbeat-specific section.
 
-On non-Codex harnesses, the remaining bootstrap files compose into the OpenClaw prompt per their existing gates. Keep injected files concise, especially non-Codex `MEMORY.md`: it should stay a curated long-term summary, with detailed daily notes in `memory/*.md` retrievable on demand via `memory_search` / `memory_get`. Oversized non-Codex `MEMORY.md` files increase prompt usage and can be partially injected under the bootstrap file limits below.
+On non-Codex harnesses, the remaining bootstrap files compose into the NightClaw prompt per their existing gates. Keep injected files concise, especially non-Codex `MEMORY.md`: it should stay a curated long-term summary, with detailed daily notes in `memory/*.md` retrievable on demand via `memory_search` / `memory_get`. Oversized non-Codex `MEMORY.md` files increase prompt usage and can be partially injected under the bootstrap file limits below.
 
 <Note>
 `memory/*.md` daily files are **not** part of the normal bootstrap Project Context. On ordinary turns they are accessed on demand via `memory_search` / `memory_get`, so they do not count against the context window unless the model explicitly reads them. Bare `/new` and `/reset` turns are the exception: the runtime can prepend recent daily memory as a one-shot startup-context block for that first turn.
@@ -199,7 +199,7 @@ Large files are truncated with a marker:
 | Per-file max characters | `agents.defaults.bootstrapMaxChars`      | 20000   |
 | Total across all files  | `agents.defaults.bootstrapTotalMaxChars` | 60000   |
 
-When truncation happens, OpenClaw always injects a concise notice into the system prompt saying some bootstrap files were truncated and to read the affected files directly; this notice is built in and not configurable, and it deliberately omits per-file details. Missing files inject a short missing-file marker. File names and raw/injected counts stay in diagnostics such as `/context`, `/status`, doctor, and logs.
+When truncation happens, NightClaw always injects a concise notice into the system prompt saying some bootstrap files were truncated and to read the affected files directly; this notice is built in and not configurable, and it deliberately omits per-file details. Missing files inject a short missing-file marker. File names and raw/injected counts stay in diagnostics such as `/context`, `/status`, doctor, and logs.
 
 For memory files, truncation is not data loss: the file stays intact on disk. On native Codex, `MEMORY.md` is read on demand through memory tools when available, with bounded prompt fallback otherwise. On other harnesses, the model only sees the shortened injected copy until it reads or searches memory directly. If `MEMORY.md` is repeatedly truncated, distill it into a shorter durable summary, move detailed history into `memory/*.md`, or intentionally raise the bootstrap limits.
 
@@ -213,7 +213,7 @@ To inspect how much each injected file contributes (raw vs injected, truncation,
 
 ## Time handling
 
-The **Temporal Context** section carries the user-local calendar date and time zone in the current-turn runtime context, outside the system prompt. It refreshes each turn without rewriting earlier messages. Day rollover therefore leaves the complete system prompt and prior conversation bytes unchanged, preserving prefix-cache reuse on local and hosted providers. Raw model probes omit OpenClaw runtime context.
+The **Temporal Context** section carries the user-local calendar date and time zone in the current-turn runtime context, outside the system prompt. It refreshes each turn without rewriting earlier messages. Day rollover therefore leaves the complete system prompt and prior conversation bytes unchanged, preserving prefix-cache reuse on local and hosted providers. Raw model probes omit NightClaw runtime context.
 
 Chat Completions and native Ollama retain these hidden per-turn messages by default, so the next request extends the previous request's prefix. Provider replay policies can explicitly opt out. Retained runtime facts include empty snapshots to clear earlier active state and count toward normal history and compaction budgets; transient routes still omit empty producer snapshots.
 
@@ -227,7 +227,7 @@ See [Timezones](/concepts/timezone) and [Date & Time](/date-time) for full behav
 
 ## Skills
 
-When eligible skills exist, OpenClaw injects a compact `<available_skills>` list. With both `skills_read` and `skills_search`, the list shows names only. The agent can read a clear match directly or search by task and read the matching name. With `skills_read` alone, the list retains available descriptions. Without `skills_read`, the list keeps each skill's description and **file path**, and the prompt instructs the model to `read` the SKILL.md at the listed location (workspace, managed, or bundled). If no skills are eligible, the Skills section is omitted.
+When eligible skills exist, NightClaw injects a compact `<available_skills>` list. With both `skills_read` and `skills_search`, the list shows names only. The agent can read a clear match directly or search by task and read the matching name. With `skills_read` alone, the list retains available descriptions. Without `skills_read`, the list keeps each skill's description and **file path**, and the prompt instructs the model to `read` the SKILL.md at the listed location (workspace, managed, or bundled). If no skills are eligible, the Skills section is omitted.
 
 In Code Mode, when installed skill search and reading are both available, the
 prompt keeps discovery instructions and omits the static catalog. The agent uses
@@ -268,11 +268,11 @@ The runtime excerpt budget covers `memory_get`, live tool results, and post-comp
 
 ## Documentation
 
-The **Documentation** section points to local docs when available (`docs/` in a Git checkout or the bundled npm package docs), falling back to [https://docs.openclaw.ai](https://docs.openclaw.ai) otherwise. It also lists the OpenClaw source location: Git checkouts expose the local source root, package installs get the GitHub source URL with instructions to review source there when docs are incomplete or stale. It also tells the agent that a missing tool or failed call reflects the current session, not OpenClaw, and to check [`session_status`](/concepts/session-tool#status-and-orchestration-helpers) with `capabilities: true` and the docs index (`https://docs.openclaw.ai/llms.txt`) before saying OpenClaw cannot do something. Each check is named only when the session can use it.
+The **Documentation** section points to local docs when available (`docs/` in a Git checkout or the bundled npm package docs), falling back to [https://docs.openclaw.ai](https://docs.openclaw.ai) otherwise. It also lists the NightClaw source location: Git checkouts expose the local source root, package installs get the GitHub source URL with instructions to review source there when docs are incomplete or stale. It also tells the agent that a missing tool or failed call reflects the current session, not NightClaw, and to check [`session_status`](/concepts/session-tool#status-and-orchestration-helpers) with `capabilities: true` and the docs index (`https://docs.openclaw.ai/llms.txt`) before saying NightClaw cannot do something. Each check is named only when the session can use it.
 
-Sandboxed runs receive local references only through their existing mounts, using paths inside the sandbox (such as `/workspace/docs` or `/agent/docs`). Host-only paths fall back to the public URLs; OpenClaw does not add mounts for documentation. When neither local docs nor a web tool is available, the prompt tells the model to acknowledge that it could not check the docs and mark recalled behavior as unverified.
+Sandboxed runs receive local references only through their existing mounts, using paths inside the sandbox (such as `/workspace/docs` or `/agent/docs`). Host-only paths fall back to the public URLs; NightClaw does not add mounts for documentation. When neither local docs nor a web tool is available, the prompt tells the model to acknowledge that it could not check the docs and mark recalled behavior as unverified.
 
-The prompt frames docs as the authority for OpenClaw self-knowledge before the model understands how OpenClaw works (memory/daily notes, sessions, tools, Gateway, config, commands, project context), and tells the model to treat `AGENTS.md`, project context, workspace/profile/memory notes, and `memory_search` as instruction context or user memory rather than OpenClaw design/implementation knowledge. If docs are silent or stale, the model should say so and inspect source. It also tells the model to run `openclaw status` itself when possible, asking the user only when it lacks access.
+The prompt frames docs as the authority for NightClaw self-knowledge before the model understands how NightClaw works (memory/daily notes, sessions, tools, Gateway, config, commands, project context), and tells the model to treat `AGENTS.md`, project context, workspace/profile/memory notes, and `memory_search` as instruction context or user memory rather than NightClaw design/implementation knowledge. If docs are silent or stale, the model should say so and inspect source. It also tells the model to run `openclaw status` itself when possible, asking the user only when it lacks access.
 
 For configuration specifically, it points agents to the `gateway` tool action `config.schema.lookup` for exact field-level docs and constraints, then to `docs/gateway/configuration.md` and `docs/gateway/configuration-reference.md` for broader guidance.
 

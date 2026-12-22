@@ -8,7 +8,6 @@ import type { BoardReadOperations } from "../../boards/sqlite-board-operations.j
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
 import type { OpenClawRegisteredAgentDatabase } from "../../state/openclaw-agent-db-contract.js";
-import type { VoiceSessionLookup } from "../../talk/client-voice-session-store.js";
 import type { ArchivedSessionEvictionQuery } from "./disk-budget.types.js";
 import type {
   SessionTranscriptRawDeltaLimits,
@@ -182,13 +181,6 @@ export type SessionMemoryCaptureWorkerInput = Omit<
   resolved: ResolvedTranscriptReadScope;
   messageCount: number;
   admission?: UserTurnTranscriptAdmissionReceipt;
-};
-
-export type VoiceSessionsWorkerInput = {
-  kind: "voice-sessions";
-  database: { agentId: string; path: string };
-  request: VoiceSessionLookup;
-  env: NodeJS.ProcessEnv;
 };
 
 export type SessionSqliteTargetWorkerInput = {

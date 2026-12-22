@@ -29,7 +29,7 @@ openclaw dashboard --yes
 
 Dashboard opening and browser-first onboarding keep your default browser unless its
 installed version is known to lack required Control UI features. If a compatible
-installed alternative is found, OpenClaw explains the choice and opens it for this
+installed alternative is found, NightClaw explains the choice and opens it for this
 session only. It does not install browsers, change defaults, or use agent browser
 automation profiles. The selected browser receives a fresh one-time pairing link
 through the existing private local-file handoff, never in process arguments.
@@ -49,7 +49,7 @@ through the existing private local-file handoff, never in process arguments.
 
 The handoff is a local HTML file, so its default application can differ from the
 HTTP/HTTPS browser. Unknown HTML handlers keep the existing opening path.
-Selected Windows browsers launch visibly; OpenClaw does not suppress browser
+Selected Windows browsers launch visibly; NightClaw does not suppress browser
 first-run setup, and a successful process launch is not a completed pairing.
 
 Version estimates are not browser-side feature verification. Unknown browsers or
@@ -59,7 +59,7 @@ order: Chrome, Firefox, Edge, then Safari on macOS or Chromium on Linux.
 
 Remote and headless sessions retain manual connection guidance instead of opening
 a browser on another machine. A local macOS GUI terminal can still open the
-browser when it inherits stale SSH variables: OpenClaw checks the console owner
+browser when it inherits stale SSH variables: NightClaw checks the console owner
 and, when SSH markers are present, the current launchd GUI context rather than
 assuming those variables prove the session is remote. If no compatible alternative is identified, use an
 up-to-date browser or `openclaw tui`. After a failed launch or an expired or used
@@ -69,7 +69,7 @@ Control UI client.
 
 ## Gateway service and state compatibility
 
-The OpenClaw CLI and the background Gateway service are separate. A service-installation
+The NightClaw CLI and the background Gateway service are separate. A service-installation
 prompt refers to the background service for the selected profile; it does not mean the
 CLI is missing. The dashboard needs a running Gateway, which can also run in a terminal.
 

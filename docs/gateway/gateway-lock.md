@@ -22,13 +22,13 @@ Every server start uses the same admission, including the temporary Gateway star
 2. **Compatibility projection** publishes the owner's PID, process start identity, role, and runtime port in the historical state-local lock. Supported older Gateways use it to detect the current process. It is metadata under the process owner, not an independent lifecycle owner.
 3. **Socket bind** binds the HTTP/WebSocket listener (default `ws://127.0.0.1:18789`) as an exclusive TCP listener.
 
-During startup or restart, the Gateway waits up to five minutes for another OpenClaw process to release state ownership. It checks ordinary contention every 250 ms so a prolonged shutdown does not leave the replacement sleeping after ownership is released. An owner in another Linux PID namespace is waited on for up to 95 seconds, which covers its 90-second heartbeat expiry after a crash. If it is still renewing its heartbeat after that, startup or Doctor fails as before and can be retried, for example by the container restart policy. Startup logs report the heartbeat age while waiting and the elapsed time when ownership is acquired.
+During startup or restart, the Gateway waits up to five minutes for another NightClaw process to release state ownership. It checks ordinary contention every 250 ms so a prolonged shutdown does not leave the replacement sleeping after ownership is released. An owner in another Linux PID namespace is waited on for up to 95 seconds, which covers its 90-second heartbeat expiry after a crash. If it is still renewing its heartbeat after that, startup or Doctor fails as before and can be retried, for example by the container restart policy. Startup logs report the heartbeat age while waiting and the elapsed time when ownership is acquired.
 
 Startup's earlier shared-state discovery also waits up to five minutes for live offline maintenance to finish, including after an update or service restart. It reports the current maintenance PID and role every 30 seconds, then reports admission or failure. Cancellation still ends the wait. The wait never kills the maintenance process, reclaims its live lock, or repeats admitted discovery work; if it expires, let the recorded process finish before retrying startup.
 
 ### State and config locks
 
-- On Linux and macOS, the process owner lives at `$OPENCLAW_STATE_DIR/tmp/openclaw-<uid>/state.<hash>.lock`. It uses the selected state storage without requiring write access to its parent or depending on the system temporary directory. On Windows it lives beneath the user's `AppData/Local/OpenClaw/locks/openclaw-state-owners` directory. The hash identifies the resolved shared-state database path. `TMPDIR` does not change this namespace.
+- On Linux and macOS, the process owner lives at `$OPENCLAW_STATE_DIR/tmp/openclaw-<uid>/state.<hash>.lock`. It uses the selected state storage without requiring write access to its parent or depending on the system temporary directory. On Windows it lives beneath the user's `AppData/Local/NightClaw/locks/openclaw-state-owners` directory. The hash identifies the resolved shared-state database path. `TMPDIR` does not change this namespace.
 - Destructive cleanup preserves the process owner and compatibility projection while removing state contents, so new startup remains blocked until native database resources and destructive operations settle. Normal release removes the sidecars; no SQLite coordinator database accompanies them.
 - Cleanup refuses redirected database or runtime-lock paths before deleting state: removing an internal symlink could select a new owner while the original files remain locked. Select the actual state root and real internal directories before retrying. An alias for the entire state root remains supported.
 - Ownership uses exclusive file creation and fs-safe's existing checked release and stale-recovery protocol. A dead process or a verified changed process start identity permits recovery. For owners in the same PID namespace, age alone never revokes a live owner. Unreadable ownership remains a refusal.
@@ -116,7 +116,7 @@ openclaw gateway recover-lock --terminated-namespace "$namespace_json" --json
 The JSON object contains `platform` (`linux`), `host` (the hostname), `identity`
 (the kernel boot ID), `pidNsInode` (the decimal PID namespace inode as a string),
 and `pidNsInitStartTicks` (PID 1's start time in kernel clock ticks).
-OpenClaw checks every lock file and the Gateway database lease against that
+NightClaw checks every lock file and the Gateway database lease against that
 identity. When PID numbers overlap with the caller's namespace, it also checks
 that each recorded process stopped. If the supervisor cannot verify the previous
 container, or a foreign record lacks the PID 1 start time, leave recovery to an
@@ -124,7 +124,7 @@ operator.
 
 ## Recovering an older legacy record
 
-Records from 2026.9.6 and earlier do not carry the newer Gateway-role process-lock contract. An unverifiable record can name a process that already stopped; stopping that PID again does not repair the record. Independently verify that no Gateway using this state is running on the host or in any container sharing it. Use a current OpenClaw CLI with the same state directory and profile to inspect the record:
+Records from 2026.9.6 and earlier do not carry the newer Gateway-role process-lock contract. An unverifiable record can name a process that already stopped; stopping that PID again does not repair the record. Independently verify that no Gateway using this state is running on the host or in any container sharing it. Use a current NightClaw CLI with the same state directory and profile to inspect the record:
 
 ```sh
 openclaw gateway recover-lock --json

@@ -731,7 +731,7 @@ describe("tools.effective handler", () => {
         },
       );
       expectResponsesOk(respond);
-      // A native OpenClaw placement offers the Gateway-local surface, as the
+      // A native NightClaw placement offers the Gateway-local surface, as the
       // runner does; other harnesses keep the agent's sandbox tool policy.
       expect(payloadOf(respond).groups.some((group) => group.source === "mcp")).toBe(
         scenario !== "matched codex",

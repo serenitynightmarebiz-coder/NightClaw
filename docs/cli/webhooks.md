@@ -2,7 +2,7 @@
 doc-schema-version: 1
 summary: "CLI reference for `openclaw webhooks` (Gmail Pub/Sub setup and runner)"
 read_when:
-  - You want to wire Gmail Pub/Sub events into OpenClaw
+  - You want to wire Gmail Pub/Sub events into NightClaw
   - You need the full flag list and default values
 title: "Webhooks"
 ---
@@ -20,7 +20,7 @@ openclaw webhooks gmail run   [--account <email>] [...]
 
 | Subcommand    | Description                                                                           |
 | ------------- | ------------------------------------------------------------------------------------- |
-| `gmail setup` | One-time wizard: Gmail watch, Pub/Sub topic/subscription, and OpenClaw hook delivery. |
+| `gmail setup` | One-time wizard: Gmail watch, Pub/Sub topic/subscription, and NightClaw hook delivery. |
 | `gmail run`   | Run `gog gmail watch serve` plus the watch auto-renew loop in the foreground.         |
 
 <Note>
@@ -59,12 +59,12 @@ This command connects Gmail transport but does not create a restricted reader ag
 | `--label <label>`       | `INBOX`                | Gmail label to watch.                                                                                                                                                                  |
 | `--push-endpoint <url>` | (none)                 | Explicit Pub/Sub push endpoint. Skips Tailscale endpoint setup; use `--tailscale off` for externally managed exposure. The URL is used as supplied, including any required push token. |
 
-### OpenClaw delivery options
+### NightClaw delivery options
 
 | Flag                   | Default                                       | Description                                                                      |
 | ---------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `--hook-url <url>`     | `hooks.gmail.hookUrl`, then local Gateway URL | OpenClaw webhook URL; generated fallback uses `hooks.path` and the Gateway port. |
-| `--hook-token <token>` | `hooks.token`, or a generated token           | OpenClaw webhook token.                                                          |
+| `--hook-url <url>`     | `hooks.gmail.hookUrl`, then local Gateway URL | NightClaw webhook URL; generated fallback uses `hooks.path` and the Gateway port. |
+| `--hook-token <token>` | `hooks.token`, or a generated token           | NightClaw webhook token.                                                          |
 | `--push-token <token>` | `hooks.gmail.pushToken`, or a generated token | Separate token authenticating Pub/Sub to `gog gmail watch serve`.                |
 
 <a id="gog-watch-serve-options" />
@@ -106,11 +106,11 @@ Command failures show bounded tails from both stdout and stderr, with terminal c
 openclaw webhooks gmail run --account you@example.com
 ```
 
-Checks the selected Gog executable, starts the Gmail watch, and runs `gog gmail watch serve` plus periodic renewal in the foreground. Gog v0.48.0 and builds exposing both `--token-env` and `--hook-token-env` receive tokens through child-only environment sources. OpenClaw supplies the values from existing config; no manual environment exports are needed. A started message means launched, not registered or ready.
+Checks the selected Gog executable, starts the Gmail watch, and runs `gog gmail watch serve` plus periodic renewal in the foreground. Gog v0.48.0 and builds exposing both `--token-env` and `--hook-token-env` receive tokens through child-only environment sources. NightClaw supplies the values from existing config; no manual environment exports are needed. A started message means launched, not registered or ready.
 
-Older Gog continues using the existing token arguments, with one warning per watcher lifecycle. Other local users with process visibility can read both the Gmail push token and the shared OpenClaw hook token, which authorizes enabled hook routes. An inconclusive capability check also preserves the existing connection, with a distinct “could not verify” warning. These connections remain affected until Gog is upgraded. Once environment transport is selected, serve failures and automatic restarts never switch back to token arguments. Canceling startup stops it.
+Older Gog continues using the existing token arguments, with one warning per watcher lifecycle. Other local users with process visibility can read both the Gmail push token and the shared NightClaw hook token, which authorizes enabled hook routes. An inconclusive capability check also preserves the existing connection, with a distinct “could not verify” warning. These connections remain affected until Gog is upgraded. Once environment transport is selected, serve failures and automatic restarts never switch back to token arguments. Canceling startup stops it.
 
-Interactive `setup` and `run` can offer a Homebrew upgrade when the executable actually selected on PATH belongs to a supported, unpinned Gog formula. Declining keeps the existing connection working. Custom wrappers, pinned formulae, and other installations receive manual upgrade guidance. OpenClaw rechecks the executable and both capabilities after an upgrade, including a failed package operation; it does not assume success or rollback. A formula that has not yet published a supporting build leaves the warning in place. If Gog is no longer executable, repair its installation before retrying.
+Interactive `setup` and `run` can offer a Homebrew upgrade when the executable actually selected on PATH belongs to a supported, unpinned Gog formula. Declining keeps the existing connection working. Custom wrappers, pinned formulae, and other installations receive manual upgrade guidance. NightClaw rechecks the executable and both capabilities after an upgrade, including a failed package operation; it does not assume success or rollback. A formula that has not yet published a supporting build leaves the warning in place. If Gog is no longer executable, repair its installation before retrying.
 
 `openclaw doctor` reports this for configured Gmail connections. Run `openclaw doctor --repair` to upgrade an eligible Homebrew installation explicitly. Gateway startup, diagnostic checks, and the Doctor pass inside `openclaw update` do not upgrade Gog. You can also upgrade with your installation manager; for Homebrew, run `brew update` and `brew upgrade gogcli` (or the installed tap-qualified formula). Restart the Gmail watcher afterward, or restart the Gateway for a Gateway-managed watcher. Restart other already-running Gog watchers separately.
 
@@ -118,7 +118,7 @@ Transient serve exits restart after 5 seconds. Bind conflicts retry after 5, 10,
 
 Prefer config-held tokens: existing `--hook-token` and `--push-token` overrides remain accepted, but secrets manually placed on the parent CLI command line remain visible there. Environment handoff does not protect against the process owner or root. One-time setup separately passes a token-bearing Pub/Sub push endpoint to `gcloud`; this serve-launch change does not remove that setup exposure.
 
-`run` accepts the same Pub/Sub, OpenClaw delivery, `gog gmail watch serve`, and Tailscale flags as `setup`, except:
+`run` accepts the same Pub/Sub, NightClaw delivery, `gog gmail watch serve`, and Tailscale flags as `setup`, except:
 
 - `--account` is **optional** on `run`. It falls back to `hooks.gmail.account`.
 - `run` does **not** accept `--project`, `--push-endpoint`, or `--json`.
@@ -129,7 +129,7 @@ Prefer config-held tokens: existing `--hook-token` and `--push-token` overrides 
 | Category                | Flags                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------- |
 | Pub/Sub                 | `--account`, `--topic`, `--subscription`, `--label`                              |
-| OpenClaw delivery       | `--hook-url`, `--hook-token`, `--push-token`                                     |
+| NightClaw delivery       | `--hook-url`, `--hook-token`, `--push-token`                                     |
 | `gog gmail watch serve` | `--bind`, `--port`, `--path`, `--include-body`, `--max-bytes`, `--renew-minutes` |
 | Tailscale               | `--tailscale`, `--tailscale-path`, `--tailscale-target`                          |
 

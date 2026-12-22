@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
-import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
+import { ErrorCodes } from "../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -78,10 +78,8 @@ import { prepareSessionSharingProfiles } from "./session-sharing-read.js";
 import {
   resolveDirectSessionTargets,
   resolveSessionMutationTargets,
-  resolveTalkSessionTargetInput,
 } from "./session-sharing-target-input.js";
 import { resolveSessionMutationAuthorization } from "./session-sharing.js";
-import { prepareTalkSessionTarget } from "./talk/session-target.js";
 
 type SessionPrincipalRunParams = {
   context: GatewayRequestContext;
@@ -354,47 +352,16 @@ export async function resolveSessionMutationAuthorizationAsync({
       },
     );
   }
-  const talk = resolveTalkSessionTargetInput(
-    params.method,
-    params.requestParams,
-    params.client?.connId,
-  );
-  if (talk && !params.preparedTalkSessionTarget) {
-    try {
-      params = {
-        ...params,
-        preparedTalkSessionTarget:
-          talk.kind === "relay"
-            ? talk.target
-            : await prepareTalkSessionTarget(params.context.getRuntimeConfig(), talk.sessionKey),
-      };
-    } catch (error) {
-      return {
-        error: errorShape(
-          ErrorCodes.INVALID_REQUEST,
-          String(error instanceof Error ? error.message : error),
-        ),
-      };
-    }
-    params.assertInvocationCurrent?.();
-  }
-  const targets = params.preparedTalkSessionTarget
-    ? [
-        {
-          sessionKey: params.preparedTalkSessionTarget.canonicalKey,
-          agentId: params.preparedTalkSessionTarget.agentId,
-        },
-      ]
-    : [
-        ...directTargets,
-        ...(resolveSessionMutationTargets({
-          ...params,
-          ...(params.method === "session.typing" &&
-          params.sessionScope === "operator.sessions.write"
-            ? { participationRequired: true as const }
-            : {}),
-        }) ?? []),
-      ];
+  const targets = [
+    ...directTargets,
+    ...(resolveSessionMutationTargets({
+      ...params,
+      ...(params.method === "session.typing" &&
+      params.sessionScope === "operator.sessions.write"
+        ? { participationRequired: true as const }
+        : {}),
+    }) ?? []),
+  ];
   if (targets.length === 0 && !params.sessionScope && !isSessionTargetMethod(params.method)) {
     return resolveSessionMutationAuthorization(params);
   }
@@ -403,7 +370,6 @@ export async function resolveSessionMutationAuthorizationAsync({
     params.databaseAdmission === "read" &&
     params.method !== "sessions.github.options" &&
     params.method !== "sessions.github.readiness" &&
-    !talk &&
     !params.preparedTalkSessionTarget &&
     !params.preparedTargets &&
     !params.preparedSharing &&
@@ -798,8 +764,7 @@ export async function resolveSessionMutationAuthorizationAsync({
   } catch (error) {
     release();
     if (
-      !talk &&
-      !(error instanceof AgentSelectionRequiredError) &&
+        !(error instanceof AgentSelectionRequiredError) &&
       !(error instanceof SessionCanonicalKeyMigrationRequiredError)
     ) {
       throw error;

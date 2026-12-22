@@ -279,7 +279,7 @@ available for failed-open and process-exit cleanup.
     These two methods are optional in the public store type. A plugin that needs retained storage must require them; do not fall back to an evicting store or retry failed reads another way. Handles reject after the plugin unloads.
 
     <Warning>
-    Older OpenClaw versions apply older limits and must not write to retained state. Before downgrading, restore a compatible pre-update backup.
+    Older NightClaw versions apply older limits and must not write to retained state. Before downgrading, restore a compatible pre-update backup.
     </Warning>
 
     `lookupMany(keys)` reads up to 10,000 exact keys in one consistent read. Results match the input length and order, including duplicates. Each entry is `{ ok: true, value }` (with `value: undefined` for missing or expired keys) or `{ ok: false, error }` for corrupt stored JSON. An empty request returns `[]`. Keys follow the `lookup` rules (trimmed, at most 512 bytes UTF-8); invalid keys or too many keys fail with `PLUGIN_STATE_INVALID_INPUT` and operation `lookup`. Database errors fail the whole call. Check each result when you reach it and throw `result.error` if not `ok`, so an earlier missing chunk can stop the read before a later error. Separate calls are not one snapshot; chunked formats need their own generation or digest checks.
@@ -545,7 +545,7 @@ reads and deletes atomically and rolls back on a decode failure.
 
 Worker errors keep their `PluginStateStoreError` code, operation, and path,
 plus bounded cause messages, codes, and numeric `errno`. File logs include the
-process ID, thread ID, and OpenClaw version in `owner`, and native cause codes as
+process ID, thread ID, and NightClaw version in `owner`, and native cause codes as
 `errorCode`. Custom properties and original stacks are not preserved.
 `PLUGIN_STATE_OPEN_FAILED` can mean the open was refused before SQLite started;
 check the cause and owner before assuming a file error.
@@ -553,7 +553,7 @@ check the cause and owner before assuming a file error.
 ## Per-agent SQLite writes
 
 Bundled and official plugins that use the private `sqlite-runtime` facade write
-through `openOpenClawAgentSqliteWorkerStoreV2`. This is not a public SDK
+through `openNightClawAgentSqliteWorkerStoreV2`. This is not a public SDK
 entrypoint for third-party plugins. See the
 [native SQLite migration](/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes)
 and [Database schemas](/reference/database-schemas).

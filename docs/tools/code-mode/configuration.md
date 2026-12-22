@@ -50,7 +50,7 @@ checkpoint does not reset. Use the shell `exec` tool, when available, for
 heavier computation.
 
 If Code Mode is engaged (`true`, or `"auto"` with a preferred model) and the
-selected executor cannot load, OpenClaw stops the run. It never falls back to
+selected executor cannot load, NightClaw stops the run. It never falls back to
 another executor or to direct tool exposure.
 
 ## Automatic per-model activation
@@ -118,9 +118,9 @@ Reseller and aggregator catalogs (`baseten`, `deepinfra`, `github-copilot`,
 models that first-party catalogs flag `"preferred"`, because the evaluations
 ran on first-party endpoints.
 
-For OpenAI models, the flag matters only when the run uses the OpenClaw
+For OpenAI models, the flag matters only when the run uses the NightClaw
 embedded agent runtime. Default OpenAI routing uses the Codex harness, where
-OpenClaw Code Mode does not apply; the flag never changes routing.
+NightClaw Code Mode does not apply; the flag never changes routing.
 
 ### Choosing when to enable
 
@@ -154,7 +154,7 @@ model request is assembled:
 
 Runs with no tools (raw model calls, `disableTools: true`, or an empty
 `tools.allow` list) do not activate Code Mode even with
-`tools.codeMode.enabled: true`. Code Mode and OpenClaw Tool Search are mutually
+`tools.codeMode.enabled: true`. Code Mode and NightClaw Tool Search are mutually
 exclusive per run; when Code Mode activates, Tool Search does not.
 
 The catalog is run-scoped and never includes tools from another agent,

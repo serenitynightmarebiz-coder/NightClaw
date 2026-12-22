@@ -1,17 +1,17 @@
 ---
-summary: "Set up FaceTime voice calls with your OpenClaw agent on a Mac"
+summary: "Set up FaceTime voice calls with your NightClaw agent on a Mac"
 read_when:
-  - You want to configure FaceTime calls with your OpenClaw agent
+  - You want to configure FaceTime calls with your NightClaw agent
   - You need to install the native helper and configure Mac audio
 title: "FaceTime plugin"
 sidebarTitle: "FaceTime (experimental)"
 doc-schema-version: 1
 ---
 
-Connect FaceTime to your OpenClaw agent for two-way voice conversations. The
+Connect FaceTime to your NightClaw agent for two-way voice conversations. The
 plugin automatically answers calls from your configured handles and lets your
 agent call you with approval. A realtime voice provider handles speech, and your
-OpenClaw agent handles requests that need tools or memory.
+NightClaw agent handles requests that need tools or memory.
 
 **Status: experimental, disabled by default.** Run the Gateway and native helper
 on the same Mac, in the same signed-in user session. Configure FaceTime under
@@ -20,14 +20,14 @@ on the same Mac, in the same signed-in user session. Configure FaceTime under
 <Warning>
 FaceTime integration uses private Apple APIs and injects a helper into Apple call
 applications. It requires reduced SIP debugging protections. Use a dedicated,
-up-to-date Mac that you physically control. OpenClaw does not change SIP,
+up-to-date Mac that you physically control. NightClaw does not change SIP,
 developer-tools access, or macOS privacy permissions automatically.
 </Warning>
 
 ## Requirements
 
 - An Apple Silicon Mac running macOS 14.4 or later.
-- The current OpenClaw host release, matching the bundled plugin.
+- The current NightClaw host release, matching the bundled plugin.
 - FaceTime signed in to your Apple Account on the Gateway Mac.
 - Full Xcode installed at `/Applications/Xcode.app`.
 - The FaceTime plugin and matching signed native companion.
@@ -66,7 +66,7 @@ that should get owner tools as `facetime:<handle>`: a lowercase email address, o
 a phone number with only `+` and digits. A caller in `allowedCallers` but not in
 `commands.ownerAllowFrom` can talk to the agent without owner tools.
 
-Merge this into your OpenClaw configuration. Preserve existing plugin entries
+Merge this into your NightClaw configuration. Preserve existing plugin entries
 and add `facetime` to your existing `plugins.allow` list if you use one.
 
 ```json5
@@ -238,10 +238,10 @@ built driver. If installation fails, follow the reported error or the
 
 In FaceTime, select:
 
-- **Microphone:** `OpenClaw-Mic`.
+- **Microphone:** `NightClaw-Mic`.
 - **Output:** physical speakers or headphones.
 
-Do not select `OpenClaw-Mic`, `OpenClaw-Feed`, BlackHole, an aggregate device, or a
+Do not select `NightClaw-Mic`, `NightClaw-Feed`, BlackHole, an aggregate device, or a
 multi-output device as the call output.
 
 ## Inspect and activate
@@ -302,7 +302,7 @@ already ended.
 A pending outbound dial reserves the call slot, so incoming calls are not
 automatically answered until it finishes or its cancellation is confirmed. If a
 helper disconnects or reports an uncertain dial outcome, the pending state stays
-visible while OpenClaw reconciles the call.
+visible while NightClaw reconciles the call.
 
 ## Update the integration
 

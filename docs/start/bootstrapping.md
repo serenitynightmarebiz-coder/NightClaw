@@ -15,7 +15,7 @@ onboarding, on the agent's first real turn.
 ## What happens
 
 On the first run against a brand-new workspace (default `~/.openclaw/workspace`),
-OpenClaw:
+NightClaw:
 
 - Seeds `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, and `BOOTSTRAP.md`. Environment-specific tool notes belong in the `## Tools` section of `AGENTS.md`.
 - Has the agent follow a short birth sequence: it asks what you want
@@ -38,12 +38,12 @@ With the stock `BOOTSTRAP.md`, a workspace counts as configured once `SOUL.md`,
 folder exists. Custom `BOOTSTRAP.md` instructions stay pending until the file is
 removed after setup completes; preconfigured profiles and skills do not complete
 that onboarding.
-When OpenClaw has recorded a file as generated, an unchanged copy of that starter
+When NightClaw has recorded a file as generated, an unchanged copy of that starter
 file keeps onboarding pending even if an update changes the bundled template.
 
 Once setup is recorded as complete, the main conversation's system prompt
 replaces the bootstrap instructions with a short note that setup finished and
-that the missing `BOOTSTRAP.md` is expected. The note reports OpenClaw's recorded
+that the missing `BOOTSTRAP.md` is expected. The note reports NightClaw's recorded
 state; it does not verify each bootstrap step.
 
 <Note>
@@ -112,7 +112,7 @@ IDs only as identifiers.
 
 ## Embedded and local model runs
 
-For embedded or local-model runs, OpenClaw keeps `BOOTSTRAP.md` out of the
+For embedded or local-model runs, NightClaw keeps `BOOTSTRAP.md` out of the
 privileged system context. On the primary interactive first run it still
 passes the file contents through the user prompt, so models that don't
 reliably call the `read` tool can still complete the ritual. If the current

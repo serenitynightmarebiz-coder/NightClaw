@@ -4,21 +4,21 @@ read_when:
   - You want an isolated branch and checkout for an agent task
   - You are configuring Workboard cards with worktree workspaces
   - You want to store managed worktrees on another disk or in a custom folder
-  - You need to restore or clean up an OpenClaw-managed worktree
+  - You need to restore or clean up an NightClaw-managed worktree
 title: "Managed worktrees"
 ---
 
-Managed worktrees give an agent task its own git branch and checkout without placing temporary directories inside the source repository. OpenClaw records them in the shared state database and snapshots their tracked and non-ignored untracked contents before ordinary removal. [Capacity eviction](#capacity-and-eviction) also preserves the checkout if its recovery snapshot cannot be completed.
+Managed worktrees give an agent task its own git branch and checkout without placing temporary directories inside the source repository. NightClaw records them in the shared state database and snapshots their tracked and non-ignored untracked contents before ordinary removal. [Capacity eviction](#capacity-and-eviction) also preserves the checkout if its recovery snapshot cannot be completed.
 
-Projects cloned by OpenClaw always start new sessions in managed worktrees, even when a saved folder points to the clone root; `worktree: false` does not opt out. The project picker offers **New worktree** for these clones. Registered folders and agent workspaces can also use **Current checkout**. Opening a repository URL also allocates a managed worktree. Do not create task worktrees inside a shared project clone. OpenClaw preserves unregistered nested Git worktrees because it cannot prove who owns them.
+Projects cloned by NightClaw always start new sessions in managed worktrees, even when a saved folder points to the clone root; `worktree: false` does not opt out. The project picker offers **New worktree** for these clones. Registered folders and agent workspaces can also use **Current checkout**. Opening a repository URL also allocates a managed worktree. Do not create task worktrees inside a shared project clone. NightClaw preserves unregistered nested Git worktrees because it cannot prove who owns them.
 
 ## Temporary files
 
 Agent shell commands receive `TMPDIR`, `TMP`, and `TEMP` pointing to the checkout's `.openclaw/tmp/`, including local Codex shells (and Code Mode) and local CLI agent processes. Keep disposable builds and temporary clones there, for example `mktemp -d "$TMPDIR/validation.XXXXXXXX"`. The [scratch cleanup policy](#snapshots-cleanup-and-restore) deletes them, so save durable outputs elsewhere. Explicit command or sandbox environment overrides still apply.
 
-- If scratch creation fails with `EACCES` or `EROFS`, OpenClaw uses its private temporary directory when a safe one exists. That fallback is not snapshotted or cleaned as scratch.
+- If scratch creation fails with `EACCES` or `EROFS`, NightClaw uses its private temporary directory when a safe one exists. That fallback is not snapshotted or cleaned as scratch.
 - A deeply nested workspace can make socket creation fail with `AF_UNIX path too long`. Use a short workspace path, or point the temp variables at a short directory and remove it afterward.
-- Docker and Podman use private `/tmp`, `/var/tmp`, and `/run` tmpfs mounts. Their commands default to `.openclaw/tmp/` in the workspace mount, or the container's `/tmp` if that is not writable. Remote execution uses the remote host's environment. OpenClaw does not sweep host `/tmp`.
+- Docker and Podman use private `/tmp`, `/var/tmp`, and `/run` tmpfs mounts. Their commands default to `.openclaw/tmp/` in the workspace mount, or the container's `/tmp` if that is not writable. Remote execution uses the remote host's environment. NightClaw does not sweep host `/tmp`.
 
 ## Start a session in a worktree
 
@@ -32,13 +32,13 @@ Registration waits at most 30 seconds for another Git operation on the same repo
 
 ## Existing folders on devices
 
-An existing folder on a device is separate from a managed worktree. A compatible paired session host can run a session directly in an absolute folder on that device. OpenClaw does not clone, snapshot, transfer, reconcile, or remove that folder. Choose **New workspace** or a repository source for an isolated, OpenClaw-managed workspace instead. See [session hosting](/nodes/session-hosting#work-in-an-existing-device-folder).
+An existing folder on a device is separate from a managed worktree. A compatible paired session host can run a session directly in an absolute folder on that device. NightClaw does not clone, snapshot, transfer, reconcile, or remove that folder. Choose **New workspace** or a repository source for an isolated, NightClaw-managed workspace instead. See [session hosting](/nodes/session-hosting#work-in-an-existing-device-folder).
 
 ## Sandboxed sessions
 
 Sandboxed project sessions (Docker and Podman) run in a private Git checkout. The managed worktree remains the source of truth for accepted changes. Host Git metadata and provisioned ignored files are not copied in.
 
-On Btrfs, APFS, and ReFS, private checkouts with a committed `pnpm-lock.yaml` can reuse installed dependencies. OpenClaw installs once in a disposable sandbox, using the sandbox image, network restrictions, and guest path but no credentials, custom bind mounts, or setup commands. It then clones the result per session. Only `node_modules` directories are shared, and repository code never runs on the host. With `network: "none"`, pnpm runs offline. After the Gateway starts, templates for recent repositories are prepared in the background when the host is idle. `worktreeAcceleration: false` disables this.
+On Btrfs, APFS, and ReFS, private checkouts with a committed `pnpm-lock.yaml` can reuse installed dependencies. NightClaw installs once in a disposable sandbox, using the sandbox image, network restrictions, and guest path but no credentials, custom bind mounts, or setup commands. It then clones the result per session. Only `node_modules` directories are shared, and repository code never runs on the host. With `network: "none"`, pnpm runs offline. After the Gateway starts, templates for recent repositories are prepared in the background when the host is idle. `worktreeAcceleration: false` disables this.
 
 A template is reused fully only with the same image and build settings, lockfile, package manifests, and pnpm configuration. Otherwise startup clones the newest ready template for the same image and build settings and advances its source to the selected commit; its dependencies can predate the lockfile until the agent reinstalls. With no ready template, or one whose `.gitattributes` differs, the session uses a source-only checkout and requests a template for that commit, as it does for missing lockfiles, unsupported filesystems, unavailable images, failed installs, and pnpm stores outside `node_modules`. If there is a lockfile but no `node_modules`, the turn tells the agent which `pnpm install` command to run. An existing session keeps its own dependencies.
 
@@ -48,7 +48,7 @@ This storage format requires [shared-state schema 35](/reference/database-schema
 
 ## Choose where worktrees are stored
 
-By default, OpenClaw stores managed checkouts under `<openclaw-state-dir>/worktrees`. Set the global `worktreeRoot` option in `openclaw.json` to use another folder or disk:
+By default, NightClaw stores managed checkouts under `<openclaw-state-dir>/worktrees`. Set the global `worktreeRoot` option in `openclaw.json` to use another folder or disk:
 
 ```json5
 {
@@ -75,7 +75,7 @@ See [Configuration reference](/gateway/config-runtime#worktreeroot).
 Eviction prefers branches merged into the default branch, then squash-landed branches, then idle worktrees from least recently used. At the cap, a create or restore tries idle worktrees for up to 8 attempts or about 5 seconds, then reports the cap error.
 
 - Manual worktrees and moved branches can be evicted. A worktree is kept if its recovery snapshot fails or a retry delay or preservation receipt protects it. Commit or back up work you need.
-- Active runs are never evicted. If creation would require it, OpenClaw refuses and names the cap and the live owners. Let them finish or raise `worktreeMaxCount`.
+- Active runs are never evicted. If creation would require it, NightClaw refuses and names the cap and the live owners. Let them finish or raise `worktreeMaxCount`.
 - Removed worktrees with retained snapshots do not count.
 - With a cap of 32 or more, background cleanup frees 5% of slots (16 to 256) once the cap is reached, when enough idle worktrees qualify.
 - Eviction never removes source repositories or Git storage other worktrees need, including `git clone --shared` donors.
@@ -106,9 +106,9 @@ To opt out:
 Omitting the option or setting `true` enables automatic selection; `false` uses Git checkout and file copying for new worktrees. `FS_SAFE_NATIVE_MODE=off` or `OPENCLAW_FS_SAFE_NATIVE_MODE=off` also disables the native helpers.
 
 - **Windows:** point `worktreeRoot` at a ReFS volume, such as `D:\worktrees`. No administrator access is needed. Partial file tails and metadata still use space. ReFS can be slower than Git for many small files; set `worktreeAcceleration: false` if latency matters more than storage.
-- **macOS:** APFS clones do not apply inherited ACLs, so OpenClaw uses Git checkout when the destination parent has inheritable ACLs or ACL inspection fails. Do not customize ACLs in the template cache.
+- **macOS:** APFS clones do not apply inherited ACLs, so NightClaw uses Git checkout when the destination parent has inheritable ACLs or ACL inspection fails. Do not customize ACLs in the template cache.
 
-The first accelerated worktree builds a template through Git; later ones clone it. OpenClaw keeps one template per repository, destination, and checkout mode, and retires templates unused for seven days. A ready template is validated when published or advanced, not before each reuse. Templates never change which revision you get: OpenClaw [selects the base](#layout-and-names) the same way with or without one. If the template is at another commit, Git applies the changes to the private copy before the chat starts. After a successful accelerated create, and again when idle, the Gateway fetches and advances the template in place to the default branch tip; the post-create refresh runs even under load. Creates that arrive during the advance wait for it, and an interrupted advance is rebuilt on the next create. If an idle fetch fails, background refresh stops for that repository until another accelerated create succeeds, and a new refresh waits until two minutes after the previous one began. Templates hold source only: `.worktreeinclude` and `.openclaw/worktree-setup.sh` still run for each worktree. On Btrfs, the first eligible project chat on the default branch uses a normal Git checkout; after its first turn, the Gateway builds a separate template for later chats when Git filters allow, so allow space for two copies of the tracked files.
+The first accelerated worktree builds a template through Git; later ones clone it. NightClaw keeps one template per repository, destination, and checkout mode, and retires templates unused for seven days. A ready template is validated when published or advanced, not before each reuse. Templates never change which revision you get: NightClaw [selects the base](#layout-and-names) the same way with or without one. If the template is at another commit, Git applies the changes to the private copy before the chat starts. After a successful accelerated create, and again when idle, the Gateway fetches and advances the template in place to the default branch tip; the post-create refresh runs even under load. Creates that arrive during the advance wait for it, and an interrupted advance is rebuilt on the next create. If an idle fetch fails, background refresh stops for that repository until another accelerated create succeeds, and a new refresh waits until two minutes after the previous one began. Templates hold source only: `.worktreeinclude` and `.openclaw/worktree-setup.sh` still run for each worktree. On Btrfs, the first eligible project chat on the default branch uses a normal Git checkout; after its first turn, the Gateway builds a separate template for later chats when Git filters allow, so allow space for two copies of the tracked files.
 
 ## Repository source profiles
 
@@ -143,9 +143,9 @@ Each worktree lives at:
 <worktreeRoot>/<repo-fingerprint>/<name>
 ```
 
-The fingerprint is the first 16 hex characters of a SHA-256 over the Git common directory and origin URL. A supplied name must match `[a-z0-9][a-z0-9-]{0,63}` and is used as given; only a supplied name reuses or restores an existing record. Otherwise OpenClaw generates a crustacean-themed name such as `brisk-lobster-3f9a1c`, with part of the worktree ID so it is unlikely to collide with old GitHub branches. Names taken locally get a numeric suffix.
+The fingerprint is the first 16 hex characters of a SHA-256 over the Git common directory and origin URL. A supplied name must match `[a-z0-9][a-z0-9-]{0,63}` and is used as given; only a supplied name reuses or restores an existing record. Otherwise NightClaw generates a crustacean-themed name such as `brisk-lobster-3f9a1c`, with part of the worktree ID so it is unlikely to collide with old GitHub branches. Names taken locally get a numeric suffix.
 
-OpenClaw creates branch `openclaw/<name>` from the base ref:
+NightClaw creates branch `openclaw/<name>` from the base ref:
 
 | Base ref                                            | Start point                                                                                                                                           |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -153,15 +153,15 @@ OpenClaw creates branch `openclaw/<name>` from the base ref:
 | None, no `origin`                                   | Primary checkout's current `HEAD`, even detached. Logs `local HEAD (no origin remote)`.                                                               |
 | `origin/<default>`, `refs/remotes/origin/<default>` | Fetched `origin/<default>` tip.                                                                                                                       |
 | Bare `<default>` such as `main`                     | Fetched `origin/<default>`, unless the local branch has commits `origin` lacks.                                                                       |
-| `refs/heads/<default>` or any other ref             | That exact commit. It must resolve; OpenClaw never substitutes another base.                                                                          |
+| `refs/heads/<default>` or any other ref             | That exact commit. It must resolve; NightClaw never substitutes another base.                                                                          |
 
 If no remote default is available, repair `origin` or pass an explicit base ref. A clean primary checkout on a default branch that is strictly behind the remote is fast-forwarded; dirty, diverged, sparse, locked, detached, or mid-rebase checkouts are left alone. Commits older than seven days produce a warning.
 
-For a session from a GitHub URL whose explicit base is missing locally, OpenClaw refreshes the managed clone and retries. Ref inventories over 8 MiB are rejected; choose a base already in the checkout or ask the Gateway administrator.
+For a session from a GitHub URL whose explicit base is missing locally, NightClaw refreshes the managed clone and retries. Ref inventories over 8 MiB are rejected; choose a base already in the checkout or ask the Gateway administrator.
 
 ## Capacity and disk space
 
-After the [count check](#capacity-and-eviction), OpenClaw checks free space on the destination, Git metadata, source, and state volumes:
+After the [count check](#capacity-and-eviction), NightClaw checks free space on the destination, Git metadata, source, and state volumes:
 
 - A 4 GiB reserve per volume, plus twice the estimated checkout and provisioned-file size. A reusable accelerated template needs only clone metadata space; a clone that writes no new data, such as a Btrfs snapshot of the template's own commit, only checks the fixed reserve.
 - An executable setup script needs extra room: the larger of 4 GiB or the estimated checkout plus provisioned-file size.
@@ -193,9 +193,9 @@ Instead, the Gateway maintains shared repositories hourly (and sooner when 512 o
 
 #### Repositories a sandbox can write
 
-OpenClaw skips host Git maintenance for a repository when a local Docker or Podman sandbox can write its files or Git metadata, or when that access can't be determined. This applies to scheduled and archive-triggered runs, `openclaw worktrees gc`, and `--retry-deferred`; retrying cannot override it. The cleanup receipt lists a deferred `git-maintenance` issue with the repository and reason, and other repositories still get maintenance.
+NightClaw skips host Git maintenance for a repository when a local Docker or Podman sandbox can write its files or Git metadata, or when that access can't be determined. This applies to scheduled and archive-triggered runs, `openclaw worktrees gc`, and `--retry-deferred`; retrying cannot override it. The cleanup receipt lists a deferred `git-maintenance` issue with the repository and reason, and other repositories still get maintenance.
 
-OpenClaw reads each agent's configured mounts without calling Docker. Writable access includes:
+NightClaw reads each agent's configured mounts without calling Docker. Writable access includes:
 
 - Agent workspaces with `workspaceAccess: "rw"` and generated sandbox workspaces with `workspaceAccess: "none"` (the entire workspace root for shared scope). A generated workspace whose owner can't be identified counts as writable.
 - Writable binds, including those of an enabled Docker sandbox browser, where `browser.binds` replaces the shell binds. They also count when a role requires a sandbox despite `mode: "off"`.
@@ -205,7 +205,7 @@ Read-only mounts don't count, even nested in a writable one, unless another writ
 
 Writable repositories also skip automatic orphan-branch cleanup, post-create and idle template refresh, and sandbox dependency templates. New worktrees still use the ready template and the Git-selected revision. Cleanup can still use Git to remove idle and archived worktrees and expire snapshots. Skipped work resumes once no sandbox can write the repository.
 
-If missing objects block your work, repair the repository inside an already authorized isolated environment or recover it from a trusted source; OpenClaw doesn't fall back to host repair. Making a mount read-only doesn't show whether a sandbox already changed the metadata.
+If missing objects block your work, repair the repository inside an already authorized isolated environment or recover it from a trusted source; NightClaw doesn't fall back to host repair. Making a mount read-only doesn't show whether a sandbox already changed the metadata.
 
 #### Object store safety
 
@@ -226,7 +226,7 @@ Removal snapshots skip provisioned files inside `node_modules`; reinstall depend
 
 ## Run repository setup
 
-If `.openclaw/worktree-setup.sh` exists in the source repository and is executable, OpenClaw runs it in the new worktree with:
+If `.openclaw/worktree-setup.sh` exists in the source repository and is executable, NightClaw runs it in the new worktree with:
 
 ```text
 OPENCLAW_SOURCE_TREE_PATH=<source checkout>
@@ -314,13 +314,13 @@ A signal or nonzero exit alone is not a timeout; read the `fatal:` or `error:` d
 
 A failed creation may leave its checkout and branch. Before retrying, inspect `git -C <repo-root> worktree list` and `git -C <repo-root> branch --list 'openclaw/*'`, and check for work before deleting anything.
 
-If a checkout's `.git` link points to missing metadata, OpenClaw keeps the files and refuses to reuse it. Restore the original repository metadata before `git worktree repair`; another clone cannot recover the index or unpushed history.
+If a checkout's `.git` link points to missing metadata, NightClaw keeps the files and refuses to reuse it. Restore the original repository metadata before `git worktree repair`; another clone cannot recover the index or unpushed history.
 
 Preparation logs (`managed worktree preparation`) include `errorClass`, `errorPhase`, wait phases (`allocationWait`, `mutationWait`, `capacityWait`, `workspaceWait`), provisioning phases, the private template advance (`templateAdvance`), `copyDetails`, and `templateDetails`. Phase durations overlap; do not add them.
 
 ## Snapshots, cleanup, and restore
 
-Before ordinary removal, OpenClaw saves a recovery point:
+Before ordinary removal, NightClaw saves a recovery point:
 
 - Dirty worktrees: a snapshot commit at `refs/openclaw/snapshots/<id>`.
 - Clean worktrees: HEAD pinned at `refs/openclaw/snapshots/clean-v1/<id>`.
@@ -328,7 +328,7 @@ Before ordinary removal, OpenClaw saves a recovery point:
 
 If the snapshot fails, removal stops unless `--force` allows losing it. Ordinary removal is still a forced Git removal after the snapshot; for a non-force removal that keeps dirty or unpushed work, use `openclaw worktrees remove <id> --if-lossless` (not with `--force`). If removal reports a pending integration, finish the `github_publish prepare_pr` or `refresh_base` action first.
 
-For inventory-based cleanup, `--owner-terminal-before <ms>` implies `--if-lossless` and needs an epoch cutoff at least 24 hours old. A terminal listing alone never authorizes removal: OpenClaw rechecks session status, bindings, and session and checkout activity against the cutoff, and active controllers or live worker placements protect the checkout. This mode keeps any ignored or untracked files, including `node_modules` and `.worktreeinclude` copies.
+For inventory-based cleanup, `--owner-terminal-before <ms>` implies `--if-lossless` and needs an epoch cutoff at least 24 hours old. A terminal listing alone never authorizes removal: NightClaw rechecks session status, bindings, and session and checkout activity against the cutoff, and active controllers or live worker placements protect the checkout. This mode keeps any ignored or untracked files, including `node_modules` and `.worktreeinclude` copies.
 
 If the recorded branch has commits HEAD lacks, is checked out elsewhere, or is blocked by a renamed branch, cleanup keeps the worktree as `branch-moved`. Otherwise it deletes the branch with `git branch -d`. Removal never runs `git worktree prune`.
 
@@ -499,7 +499,7 @@ For a workspace-bound caller, `path` must match the target agent workspace, and 
 
 ## Shared clone history
 
-OpenClaw warns when a managed base has shallow history; `openclaw doctor` shows it too. Run `openclaw doctor --fix` in a maintenance window to fetch full history (keeping `blob:none`, 30-minute timeout). It uses no stored credentials; if authentication fails, an operator must unshallow manually.
+NightClaw warns when a managed base has shallow history; `openclaw doctor` shows it too. Run `openclaw doctor --fix` in a maintenance window to fetch full history (keeping `blob:none`, 30-minute timeout). It uses no stored credentials; if authentication fails, an operator must unshallow manually.
 
 Linked worktrees share the shallow boundary. Never run `git fetch` or `git pull` with `--depth`, `--shallow-since`, or `--shallow-exclude` in a managed base or its worktrees.
 

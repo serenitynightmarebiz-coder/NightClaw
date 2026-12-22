@@ -39,6 +39,13 @@ export function classifyStandalonePlugins(sourceRoot) {
       continue;
     }
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const pkgPath = path.join(extensionsRoot, entry.name, "package.json");
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (pkg?.openclaw?.build?.bundledDist === false) {
+        continue;
+      }
+    }
     if (!/^[a-z0-9][a-z0-9-]*$/.test(manifest.id) || plugins.has(manifest.id)) {
       throw new Error(`Invalid or duplicate bundled plugin ID: ${manifest.id}`);
     }

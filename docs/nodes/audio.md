@@ -6,12 +6,12 @@ title: "Audio and voice notes"
 ---
 
 This page covers inbound transcription and voice-note handling. For inline
-audio and video players in OpenClaw chat clients, see
+audio and video players in NightClaw chat clients, see
 [Media playback](/nodes/media-playback).
 
 ## What it does
 
-When audio understanding is enabled (or auto-detected), OpenClaw:
+When audio understanding is enabled (or auto-detected), NightClaw:
 
 1. Locates the first audio attachment (local path or URL) and downloads it if needed.
 2. Enforces `maxBytes` before sending to each model entry.
@@ -28,13 +28,13 @@ audio without speech.
 
 ## Auto-detection (default)
 
-If you have not configured models and `tools.media.audio.enabled` is not `false`, OpenClaw auto-detects in this order and stops at the first working option:
+If you have not configured models and `tools.media.audio.enabled` is not `false`, NightClaw auto-detects in this order and stops at the first working option:
 
 1. **Active reply model**, when its provider supports audio understanding.
 2. **Configured provider auth** — any provider with auth available (a `models.providers.*` entry, an auth profile, or an environment key) whose plugin supports audio transcription. Bundled and installed plugins both count. This is checked before local CLIs, so a configured API key always wins over a local binary on `PATH`.
    The [provider support matrix](/nodes/media-understanding#provider-support-matrix) lists repository plugins, and `openclaw infer audio providers` lists the audio providers configured on this host.
    Order: providers listed under `models.providers` come first, in config order. Other audio providers with auth available follow when their plugin declares an audio auto-detection priority, lowest priority first; ties break alphabetically by provider id. A provider without one, such as ClawRouter, runs only when it is listed under `models.providers` or in `tools.media.models`. To pick a provider yourself, add an audio entry to `tools.media.models`.
-3. **Local CLIs** (only if no provider auth resolved). OpenClaw builds an ordered fallback list:
+3. **Local CLIs** (only if no provider auth resolved). NightClaw builds an ordered fallback list:
    - `whisper-cli`, before CPU defaults only when an earlier model invocation in the current process observed Metal or CUDA
    - `sherpa-onnx-offline` on its default CPU provider (requires `SHERPA_ONNX_MODEL_DIR` with `tokens.txt`, `encoder.onnx`, `decoder.onnx`, and `joiner.onnx`)
    - `whisper-cli` when Metal/CUDA is only build-capable or the selected backend is otherwise unobserved
@@ -60,16 +60,16 @@ Run `openclaw infer audio providers` to see providers on this host.
 
 | Provider id  | Plugin                                      | Availability                                                    | Manifest default model          |
 | ------------ | ------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| `clawrouter` | [clawrouter](/plugins/reference/clawrouter) | Included in OpenClaw                                            | `gpt-4o-transcribe`             |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in OpenClaw                                            | `nova-3`                        |
+| `clawrouter` | [clawrouter](/plugins/reference/clawrouter) | Included in NightClaw                                            | `gpt-4o-transcribe`             |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in NightClaw                                            | `nova-3`                        |
 | `deepinfra`  | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) | `openai/whisper-large-v3-turbo` |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in OpenClaw                                            | `scribe_v2`                     |
-| `google`     | [google](/plugins/reference/google)         | Included in OpenClaw                                            | `gemini-3-flash-preview`        |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in NightClaw                                            | `scribe_v2`                     |
+| `google`     | [google](/plugins/reference/google)         | Included in NightClaw                                            | `gemini-3-flash-preview`        |
 | `groq`       | [groq](/plugins/reference/groq)             | [Install separately](/plugins/reference/groq#distribution)      | `whisper-large-v3-turbo`        |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution)   | `voxtral-mini-latest`           |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in OpenClaw                                            | `gpt-transcribe`                |
-| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in OpenClaw                                            | `openai/whisper-large-v3-turbo` |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in OpenClaw                                            | Not declared                    |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in NightClaw                                            | `gpt-transcribe`                |
+| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in NightClaw                                            | `openai/whisper-large-v3-turbo` |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in NightClaw                                            | Not declared                    |
 
 <!-- openclaw-plugin-inventory:audio-end -->
 
@@ -97,7 +97,7 @@ with an OpenAI Platform API key, for example:
 openclaw infer audio transcribe --file ./memo.ogg --model openai/gpt-6.3-astra
 ```
 
-OpenClaw sends the recording inline to `/v1/responses` with `store: false`.
+NightClaw sends the recording inline to `/v1/responses` with `store: false`.
 Use WAV, MP3, M4A, OGG, or audio WebM clips of at most 20 minutes. The encoded
 data URL must fit in 50 MiB, and your configured audio limits still apply.
 Choosing Astra as the chat model alone does not change transcription.
@@ -174,7 +174,7 @@ installation, run them once for that agent.
    If you chose a different custom profile name, use that exact profile ID in
    `profile`. You can also substitute `gpt-4o-mini-transcribe` for the model.
 
-`profile` is optional when OpenClaw can select a single compatible API-key
+`profile` is optional when NightClaw can select a single compatible API-key
 profile, but recommended: it keeps audio routing fixed if another OpenAI API-key
 profile is added later. A rate-limited pinned key reports the rate limit instead
 of retrying with an environment key.
@@ -291,7 +291,7 @@ provider-wide rather than scoped to the audio model entry.
 - CLI `args` should use `{{AttachmentPath}}` for the local audio file path. Run `openclaw doctor --fix` to migrate deprecated `{input}` placeholders from older `audio.transcription.command` configs (retired key: `audio.transcription`, replaced by `tools.media.models`). `{{MediaPath}}` remains a deprecated compatibility alias.
 - `tools.media.concurrency` bounds media tasks; it is not a GPU scheduler.
 
-Local STT runs one process per request; OpenClaw does not manage a resident whisper.cpp server.
+Local STT runs one process per request; NightClaw does not manage a resident whisper.cpp server.
 
 ### Proxy environment support
 
@@ -301,15 +301,15 @@ Provider-based audio transcription honors standard outbound proxy env vars:
 - `HTTP_PROXY` / `http_proxy`
 - `ALL_PROXY` / `all_proxy`
 
-Lowercase variables take precedence over uppercase; `NO_PROXY`/`no_proxy` entries (hostnames, `*.suffix`, or `host:port`) bypass the proxy. If no proxy env vars are set, direct egress is used. If proxy setup fails (malformed URL), OpenClaw logs a warning and falls back to direct fetch.
+Lowercase variables take precedence over uppercase; `NO_PROXY`/`no_proxy` entries (hostnames, `*.suffix`, or `host:port`) bypass the proxy. If no proxy env vars are set, direct egress is used. If proxy setup fails (malformed URL), NightClaw logs a warning and falls back to direct fetch.
 
 ## Mention detection in groups
 
-On channels that support audio preflight, OpenClaw transcribes audio **before** checking for mentions when `requireMention: true` is set for a group chat. This lets a captionless voice note pass the mention gate when its transcript contains a configured mention pattern. Channel-specific docs describe transports that require a typed mention instead.
+On channels that support audio preflight, NightClaw transcribes audio **before** checking for mentions when `requireMention: true` is set for a group chat. This lets a captionless voice note pass the mention gate when its transcript contains a configured mention pattern. Channel-specific docs describe transports that require a typed mention instead.
 
 **How it works:**
 
-1. If a voice message has no text body and the group requires mentions, OpenClaw performs a preflight transcription of the first audio attachment.
+1. If a voice message has no text body and the group requires mentions, NightClaw performs a preflight transcription of the first audio attachment.
 2. The transcript is checked for mention patterns (for example `@BotName`, emoji triggers).
 3. If a mention is found, the message proceeds through the full reply pipeline.
 
@@ -328,7 +328,7 @@ On channels that support audio preflight, OpenClaw transcribes audio **before** 
 - Scope rules use first-match-wins; `chatType` is normalized to `direct`, `group`, or `channel`.
 - Check that your CLI exits 0 and prints plain text; JSON output needs to be massaged via `jq -r .text`.
 - Known file-output modes are authoritative: an empty or missing inferred transcript file produces no transcript instead of falling back to CLI progress output.
-- For `parakeet-mlx`, use `--output-format txt` (or `all`) with `--output-dir` and the default `{filename}` output template. The upstream `PARAKEET_OUTPUT_FORMAT` and `PARAKEET_OUTPUT_TEMPLATE` environment variables are also honored. OpenClaw reads `<output-dir>/<media-basename>.txt`; the default `srt` format, other formats, and custom output templates continue to use stdout.
+- For `parakeet-mlx`, use `--output-format txt` (or `all`) with `--output-dir` and the default `{filename}` output template. The upstream `PARAKEET_OUTPUT_FORMAT` and `PARAKEET_OUTPUT_TEMPLATE` environment variables are also honored. NightClaw reads `<output-dir>/<media-basename>.txt`; the default `srt` format, other formats, and custom output templates continue to use stdout.
 - Keep timeouts reasonable (`timeoutSeconds`, default 60s) to avoid blocking the reply queue.
 - Preflight transcription only processes the **first** untranscribed audio attachment for mention detection. Other audio attachments follow the configured `attachments` policy in the main media-understanding phase.
 

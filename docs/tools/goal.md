@@ -2,7 +2,7 @@
 doc-schema-version: 1
 summary: "Session goals: durable per-session objectives, /goal controls, model goal tools, token budgets, and TUI status"
 read_when:
-  - You want OpenClaw to keep one objective visible across a long session
+  - You want NightClaw to keep one objective visible across a long session
   - You need to pause, resume, block, complete, or clear a session goal
   - You want to understand the get_goal, create_goal, and update_goal tools
   - You want to use the Goal composer in the Control UI or see goals in the TUI
@@ -11,9 +11,9 @@ title: "Goal"
 
 <a id="goal" />
 
-A **goal** is one durable objective attached to the current OpenClaw session.
+A **goal** is one durable objective attached to the current NightClaw session.
 It gives the agent and the operator a shared target for long-running work.
-In built-in chat runs and supported local or cloud-worker Codex sessions, OpenClaw continues
+In built-in chat runs and supported local or cloud-worker Codex sessions, NightClaw continues
 pursuing an active goal after a normal turn finishes, even when the model ends with a final reply instead of calling
 another tool. A goal is not a reminder, cron job, or standing order.
 
@@ -149,7 +149,7 @@ billing cap.
 
 ## Model tools
 
-OpenClaw exposes three goal tools to agent harnesses:
+NightClaw exposes three goal tools to agent harnesses:
 
 | Tool          | Purpose                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -182,12 +182,12 @@ Every user/chat turn with an active goal includes this user-role context line:
 Active goal: <objective> — Advance until fully achieved. Block immediately when a confirmed authorization limit prevents a required action and no meaningful authorized work remains. For other blockers, require the same blocker on 3 consecutive turns with no meaningful progress possible. After update_goal, give the requested visible final.
 ```
 
-OpenClaw keeps the line compact by truncating long objectives. Paused,
+NightClaw keeps the line compact by truncating long objectives. Paused,
 blocked, budget-limited, usage-limited, and complete goals are not injected.
 
 ## Automatic continuation
 
-After a turn finishes normally with the goal still active, OpenClaw queues a
+After a turn finishes normally with the goal still active, NightClaw queues a
 hidden nudge: **Advance the active goal; keep it active until fully achieved.**
 This repeats after every settled continuation. No nudge follows an error,
 timeout, provider refusal, Stop, or an automatic turn that called no tools.

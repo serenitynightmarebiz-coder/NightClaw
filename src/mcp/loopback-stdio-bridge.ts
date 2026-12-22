@@ -1,5 +1,5 @@
 /**
- * Stdio transport for one turn's OpenClaw MCP loopback. It holds no authority:
+ * Stdio transport for one turn's NightClaw MCP loopback. It holds no authority:
  * every message goes to the Gateway server named by the host, which checks the
  * turn grant carried in the headers it was given.
  */

@@ -9,7 +9,7 @@ read_when:
 ## Tool policy
 
 Sub-agents use the same profile and tool-policy pipeline as the parent or
-target agent first. After that, OpenClaw applies the sub-agent restriction
+target agent first. After that, NightClaw applies the sub-agent restriction
 layer.
 
 For a newly created child, a permitted `github_publish` capability is inherited
@@ -34,10 +34,10 @@ available during a child-completion turn. If the requester is itself a sub-agent
 its own inherited restrictions still apply to its listed tools.
 
 An automatic completion turn for a requester on the Claude CLI backend keeps that same
-captured policy. The tools reach the CLI only through OpenClaw's policy-filtered
+captured policy. The tools reach the CLI only through NightClaw's policy-filtered
 MCP surface, so native CLI tools stay disabled for the turn and every inherited
 deny still applies. Other local CLIs can resume a private child's automatic reply
-with the same tools if the spawning session reported only those OpenClaw MCP tools
+with the same tools if the spawning session reported only those NightClaw MCP tools
 and its backend enforces the exact selection. A mixed or unknown catalog, a
 Gateway restart, node placement, and settle batches do not qualify. Message-tool-only replies keep
 their existing source-bound `message` grant. When that restricted surface needs
@@ -111,7 +111,7 @@ apply. Other workers inherit the usual restrictions. ACP keeps its own rules.
 The initial handoff requires a Gateway-side native tool surface and local
 placement. Cloud-worker and CLI-mediated spawn surfaces cannot originate or
 propagate the exception. Supported CLI and plugin harness targets use
-OpenClaw-mediated tools, not an ambient native command surface, so grant
+NightClaw-mediated tools, not an ambient native command surface, so grant
 revocation can be checked before effects. Backends that cannot enforce that
 projection refuse the run.
 

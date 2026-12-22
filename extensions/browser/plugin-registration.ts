@@ -90,7 +90,10 @@ function createLazyBrowserTool(
         ...(binding ? { runToolBinding: binding } : {}),
         toolCapabilities: capabilities,
       });
-      return await tool.execute(toolCallId, args, signal, onUpdate);
+      const { getNightclawResourceGuard } = await import("openclaw/plugin-sdk/nightclaw-runtime");
+      return await getNightclawResourceGuard().runHeavyJob({ kind: "browser", priority: "owner" }, () =>
+        tool.execute(toolCallId, args, signal, onUpdate),
+      );
     },
   };
 }

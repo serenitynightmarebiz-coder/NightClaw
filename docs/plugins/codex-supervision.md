@@ -1,9 +1,9 @@
 ---
-summary: "Browse non-archived native Codex sessions and paginated transcripts across OpenClaw nodes"
+summary: "Browse non-archived native Codex sessions and paginated transcripts across NightClaw nodes"
 title: "Supervise Codex sessions"
 sidebarTitle: "Codex supervision"
 read_when:
-  - You want Codex Desktop or CLI sessions to appear in OpenClaw
+  - You want Codex Desktop or CLI sessions to appear in NightClaw
   - You need to continue a stored or idle Codex session or archive a local one
   - You are exposing Codex sessions and transcript history from paired nodes
 ---
@@ -15,12 +15,12 @@ sidebar and Chat pane.
 
 Supported actions depend on the source host and its capabilities:
 
-- A stored or idle local session can create a model-locked OpenClaw Chat from
+- A stored or idle local session can create a model-locked NightClaw Chat from
   its bounded persisted user and assistant history. The first message starts a
   native snapshot fork, then starts the full Codex harness thread with exactly
   the model and provider that Codex App Server selected for that fork. Later
   turns restore the primary native thread's persisted pair while the
-  supervised binding prevents OpenClaw from substituting another runtime,
+  supervised binding prevents NightClaw from substituting another runtime,
   model, or fallback. A separate native Codex control can still change that
   persisted pair. An already-created branch opens its existing Chat.
 - A stored local session discovered from another Codex process has unknown live
@@ -41,12 +41,12 @@ Supported actions depend on the source host and its capabilities:
 
 ## Before you begin
 
-- Install the official `@openclaw/codex` plugin on the Gateway. The OpenClaw
+- Install the official `@openclaw/codex` plugin on the Gateway. The NightClaw
   macOS app can install it when you enable Codex features. CLI installations can
   run `openclaw plugins install @openclaw/codex`.
 - Install and sign in to Codex Desktop or the Codex CLI on each computer whose
   sessions you want to list.
-- Pair remote computers as OpenClaw nodes. Each computer must opt in locally.
+- Pair remote computers as NightClaw nodes. Each computer must opt in locally.
   Enabling supervision only on the Gateway does not authorize another node.
 - Use an owner-controlled Gateway. Session titles, working directories, and Git
   branches can reveal sensitive project information.
@@ -95,20 +95,20 @@ automatically in the default hybrid reload mode; see
 With no explicit `appServer` connection settings, supervision uses managed
 stdio connections for the available local Codex stores. The catalog combines
 the process user's `CODEX_HOME` with existing `codex-home` stores under configured
-OpenClaw agent directories, deduplicates resolved filesystem paths, and assigns each store
+NightClaw agent directories, deduplicates resolved filesystem paths, and assigns each store
 an opaque local host id. Each store gets its own App Server connection. Its path
 is never exposed in the catalog. List, read, continue, archive, adopt, and
-terminal resume keep the selected source while retaining the explicit OpenClaw
+terminal resume keep the selected source while retaining the explicit NightClaw
 route agent as owner. The ordinary Codex harness remains agent-scoped by default.
 Set `appServer.homeScope: "user"` explicitly if the harness should share native
 Codex state too. Automatic setup selects this mode when it reuses an existing
 Codex ChatGPT or API-key login. The harness then shares `CODEX_HOME` (or
 `~/.codex`), including the native login, threads, and `config.toml`. Codex owns
-authentication and token refresh; OpenClaw does not copy or register the OAuth
+authentication and token refresh; NightClaw does not copy or register the OAuth
 tokens in its auth store. Supervision honors explicit `appServer` connection settings
 instead of replacing them with its local user-home default.
 
-New ChatGPT sign-ins offered by automatic setup use an isolated OpenClaw agent
+New ChatGPT sign-ins offered by automatic setup use an isolated NightClaw agent
 home. To switch a reused native login to a separate login, open **Models**
 and sign in with ChatGPT or enter an OpenAI API key. Completing sign-in selects
 `plugins.entries.codex.config.appServer.homeScope: "agent"` automatically.
@@ -119,8 +119,8 @@ To share a running local daemon and its existing `config.toml` and login, use
 the [local Codex configuration setup](/plugins/codex-harness/native-features#use-an-existing-local-configtoml).
 
 Catalog reads use the selected store's native Codex authentication, including
-when that store is under an OpenClaw agent directory. Browsing stored sessions
-does not require importing a native credential into OpenClaw. Agent-scoped
+when that store is under an NightClaw agent directory. Browsing stored sessions
+does not require importing a native credential into NightClaw. Agent-scoped
 managed runs retain their own credential-import and authentication requirements.
 
 A Gateway-local Chat adopted from the **Codex** sidebar group is not an ordinary harness session.
@@ -131,13 +131,13 @@ and provider configuration without changing the default for other sessions.
 Watched adopted Chats also participate in [session state awareness](/concepts/session-state).
 
 For the default local supervision connection, the store is shared with native
-Codex clients. OpenClaw does not assume that another client shares the same live
+Codex clients. NightClaw does not assume that another client shares the same live
 App Server process, and native status ownership is process-local. It therefore
 treats a thread that its supervision App Server reports as `notLoaded` as
 **Stored / activity unknown**, not as idle.
 
 Apply the same opt-in on every headless node host whose sessions should appear.
-The native OpenClaw macOS app uses the local `sessionCatalog.enabled` setting
+The native NightClaw macOS app uses the local `sessionCatalog.enabled` setting
 when it advertises its Codex catalog to the paired Gateway; enabling agent-facing
 `supervision` tools is not required. An explicit `sessionCatalog.enabled: false`
 keeps the catalog disabled, including the macOS first-run default before opt-in.
@@ -240,7 +240,7 @@ Gateway lifecycle failure that needs repair.
 
 Select **+** beside **Codex**, choose a native host and folder, then press
 **Start in terminal** or Enter. This launches a new interactive Codex CLI, not
-a model-locked OpenClaw Chat or an adopted native thread. Codex owns its native
+a model-locked NightClaw Chat or an adopted native thread. Codex owns its native
 account, model, configuration, and session identity. The optional prompt is
 passed as text, never as CLI options. Local catalog sources preserve their
 selected Codex home, including opaque secondary local host IDs.
@@ -248,12 +248,12 @@ selected Codex home, including opaque secondary local host IDs.
 Terminal creation requires `operator.admin`, `gateway.cliAgents.enabled`, the
 installed CLI, and the active catalog plugin. Terminals are enabled by default.
 `gateway.terminal.enabled: false` blocks creation.
-It does not require an eligible OpenClaw model. A paired headless node must
+It does not require an eligible NightClaw model. A paired headless node must
 advertise and permit **`codex.terminal.start.v1`**. The existing
 `codex.terminal.resume.v1` alone does not support fresh starts. The node chooses
 its own installed Codex executable and native account/configuration. The Gateway
 agent remains the authorization context. It need not exist in the node's
-OpenClaw configuration.
+NightClaw configuration.
 
 Local starts support the Gateway folder/worktree chooser. Node starts require
 an existing absolute directory on that node and never substitute the node's
@@ -282,7 +282,7 @@ openclaw codex archive <thread-id> --confirm-no-other-runner [--agent <id>] [--h
 
 `openclaw codex sessions` options:
 
-- `--agent <id>` selects the OpenClaw owner in a multi-agent Gateway.
+- `--agent <id>` selects the NightClaw owner in a multi-agent Gateway.
 - `--search <text>` searches session titles case-insensitively.
 - `--host <id>` limits the response to one stable catalog host, such as
   `gateway:local`, an opaque `gateway:local:<source-id>`, or `node:<node-id>`.
@@ -321,7 +321,7 @@ command.
 ## Branch from a local session
 
 Open a stored or idle session from the Gateway computer in the **Codex** sidebar
-and send a message from its session viewer. OpenClaw creates a model-locked Chat
+and send a message from its session viewer. NightClaw creates a model-locked Chat
 entry, mirrors bounded user and assistant history through the source's last
 terminal persisted turn (completed, interrupted, or failed), records a pending
 harness branch, and forwards your message to the Chat. The generic model picker
@@ -340,25 +340,25 @@ The first forwarded message begins work. The Codex harness installs the
 real approval, elicitation, event, and delivery handlers. It uses an ephemeral
 native fork on the supervision connection to pin the source snapshot without
 supplying a model or provider override. Codex App Server selects both from its
-current native configuration and returns the actual selection. OpenClaw confirms
+current native configuration and returns the actual selection. NightClaw confirms
 the check's subscription is released before creating the primary branch. The
 check never becomes stored history or an archive artifact. On that same
-connection, OpenClaw starts the primary `appServer`-source full harness thread
+connection, NightClaw starts the primary `appServer`-source full harness thread
 under its cwd and runtime policy with exactly that returned pair, injects the
 bounded visible history, and commits the branch binding. The primary thread
-has the full OpenClaw harness tool surface. This is a visible-history branch, not
+has the full NightClaw harness tool surface. This is a visible-history branch, not
 a full native rollout clone: source reasoning, tool calls, and tool results are
 omitted. This and every later turn stays on the supervised Codex connection
-rather than another OpenClaw model runtime or the ordinary agent-home harness.
+rather than another NightClaw model runtime or the ordinary agent-home harness.
 
 The returned selection is not proof of the source's historical model. If the
 current native configuration differs from the model recorded for the source's
-last turn, Codex emits its normal model-difference warning. OpenClaw uses the
+last turn, Codex emits its normal model-difference warning. NightClaw uses the
 returned pair for the primary thread start. Codex persists that primary
 thread's native model and provider, and later resumes preserve them because
-OpenClaw omits model and provider overrides. If the primary thread is changed
-through a separate native Codex control, OpenClaw accepts Codex's persisted
-selection. OpenClaw never substitutes its outer model or fallback chain.
+NightClaw omits model and provider overrides. If the primary thread is changed
+through a separate native Codex control, NightClaw accepts Codex's persisted
+selection. NightClaw never substitutes its outer model or fallback chain.
 
 The supervised model-locked Chat cannot be deleted, switch models, use `/new`
 or `/reset`, invoke the Gateway session-reset action, or use the generic
@@ -371,7 +371,7 @@ ordinary session when you want a different model or fresh thread.
 
 **Fork from here** keeps the source connection and model-locked harness without
 changing the original source or parent Chat. Original imported messages and
-OpenClaw conversation messages use different native flows. See
+NightClaw conversation messages use different native flows. See
 [Fork a message in a supervised Chat](/plugins/codex-supervision#fork-a-message-in-a-supervised-chat).
 
 Keep supervision enabled for this Chat. If supervision is disabled or its
@@ -379,7 +379,7 @@ stored connection binding becomes unavailable or inconsistent, the turn stops in
 
 A new adoption snapshots the native title as a trimmed display name, capped at
 500 UTF-16 code units without splitting surrogate pairs. Native titles can be
-duplicated or blank. They do not claim unique OpenClaw labels. An explicit local
+duplicated or blank. They do not claim unique NightClaw labels. An explicit local
 label takes priority over the stored display name. Reopening or recovering a Chat
 preserves its existing label and title snapshot, including older automatically
 assigned labels. Renaming the native source does not resync either field.
@@ -401,18 +401,18 @@ still provide bounded title-only search. Rename, unarchive, detached fork, and
 archive of an unrelated unowned thread require
 `allowWriteControls`. Neither option bypasses the locked binding.
 
-OpenClaw does not subscribe to or answer approval requests while merely listing
+NightClaw does not subscribe to or answer approval requests while merely listing
 the source thread or displaying the pending Chat. Starting a distinct primary
 harness thread on the first turn lets another Codex process keep owning the
 source without creating competing rollout writers.
 
 The original CLI, VS Code, Atlas, or ChatGPT source remains visible to native
-clients and the OpenClaw catalog. The primary branch is stored as a native
+clients and the NightClaw catalog. The primary branch is stored as a native
 Codex thread, but its source kind is `appServer`. Codex Desktop or another
 native client may filter that source kind, so the branch itself is not guaranteed
 to appear in every native history view.
 
-An active row reported by OpenClaw's App Server cannot start a new branch. Wait
+An active row reported by NightClaw's App Server cannot start a new branch. Wait
 for the current turn to finish and refresh the catalog. Codex App Server
 serializes mutations within one process, but it does not provide an exclusive
 cross-process runner or approval-owner lease.
@@ -428,7 +428,7 @@ Forking an original imported user message keeps the original-source flow: the
 source must still be readable, and the child's first turn materializes its
 bounded imported history.
 
-Forking a user message created in the OpenClaw conversation instead
+Forking a user message created in the NightClaw conversation instead
 creates a native child immediately, cut before that native turn. Codex retains
 its raw history, including the originally injected prefix, without another
 history import. The local Chat copies only the verified display prefix before
@@ -437,20 +437,20 @@ starts after the retained native prefix, so inherited messages do not appear as
 new human input. This native-history cut does not require the original imported
 source to remain available.
 
-New OpenClaw user turns record native prompt provenance on the existing Chat
+New NightClaw user turns record native prompt provenance on the existing Chat
 message after Codex accepts the prompt. This preserves the message ID, text,
-timestamp, sender metadata, and position. Older OpenClaw turns that lack this
+timestamp, sender metadata, and position. Older NightClaw turns that lack this
 provenance remain unverifiable: matching text or an adjacent assistant reply
 cannot establish the missing native boundary. A later verified turn does not
 repair an earlier unverifiable prefix. Start a fresh Chat from the original
 source, or fork an original imported message while that source remains
-available, then create new OpenClaw turns. OpenClaw does not backfill old rows.
+available, then create new NightClaw turns. NightClaw does not backfill old rows.
 
-OpenClaw message forks use the shipping Codex App Server's developer-message
-API. OpenClaw keeps its complete current policy in native thread configuration,
+NightClaw message forks use the shipping Codex App Server's developer-message
+API. NightClaw keeps its complete current policy in native thread configuration,
 delimited by `<thread_policy>`, and appends one developer message that
-replaces earlier OpenClaw policy blocks with the same delimiters and legacy
-unframed OpenClaw generic policy. Omitted rules are withdrawn, and an empty block
+replaces earlier NightClaw policy blocks with the same delimiters and legacy
+unframed NightClaw generic policy. Omitted rules are withdrawn, and an empty block
 withdraws that policy. Independent instructions outside the policy are preserved. Separately supplied parent-request
 instructions and independent native managed, guardian, security,
 collaboration and project instructions retain their authority. The notice does
@@ -464,12 +464,12 @@ even if the user turn is rejected or never starts. **Fork from here** excludes
 the selected native user turn. It does not erase configuration updates recorded
 before that turn. The refresh creates no user message or extra model turn.
 
-OpenClaw message forks require Codex 0.153.0 or newer and native model metadata.
+NightClaw message forks require Codex 0.153.0 or newer and native model metadata.
 They use the source thread's current model selection when loaded in the selected
 App Server, or its latest persisted selection when unloaded. If Codex cannot
 report that selection, update Codex or fork an original imported message instead.
 
-Before publishing the child, OpenClaw verifies the native cut, selected model
+Before publishing the child, NightClaw verifies the native cut, selected model
 and provider, immutable tool catalog, local display prefix, and exact creation
 owner. It rejects changes to the source rollout or selected model during
 initialization. Its automatic native subscription is released before readiness.
@@ -486,12 +486,12 @@ that is unavailable to a nonowner or a closed run remains unavailable, while the
 native descendant retains its catalog and history across turns and restarts.
 
 A creator-required sandbox needs a host-provisioned environment and is therefore
-not eligible for this direct OpenClaw fork. Codex workspace-write alone does
+not eligible for this direct NightClaw fork. Codex workspace-write alone does
 not satisfy that isolation requirement.
 
 Later turns require native unload evidence before applying current harness
 configuration. An unsubscribe acknowledgement alone does not establish that
-the thread unloaded. Once configuration is proven, OpenClaw refreshes the
+the thread unloaded. Once configuration is proven, NightClaw refreshes the
 complete generic policy before starting the turn. Stop competing native work
 and reconnect if configuration application cannot be verified. The bound
 conversation is preserved. An uncertain refresh also preserves the conversation
@@ -507,8 +507,8 @@ next admitted supervised run supplies current configuration and refreshes it.
 ## Archive a local session
 
 Choose **Archive** on a stored or idle Gateway-local row, then confirm that no
-other Codex client or OpenClaw runner is using that thread or its spawned
-descendants. OpenClaw freshly reads the process-local status, proceeds only for
+other Codex client or NightClaw runner is using that thread or its spawned
+descendants. NightClaw freshly reads the process-local status, proceeds only for
 `idle` or `notLoaded`, calls the native Codex archive operation, and removes the
 session from the non-archived list. Native Codex also attempts to archive the
 thread's spawned descendants and stops archived descendants that were resumed
@@ -518,9 +518,9 @@ Archive is unavailable when the fresh read reports the session active or in an
 error state, when it belongs to a paired node, or while a newly created
 supervised Chat still has a pending branch from that source. Send the Chat's
 first message to materialize its primary branch before archiving the source.
-Archive is also blocked when OpenClaw knows that an active binding owns the
+Archive is also blocked when NightClaw knows that an active binding owns the
 exact target thread or any spawned descendant, including archived descendants.
-OpenClaw checks both descendant collections for active work and follows the
+NightClaw checks both descendant collections for active work and follows the
 experimental Codex descendant query through every page within one shared bound. An invalid response,
 request failure, repeated cursor or thread, or safety-limit exhaustion rejects
 archive.
@@ -560,7 +560,7 @@ commands:
 The node must also advertise support for resuming the selected catalog source.
 Paired-node Chat continuation requires that source to use local stdio; Unix and
 WebSocket sources remain browsable but cannot be continued through the node's CLI.
-If OpenClaw requests an upgrade, update the node and approve its refreshed
+If NightClaw requests an upgrade, update the node and approve its refreshed
 capabilities. Older nodes remain available for browsing; the existing Chat is
 preserved. Legacy CLI bindings that resume the node's native user home retain
 their existing behavior.
@@ -570,12 +570,12 @@ and thread. Changing a node's catalog source cannot redirect an existing Chat,
 even when the replacement home contains a copied thread with the same ID.
 Restore the original source to continue that Chat, or select the replacement
 source in the catalog to adopt it into a separate Chat.
-OpenClaw captures each source's physical path for the current configuration;
+NightClaw captures each source's physical path for the current configuration;
 retargeting a directory alias takes effect after configuration reload.
 
 Chats adopted by older versions did not record their source home. Their history
 remains available, but native continuation requires a fresh adoption from the
-catalog. OpenClaw creates a separate pinned Chat and preserves the older Chat;
+catalog. NightClaw creates a separate pinned Chat and preserves the older Chat;
 it does not infer the older Chat's home from the node's current configuration.
 
 The CLI-resume command is a dangerous node command: it needs explicit Gateway
@@ -587,7 +587,7 @@ permitted commands, not just the host platform. Nodes exposing only list,
 transcript, and terminal commands remain readable without Chat continuation.
 
 Continuation also requires Full access under the device's current execution
-policy for the OpenClaw session. A saved native thread or an earlier approved
+policy for the NightClaw session. A saved native thread or an earlier approved
 command does not grant that access. If the device requires command approvals,
 use an execution workflow that supports those approvals or ask an administrator
 to configure [Full access](/tools/exec-approvals#yolo-mode-no-approval).
@@ -602,10 +602,10 @@ Chat. That message and later turns run `codex exec resume` on the node with its
 native CLI configuration and return its final text. This text-prompt path does
 not create the Gateway-local branch or forward the full App Server harness
 events, approvals, tool calls, or structured attachments. Bound turns still
-require owner/admin authority and are blocked while OpenClaw sandboxing is active.
+require owner/admin authority and are blocked while NightClaw sandboxing is active.
 
 Avoid running the same thread in another Codex client while using this Chat.
-The node prevents overlapping OpenClaw resume turns for the same thread and
+The node prevents overlapping NightClaw resume turns for the same thread and
 resolved store within its own process, but
 `notLoaded` does not prove that another native client is idle and there is no
 cross-process runner lease. Paired-node **Archive** remains unavailable,
@@ -700,7 +700,7 @@ sources, transcript, Continue, Archive, and terminal actions verify the selected
 thread directly, check non-archived native index membership, and validate its
 rollout metadata in the selected Codex home. These checks share one request
 budget and do not scan the full catalog. Missing, unreadable, inconsistent, or
-OpenClaw-managed metadata is not accepted. Refresh the catalog, verify the session
+NightClaw-managed metadata is not accepted. Refresh the catalog, verify the session
 in its native Codex home, and retry. This error does not prove that the thread
 does not exist. Ordinary discovery keeps its existing behavior. Remote sources
 continue to use fresh native catalog verification, including when the requested ID

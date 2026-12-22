@@ -2,7 +2,7 @@
 summary: "Select SQLite or PostgreSQL storage, then set up and operate a PostgreSQL-backed Gateway: support boundaries, ports, backups, updates, and recovery"
 read_when:
   - Choosing between SQLite and PostgreSQL for a Gateway
-  - Setting up PostgreSQL for an OpenClaw Gateway
+  - Setting up PostgreSQL for an NightClaw Gateway
   - Migrating an existing installation between SQLite and PostgreSQL
   - Planning PostgreSQL backups, updates, or disaster recovery
   - Counting database statements or worker requests
@@ -12,7 +12,7 @@ doc-schema-version: 1
 
 # PostgreSQL operator guide
 
-OpenClaw uses **SQLite by default**. Omitting `database` keeps every store on
+NightClaw uses **SQLite by default**. Omitting `database` keeps every store on
 SQLite, so ordinary updates need no configuration or data migration.
 
 PostgreSQL is a **supported alternative** for five configurable store families on
@@ -268,13 +268,13 @@ Size the pooler's **server pool**, not just its client limit, for the
 [connection budget](#connection-budget). In a four-agent test workload, a
 PgBouncer server pool of 40 completed all turns; 20 hit query timeouts, and 10
 failed Gateway startup. Session pooling retains a server connection while
-OpenClaw retains its client session.
+NightClaw retains its client session.
 
 For common hosted services:
 
 - **Neon:** use its direct endpoint. The [`-pooler` endpoint uses transaction
   pooling](https://neon.com/docs/connect/connection-pooling), which cannot preserve
-  OpenClaw's session settings and advisory locks. Hosted wake-from-idle behavior
+  NightClaw's session settings and advisory locks. Hosted wake-from-idle behavior
   still needs deployment-specific qualification.
 - **RDS Proxy:** [session settings and advisory locks cause
   pinning](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html).
@@ -838,13 +838,13 @@ External tools such as pgBackRest can restore the PostgreSQL cluster to a chosen
 point in time, and a streaming replica can be promoted. Preserve the matching
 local anchors, configuration and files for that recovery point, and keep writers
 stopped while restoring the set. A server backup does not capture the Gateway's
-local files. OpenClaw does not provide automated cluster orchestration or
+local files. NightClaw does not provide automated cluster orchestration or
 shared-store Gateway HA.
 
 Persist PostgreSQL settings in the recovery configuration. PostgreSQL requires its
 [recovery capacity settings](https://www.postgresql.org/docs/17/hot-standby.html#HOT-STANDBY-ADMIN),
 such as `max_locks_per_transaction`, to be at least the primary's values. Verify
-server readiness and promotion before reopening OpenClaw. A failed connection or
+server readiness and promotion before reopening NightClaw. A failed connection or
 unknown commit outcome is not permission to replay writes.
 
 ### Restore all PostgreSQL stores
@@ -979,7 +979,7 @@ To recover these scopes:
 2. Set the recovery installation's state/config paths and agent directories;
    supply its external connection secret separately, pointing at the recovery
    database. Preserve the matching `database.engine` and `database.families`
-   selections, and use a compatible OpenClaw version and matching plugins.
+   selections, and use a compatible NightClaw version and matching plugins.
    Recover the matching non-database files alongside the Git snapshots. A full
    archive restore already rehydrates its PostgreSQL stores; use Git restore
    when recovering selected database scopes instead.
@@ -1165,7 +1165,7 @@ other assigned connections, with an unknown outcome. A timeout is a failure to
 investigate, not permission to delete recovery state. Inspect server load, locks,
 network, and storage, and retry only after resolving the reported cause.
 
-OpenClaw inherits the operator's `synchronous_commit` and other durability
+NightClaw inherits the operator's `synchronous_commit` and other durability
 settings. PostgreSQL's default `on` makes acknowledged commits durable across
 PostgreSQL or operating-system crashes. For SQLite WAL
 `synchronous=NORMAL`-like throughput, operators can opt in
@@ -1385,7 +1385,7 @@ follow a prefix):
 | Missing or unresolved connection secret   | Configure `database.postgres.connection` and verify the SecretRef provider is available to the Gateway. |
 | Unreachable PostgreSQL server             | Check the DSN, network access, role permissions, and server availability.                               |
 | Store UUID mismatch                       | Restore the matching anchor and PostgreSQL schema; do not pair an anchor with another store.            |
-| Newer schema or missing forward migration | Use a compatible OpenClaw binary; reverse-port with that binary before a downgrade.                     |
+| Newer schema or missing forward migration | Use a compatible NightClaw binary; reverse-port with that binary before a downgrade.                     |
 | Gateway running during PostgreSQL restore | Stop through the service owner, then rerun the command; `backup create` runs while the Gateway is up.   |
 | Update target lacks PostgreSQL support    | Stay on the current version or reverse-port with the current compatible binary before retrying.         |
 | Text value containing a NUL character     | PostgreSQL text cannot store NUL; the write fails with an engine error. Fix the source value.           |
@@ -1496,7 +1496,7 @@ depends on actual concurrent store use.
 ### Native Windows qualification
 
 Windows Server 2022 with Node 24.22.1, PostgreSQL 17.11 from the EDB installer,
-and pgvector 0.8.7 built with MSVC is qualified with both OpenClaw and PostgreSQL
+and pgvector 0.8.7 built with MSVC is qualified with both NightClaw and PostgreSQL
 running natively over loopback TLS `verify-full`. Covered flows include
 non-interactive onboarding through a file DSN SecretRef, Doctor/status/models,
 Gateway readiness, turns, memory search, restart continuity, backup restore into
@@ -1533,13 +1533,13 @@ update shows **Gateway update needs help**, see
 
 ### Published-stable upgrade qualification
 
-[OpenClaw 2026.11.5](https://www.npmjs.com/package/openclaw/v/2026.11.5) ships
+[NightClaw 2026.11.5](https://www.npmjs.com/package/openclaw/v/2026.11.5) ships
 PostgreSQL support for shared state and agent stores. Linux CI installs that
 release against PostgreSQL 17, writes a session and transcript, runs the installed
 updater with `--no-restart`, and reads the same session and transcript from the
 candidate Gateway.
 
-[OpenClaw 2026.10.5](https://www.npmjs.com/package/openclaw/v/2026.10.5) has no
+[NightClaw 2026.10.5](https://www.npmjs.com/package/openclaw/v/2026.10.5) has no
 PostgreSQL configuration schema, so a native 2026.10.5-PostgreSQL → current
 upgrade is **not applicable**. Users on that version update their SQLite
 installation first, then run `openclaw database port --to postgres`. The

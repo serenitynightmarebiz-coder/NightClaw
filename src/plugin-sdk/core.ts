@@ -122,7 +122,6 @@ export type {
   ProviderResolveWebSocketSessionPolicyContext,
   ProviderResolvedUsageAuth,
   ProviderUsageAuthToken,
-  RealtimeTranscriptionProviderPlugin,
   ProviderSanitizeReplayHistoryContext,
   ProviderSanitizeReplayHistoryContextV2,
   ProviderTransportTurnState,

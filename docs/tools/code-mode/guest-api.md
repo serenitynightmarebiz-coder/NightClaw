@@ -122,7 +122,7 @@ callable.
 
 `input` is a bounded TypeScript-style signature; call `describe()` for the full
 schema. Client entries use `input: "unknown"` until `describe()`. `output` is
-present only for a complete hint from a trusted OpenClaw core or plugin
+present only for a complete hint from a trusted NightClaw core or plugin
 `outputSchema`; MCP and client output schemas are never promoted.
 
 Plugin tools use `source: "openclaw"`. Search ranks visible MCP tools with
@@ -215,11 +215,11 @@ is needed:
 const content = await read({ path: "README.md" });
 
 const [tool] = await catalog.search("...");
-const result = await tool({ query: "OpenClaw" });
+const result = await tool({ query: "NightClaw" });
 
 const [search] = await catalog.search("search the web", { limit: 1 });
 const schema = await search.describe();
-const hits = await search({ query: "OpenClaw code mode" });
+const hits = await search({ query: "NightClaw code mode" });
 ```
 
 Calling a native global or handle returns the tool's JSON `details` value. When

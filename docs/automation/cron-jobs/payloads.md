@@ -105,7 +105,7 @@ An authenticated operator turn can schedule an `agentTurn` back into its own con
 
 While an `at` continuation in a named conversation waits for a result, it can call `automations` with `action: "next_check"` and `in: "3m"` to rearm the same job without changing its task, target, or permissions. Pausing and resuming after that run restores the pending check at its original time.
 
-An agent-created job cannot use another conversation’s saved workspace or worktree, even with the same owner. OpenClaw rejects that target on create, retarget, execution edit, or enable. Create the automation from the target conversation with `sessionTarget: "session:<that conversation’s session key>"` instead. Existing invalid jobs can still be paused, renamed, or removed.
+An agent-created job cannot use another conversation’s saved workspace or worktree, even with the same owner. NightClaw rejects that target on create, retarget, execution edit, or enable. Create the automation from the target conversation with `sessionTarget: "session:<that conversation’s session key>"` instead. Existing invalid jobs can still be paused, renamed, or removed.
 
 #### Channel requesters and account-bound jobs
 
@@ -146,7 +146,7 @@ If a run hits a live model switch, the scheduler retries with the switched provi
 
 #### Local endpoint preflight
 
-Before an isolated run, OpenClaw opens a TCP connection to configured `api: "ollama"` and `api: "openai-completions"` providers whose `baseUrl` is loopback, private-network, or `.local`. It sends no HTTP request or credentials. Providers with [`localService`](/gateway/local-model-services) and endpoints behind a managed proxy are not probed.
+Before an isolated run, NightClaw opens a TCP connection to configured `api: "ollama"` and `api: "openai-completions"` providers whose `baseUrl` is loopback, private-network, or `.local`. It sends no HTTP request or credentials. Providers with [`localService`](/gateway/local-model-services) and endpoints behind a managed proxy are not probed.
 
 - The check walks the job's fallback chain and marks the run `skipped` only when every candidate is unreachable. `--fallbacks ""` or a user-selected session model limits it to that one model.
 - Results are shared for 5 minutes across scheduled runs; **Run Now** checks again immediately. Timeouts are not cached.
@@ -180,7 +180,7 @@ With `payload.skipIfScratchEmpty: true` (`--skip-if-scratch-empty`), scratch con
 
 Command payloads run a process on the Gateway host without a model turn. They capture stdout/stderr, record the run in history, and use the same `announce`, `webhook`, and `none` delivery modes as agent turns.
 
-OpenClaw refuses to create an enabled command automation when the requester's role requires a sandbox; a disabled draft can still be saved. Each run rechecks a retained requester's access. Use an `agentTurn` automation for work that needs a restricted environment.
+NightClaw refuses to create an enabled command automation when the requester's role requires a sandbox; a disabled draft can still be saved. Each run rechecks a retained requester's access. Use an `agentTurn` automation for work that needs a restricted environment.
 
 <Note>
 When an agent-turn automation's exec needs approval, the card goes to connected approval surfaces and the run waits; **Always allow** mints a scoped standing grant for later occurrences. See [Standing grants for automations](/tools/exec-approvals#standing-grants-for-automations).
@@ -212,13 +212,13 @@ On `automations edit`, `--command-env` replaces all stored overrides; repeat eve
 
 Delivered text: non-empty stdout wins; otherwise non-empty stderr; if both are present, a small `stdout:` / `stderr:` block. Exit code `0` records `ok`; non-zero exit, signal, timeout, or no-output timeout records `error` and can trigger failure alerts. Output of only `NO_REPLY` posts nothing. A command stopped by the run deadline keeps its captured output and timeout reason in history, and no delivery starts.
 
-On Linux, the command runs in its own process group, and children left in that group are stopped after it exits successfully (a service started with `setsid` keeps running). If the Gateway crashes mid-command, the next Gateway records the run as interrupted without replaying it. Scheduled backups on Linux require the full Gateway install, which can confirm every descendant has stopped; otherwise the backup fails before starting. See [Install the full OpenClaw Gateway on Linux](/platforms/linux#cli-and-ssh-alternative).
+On Linux, the command runs in its own process group, and children left in that group are stopped after it exits successfully (a service started with `setsid` keeps running). If the Gateway crashes mid-command, the next Gateway records the run as interrupted without replaying it. Scheduled backups on Linux require the full Gateway install, which can confirm every descendant has stopped; otherwise the backup fails before starting. See [Install the full NightClaw Gateway on Linux](/platforms/linux#cli-and-ssh-alternative).
 
 ### Script payloads
 
 Script payloads run headlessly in the code-mode executor used by trigger scripts, without a conversational agent turn. They are on by default; `cron.triggers.enabled: false` disables script payloads together with condition-trigger scripts and stream schedules. Script jobs support only `main` and `isolated` session targets.
 
-Scripts and condition checks created through an authenticated Gateway connection (including the CLI) keep their requester and need `operator.write` to use arbitrary tools. A script limited to `sessions_list`, `sessions_history`, and `sessions_search` can use `operator.sessions.read`; a script with no tools needs no extra scope. Each start uses the requester's current access, and timing or display edits do not authorize new tools. If a job is refused, have an administrator grant write access or narrow the job's tools. OpenClaw also refuses a script or condition whose requester's role or parent chat requires a restricted environment; use an `agentTurn` automation there.
+Scripts and condition checks created through an authenticated Gateway connection (including the CLI) keep their requester and need `operator.write` to use arbitrary tools. A script limited to `sessions_list`, `sessions_history`, and `sessions_search` can use `operator.sessions.read`; a script with no tools needs no extra scope. Each start uses the requester's current access, and timing or display edits do not authorize new tools. If a job is refused, have an administrator grant write access or narrow the job's tools. NightClaw also refuses a script or condition whose requester's role or parent chat requires a restricted environment; use an `agentTurn` automation there.
 
 Scripts get only self-scoped `automations` actions (status, list, get, remove, runs, and next_check), with no add, update, run, or wake. To resume a conversation later, schedule an `agentTurn` instead.
 
@@ -245,7 +245,7 @@ The script may return an object with these optional fields:
 - `state`: JSON state, capped at 16 KB, saved only after a successful run with confirmed required delivery. The next run receives it as frozen `trigger.state`. A script payload cannot be combined with a condition trigger on the same job.
 - `nextCheck`: A duration such as `"15m"`, valid only for jobs with pacing enabled.
 
-Throws, timeouts, exhausted tool budgets, invalid results, and `nextCheck` without pacing are normal run errors: they enter history, backoff, and failure alerts without saving state. If setup fails after a plugin reload, OpenClaw refreshes tools once within the deadline; run history explains when that recovery failed. A stopped Docker sandbox container is restarted before the script starts. Editing a running job's script or state protects the edit from the old run's returned state.
+Throws, timeouts, exhausted tool budgets, invalid results, and `nextCheck` without pacing are normal run errors: they enter history, backoff, and failure alerts without saving state. If setup fails after a plugin reload, NightClaw refreshes tools once within the deadline; run history explains when that recovery failed. A stopped Docker sandbox container is restarted before the script starts. Editing a running job's script or state protects the edit from the old run's returned state.
 
 ## Authoring recurring jobs
 
@@ -264,7 +264,7 @@ A recurring job repeats the same instructions every fire, so keep the model for 
 
 ### Codex apps in scheduled automations
 
-Codex-created automations can keep the app IDs and permission ceiling of the authenticated creator thread. At run time, OpenClaw requires the same Codex profile and account and narrows the stored cap to current app policy. Revoked apps, account or runtime changes, and interactive approval requirements stop the run with a recovery message; they never fall back to other credentials. See [Native Codex plugins](/plugins/codex-native-plugins#scheduled-automations).
+Codex-created automations can keep the app IDs and permission ceiling of the authenticated creator thread. At run time, NightClaw requires the same Codex profile and account and narrows the stored cap to current app policy. Revoked apps, account or runtime changes, and interactive approval requirements stop the run with a recovery message; they never fall back to other credentials. See [Native Codex plugins](/plugins/codex-native-plugins#scheduled-automations).
 
 | Style           | `--session` value   | Runs in                                | Best for                        |
 | --------------- | ------------------- | -------------------------------------- | ------------------------------- |
@@ -293,7 +293,7 @@ With `announce`, results go to the delivery destination, or to the creating conv
 
   </Accordion>
   <Accordion title="What 'fresh session' means for isolated jobs">
-    Each run gets a new transcript and session id, except that a detached run interrupted by a graceful restart resumes its recorded session once; if that session is unavailable, the run ends rather than starting over. OpenClaw carries safe preferences (thinking/fast/verbose settings, labels, display names, sidebar placement, categories, icons and colors, dashboard presentation, user-selected model/auth overrides) but not conversation context: channel/group routing, reply send or queue policy, elevation, origin, or ACP runtime binding. Use `current` or `session:<id>` to build on a conversation.
+    Each run gets a new transcript and session id, except that a detached run interrupted by a graceful restart resumes its recorded session once; if that session is unavailable, the run ends rather than starting over. NightClaw carries safe preferences (thinking/fast/verbose settings, labels, display names, sidebar placement, categories, icons and colors, dashboard presentation, user-selected model/auth overrides) but not conversation context: channel/group routing, reply send or queue policy, elevation, origin, or ACP runtime binding. Use `current` or `session:<id>` to build on a conversation.
 
     Detached runs check the linked conversation's current communication limits whenever a peer message is sent or received, including cross-agent and resumed runs. These limits are not copied to the automation. Changes apply to the next message; an explicit stricter automation override still applies. Use **Reset** in the session menu's **Advanced** settings to remove a saved override.
 

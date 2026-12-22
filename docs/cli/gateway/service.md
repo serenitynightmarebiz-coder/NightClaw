@@ -38,7 +38,7 @@ On Windows, if you use `gateway install --force --port` to move a Scheduled Task
 to a port already in use, the install returns an error and leaves the existing Gateway running.
 
 When `openclaw gateway install` runs from `npx`, `pnpm dlx`, or another
-temporary copy, the service runs the same OpenClaw version from the `npm` folder
+temporary copy, the service runs the same NightClaw version from the `npm` folder
 of the state directory (`~/.openclaw/npm` by default) instead, because the
 temporary copy can be deleted. After the runtime and wrapper checks pass, npm
 stages that copy while any existing service keeps running; the copy is replaced
@@ -55,7 +55,7 @@ the new one.
 points into a temporary copy is refreshed by the next `openclaw gateway install`.
 `openclaw doctor` run from a temporary copy never installs one: when the copy in
 the state directory is missing or does not match, it keeps the service's current
-OpenClaw and prints the install command to run.
+NightClaw and prints the install command to run.
 
 On macOS and Linux, a successful install can also create a managed terminal CLI in
 the profile’s `bin` directory. When no existing command or configured profile
@@ -75,7 +75,7 @@ corrections do not prematurely expire or extend their admission budgets.
 
 `gateway stop`, `gateway uninstall`, and `gateway restart` remain available when
 configuration is invalid or needs Doctor migration, including configuration written
-by a newer OpenClaw version. They control the recorded service and report config
+by a newer NightClaw version. They control the recorded service and report config
 problems as warnings with `openclaw doctor --fix` guidance. Stop and uninstall do
 not rewrite configuration. Restart preserves the installed service definition when
 config needs repair; its health check still reports whether the Gateway came back.
@@ -153,7 +153,7 @@ not disable startup at the next login or boot. `gateway stop --disable` is
 macOS-only. For non-interactive maintenance, use `openclaw gateway stop --force`.
 
 A systemd mask also refuses explicit starts. Keep masks under operator control:
-OpenClaw does not remove them automatically. If you masked the default user
+NightClaw does not remove them automatically. If you masked the default user
 service for maintenance, remove the hold before updating:
 
 ```bash
@@ -181,7 +181,7 @@ bypass unknown service facts. Inspect the selected service with
 
 For a malformed definition or unsupported environment syntax, privately back up
 the service files and any values stored only in its environment. Correct unresolved
-or unsupported values before reinstalling; OpenClaw cannot infer their intended
+or unsupported values before reinstalling; NightClaw cannot infer their intended
 values. Then, from an external shell using the same account and profile:
 
 ```bash
@@ -206,7 +206,7 @@ stop an already running Gateway.
 
 ### Lifecycle requests from Gateway chat
 
-Gateway-hosted OpenClaw chat controls the exact Gateway serving that session.
+Gateway-hosted NightClaw chat controls the exact Gateway serving that session.
 An approved start request reports **Gateway already running** without discovering
 or starting another service. Restart keeps the safe local restart behavior.
 
@@ -257,12 +257,12 @@ When no runtime option is supplied, forced reinstall retains a supported Node or
 Bun executable recorded in an unpinned service without a wrapper. Update refresh
 does the same without creating a pin. Doctor also defaults to the recorded runtime
 when no runtime migration is needed, including an existing but unloaded service.
-On macOS, if you remove an nvm version and its global copy of OpenClaw while the
+On macOS, if you remove an nvm version and its global copy of NightClaw while the
 Gateway is stopped, run `gateway start` or `gateway restart` from the new global
 npm installation. The Gateway uses the new installation's script and keeps its
 recorded Node if it still exists, including a Node pinned with `--runtime-path`.
 If an unpinned Node is missing, the Gateway uses a supported replacement. An
-existing script or custom launcher is kept. OpenClaw recognizes its own resident
+existing script or custom launcher is kept. NightClaw recognizes its own resident
 launcher (`openclaw-launcher.mjs`) by the digest line the launcher carries, so a
 launcher from any release is reused. A hand-edited launcher no longer matches its
 digest and is kept as a custom launcher.
@@ -314,7 +314,7 @@ definition. If its runtime argument was also changed, select the intended execut
 explicitly with `--runtime-path` as shown above. A recorded runtime pin whose service
 definition has changed must be explicitly selected again. Keep service-only
 environment values available to the reinstall; malformed wrapper arguments can
-prevent OpenClaw from reading the previous environment file.
+prevent NightClaw from reading the previous environment file.
 
 ### Install with a wrapper
 
@@ -361,7 +361,7 @@ openclaw gateway restart
     - On macOS, the LaunchAgent's `Program` key selects the executable. After changing it, run `openclaw gateway restart --preserve-definition` to apply the change with the existing arguments.
     - Node is the primary and recommended managed Gateway runtime and the default for fresh installations; with no explicit runtime, pin, or wrapper, an install running under supported Bun uses that executable without creating a pin if no supported Node is found. Implicit reinstalls retain a supported recorded Node or Bun runtime as described above.
     - For unpinned services, `gateway install` checks the Node executable recorded in the managed service. If it is missing, non-executable, or unsupported, installation refreshes the service without requiring `--force` and reports the replacement path. This also applies when an installer or update refreshes the service. Repair prefers the current CLI's supported Node, retaining stable Homebrew paths, then checks supported system installations. Custom wrappers keep control of their runtime; protected service definitions still require their deployment owner to repair them. A service Node that still exists while its package lives under a different or deleted version-manager version is not that refresh: gateway startup, `openclaw gateway status`, and `openclaw doctor` report it. Doctor keeps a supported recorded Node and any explicit runtime pin, so `openclaw doctor --fix` reinstalls that same Node. After stopping the service, select the Node that owns the install with `openclaw gateway install --runtime-path <path> --force`.
-    - When a Linux Gateway reinstall replaces its Node or Bun runtime, OpenClaw moves the previous runtime directory immediately after the selected directory if both exact directories are already in the generated PATH and the previous one comes first. It adds no directories, does not follow aliases, and leaves all other directories in order. A tool installed in the moved directory can lose precedence to a copy in an earlier directory. Fresh installs and operator-owned systemd drop-ins are unchanged.
+    - When a Linux Gateway reinstall replaces its Node or Bun runtime, NightClaw moves the previous runtime directory immediately after the selected directory if both exact directories are already in the generated PATH and the previous one comes first. It adds no directories, does not follow aliases, and leaves all other directories in order. A tool installed in the moved directory can lose precedence to a copy in an earlier directory. Fresh installs and operator-owned systemd drop-ins are unchanged.
     - Bun 1.4.4+ with WAL-reset-safe `node:sqlite` is available as an explicit opt-in with `gateway install --runtime bun`.
 
   </Accordion>
@@ -373,7 +373,7 @@ openclaw gateway restart
     - If `gateway start` or `gateway restart` needs to repair a stale service definition, the command refuses when the invoking shell resolves a different state directory, config path, or port than the installed service. Match or unset the conflicting environment overrides, or use `openclaw gateway install --force` to retarget the service intentionally.
     - On Linux, `gateway start` and `gateway restart` also refuse ineffective repairs when an operator-owned systemd drop-in overrides the command or working directory. Inspect the effective unit with `systemctl --user cat <unit>.service`, then update or remove that drop-in. `gateway install --force` rewrites only the managed base unit and warns if the override remains; `Environment=` drop-ins remain supported.
     - `gateway restart --preserve-definition` restarts only an inspectable native service, skips automatic definition repair, and checks health at the installed launcher's port. It does not recover an unmanaged listener and cannot be combined with `--safe` or external supervision. On macOS, restart reloads the LaunchAgent when the executable, arguments, working directory, inline environment, or boolean `KeepAlive` or `RunAtLoad` setting differs from the registered job. If the definitions match or the comparison is inconclusive, restart kickstarts the registered job. It starts the job even if the plist does not start it automatically. It can also load an unregistered readable plist without rewriting the plist, environment, wrapper, or permissions. Denied native activation fails without file repair. On Windows it also retains existing Startup entries. The `daemon restart` alias accepts the same option.
-    - During writable Linux service installs or refreshes, keep the unit and state directories stationary and avoid concurrent manual edits. OpenClaw serializes its own writers and aborts on detected changes, but cannot coordinate arbitrary filesystem edits. Moving or replacing a parent directory mid-publication can leave a temporary file inside the moved directory; inspect it before retrying.
+    - During writable Linux service installs or refreshes, keep the unit and state directories stationary and avoid concurrent manual edits. NightClaw serializes its own writers and aborts on detected changes, but cannot coordinate arbitrary filesystem edits. Moving or replacing a parent directory mid-publication can leave a temporary file inside the moved directory; inspect it before retrying.
     - On macOS, rollback of a failed LaunchAgent replacement restores the previous plist bytes and permission bits, including binary plists. If restoration cannot finish, the command reports the failure.
     - Use `gateway restart` to restart a managed service. Do not chain `gateway stop` and `gateway start` as a restart substitute.
     - The running Gateway records its process identity, listener mode, and supervisor in shared state. Restart preserves a verified live owner while it boots, even before its listener opens; a health timeout does not make that owner stale. A recorded foreground owner receives a targeted restart even when a native service is installed. Scheduled Task cleanup preserves external supervisors and other tasks, identifying their owner in the error. Older Gateways without a recorded identity remain terminable when their arguments exactly match the installed task command. Without that attribution, a held coordinator leaves the process running and asks you to retry after startup. Unverified listeners are reported instead of being killed.
@@ -390,7 +390,7 @@ openclaw gateway restart
     - Examples: 1 GiB capacity selects 768 MiB old space; 4 GiB selects 2 GiB; 32 GiB selects 8 GiB; 64 GiB selects 16 GiB; 128 GiB selects 32 GiB. Old space is only part of V8's total heap, and neither is a limit on total process memory (RSS). Raising the ceiling does not preallocate that memory.
     - Existing managed service heap controls are preserved across forced reinstalls and doctor repairs, including absolute old-space, percentage old-space, and total-heap flags. Only heap flags survive managed `NODE_OPTIONS` sanitization; arbitrary preload/debug flags do not. Put intentional preload/debug settings in an operator-owned systemd `Environment=` drop-in, or set them inside an [installed wrapper](#install-with-a-wrapper) before it launches Node. Do not edit the generated service environment for those settings. Existing stored numbers are preserved even when they resemble an older automatic default or exceed the new recommendation.
     - When an operator-owned service override controls `NODE_OPTIONS` (including an empty value or reset), regeneration does not add a new automatic heap argument. Operator values and drop-in files stay separate from the managed base. Existing managed argv controls remain: Node's argv wins over `NODE_OPTIONS` for the same option, and percentage old-space sizing takes precedence over absolute old-space sizing. Inspect both surfaces before changing a cap.
-    - Ambient installer `NODE_OPTIONS` and the installer's own Node arguments are not saved as Gateway heap settings. The budget is chosen at installation and takes effect when the service process starts; it is not recalculated while the Gateway runs. Upgrading OpenClaw alone does not resize a running Gateway, and foreground launches do not replace themselves to apply this policy.
+    - Ambient installer `NODE_OPTIONS` and the installer's own Node arguments are not saved as Gateway heap settings. The budget is chosen at installation and takes effect when the service process starts; it is not recalculated while the Gateway runs. Upgrading NightClaw alone does not resize a running Gateway, and foreground launches do not replace themselves to apply this policy.
     - The installer's memory constraints can differ from the future service's. This capacity snapshot does not reserve memory or divide it among concurrent Gateways. Inspect the actual service or container limits and workload before choosing an explicit budget.
     - This policy applies to managed Node Gateway launches, not foreground `gateway run`, custom supervisors, Docker runtime commands, Bun, or node-host services. Those retain their own runtime configuration. See [memory troubleshooting](/gateway/troubleshooting#gateway-exits-during-high-memory-use) for explicit native Node settings.
 

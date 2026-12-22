@@ -8,7 +8,7 @@ title: "BTW side questions"
 
 `/btw` (alias `/side`) asks a quick side question about the **current
 session** without adding it to conversation history. It is modeled after
-Claude Code's `/btw`, adapted to OpenClaw's Gateway and multi-channel
+Claude Code's `/btw`, adapted to NightClaw's Gateway and multi-channel
 architecture.
 
 Every side question is a fork of the current chat. Channel ingress (WhatsApp,
@@ -72,10 +72,10 @@ existing Codex thread; send a normal message first. Images attached to the
 `/btw` message are sent with the side question on every runtime, including when
 Claude CLI recovers an expired native checkpoint from saved chat history.
 
-Eligible Codex side questions can use the same OpenClaw Gateway shell tools as
+Eligible Codex side questions can use the same NightClaw Gateway shell tools as
 the main thread. Canceling a side question or reaching its timeout stops native
 background terminals owned by the side thread before releasing it. Main-thread
-terminals and OpenClaw-managed background jobs keep their existing lifetime.
+terminals and NightClaw-managed background jobs keep their existing lifetime.
 
 ## What it does not do
 
@@ -109,7 +109,7 @@ selection popup with **Add to chat**, **Ask in side chat**, and **New session**:
   draft so you can type your own question about the selection. When the Home
   agent sidebar is open alongside another chat, this button becomes **Add to
   Home agent** and attaches the selection to Home's work context instead.
-  Closing the sidebar or switching to **Ask OpenClaw** restores **Ask in side
+  Closing the sidebar or switching to **Ask NightClaw** restores **Ask in side
   chat**.
 - **New session** opens the new-session launcher with the selection attached
   instead; that starts an ordinary session rather than a side question.

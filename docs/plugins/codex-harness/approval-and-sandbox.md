@@ -2,7 +2,7 @@
 summary: "YOLO and guardian approval presets, and sandboxed native execution paths"
 read_when:
   - You are choosing between YOLO and guardian approval
-  - You are running Codex native execution inside an OpenClaw sandbox
+  - You are running Codex native execution inside an NightClaw sandbox
   - You are placing Codex execution on a node or cloud worker
 title: "Codex approval and sandbox modes"
 sidebarTitle: "Approval and sandbox"
@@ -12,7 +12,7 @@ The approval and sandbox posture of a Codex turn, and where native execution run
 
 For native plugin/app tools, also follow the
 [app approval decision order](/plugins/codex-native-plugins#approval-decision-order).
-App admission, tool enablement, per-tool approval modes, and OpenClaw's
+App admission, tool enablement, per-tool approval modes, and NightClaw's
 elicitation response are separate from the general presets below.
 
 ## Approval and sandbox modes
@@ -20,11 +20,11 @@ elicitation response are separate from the general presets below.
 Local stdio app-server sessions default to YOLO mode:
 `approvalPolicy: "never"`, `approvalsReviewer: "user"`, and
 `sandbox: "danger-full-access"`. This trusted local operator posture lets
-unattended OpenClaw turns and heartbeats make progress without native approval
+unattended NightClaw turns and heartbeats make progress without native approval
 prompts that nobody is around to answer.
 
 If Codex's local system requirements file disallows implicit YOLO approval,
-reviewer, or sandbox values, OpenClaw treats the implicit default as guardian
+reviewer, or sandbox values, NightClaw treats the implicit default as guardian
 instead and selects allowed guardian permissions. `tools.exec.mode: "auto"`
 also forces guardian-reviewed Codex approvals and does not preserve unsafe
 legacy `approvalPolicy: "never"` or `sandbox: "danger-full-access"` overrides;
@@ -58,15 +58,15 @@ values are allowed. Individual policy fields override `mode`. The older
 `guardian_subagent` reviewer value is still accepted as a compatibility alias,
 but new configs should use `auto_review`.
 
-When an OpenClaw sandbox is active, the local Codex app-server process still
-runs on the Gateway host. OpenClaw therefore disables Codex native Code Mode,
+When an NightClaw sandbox is active, the local Codex app-server process still
+runs on the Gateway host. NightClaw therefore disables Codex native Code Mode,
 user MCP servers, and app-backed plugin execution for that turn instead of
-treating Codex host-side sandboxing as equivalent to the OpenClaw sandbox
+treating Codex host-side sandboxing as equivalent to the NightClaw sandbox
 backend. The turn also skips [Codex Computer Use](/plugins/codex-computer-use)
 readiness, so a Computer Use setup failure cannot block a sandboxed turn. This
 skips only the readiness check; it does not disable a Computer Use plugin that is
 already installed in the Codex home.
-Shell access is exposed through OpenClaw sandbox-backed dynamic tools
+Shell access is exposed through NightClaw sandbox-backed dynamic tools
 such as `sandbox_exec` and `sandbox_process` when the normal exec/process tools
 are available.
 
@@ -188,10 +188,10 @@ These diagnostics are omitted during `openclaw update`; run Doctor separately.
 
 ## Sandboxed native execution
 
-The default blocks unsupported execution: active OpenClaw sandboxing disables native
+The default blocks unsupported execution: active NightClaw sandboxing disables native
 Codex execution surfaces that would otherwise run from the Codex app-server
 host. Use `appServer.experimental.sandboxExecServer: true` only when you want
-to try Codex's remote environment support with OpenClaw's sandbox backend.
+to try Codex's remote environment support with NightClaw's sandbox backend.
 This preview path uses the pinned Codex `0.162.1` app-server.
 
 ```json5
@@ -213,19 +213,19 @@ This preview path uses the pinned Codex `0.162.1` app-server.
 }
 ```
 
-When the flag is on and the current OpenClaw session is sandboxed, OpenClaw
+When the flag is on and the current NightClaw session is sandboxed, NightClaw
 starts a local loopback exec-server backed by the active sandbox, registers it
 with Codex app-server, and starts the Codex thread and turn with that
-OpenClaw-owned environment. If the app-server cannot register the environment,
+NightClaw-owned environment. If the app-server cannot register the environment,
 the run stops with an error instead of silently falling back to host execution.
 
 Sandboxed process output streams as ordered stdout, stderr, or PTY
-notifications. OpenClaw retains only a bounded recent-output buffer for polling
+notifications. NightClaw retains only a bounded recent-output buffer for polling
 and replay, so long-running processes cannot grow the app-server bridge without
 limit. Process exit and cleanup remain tied to the sandbox-owned process.
 
 This preview path is local-only. A remote WebSocket app-server cannot reach
-the loopback exec-server unless it is running on the same host, so OpenClaw
+the loopback exec-server unless it is running on the same host, so NightClaw
 rejects that combination.
 
 Node-backed `remote-exec` placement on a paired device or enrolled Crabbox
@@ -248,7 +248,7 @@ or GitHub credentials. A lost node connection terminates the attempt and
 process instead of resuming it. Each node-backed attempt uses its own Gateway
 app-server client because Codex can register a remote environment but cannot
 remove one from a running app-server. The node exec-server does not consume an
-OpenClaw worker slot. HTTP requests containing authentication, cookies, API
+NightClaw worker slot. HTTP requests containing authentication, cookies, API
 keys, or other credential-bearing headers are rejected before reaching the
 node; use a Gateway-owned authenticated request or a credential-free endpoint
 instead.

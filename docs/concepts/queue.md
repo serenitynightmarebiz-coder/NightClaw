@@ -8,7 +8,7 @@ read_when:
 title: "Command queue"
 ---
 
-OpenClaw serializes inbound auto-reply runs (all channels) through a tiny in-process queue to prevent multiple agent runs from colliding, while still allowing safe parallelism across sessions.
+NightClaw serializes inbound auto-reply runs (all channels) through a tiny in-process queue to prevent multiple agent runs from colliding, while still allowing safe parallelism across sessions.
 
 ## Why
 
@@ -40,13 +40,13 @@ When unset, inbound channel surfaces use:
 
 In Discord guild channels and threads, ordinary messages from a different authenticated requester stay queued as separate turns, even when collaborative steering is enabled. Same-requester guidance can still steer; explicit `/steer` and `/tell` keep their existing authorization and collaboration rules. This avoids consuming an independent request into someone else’s active task. Unrelated requests from the same requester are not classified automatically; use `/followup` to keep those separate.
 
-Same-conversation collaborative steering is enabled by default on other inbound surfaces, including [Shared Owner WebUI/channel continuation](/concepts/queue-steering#scope) in the exact same active session. When collaboration is disabled, that continuation requires current administrative authority on the shared WebUI side and current channel-owner authority on the channel side. A compatible prompt can be injected into the active runtime, so no second session run is started. The active execution keeps its original authority; steering does not give each message its own tool policy. If the active run cannot accept steering, OpenClaw waits for the active run to finish before starting the prompt.
+Same-conversation collaborative steering is enabled by default on other inbound surfaces, including [Shared Owner WebUI/channel continuation](/concepts/queue-steering#scope) in the exact same active session. When collaboration is disabled, that continuation requires current administrative authority on the shared WebUI side and current channel-owner authority on the channel side. A compatible prompt can be injected into the active runtime, so no second session run is started. The active execution keeps its original authority; steering does not give each message its own tool policy. If the active run cannot accept steering, NightClaw waits for the active run to finish before starting the prompt.
 
 ## Queue modes
 
 `/queue` controls what normal inbound messages do while a session already has an active run:
 
-- `steer`: inject messages into the active runtime, including while it is executing tools. OpenClaw lets the first executable call of an assistant message start before steering can skip its unstarted sequential tail. Running tools finish or return early from an interruptible wait. A parallel batch that launched before the steer arrived is never skipped; a batch that would launch while a steer is already waiting runs sequentially, so only its first executable call starts. After each batch settles, OpenClaw checks steering before stop hooks and makes it visible after the tool results, before the next model decision. Codex app-server receives one batched `turn/steer` and applies it at the next model boundary. If steering is unavailable, OpenClaw waits until the active run ends before starting the prompt.
+- `steer`: inject messages into the active runtime, including while it is executing tools. NightClaw lets the first executable call of an assistant message start before steering can skip its unstarted sequential tail. Running tools finish or return early from an interruptible wait. A parallel batch that launched before the steer arrived is never skipped; a batch that would launch while a steer is already waiting runs sequentially, so only its first executable call starts. After each batch settles, NightClaw checks steering before stop hooks and makes it visible after the tool results, before the next model decision. Codex app-server receives one batched `turn/steer` and applies it at the next model boundary. If steering is unavailable, NightClaw waits until the active run ends before starting the prompt.
 - `followup`: do not steer. Enqueue each message for a later agent turn after the current run ends.
 - `collect`: do not steer. Coalesce compatible queued messages into a **single** followup turn after the quiet window. Messages must share routing, authorization, and execution settings and must not have distinct exclusive admission lifecycles.
 - `interrupt`: abort the active run for that session, then run the newest message. This cancellation does not resume the old turn through Gateway restart recovery.
@@ -104,7 +104,7 @@ Per-session `/queue` options apply to queued delivery. The `debounce` option als
 - `debounce`: quiet window before draining queued followups or collect batches; in Codex `steer` mode, quiet window before sending batched `turn/steer`. Bare numbers are milliseconds; units `ms`, `s`, `m`, `h`, and `d` are accepted.
 - `cap`: max queued messages per session that run as their own turns. Values below `1` are ignored.
 - `drop: "summarize"` (default): move the oldest queued messages out of the cap and run them together as one combined turn, under the same `[Queued messages while agent was busy]` header that `collect` uses. Each message keeps its full text and its own sender and conversation context. The cap decides how many turns a backlog gets, never which text the model reads. A large flood therefore enters one large turn; compaction bounds the context.
-- `drop: "old"`: drop the oldest queued entries as needed. The model never reads their text. The agent is told instead: OpenClaw queues one system notice per session, such as `Dropped 2 queued messages because the session queue was full (drop: old). Latest sender: "Ana".` The next turn that runs, including the next queued message, receives it. Later drops before that turn update the count. The notice contains no message text and is lost if the Gateway restarts before the next turn.
+- `drop: "old"`: drop the oldest queued entries as needed. The model never reads their text. The agent is told instead: NightClaw queues one system notice per session, such as `Dropped 2 queued messages because the session queue was full (drop: old). Latest sender: "Ana".` The next turn that runs, including the next queued message, receives it. Later drops before that turn update the count. The notice contains no message text and is lost if the Gateway restarts before the next turn.
 - `drop: "new"`: reject the newest message when the queue is already full.
 
 Messages discarded by `old` or `new` reach a terminal queue-policy outcome.
@@ -115,7 +115,7 @@ combined turn is adopted or discarded.
 
 At capacity, optional ambient room events yield to user requests before these drop
 policies apply; incoming room events cannot evict user requests. With `summarize`,
-OpenClaw preserves short previews as background context on an eligible pending
+NightClaw preserves short previews as background context on an eligible pending
 turn in the same channel, account, room, thread, and Gateway. This creates no
 extra model turns. Each recipient keeps the newest `min(cap, 20)` previews in
 arrival order, with message text capped at 160 characters and sender/message ID
@@ -155,18 +155,18 @@ Use `/queue interrupt` to abort the current run on a new message.
 
 A plain-text answer to a pending agent question goes to that question before
 ordinary queue handling, including when a native CLI cannot accept steering.
-OpenClaw checks the answer against the question creator's permissions and active
+NightClaw checks the answer against the question creator's permissions and active
 run, not the model selected for your next turn. Changed permissions or a closed
 creator produce an explicit refusal rather than starting another turn.
 
-If the answer may have committed but confirmation is lost, OpenClaw reports that
+If the answer may have committed but confirmation is lost, NightClaw reports that
 uncertainty and does not resend it as steering or a followup. Check the conversation
 before retrying. A later delivery or source-cleanup failure does not make the
 answer replayable, and uncertainty alone does not cancel the original agent run.
 
 ## Precedence
 
-For mode selection, OpenClaw resolves:
+For mode selection, NightClaw resolves:
 
 1. Inline or stored per-session `/queue` override.
 2. `messages.queue.byChannel.<channel>`.
@@ -369,7 +369,7 @@ The Control UI **System busyness** overlay and `diagnostics.lanes` report plugin
   - Repeated warning lines back off while the session remains unchanged. Watchdog progress, recovery deduplication, and cleanup remain owned by the exact operation, independent of the diagnostic heartbeat.
   - When a message has waited unselected in the session mailbox longer than the warning threshold, the `stuck session` and `long-running session` lines add `mailboxWait` (its wait age), `mailboxBlocker` (why the mailbox selector last selected nothing, for example `active`, `stale-claim` or `withdrawal-hold`; `other-input` when it refused another session's input ahead of this one), and for an active turn `activeOperationPhase` and `activeOperationAge`. Every field describes only inputs and turns of the warned session id. These fields only report; they do not select the message or start recovery.
   - A `reply watchdog: ... action=blocked` line adds facts about the turn and the watchdog's latest attempt to end it: `operationPhase`, `executionStarted`, `producerFences` (writer fences registered now), `cleanup` (`pending` while that attempt still runs, `returned`, or `threw`) and `cleanupFailures`. The line can follow the first stop as well as a later forced cleanup (`action=expire_cleanup`), so the fields do not show that forced cleanup ran. For example, `executionStarted=false producerFences=0 cleanup=returned` means the turn never started, no writer fence was registered, and the latest attempt returned without an error.
-  - When recovery aborts an interactive turn before it replied and its request is already saved in the transcript, OpenClaw attempts one continuation instead of immediately asking the user to retry. When the next queued follow-up is from the same sender and route (for example a `chat.send` with `queueMode: "followup"`), it takes over the outstanding request; otherwise a recovery turn starts on the stalled turn's route. The recovery reply is delivered the same way as any queued follow-up from that source; a Web UI (`chat.send`) recovery arrives as its own run in the chat. Group-thread participant turns get the notice instead, because queued participant replies have no delivery owner. Both use the existing transcript and any newer message to finish and verify the outstanding request, reconciling pending actions without repeating completed work, or report a blocker. Other senders' queued messages and channel messages that arrived during the stalled turn run afterwards as their own turns. The "stopped making progress" notice is the last resort if that continuation also stalls or cannot be scheduled, including when the original request was not yet saved. Heartbeat and cron turns are unaffected.
+  - When recovery aborts an interactive turn before it replied and its request is already saved in the transcript, NightClaw attempts one continuation instead of immediately asking the user to retry. When the next queued follow-up is from the same sender and route (for example a `chat.send` with `queueMode: "followup"`), it takes over the outstanding request; otherwise a recovery turn starts on the stalled turn's route. The recovery reply is delivered the same way as any queued follow-up from that source; a Web UI (`chat.send`) recovery arrives as its own run in the chat. Group-thread participant turns get the notice instead, because queued participant replies have no delivery owner. Both use the existing transcript and any newer message to finish and verify the outstanding request, reconciling pending actions without repeating completed work, or report a blocker. Other senders' queued messages and channel messages that arrived during the stalled turn run afterwards as their own turns. The "stopped making progress" notice is the last resort if that continuation also stalls or cannot be scheduled, including when the original request was not yet saved. Heartbeat and cron turns are unaffected.
 
 ## Related
 

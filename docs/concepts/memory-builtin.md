@@ -26,7 +26,7 @@ see [PostgreSQL search and requirements](/gateway/postgresql#search-on-postgresq
 
 Native sqlite-vec queries run in a separate, read-only process so a slow query
 does not block the Gateway event loop. Cancelling a search terminates its query
-process; OpenClaw does not retry that native query on the Gateway thread.
+process; NightClaw does not retry that native query on the Gateway thread.
 Queries reuse a process for each database, with at most two processes alive.
 Idle processes retire after 30 minutes or when another database needs capacity.
 Each query reopens the database so committed updates and replaced indexes remain visible.
@@ -124,17 +124,17 @@ Run `openclaw infer embedding providers` to see providers on this host.
 | Provider id      | Plugin                                              | Availability                                                         |
 | ---------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
 | `bedrock`        | [amazon-bedrock](/plugins/reference/amazon-bedrock) | [Install separately](/plugins/reference/amazon-bedrock#distribution) |
-| `clawrouter`     | [clawrouter](/plugins/reference/clawrouter)         | Included in OpenClaw                                                 |
+| `clawrouter`     | [clawrouter](/plugins/reference/clawrouter)         | Included in NightClaw                                                 |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)           | [Install separately](/plugins/reference/deepinfra#distribution)      |
-| `gemini`         | [google](/plugins/reference/google)                 | Included in OpenClaw                                                 |
-| `github-copilot` | [github-copilot](/plugins/reference/github-copilot) | Included in OpenClaw                                                 |
-| `google`         | [google](/plugins/reference/google)                 | Included in OpenClaw                                                 |
-| `lmstudio`       | [lmstudio](/plugins/reference/lmstudio)             | Included in OpenClaw                                                 |
-| `local`          | [llama-cpp](/plugins/llama-cpp)                     | Included in OpenClaw                                                 |
+| `gemini`         | [google](/plugins/reference/google)                 | Included in NightClaw                                                 |
+| `github-copilot` | [github-copilot](/plugins/reference/github-copilot) | Included in NightClaw                                                 |
+| `google`         | [google](/plugins/reference/google)                 | Included in NightClaw                                                 |
+| `lmstudio`       | [lmstudio](/plugins/reference/lmstudio)             | Included in NightClaw                                                 |
+| `local`          | [llama-cpp](/plugins/llama-cpp)                     | Included in NightClaw                                                 |
 | `mistral`        | [mistral](/plugins/reference/mistral)               | [Install separately](/plugins/reference/mistral#distribution)        |
-| `ollama`         | [ollama](/plugins/reference/ollama)                 | Included in OpenClaw                                                 |
-| `omlx`           | [omlx](/plugins/reference/omlx)                     | Included in OpenClaw                                                 |
-| `openai`         | [openai](/plugins/reference/openai)                 | Included in OpenClaw                                                 |
+| `ollama`         | [ollama](/plugins/reference/ollama)                 | Included in NightClaw                                                 |
+| `omlx`           | [omlx](/plugins/reference/omlx)                     | Included in NightClaw                                                 |
+| `openai`         | [openai](/plugins/reference/openai)                 | Included in NightClaw                                                 |
 | `qianfan`        | [qianfan](/plugins/reference/qianfan)               | [Install separately](/plugins/reference/qianfan#distribution)        |
 | `voyage`         | [voyage](/plugins/reference/voyage)                 | [Install separately](/plugins/reference/voyage#distribution)         |
 
@@ -147,9 +147,9 @@ Set `memory.search.provider` to switch away from OpenAI.
 
 ## How indexing works
 
-OpenClaw indexes `MEMORY.md`, an existing root `USER.md`, and `memory/*.md` into
+NightClaw indexes `MEMORY.md`, an existing root `USER.md`, and `memory/*.md` into
 chunks (400 tokens with 80-token overlap by default) and stores them in a
-per-agent database. OpenClaw does not create `USER.md` automatically.
+per-agent database. NightClaw does not create `USER.md` automatically.
 
 Each chunk can carry nullable importance and trigger metadata. Null values are
 neutral, so older indexes remain usable. Search combines hybrid relevance,
@@ -201,7 +201,7 @@ When Memory Core runs only as another memory plugin's consolidation sidecar,
 it does not start these indexes automatically or register `memory_search` or
 `memory_get`. The selected memory plugin owns recall.
 
-When the index identity reports an OpenClaw chunking-implementation change,
+When the index identity reports an NightClaw chunking-implementation change,
 a normal or CLI search rebuilds it before returning results. The rebuild uses
 the agent's current embedding settings; status inspection remains read-only.
 
@@ -411,7 +411,7 @@ agent's sessions directory and are indexed from those original artifacts.
 
 Doctor removes only empty per-agent QMD directories under
 `~/.openclaw/agents/<agentId>/qmd/`. Nonempty directories stay untouched:
-OpenClaw's retired QMD backend used the same layout as standalone QMD, without
+NightClaw's retired QMD backend used the same layout as standalone QMD, without
 an ownership marker. Retained directories do not block migration or Gateway
 startup. After backing them up, you can remove old indexes, model downloads,
 collection metadata, and session exports manually if you have confirmed that
@@ -457,7 +457,7 @@ Set `memory.search.provider: "local"` when you want local embeddings.
 **Stale results?** Run `openclaw memory index --force` to rebuild. The watcher
 may miss changes in rare edge cases.
 
-**sqlite-vec not loading?** OpenClaw falls back to in-process cosine
+**sqlite-vec not loading?** NightClaw falls back to in-process cosine
 similarity automatically. `openclaw memory status --deep` reports the local
 vector store separately from the embedding provider, so `Vector store:
 unavailable` points at sqlite-vec loading while `Embeddings: unavailable`

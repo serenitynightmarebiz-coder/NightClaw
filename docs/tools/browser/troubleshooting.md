@@ -20,14 +20,14 @@ cancel a shared launch; stopping or resetting the browser does. If startup runs
 out of time, the error names the profile and startup deadline: inspect the
 browser startup logs before retrying.
 
-OpenClaw never starts an `attachOnly` CDP browser, but it waits up to about 30
+NightClaw never starts an `attachOnly` CDP browser, but it waits up to about 30
 seconds for one that is listening and still starting. If the endpoint refuses
 the connection, the operation fails immediately: start the browser or its
 socket, then retry.
 
 ## Browser service rate limit (HTTP 429)
 
-Wait for the delay in the error, or for a session to become free if no delay was given. OpenClaw does not automatically repeat the browser action.
+Wait for the delay in the error, or for a session to become free if no delay was given. NightClaw does not automatically repeat the browser action.
 
 ## Inspection times out but screenshots work
 
@@ -50,7 +50,7 @@ supported.
 
 These are different failure classes.
 
-- **CDP startup or readiness failure** means OpenClaw cannot confirm that the browser control plane is healthy.
+- **CDP startup or readiness failure** means NightClaw cannot confirm that the browser control plane is healthy.
 - **Navigation SSRF block** means the browser control plane is healthy, but a page navigation target is rejected by policy.
 
 Common examples:
@@ -83,19 +83,19 @@ A cold Playwright connection must initialize every existing page in the profile.
 If a renderer is unresponsive, even a snapshot of a healthy tab can time out.
 When the error names a page target, close that target in the browser or provider
 dashboard and retry. If direct closure is unavailable, restart the affected
-browser profile. OpenClaw does not automatically close user-owned tabs.
+browser profile. NightClaw does not automatically close user-owned tabs.
 
 Important behavior details:
 
 - Browser config defaults to an SSRF policy object that blocks disallowed destinations even when you do not configure `browser.ssrfPolicy`.
-- For the local loopback `openclaw` managed profile, CDP health checks skip browser SSRF reachability enforcement for OpenClaw's own local control plane.
+- For the local loopback `openclaw` managed profile, CDP health checks skip browser SSRF reachability enforcement for NightClaw's own local control plane.
 - Local managed Chrome gets up to 60 seconds for launch discovery, then up to 30 seconds for CDP readiness.
 - A successful `start` or `tabs` result does not mean a later `open` or `navigate` target is allowed.
 - Timed-out or cancelled page interactions and `browser navigate` requests cancel their pending navigation-policy checks, so `openclaw browser stop` is not blocked by a stalled DNS check.
 
 Resetting or deleting a local managed profile stops a verified browser left by an
 earlier Gateway runtime before moving its data. If a live profile owner cannot be
-verified or stopped, OpenClaw preserves the profile data and reports the reason.
+verified or stopped, NightClaw preserves the profile data and reports the reason.
 Close the browser using that profile and check its Chromium lock before retrying.
 Locks naming another hostname remain unverified, including after a machine rename;
 starting the browser also preserves that locked profile's preferences.
@@ -133,7 +133,7 @@ Note, selecting 'chromium-browser' instead of 'chromium'
 chromium-browser is already the newest version (2:1snap1-0ubuntu2).
 ```
 
-Snap's AppArmor confinement interferes with how OpenClaw spawns and monitors
+Snap's AppArmor confinement interferes with how NightClaw spawns and monitors
 the browser process.
 
 **Fix 1: install Google Chrome (recommended).**
@@ -157,7 +157,7 @@ Update `~/.openclaw/openclaw.json`:
 }
 ```
 
-**Fix 2: use snap Chromium in attach-only mode.** Configure OpenClaw to attach
+**Fix 2: use snap Chromium in attach-only mode.** Configure NightClaw to attach
 to a manually started browser instead of launching it:
 
 ```json
@@ -185,7 +185,7 @@ Optionally auto-start it with a systemd user service:
 ```ini
 # ~/.config/systemd/user/openclaw-browser.service
 [Unit]
-Description=OpenClaw Browser (Chrome CDP)
+Description=NightClaw Browser (Chrome CDP)
 After=network.target
 
 [Service]
@@ -221,7 +221,7 @@ managed-browser deadline permits.
   the host. `--enable-unsafe-swiftshader` lowers WebGL security and is not a
   general fix.
 - `The profile appears to be in use by another Chromium process`: stale
-  `Singleton*` lock files in the managed profile directory. OpenClaw removes
+  `Singleton*` lock files in the managed profile directory. NightClaw removes
   locks that point at a dead process on the current host and retries once. Locks naming another
   hostname are kept until you verify the profile is no longer in use, including
   after a machine rename.
@@ -231,7 +231,7 @@ managed-browser deadline permits.
   `browser.profiles.<name>.headless: false`, remove that override, set
   `OPENCLAW_BROWSER_HEADLESS=1`, start `Xvfb`, run
   `openclaw browser start --headless` for a one-shot managed launch, or run
-  OpenClaw in a real desktop session.
+  NightClaw in a real desktop session.
 - `error while loading shared libraries`: the host is missing a runtime library.
   `openclaw browser doctor` runs the managed executable with `--version` and
   reports the loader error as a failed **Chromium executable** check. Install
@@ -245,7 +245,7 @@ If a child browser exits during startup, the browser tool returns its exit code
 or signal and captured stderr. After correcting the executable or launch
 arguments, retry.
 
-These calls go to the OpenClaw browser control service, not the Chrome CDP port.
+These calls go to the NightClaw browser control service, not the Chrome CDP port.
 Its port is derived from `gateway.port` (default `18791` = gateway port + 2).
 
 ```bash
@@ -281,7 +281,7 @@ Working architecture:
 - Windows opens the Control UI at `http://127.0.0.1:18789/`
 - Windows Chrome exposes a CDP endpoint on port `9222`
 - WSL2 can reach that Windows CDP endpoint
-- OpenClaw points a browser profile at the address reachable from WSL2
+- NightClaw points a browser profile at the address reachable from WSL2
 
 Open the Control UI from Windows at `http://127.0.0.1:18789/` unless you have a
 deliberate HTTPS setup. Plain HTTP on a LAN or tailnet address can trigger
@@ -291,7 +291,7 @@ insecure-origin and device-auth errors unrelated to CDP. See
 ### Layer 1: Chrome serves CDP on Windows
 
 ```powershell
-chrome.exe --remote-debugging-port=9222 --user-data-dir="$env:LOCALAPPDATA\OpenClaw\ChromeCDP"
+chrome.exe --remote-debugging-port=9222 --user-data-dir="$env:LOCALAPPDATA\NightClaw\ChromeCDP"
 ```
 
 Chrome 136 and later ignore remote-debugging switches for the default Chrome
@@ -343,7 +343,7 @@ curl http://WINDOWS_HOST_OR_IP:9222/json/list
 
 `/json/version` should return Browser and Protocol-Version metadata, and
 `/json/list` should return JSON (an empty array is fine). If this fails, fix the
-address, firewall, or port forwarding before touching OpenClaw config.
+address, firewall, or port forwarding before touching NightClaw config.
 
 ### Layer 3: configure the browser profile
 

@@ -10,7 +10,6 @@ import { createAuthorizationFactReporter } from "../logging/authorization-facts.
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { resolveSessionMethodScope } from "../shared/session-method-scopes-base.js";
 import {
-  authorizeGatewaySessionCreation,
   operatorSessionCap,
   resolveGatewayOperatorRoleActor,
 } from "./operator-role-policy.js";
@@ -58,7 +57,6 @@ import {
   type PreparedSessionSharingTargetFacts,
 } from "./session-sharing-read.js";
 import {
-  captureSessionSharingTalkAuthority,
   createAdmittedSessionSharingAuthority,
   isSameSessionSharingSource,
   resolveSessionSharingMembership,
@@ -75,7 +73,6 @@ import {
   readSessionMutationTarget,
 } from "./session-sharing-target-read.js";
 import { prepareSessionSharingWorkerGrant } from "./session-sharing-worker-grant.js";
-import type { PreparedTalkSessionTarget } from "./talk/session-target.types.js";
 
 export { SessionMutationAuthorizationChangedError } from "./session-mutation-authorization-error.js";
 
@@ -247,10 +244,8 @@ export function resolveSessionMutationAuthorization(
   if (preparedTalk.error) {
     return { error: preparedTalk.error };
   }
-  const { talkInput, talkSessionTarget } = preparedTalk;
-  const talkTargets = talkSessionTarget
-    ? [{ sessionKey: talkSessionTarget.canonicalKey, agentId: talkSessionTarget.agentId }]
-    : undefined;
+  const talkSessionTarget = preparedTalk.talkSessionTarget;
+  const talkTargets = undefined;
   const { hidesForeignSessions, protectedTargets } = resolveProtectedSessionTargets({
     client: params.client,
     method: params.method,
@@ -325,16 +320,7 @@ export function resolveSessionMutationAuthorization(
   if (!targetRefs) {
     return { error: null };
   }
-  if (talkSessionTarget && authorizesAgentRun) {
-    const cfg = getPolicyConfig();
-    const policy = preparedPolicy(cfg);
-    const error = authorizeGatewaySessionCreation(
-      { cfg, client: params.client, agentId: talkSessionTarget.agentId },
-      policy ? { policy: policy.policy } : undefined,
-    );
-    if (error) {
-      return { error };
-    }
+  if (false) {
   }
   const authorizedTargets: AuthorizedSessionMutationTarget[] = [];
   for (const targetRef of targetRefs) {
@@ -402,13 +388,6 @@ export function resolveSessionMutationAuthorization(
   consuming.sharing = undefined;
   const targetChanged = (key: string) => sessionMutationTargetChanged(params.method, key);
   const reportChangedFacts = createAuthorizationFactReporter();
-  const assertTalkTargetCurrent = captureSessionSharingTalkAuthority({
-    request: params,
-    input: talkInput,
-    target: talkSessionTarget,
-    authorizesAgentRun,
-    preparedPolicy,
-  });
   let committingFacts: PreparedSessionSharingTargetFacts | undefined;
   const assertTargetCurrent = (
     targetRef: SessionMutationTarget,
@@ -416,7 +395,6 @@ export function resolveSessionMutationAuthorization(
     currentCfg: OpenClawConfig,
     ensuredSessionId?: string,
     supplied?: typeof committingFacts,
-    currentTalkTarget?: PreparedTalkSessionTarget,
     bindSessionIdentity = true,
   ): void => {
     const prepared = committingFacts ?? supplied;
@@ -433,7 +411,6 @@ export function resolveSessionMutationAuthorization(
           currentCfg,
           ensuredSessionId,
           { target: read.target, members: read.members.map((member) => member.identityId) },
-          currentTalkTarget,
           bindSessionIdentity,
         );
       });
@@ -441,11 +418,7 @@ export function resolveSessionMutationAuthorization(
     if (!prepared && expected?.absentTarget && !expected.created) {
       const currentRoute = consuming.sharing
         ? consuming.sharing.storageTarget
-        : currentTalkTarget &&
-            currentTalkTarget.agentId === targetRef.agentId &&
-            currentTalkTarget.canonicalKey === targetRef.sessionKey
-          ? currentTalkTarget
-          : resolveSessionMutationWriteRoute(currentCfg, targetRef);
+        : resolveSessionMutationWriteRoute(currentCfg, targetRef);
       if (
         currentRoute.agentId !== expected.absentTarget.agentId ||
         currentRoute.canonicalKey !== expected.absentTarget.canonicalKey ||
@@ -481,15 +454,7 @@ export function resolveSessionMutationAuthorization(
                 throw targetChanged(targetRef.sessionKey);
               })();
     params.assertPrincipalTargetCurrent?.(current);
-    const ensuredTarget =
-      talkSessionTarget && authorizesAgentRun && expected?.sessionId === null && ensuredSessionId
-        ? {
-            agentId: talkSessionTarget.agentId,
-            canonicalKey: talkSessionTarget.canonicalKey,
-            storeKey: talkSessionTarget.canonicalKey,
-            storePath: talkSessionTarget.storePath,
-          }
-        : undefined;
+    const ensuredTarget = undefined;
     const expectedResolved = expected?.resolved ?? ensuredTarget;
     const expectedSessionId = expected?.sessionId ?? (ensuredTarget ? ensuredSessionId : null);
     const sameResolvedTarget =
@@ -709,8 +674,6 @@ export function resolveSessionMutationAuthorization(
               targets: [recoveryTarget],
               sourceConfig: getCfg(),
               request: params,
-              talk: undefined,
-              assertTalkTargetCurrent: () => undefined,
               assertTargetCurrent: (_selected, _expected, cfg, _ensured, prepared) =>
                 withSelectedStorage(() =>
                   assertTargetCurrent(
@@ -719,7 +682,6 @@ export function resolveSessionMutationAuthorization(
                     cfg,
                     undefined,
                     prepared,
-                    undefined,
                     false,
                   ),
                 ),
@@ -747,8 +709,6 @@ export function resolveSessionMutationAuthorization(
       targets: authorizedTargets,
       sourceConfig: getCfg(),
       request: params,
-      talk: talkInput,
-      assertTalkTargetCurrent,
       assertTargetCurrent,
     }),
     assertTargetCurrent: (targetRef: SessionMutationTarget & { ensuredSessionId?: string }) => {
@@ -759,7 +719,6 @@ export function resolveSessionMutationAuthorization(
         targetRef,
         authorizedTargets,
       );
-      const currentTalkTarget = assertTalkTargetCurrent(currentCfg);
       withSelectedStorage(() =>
         assertTargetCurrent(
           normalizedTarget,
@@ -767,7 +726,6 @@ export function resolveSessionMutationAuthorization(
           currentCfg,
           targetRef.ensuredSessionId,
           undefined,
-          currentTalkTarget,
         ),
       );
     },

@@ -510,7 +510,6 @@ export type SessionMutationAuthorization = {
     consume: () => T,
     assertSourceCurrent: () => void,
   ) => T;
-  talkSessionTarget?: import("../talk/session-target.types.js").PreparedTalkSessionTarget;
   dictationRecoveryTarget?: Readonly<{ identity: string; assertCurrent: () => void }>;
   admittedTarget?: Readonly<{ agentId: string; sessionKey: string; sessionId: string }>;
   assertCurrent: () => void;

@@ -86,7 +86,7 @@ when authentication shares the request budget, and call its `cleanup` in
 
 ## OAuth refresh configuration
 
-`refreshOAuth(credential, config)` receives the caller's effective OpenClaw config
+`refreshOAuth(credential, config)` receives the caller's effective NightClaw config
 as an optional second argument. Use that captured config for checks such as
 regional endpoint compatibility instead of reloading global runtime config.
 Existing one-argument hooks remain compatible, and direct callers can omit config.
@@ -224,18 +224,18 @@ OAuth refresh settlement remains owned by the OAuth manager.
     non-secret plan metadata from the resolved profile into
     `fetchUsageSnapshot`). Return
     `{ handled: true }` only when the provider has definitively handled usage
-    auth but has no usable usage token, and OpenClaw must skip generic
+    auth but has no usable usage token, and NightClaw must skip generic
     API-key/OAuth fallback. Return `null` or `undefined` when the provider did
-    not handle the request and OpenClaw should continue with generic fallback.
+    not handle the request and NightClaw should continue with generic fallback.
     `ctx.configuredCliBackends` lists the plugin's CLI backends that config routes
     agent turns through; a configured backend also admits the hook without an
-    OpenClaw credential, so read a backend's own login only when it is listed.
+    NightClaw credential, so read a backend's own login only when it is listed.
     When `ctx.requiredAuthProfileId` is set, the caller wants quota for that saved
     account. `resolveOAuthToken` considers only that profile. Neither hook should
     substitute a host-wide credential; return no usage if the account cannot report it.
 
     Declare the provider id in `contracts.usageProviders`. When that manifest
-    contract and **both** hooks are present, OpenClaw automatically includes
+    contract and **both** hooks are present, NightClaw automatically includes
     the provider in usage collection without loading unrelated provider
     plugins. No core allowlist update is required.
     `fetchUsageSnapshot` returns the shared provider-neutral shape:
@@ -250,7 +250,7 @@ OAuth refresh settlement remains owned by the OAuth manager.
     Keep currency semantics exact. A provider credit is not USD unless the
     upstream contract says so. A plugin that implements only
     `fetchUsageSnapshot` remains available for explicit/synthetic callers but
-    is not auto-discovered, because OpenClaw cannot resolve its usage credential.
+    is not auto-discovered, because NightClaw cannot resolve its usage credential.
 
   </Tab>
 </Tabs>
@@ -267,7 +267,7 @@ system-prompt boundary. Use `splitSystemPromptCacheBoundary` from
 `openclaw/plugin-sdk/provider-transport-runtime` to checkpoint the stable
 prefix separately, and consume the marker before sending any payload.
 Use `stripSystemPromptCacheBoundary` when caching is disabled. By default,
-OpenClaw strips the marker before invoking a custom transport.
+NightClaw strips the marker before invoking a custom transport.
 
 Set `transportIgnoresBaseUrl: true` on a provider registration only when its
 `createStreamFn` transport never dials the configured `baseUrl` (native IPC,
@@ -292,19 +292,19 @@ Keep emitting every raw delta and validate the complete arguments at the
 transport's terminal boundary, even when the last preview was not refreshed.
 
 <Accordion title="Common provider hooks">
-  OpenClaw calls hooks in roughly this order for model/provider plugins.
+  NightClaw calls hooks in roughly this order for model/provider plugins.
   Most providers only use 2-3. This is not the full `ProviderPlugin`
   contract - see [Internals: Provider Runtime
   Hooks](/plugins/architecture-internals#provider-runtime-hooks) for the
   complete, currently-accurate hook list and fallback notes.
-  Compatibility-only provider fields that OpenClaw no longer calls, such as
+  Compatibility-only provider fields that NightClaw no longer calls, such as
   `ProviderPlugin.capabilities` and `suppressBuiltInModel`, are not listed
   here.
 
 Keep `resolveSyntheticAuth` synchronous and bounded. External process/network login
 checks belong in `prepareSyntheticAuth`, which receives the captured config,
 environment, and cancellation signal and returns a synthetic auth result or
-no result. OpenClaw retains completed availability within that preparation
+no result. NightClaw retains completed availability within that preparation
 generation. Read-only workers receive the final provider-ref outcome (including
 unavailable), preserving alias precedence without rerunning external checks.
 Cancelled preparation must reject after cleanup, not report a missing login.
@@ -375,7 +375,7 @@ array to replace history. These edits do not mutate the stored transcript.
 
 `reconcileLocalService` is called only for a configured local service,
 including a healthy process reused by a restarted Gateway. Honor its
-abort signal and reject when reconciliation fails; OpenClaw blocks the
+abort signal and reject when reconciliation fails; NightClaw blocks the
 provider request and releases the request lease.
 
 Runtime fallback notes:
@@ -389,7 +389,7 @@ Runtime fallback notes:
 - `resolveThinkingProfile(ctx)` receives the selected `provider`, `modelId`, optional catalog route facts `api` and `baseUrl`, optional merged `reasoning` catalog hint, and optional merged model `compat` facts. Use `compat` only to select the provider's thinking UI/profile. Without this hook, the ladder is the base levels plus any `xhigh` or `max` declared in catalog `compat.supportedReasoningEfforts` or `thinkingLevelMap`; `supportedReasoningEfforts` alone never removes base levels, while a `thinkingLevelMap` entry set to `null` does. To expose exactly the advertised efforts, return `resolveEffortThinkingProfile(ctx.compat?.supportedReasoningEfforts)` from `openclaw/plugin-sdk/provider-thinking-runtime` instead of a hard-coded level list. When `catalogReasoningEfforts` is `true`, the row's effort metadata (`compat.supportedReasoningEfforts`, `compat.supportsReasoningEffort`, and `thinkingLevelMap`) was copied from the provider's live model catalog rather than authored in operator config; a provider that owns a runtime capability cache may replace those fields with currently loaded capabilities, and explicit declarations never carry the flag.
 - `normalizeResolvedModel(ctx)` receives `ctx.phase === "configured"` after the embedded runner merges model overrides. Use this phase for decisions that depend on the selected model’s effective capabilities. Discovery omits `phase` and can cache the result. Leave request-specific choices out of cached models.
 - `normalizeResolvedModel(ctx)` can set `compactionThinkingDefault` on the returned `ProviderRuntimeModel` when the provider has a preferred embedded-summary effort. This is prepared runtime metadata, not an operator setting or catalog field. The host uses this preference, otherwise `low`. The chosen effort is still clamped to the actual compaction candidate.
-- `resolveRequestOutputTokens(model, options, transportLimit)` optionally reports the reply limit the selected provider stream will send for this request. Reuse the stream’s calculation with the current model, `maxTokens`, `reasoning`, `thinkingBudgets` and `hasTools`. For Chat Completions, `extraBody` carries normalized payload overrides that can affect the request budget. Account for any replacement of `options` before reporting a serving window. Return a positive finite count after clamping or expanding the limit, `{ maxTokens, contextWindow }` when the request has its own serving window, `null` for unbounded output, or `undefined` for an omitted or unknown limit or an unsupported route. Include `additionalInput` in that object for provider-added request fields such as hosted tools. OpenClaw estimates their input cost when it has no matching usage measurement. Set `omitsResponseFormat: true` in the returned object only when the request builder suppresses the configured format. Keep the serving window even for unbounded output by setting `maxTokens` to `null` inside the object. A default alone cannot establish how the stream handles an explicit override. Recalculate on route changes without making a provider call. Only a known positive limit can qualify for the fixed-cost compaction exception.
+- `resolveRequestOutputTokens(model, options, transportLimit)` optionally reports the reply limit the selected provider stream will send for this request. Reuse the stream’s calculation with the current model, `maxTokens`, `reasoning`, `thinkingBudgets` and `hasTools`. For Chat Completions, `extraBody` carries normalized payload overrides that can affect the request budget. Account for any replacement of `options` before reporting a serving window. Return a positive finite count after clamping or expanding the limit, `{ maxTokens, contextWindow }` when the request has its own serving window, `null` for unbounded output, or `undefined` for an omitted or unknown limit or an unsupported route. Include `additionalInput` in that object for provider-added request fields such as hosted tools. NightClaw estimates their input cost when it has no matching usage measurement. Set `omitsResponseFormat: true` in the returned object only when the request builder suppresses the configured format. Keep the serving window even for unbounded output by setting `maxTokens` to `null` inside the object. A default alone cannot establish how the stream handles an explicit override. Recalculate on route changes without making a provider call. Only a known positive limit can qualify for the fixed-cost compaction exception.
 - If `wrapStreamFn` replaces the stream, the provider owns the final limit, including any payload changes. Without a sizing hook, the wrapped reply limit is unknown. A smaller serving window still applies. If the window depends on runtime configuration, the function returned by `wrapStreamFn` can supply its own `resolveRequestOutputTokens` using the same resolved settings. That calculation takes precedence over the provider hook. A wrapper that preserves the underlying limit and serving window can return `transportLimit` unchanged. Without that guarantee, the fixed-cost exception is unavailable. An explicit external cache handle or an active `before_model_request` hook also prevents this exception because the final request can differ from the local estimate. The reported output limit does not change the compaction trigger, the one-time continuation after tools or the budget for the summary itself. A wrapper that changes it must report a safe final bound or leave it unknown. When the same provider creates and wraps its stream, its hook runs once and covers both steps.
 - `resolveSystemPromptContribution` lets a provider inject cache-aware system-prompt guidance for a model family. Prefer it over the legacy plugin-wide `before_prompt_build` hook when the behavior belongs to one provider/model family and should preserve the stable/dynamic cache split.
 

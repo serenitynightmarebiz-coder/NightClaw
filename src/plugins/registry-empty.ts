@@ -13,8 +13,6 @@ export const pluginArrays = [
   "decisionProviders",
   "embeddingProviders",
   "speechProviders",
-  "realtimeTranscriptionProviders",
-  "realtimeVoiceProviders",
   "mediaUnderstandingProviders",
   "transcriptSourceProviders",
   "imageGenerationProviders",

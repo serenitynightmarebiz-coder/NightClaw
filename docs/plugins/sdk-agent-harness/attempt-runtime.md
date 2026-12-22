@@ -105,7 +105,7 @@ they never fall back to an unchecked V1 callback. Existing deprecation windows
 for injection capabilities are unchanged.
 
 Copilot uses V1 message injection. The `@microsoft/copilot-sdk` method `send`
-awaits trace context without exposing a final authorization check. OpenClaw
+awaits trace context without exposing a final authorization check. NightClaw
 rejects scoped steering before queuing a message, claiming a question, or
 contacting the provider. Unscoped injection still works. Check status,
 cancel the run, or start a new request. Migrate to V2 when the SDK can
@@ -129,7 +129,7 @@ updated registrations for subsequent runs.
 Middleware options may combine `runtimes` with a `matcher` tool-name list.
 Each registration keeps that pair intact, so registering the same handler for
 different runtimes does not broaden either matcher. Matchers use non-empty
-standard OpenClaw tool ids; omit `matcher` to match all tools.
+standard NightClaw tool ids; omit `matcher` to match all tools.
 
 Omitting `runtimes` uses every supported runtime declared in the plugin's
 `contracts.agentToolResultMiddleware`, including `agentsapi` when declared.
@@ -338,9 +338,9 @@ Native harnesses that own their own protocol projection can use
 `classifyAgentHarnessTerminalOutcome(...)` from
 `openclaw/plugin-sdk/agent-harness-runtime` when a completed turn produced no
 visible assistant text. The helper returns `empty`, `reasoning-only`, or
-`planning-only` so OpenClaw's fallback policy can decide whether to retry on a
+`planning-only` so NightClaw's fallback policy can decide whether to retry on a
 different model. `planning-only` requires the harness's explicit `planText`
-field; OpenClaw does not infer it from assistant prose. The helper
+field; NightClaw does not infer it from assistant prose. The helper
 intentionally leaves prompt errors, in-flight turns, and intentional silent
 replies such as `NO_REPLY` unclassified.
 
@@ -376,7 +376,7 @@ same `{ event, ctx }` payload as
 attempt result.
 
 Set `event.modelIterations` when the harness observes model calls directly, and
-`ctx.toolNames` to the OpenClaw tool names the model could call. The helpers add
+`ctx.toolNames` to the NightClaw tool names the model could call. The helpers add
 `event.skillsUsed` from the run's skill-usage record. `ctx.modelIterations` and
 `ctx.skillWorkshopAvailable` are deprecated aliases for those two fields,
 supported through 2026-12-31.

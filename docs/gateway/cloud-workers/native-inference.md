@@ -1,21 +1,21 @@
 ---
 doc-schema-version: 1
-summary: "Worker-local inference is retired for OpenClaw sessions; move device profiles to Gateway inference"
+summary: "Worker-local inference is retired for NightClaw sessions; move device profiles to Gateway inference"
 title: "Worker-local inference"
 read_when:
   - A device profile sets settings.inference to "worker"
-  - Dispatch or a turn reports that OpenClaw sessions no longer support worker-local inference
+  - Dispatch or a turn reports that NightClaw sessions no longer support worker-local inference
 ---
 
 # Worker-local inference
 
-OpenClaw sessions on a paired device or cloud worker now run every turn on the
+NightClaw sessions on a paired device or cloud worker now run every turn on the
 Gateway. The Gateway calls the model with its own configured credentials, and
 the coding tools run on the device over the node sandbox. Worker-local
 inference, where the device called the model with node-local credentials, is
-no longer supported for OpenClaw sessions.
+no longer supported for NightClaw sessions.
 
-A device profile with `settings.inference: "worker"` is refused for OpenClaw
+A device profile with `settings.inference: "worker"` is refused for NightClaw
 sessions:
 
 - `sessions.dispatch`, **Move**, and required-profile admission refuse it
@@ -50,7 +50,7 @@ Keep the device profile and switch it to Gateway inference:
 
 Configure the model and its credentials on the Gateway under
 `models.providers`, as for any Gateway-local session. Node-local model
-endpoints, API keys, and secret headers are no longer used for OpenClaw turns.
+endpoints, API keys, and secret headers are no longer used for NightClaw turns.
 Remove them from the node configuration when nothing else on the node needs
 them.
 
@@ -69,12 +69,12 @@ use Gateway inference.
 
 | Diagnostic                                                               | What to fix                                                                                           |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `uses worker-local inference, which OpenClaw sessions no longer support` | Set `cloudWorkers.profiles.<id>.settings.inference` to `"gateway"` or remove it, then dispatch again. |
+| `uses worker-local inference, which NightClaw sessions no longer support` | Set `cloudWorkers.profiles.<id>.settings.inference` to `"gateway"` or remove it, then dispatch again. |
 | `This session was placed with worker-local inference`                    | Stop the cloud device for that session, change the profile as above, then dispatch the session again. |
 | `settings.inference must be "gateway" or "worker"`                       | Set the profile's `settings.inference` to `"gateway"`, or omit it.                                    |
-| `which OpenClaw device sessions don't support yet`                       | Keep the device's isolation; choose another approved device or run the session on the Gateway.        |
+| `which NightClaw device sessions don't support yet`                       | Keep the device's isolation; choose another approved device or run the session on the Gateway.        |
 | `update-required`                                                        | Run `openclaw update` on the device, then `openclaw node restart`.                                    |
-| `This device runs Windows`                                               | OpenClaw device sessions need a Linux or macOS node. Pair one, or run the session on the Gateway.     |
+| `This device runs Windows`                                               | NightClaw device sessions need a Linux or macOS node. Pair one, or run the session on the Gateway.     |
 
 ## Upgrade and downgrade
 

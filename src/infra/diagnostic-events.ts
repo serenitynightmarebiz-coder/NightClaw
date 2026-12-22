@@ -6,7 +6,6 @@ import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { pluginInstanceInvocation } from "../plugins/plugin-instance-invocation.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { registerListener } from "../shared/listeners.js";
-import type { TalkBrain, TalkEventType, TalkMode, TalkTransport } from "../talk/talk-events.js";
 import {
   hasInternalDiagnosticEventInterest,
   isInternalDiagnosticEventInterested,
@@ -257,21 +256,6 @@ type DiagnosticMessageDeliveryErrorEvent = DiagnosticMessageDeliveryBaseEvent & 
   type: "message.delivery.error";
   durationMs: number;
   errorCategory: string;
-};
-
-type DiagnosticTalkEvent = DiagnosticBaseEvent & {
-  type: "talk.event";
-  sessionId?: string;
-  turnId?: string;
-  captureId?: string;
-  talkEventType: TalkEventType;
-  mode: TalkMode;
-  transport: TalkTransport;
-  brain: TalkBrain;
-  provider?: string;
-  final?: boolean;
-  durationMs?: number;
-  byteLength?: number;
 };
 
 type DiagnosticSessionStateEvent = DiagnosticSessionEvent & {
@@ -665,7 +649,6 @@ export type DiagnosticEventPayload =
   | DiagnosticMessageDeliveryStartedEvent
   | DiagnosticMessageDeliveryCompletedEvent
   | DiagnosticMessageDeliveryErrorEvent
-  | DiagnosticTalkEvent
   | DiagnosticSessionStateEvent
   | DiagnosticSessionLongRunningEvent
   | DiagnosticSessionStalledEvent

@@ -25,7 +25,7 @@ change this restriction.
 
 With automation access, you can edit any automation you own or created from any chat.
 You do not need to own the chat, return to the original chat, or recreate the job.
-In a channel or group, use the account linked to your OpenClaw profile.
+In a channel or group, use the account linked to your NightClaw profile.
 
 If an explicit tool policy disables automations in that chat, use **Edit** on the
 **Automations** page. If the job is not yours, ask its owner or creator.

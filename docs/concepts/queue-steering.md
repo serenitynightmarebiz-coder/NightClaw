@@ -8,13 +8,13 @@ read_when:
 title: "Steering queue"
 ---
 
-When a prompt arrives in the same conversation and the queue mode is `steer` (the default except for Slack DMs, which use `followup` unless configured otherwise), OpenClaw tries to send that prompt into the active runtime, including during tool execution. Collaborative steering is enabled by default; operators can disable it explicitly. OpenClaw and the native Codex app-server harness implement the delivery details differently.
+When a prompt arrives in the same conversation and the queue mode is `steer` (the default except for Slack DMs, which use `followup` unless configured otherwise), NightClaw tries to send that prompt into the active runtime, including during tool execution. Collaborative steering is enabled by default; operators can disable it explicitly. NightClaw and the native Codex app-server harness implement the delivery details differently.
 
 Discord guild channels and threads keep ordinary messages from different authenticated requesters as separate followup turns. Same-requester corrections can still steer, and explicit `/steer` or `/tell` retain their existing authorization and collaboration rules. This scheduling exception does not classify message topics: use `/followup` for an independent request from the same person.
 
 This page covers queue-mode steering for normal inbound messages in `steer` mode. In `followup` or `collect` mode, normal messages skip this path and wait until the active run finishes. For the explicit `/steer <message>` command, see [Steer](/tools/steer).
 
-In chat, ordinary sends keep their order. Only an explicit **Steer** can pass waiting messages. On channels, an older followup does not disable steering for later input. OpenClaw tries each new steer against the active run after earlier steering attempts settle. When the runtime cannot accept automatic steering, messages remain queued in their original order; accepted steering goes to the active turn. When collaborative steering is disabled, another requester’s input queues quietly as their own turn. An explicit `collaborativeSteeringFallback: "reject"` instead refuses it.
+In chat, ordinary sends keep their order. Only an explicit **Steer** can pass waiting messages. On channels, an older followup does not disable steering for later input. NightClaw tries each new steer against the active run after earlier steering attempts settle. When the runtime cannot accept automatic steering, messages remain queued in their original order; accepted steering goes to the active turn. When collaborative steering is disabled, another requester’s input queues quietly as their own turn. An explicit `collaborativeSteeringFallback: "reject"` instead refuses it.
 
 ## Runtime boundary
 
@@ -29,11 +29,11 @@ command. The command continues in the background. The following rules
 govern tool batches.
 
 1. The assistant asks for tool calls.
-2. In sequential mode, OpenClaw launches the first executable call without checking steering. After a call from that assistant message has started, OpenClaw checks before each later call, including after asynchronous resolution, validation, and pre-execution hooks.
+2. In sequential mode, NightClaw launches the first executable call without checking steering. After a call from that assistant message has started, NightClaw checks before each later call, including after asynchronous resolution, validation, and pre-execution hooks.
 3. A running call finishes or returns early from an interruptible wait. If a steer is waiting afterward, the unstarted sequential tail is skipped.
-4. In parallel mode, OpenClaw prepares and launches calls together without a steering checkpoint. If a steer is already waiting when the batch would launch, OpenClaw runs that batch sequentially instead: the first executable call still starts, and the unstarted tail can be skipped as in step 3. A steer the live model response already took does not count as waiting, and neither does a steer queued behind it while that taken steer is still being delivered; both reach the model after the batch. A steer that arrives after a parallel batch launched never skips it.
+4. In parallel mode, NightClaw prepares and launches calls together without a steering checkpoint. If a steer is already waiting when the batch would launch, NightClaw runs that batch sequentially instead: the first executable call still starts, and the unstarted tail can be skipped as in step 3. A steer the live model response already took does not count as waiting, and neither does a steer queued behind it while that taken steer is still being delivered; both reach the model after the batch. A steer that arrives after a parallel batch launched never skips it.
 5. Every skipped call receives paired tool start/end events and a synthetic result (`Skipped to process an incoming message.`), in assistant source order. The result tells the model that the tool did not run, and the Control UI labels it **Skipped**.
-6. After either kind of batch settles, OpenClaw checks steering before stop hooks or the next model call. It appends the exact drained steering messages after the tool results, before the next LLM call.
+6. After either kind of batch settles, NightClaw checks steering before stop hooks or the next model call. It appends the exact drained steering messages after the tool results, before the next LLM call.
 
 This keeps every requested tool call paired with a result without discarding a freshly requested plan before any tool executes.
 
@@ -82,19 +82,19 @@ the model input. Quoted content stays conversation data; commands and answers to
 pending questions use the literal incoming text. Text-only transcript entries
 also retain the literal input.
 
-The native Codex app-server harness exposes `turn/steer` instead of OpenClaw runtime's internal steering queue. OpenClaw batches queued prompts for the configured quiet window, then sends a single `turn/steer` request with all collected user input in arrival order. Codex's upstream turn scheduler owns its tool scheduling and drains pending input at model boundaries; OpenClaw does not add per-tool preemption to that runtime. A transcript commit confirms persistence, not that a later model request has read the input.
+The native Codex app-server harness exposes `turn/steer` instead of NightClaw runtime's internal steering queue. NightClaw batches queued prompts for the configured quiet window, then sends a single `turn/steer` request with all collected user input in arrival order. Codex's upstream turn scheduler owns its tool scheduling and drains pending input at model boundaries; NightClaw does not add per-tool preemption to that runtime. A transcript commit confirms persistence, not that a later model request has read the input.
 
 A plugin-owned CLI runtime accepts steering when it offers an input sink through `registerMessageInjection` (see [CLI backend plugins](/plugins/cli-backend-plugins)). The local Claude backend accepts text and image input through its persistent stream-JSON process; images reach the model as native image blocks in the running turn. This applies to `messages.queue.mode: "steer"`, channel queue overrides, per-session `/queue steer`, and explicit `/steer` (`/tell`) regardless of the stored queue mode. Session settings take precedence over channel settings, which take precedence over the global mode; the default is `steer` except for Slack DMs, which default to `followup`.
 
-OpenClaw waits for Claude's input lifecycle acknowledgement before recording acceptance and the user transcript. Native scheduling determines whether steered input joins the current answer or starts another native answer inside the same attached OpenClaw run; steering does not promise a single answer or interrupt a running tool. Before initial prompt submission, after finalization, on runtimes without input lifecycle support, or when native refuses unconsumed input, normal queue fallback remains available. Already-consumed input is not replayed. Input with incompatible permissions waits for a followup turn. Images also wait when the runtime does not support image steering or a `before_agent_run` hook needs to inspect the new input. Node/process alternatives do not gain steering from this plugin capability.
+NightClaw waits for Claude's input lifecycle acknowledgement before recording acceptance and the user transcript. Native scheduling determines whether steered input joins the current answer or starts another native answer inside the same attached NightClaw run; steering does not promise a single answer or interrupt a running tool. Before initial prompt submission, after finalization, on runtimes without input lifecycle support, or when native refuses unconsumed input, normal queue fallback remains available. Already-consumed input is not replayed. Input with incompatible permissions waits for a followup turn. Images also wait when the runtime does not support image steering or a `before_agent_run` hook needs to inspect the new input. Node/process alternatives do not gain steering from this plugin capability.
 
-Codex review and manual compaction turns reject same-turn steering. When a runtime cannot accept steering in `steer` mode, OpenClaw waits for the active run to finish before starting the prompt.
+Codex review and manual compaction turns reject same-turn steering. When a runtime cannot accept steering in `steer` mode, NightClaw waits for the active run to finish before starting the prompt.
 
-Once an OpenClaw turn has finished or handed off, new prompts wait for the next turn even while cleanup is still running. Retries and compaction within the current turn can still receive steering. When a model request fails while a steered message is still waiting, that message does not take over the turn: OpenClaw retries or falls back for the original message, and the steered message runs as its own turn afterwards.
+Once an NightClaw turn has finished or handed off, new prompts wait for the next turn even while cleanup is still running. Retries and compaction within the current turn can still receive steering. When a model request fails while a steered message is still waiting, that message does not take over the turn: NightClaw retries or falls back for the original message, and the steered message runs as its own turn afterwards.
 
 ## Tool launch boundaries
 
-OpenClaw tracks whether a tool has actually started across the whole assistant message:
+NightClaw tracks whether a tool has actually started across the whole assistant message:
 
 - Before any tool in the assistant message has started, steering cannot skip a sequential call. Validation or policy rejection alone does not count as execution starting.
 - A sequential call that is already running completes. Waiting steering can skip the unstarted sequential tail and let the model reconsider with the steer visible.
@@ -124,9 +124,9 @@ Messages with separate durable ingress admission, including Discord and Telegram
 If several messages arrive while the agent is executing a tool call:
 
 - With collaborative steering enabled, messages from another admitted human participant can join the active turn under its original requester and prepared permissions, except ordinary Discord guild messages, subagent completion reports, and requester-bound same-session system wakes, which keep separate turns. With an explicit `messages.queue.allowCollaborativeSteering: false`, another person’s input queues quietly for their own turn.
-- For accepted steering, OpenClaw preserves the runtime's configured steering drain mode and FIFO order. One-at-a-time consumers keep later messages for later boundaries; `all` consumers inject the queued FIFO batch together. Codex receives messages collected during its quiet window as one batched `turn/steer`.
-- With `/queue collect`, OpenClaw does not steer. It waits until the active run ends, then creates followup turns after the debounce window, combining only compatible queued messages.
-- With `/queue interrupt`, OpenClaw aborts the active run and starts the newest message instead of steering.
+- For accepted steering, NightClaw preserves the runtime's configured steering drain mode and FIFO order. One-at-a-time consumers keep later messages for later boundaries; `all` consumers inject the queued FIFO batch together. Codex receives messages collected during its quiet window as one batched `turn/steer`.
+- With `/queue collect`, NightClaw does not steer. It waits until the active run ends, then creates followup turns after the debounce window, combining only compatible queued messages.
+- With `/queue interrupt`, NightClaw aborts the active run and starts the newest message instead of steering.
 
 ## Scope
 
@@ -227,7 +227,7 @@ Steering and followup delivery retain their original order, and later events rep
 the input's outcome. The Control UI shows specific notices when an accepted message is
 waiting for worker setup or workspace sync.
 A steer sent while a turn is creating its worktree or preparing its runtime stays
-pending for that turn. Once the runtime is ready, OpenClaw checks whether it can
+pending for that turn. Once the runtime is ready, NightClaw checks whether it can
 accept the input. If the turn ends or cannot accept it, the message stays queued
 for a followup.
 An input already accepted by an embedded run is settled promptly if preparation
@@ -253,7 +253,7 @@ Use `followup` or `collect` when you want messages to queue by default instead o
 
 ## Canceling a pending steer
 
-An authorized Gateway client can withdraw a message still waiting in the OpenClaw
+An authorized Gateway client can withdraw a message still waiting in the NightClaw
 runtime's steering queue or the followup queue, before delivery starts, with `chat.abort({ sessionKey,
 runId })`. Use the `runId` returned by that message's `chat.send`. This withdraws
 that message without stopping the active run or retrying it as a followup.
@@ -261,13 +261,13 @@ After withdrawing a steer from the runtime's queue, sending the same message ID
 returns a cancellation error. To send the message again, use a new message ID.
 
 Once delivery starts, cancellation cannot guarantee withdrawal or undo completed
-work. If delivery cannot be confirmed, OpenClaw reports the uncertainty and retains
+work. If delivery cannot be confirmed, NightClaw reports the uncertainty and retains
 the input without replaying it. An uncertain steering receipt does not stop the
 active run or its running tools. Use `/stop` to stop that work explicitly.
 
 ## Debounce
 
-The built-in queue debounce applies to queued `followup` and `collect` delivery. In `steer` mode with the native Codex harness, it also sets the quiet window before sending batched `turn/steer`. OpenClaw active steering does not use the debounce timer; at tool-launch and model boundaries it drains FIFO according to the runtime's configured steering drain mode.
+The built-in queue debounce applies to queued `followup` and `collect` delivery. In `steer` mode with the native Codex harness, it also sets the quiet window before sending batched `turn/steer`. NightClaw active steering does not use the debounce timer; at tool-launch and model boundaries it drains FIFO according to the runtime's configured steering drain mode.
 
 ## Related
 

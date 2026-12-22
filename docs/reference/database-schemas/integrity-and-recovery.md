@@ -3,13 +3,13 @@ doc-schema-version: 1
 summary: "Integrity checks, common database errors, and the supported downgrade recovery path"
 read_when:
   - "Diagnosing a quarantined database or a Gateway that refuses to start"
-  - "Recovering a database for an older OpenClaw release"
+  - "Recovering a database for an older NightClaw release"
 title: "Integrity, troubleshooting, and recovery"
 ---
 
 ## Gateway database ownership
 
-The Gateway process owns every OpenClaw database and its state. Other writers,
+The Gateway process owns every NightClaw database and its state. Other writers,
 including the CLI, Doctor, cron, and plugin child processes, either go through the
 Gateway or hold exclusive ownership while the Gateway is stopped. Stop the Gateway
 before you run `openclaw doctor --fix` or restore a database against the same state
@@ -31,7 +31,7 @@ consolidated backup, run `openclaw database preflight <path> --json`.
 
 If a session fails with `Active transcript bounded message page is incomplete`,
 or a send after `/reset` reports `UNIQUE constraint failed` for
-`session_transcript_active_events.message_position`, update OpenClaw and restart
+`session_transcript_active_events.message_position`, update NightClaw and restart
 the Gateway. Startup maintenance rebuilds the affected index from the durable chat
 history and keeps stored events and healthy sessions. Restore cold-archived
 sessions first; maintenance cannot rebuild their projection while archived.
@@ -292,20 +292,20 @@ full. For run errors that name the Gateway state database, see
 
 `DataCloneError` or `Cannot serialize catalog.read request field input.env` during
 agent preparation is a worker request problem, not a failed migration. Update
-OpenClaw and restart the Gateway; repeating `doctor --fix` does not help. Keep the
+NightClaw and restart the Gateway; repeating `doctor --fix` does not help. Keep the
 operation and field names when reporting it, but not environment values or
 credentials.
 
 ### The state database is busy
 
-Wait for the other OpenClaw process to finish its database work, then retry.
+Wait for the other NightClaw process to finish its database work, then retry.
 `state-lifecycle` contention normally clears after startup, a write, or maintenance
 finishes. `gateway-lifecycle` protects a running Gateway's ownership, and
 `state-handles` protects open connections; both can stay held while the Gateway
 runs.
 
 If contention persists, run `openclaw gateway status` with the same profile and
-state-directory settings, and look for other OpenClaw processes using that state
+state-directory settings, and look for other NightClaw processes using that state
 directory. Stop the blocking Gateway through its service manager or original
 terminal before an operation that needs exclusive access. Prefer plain status:
 `--deep` adds a database preflight. Doctor also needs state coordination and can
@@ -313,7 +313,7 @@ fail with the same contention.
 
 ### Database paths cannot be compared
 
-`Cannot determine whether database paths alias` means OpenClaw could not safely
+`Cannot determine whether database paths alias` means NightClaw could not safely
 compare paths that do not exist yet. Check permission to create and remove entries
 under the nearest existing parent directory, then retry. Each missing path suffix
 can be at most 8,192 UTF-16 code units; simplify unusually long paths.
@@ -322,7 +322,7 @@ can be at most 8,192 UTF-16 code units; simplify unusually long paths.
 
 ### A mount check times out while opening a local database
 
-On macOS, OpenClaw can confirm APFS with native filesystem inspection after mount
+On macOS, NightClaw can confirm APFS with native filesystem inspection after mount
 enumeration times out, and then keeps WAL enabled. Unknown filesystems, failed
 inspection, and aliased paths use rollback-journal mode. Network and cross-VM
 filesystem rules still apply, including the refusal to write through SSHFS.
@@ -332,7 +332,7 @@ filesystem rules still apply, including the refusal to write through SSHFS.
 The `legacy-workshop-review-index` error needs `openclaw doctor --fix`. Doctor
 repairs the known index, keeps review rows and schema markers, and continues its
 normal migration. Unrecognized damage and newer databases are refused. With
-OpenClaw 2026.9.4, run Doctor before you retry `openclaw update`: the installed
+NightClaw 2026.9.4, run Doctor before you retry `openclaw update`: the installed
 updater checks database integrity before it launches the target version.
 
 ### The shared-state WAL keeps growing
@@ -412,7 +412,7 @@ replace a complete backup. See [Downgrade](/install/updating#downgrade).
 
 ### The Gateway refuses to start with a newer schema version error
 
-A newer OpenClaw build wrote your databases, and the running build is older. The
+A newer NightClaw build wrote your databases, and the running build is older. The
 error names the refusing install (release version, commit, and install root), the
 schema it supports, and the schema it found.
 

@@ -131,9 +131,9 @@ Check detail/reason codes to expect when a check never reaches a model call:
 
 - `excluded_by_auth_order`: a stored profile exists, but explicit `auth.order.<provider>` omitted it, so the check reports the exclusion instead of trying it.
 - `missing_credential`, `invalid_expires`, `expired`, `unresolved_ref`: profile is present but not eligible or resolvable.
-- `refresh_failed`: an OAuth refresh failed in a way OpenClaw cannot safely retry. Sign in again (Control UI **Models** → **Sign in again** on the account, or `openclaw models auth login --provider <id>`).
+- `refresh_failed`: an OAuth refresh failed in a way NightClaw cannot safely retry. Sign in again (Control UI **Models** → **Sign in again** on the account, or `openclaw models auth login --provider <id>`).
 - `ineligible_profile`: profile is incompatible with provider config for another reason.
-- `no_model`: provider auth exists, but OpenClaw could not resolve a model candidate that can be tested for that provider.
+- `no_model`: provider auth exists, but NightClaw could not resolve a model candidate that can be tested for that provider.
 
 To confirm an agent has a usable `openai` OAuth profile for `openai/*` through the native Codex runtime, run `openclaw models status`, `openclaw models auth list --provider openai`, and `openclaw config get agents.defaults.model --json`. See [OpenAI provider setup](/providers/openai/setup#check-and-recover-codex-oauth-routing).
 
@@ -213,7 +213,7 @@ openclaw models set-image <model-or-alias>
 
 `set` writes `agents.defaults.model.primary`; `set-image` writes `agents.defaults.imageModel.primary`. Both accept `provider/model` or a configured alias. `set` also repairs Codex/Copilot runtime plugin installs when the newly selected model needs one; `set-image` does not. Neither command accepts `--agent`; they always write agent defaults.
 
-If you omit the provider when selecting a model, OpenClaw tries a configured alias,
+If you omit the provider when selecting a model, NightClaw tries a configured alias,
 then a unique configured-provider match for that exact model ID, and finally the
 configured default provider with a deprecation warning. If that provider no longer
 exposes the configured default, the first configured provider/model is used.
@@ -222,7 +222,7 @@ exposes the configured default, the first configured provider/model is used.
 
 `models scan` reads OpenRouter's public `:free` catalog and ranks candidates for fallback use. The catalog itself is public, so metadata-only scans do not need an OpenRouter key.
 
-By default OpenClaw tries to check tool and image support with live model calls. If no OpenRouter key is configured, the command falls back to metadata-only output and explains that `:free` models still require `OPENROUTER_API_KEY` for checks and inference.
+By default NightClaw tries to check tool and image support with live model calls. If no OpenRouter key is configured, the command falls back to metadata-only output and explains that `:free` models still require `OPENROUTER_API_KEY` for checks and inference.
 
 Options:
 
@@ -274,9 +274,9 @@ Use `models accounts` for accounts owned by your signed-in person on the selecte
 | Scope          | Command                                            | Where the credential belongs                                        |
 | -------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
 | Personal       | `models accounts login [provider]`                 | Your verified profile on the selected Gateway, which may be remote. |
-| System / agent | `models auth login --provider <id> [--agent <id>]` | The OpenClaw installation on the machine running the command.       |
+| System / agent | `models auth login --provider <id> [--agent <id>]` | The NightClaw installation on the machine running the command.       |
 
-To configure system/agent credentials for a remote server, run `models auth` on that server with its OpenClaw state/config. Configuring a remote Gateway URL on your laptop does not make `models auth` write to the server.
+To configure system/agent credentials for a remote server, run `models auth` on that server with its NightClaw state/config. Configuring a remote Gateway URL on your laptop does not make `models auth` write to the server.
 
 ```bash
 openclaw models accounts list
@@ -315,7 +315,7 @@ openclaw models accounts list --timeout 45000 --json
 
 `models auth list` escapes control characters in terminal output. Its `--json` output preserves the original field values.
 
-These commands manage **System / agent** credentials, not personal Gateway accounts. On a shared Gateway, `models auth login` shows the selected agent and that it is operating on the machine running OpenClaw before provider sign-in. A Gateway counts as shared when it has two or more people's profiles, uses `gateway.auth.mode: "trusted-proxy"`, sets `gateway.roles` or `gateway.auth.identityScopes`, or runs with `gateway.mode: "remote"`. Otherwise the note is omitted, including for several agents or provider credentials that belong to one person, and on a Tailscale Serve Gateway until a second person connects.
+These commands manage **System / agent** credentials, not personal Gateway accounts. On a shared Gateway, `models auth login` shows the selected agent and that it is operating on the machine running NightClaw before provider sign-in. A Gateway counts as shared when it has two or more people's profiles, uses `gateway.auth.mode: "trusted-proxy"`, sets `gateway.roles` or `gateway.auth.identityScopes`, or runs with `gateway.mode: "remote"`. Otherwise the note is omitted, including for several agents or provider credentials that belong to one person, and on a Tailscale Serve Gateway until a second person connects.
 
 ```bash
 openclaw models auth add
@@ -339,9 +339,9 @@ openclaw models auth order clear --provider <id>
 
 `models auth login` runs a provider plugin's auth flow (OAuth/API key). Use `openclaw plugins list` to see which providers are installed. `login` accepts `--profile-id <id>` for providers that support named profiles during login (use this to keep multiple logins for the same provider separate), `--method <id>` to pick a specific auth method, `--device-code` to pick the provider's device-code sign-in (method `device-code`, or the declared device-code sign-in such as OpenAI Codex login or xAI OAuth), `--set-default` to apply the provider's recommended default model, and `--force` to remove existing profiles for that provider first (use when a cached OAuth profile is stuck or you want to switch accounts).
 
-Saving credentials for a provider makes its models visible. When a model restriction (`modelPolicy.allow`) hides every model of that provider, OpenClaw adds `<provider>/*` to the restriction that governs the agent and reports "Added `<provider>/*` to allowed models." A restriction that already names some of the provider's models stays unchanged, as does a config with no restriction. `login`, `paste-api-key`, `paste-token`, private-chat login, and the Control UI follow the same rule; provider plugin setup defaults cannot change restrictions. Offline changes apply when the Gateway next starts.
+Saving credentials for a provider makes its models visible. When a model restriction (`modelPolicy.allow`) hides every model of that provider, NightClaw adds `<provider>/*` to the restriction that governs the agent and reports "Added `<provider>/*` to allowed models." A restriction that already names some of the provider's models stays unchanged, as does a config with no restriction. `login`, `paste-api-key`, `paste-token`, private-chat login, and the Control UI follow the same rule; provider plugin setup defaults cannot change restrictions. Offline changes apply when the Gateway next starts.
 
-Without `--set-default`, login keeps the current default. For the main agent, `--force` clears the provider's shared credentials and main-agent overrides; for another agent it clears only that agent's profiles. If the auth store is busy, close other OpenClaw commands using the same state directory and retry; SQLite lock diagnostics can name the shared state database or an agent database.
+Without `--set-default`, login keeps the current default. For the main agent, `--force` clears the provider's shared credentials and main-agent overrides; for another agent it clears only that agent's profiles. If the auth store is busy, close other NightClaw commands using the same state directory and retry; SQLite lock diagnostics can name the shared state database or an agent database.
 
 `models auth activate <profileId>` tests a saved sign-in and selects its verified model and account for the chosen agent. Use the exact command printed after unattended replacement setup, or find the saved id with `models auth list --json`. This command confirms activation without another prompt; a failed test leaves the current connection unchanged.
 
@@ -412,7 +412,7 @@ Notes:
 - Piped tokens and API keys must be valid UTF-8. Malformed input fails before changing the saved credential or configuration.
 - `paste-token --expires-in <duration>` stores an absolute token expiry from a relative duration such as `365d` or `12h`.
 - For `openai`, OpenAI API keys and ChatGPT/OAuth token material are different auth shapes. Use `paste-api-key` for `sk-...` OpenAI API keys and `paste-token` only for token auth material.
-- Anthropic: `setup-token`/`paste-token` are supported OpenClaw auth paths for `anthropic`, but OpenClaw prefers reusing the Claude CLI (`claude -p`) on the host when it is available.
+- Anthropic: `setup-token`/`paste-token` are supported NightClaw auth paths for `anthropic`, but NightClaw prefers reusing the Claude CLI (`claude -p`) on the host when it is available.
 - `auth order get/set/clear` manages a per-agent auth profile order override for one provider in the SQLite auth store, separate from the `auth.order.<provider>` config key. `set` takes one or more profile ids in priority order. The stored order takes precedence over config for profile selection and CLI runtime routing. `clear` removes only the selected agent's override and reports the effective order, including any inherited shared order. Without an inherited order, selection falls back to config/round-robin ordering.
 
 ## Related

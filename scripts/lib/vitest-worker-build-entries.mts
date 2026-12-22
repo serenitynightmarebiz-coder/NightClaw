@@ -1,4 +1,3 @@
-import { quickJsWorkerTestEntrypoint } from "../../extensions/code-mode-quickjs/src/worker-entrypoint.test-support.ts";
 import { discordAudioTestEntrypoints } from "../../extensions/discord/src/voice/audio-worker-entrypoints.test-support.ts";
 import { logbookSqliteBackendEntrypoint } from "../../extensions/logbook/src/sqlite-backend-entrypoint.test-support.ts";
 import { memoryForgetFaultEntrypoint } from "../../extensions/memory-core/src/memory-forget-fault-entrypoint.test-support.ts";
@@ -161,12 +160,6 @@ export const preservedModuleBuildSources = [
   "scripts/lib/vitest-batch-runner.mts",
   "scripts/check-memory-fd-repro.mts",
   "scripts/sparkle-build.ts",
-  "scripts/crabbox-wrapper.mts",
-  "scripts/crabbox-staging-writer-owner.mts",
-  "scripts/crabbox-source-capsule.mts",
-  "scripts/crabbox-staging.mts",
-  "scripts/crabbox-staging-claims.mts",
-  "scripts/crabbox-staging-artifacts.mts",
   "scripts/check-deadcode-exports.mts",
   "scripts/check-deadcode-unused-files.mts",
   "scripts/check-release-metadata-only.mts",
@@ -332,7 +325,6 @@ export const vitestWorkerBuildEntries = {
     toolingProbeRuntimeEntrypoints.buildIdentity,
     ...Object.values(discordAudioTestEntrypoints),
     ...Object.values(realtimeAudioTestEntrypoints),
-    quickJsWorkerTestEntrypoint,
     nativeWorkerTestEntrypoint,
     agentWorkerStoreFixtureEntrypoint,
     memoryPublicationFaultEntrypoint,

@@ -42,7 +42,7 @@ plugin below. For a packaged Gateway, install Team Reports:
 openclaw plugins install @openclaw/team-reports
 ```
 
-Then add the following to your OpenClaw configuration, replacing the example
+Then add the following to your NightClaw configuration, replacing the example
 organization, team, and login with your own:
 
 ```json5

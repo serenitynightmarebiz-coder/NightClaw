@@ -39,7 +39,7 @@ export function resolvePluginRuntimeProcessAssetUrl(
   name: PluginAssetEntrypointName,
   packageRoot: string,
 ): URL {
-  const entry = pluginRuntimeProcessManifest[name];
+  const entry = pluginRuntimeProcessManifest[name] as any;
   const pluginSourceRoot = `extensions/${entry.plugin}`;
   const candidates = [
     path.join(

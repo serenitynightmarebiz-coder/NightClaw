@@ -5,7 +5,7 @@ read_when:
 title: "Credits"
 ---
 
-OpenClaw = CLAW + TARDIS: every space lobster needs a time and space machine.
+NightClaw = CLAW + TARDIS: every space lobster needs a time and space machine.
 
 ## Credits
 
@@ -27,5 +27,5 @@ MIT, copyright OpenClaw Foundation. Third-party notices for incorporated or adap
 
 ## Related
 
-- [OpenClaw lore](/start/lore) - the backstory behind the name, the shell, and the space lobster
+- [NightClaw lore](/start/lore) - the backstory behind the name, the shell, and the space lobster
 - [Pull request review flow](https://github.com/openclaw/openclaw/blob/main/contributing/reference/pull-request-review-flow.md) - how a contribution moves through Barnacle and ClawSweeper review

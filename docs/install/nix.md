@@ -1,5 +1,5 @@
 ---
-summary: "Install OpenClaw declaratively with Nix"
+summary: "Install NightClaw declaratively with Nix"
 read_when:
   - You want reproducible, rollback-able installs
   - You're already using Nix/NixOS/Home Manager
@@ -7,7 +7,7 @@ read_when:
 title: "Nix"
 ---
 
-Install OpenClaw declaratively with **[nix-openclaw](https://github.com/openclaw/nix-openclaw)**, the first-party, batteries-included Home Manager module.
+Install NightClaw declaratively with **[nix-openclaw](https://github.com/openclaw/nix-openclaw)**, the first-party, batteries-included Home Manager module.
 
 <Info>
 The [nix-openclaw](https://github.com/openclaw/nix-openclaw) repo is the source of truth for Nix installation. This page is a quick overview.
@@ -51,7 +51,7 @@ See the [nix-openclaw README](https://github.com/openclaw/nix-openclaw) for full
 
 ## Nix-mode runtime behavior
 
-When `OPENCLAW_NIX_MODE=1` is set (automatic with nix-openclaw), OpenClaw uses the Nix-managed install mode. Other Nix packages can set the same mode; nix-openclaw is the first-party reference.
+When `OPENCLAW_NIX_MODE=1` is set (automatic with nix-openclaw), NightClaw uses the Nix-managed install mode. Other Nix packages can set the same mode; nix-openclaw is the first-party reference.
 
 For externally managed config without Nix, use
 [`OPENCLAW_CONFIG_READONLY=1`](/cli/config#externally-managed-config). It applies
@@ -85,7 +85,7 @@ defaults write ai.openclaw.mac openclaw.nixMode -bool true
 First-party `nix-openclaw` sets `OPENCLAW_NIX_MODE=1`, which suppresses daily
 update checks, feature statistics, installation counts, and update outcomes. If
 your Nix package does not enable Nix mode, set `update.checkOnStart = false` in
-your declarative OpenClaw config or `OPENCLAW_NO_AUTO_UPDATE=1` in the service
+your declarative NightClaw config or `OPENCLAW_NO_AUTO_UPDATE=1` in the service
 environment to stop the same requests.
 
 ClawHub reporting is separate. For `nix-openclaw`, set
@@ -96,7 +96,7 @@ environment of any standalone CLI you use with ClawHub, too. See
 
 ### Config and state paths
 
-OpenClaw reads JSON5 config from `OPENCLAW_CONFIG_PATH` and stores mutable data in `OPENCLAW_STATE_DIR`. Under Nix, set these explicitly to Nix-managed locations so runtime state and config stay out of the immutable store.
+NightClaw reads JSON5 config from `OPENCLAW_CONFIG_PATH` and stores mutable data in `OPENCLAW_STATE_DIR`. Under Nix, set these explicitly to Nix-managed locations so runtime state and config stay out of the immutable store.
 
 | Variable               | Default                                 |
 | ---------------------- | --------------------------------------- |
@@ -121,7 +121,7 @@ On macOS, the launchd Gateway service intentionally uses a system-only PATH and 
 
 If a CLI backend, stdio MCP server, or skill needs a Nix-installed executable, use one of these approaches:
 
-- **CLI-managed service:** install an executable wrapper that adds the required Nix bin directories to `PATH`, then execs OpenClaw with `"$@"`. Adjust the profile directories below to match your own profiles, and replace `/absolute/path/to/openclaw` with your OpenClaw executable's absolute path:
+- **CLI-managed service:** install an executable wrapper that adds the required Nix bin directories to `PATH`, then execs NightClaw with `"$@"`. Adjust the profile directories below to match your own profiles, and replace `/absolute/path/to/openclaw` with your NightClaw executable's absolute path:
 
   ```bash
   mkdir -p ~/.local/bin
@@ -141,7 +141,7 @@ If a CLI backend, stdio MCP server, or skill needs a Nix-installed executable, u
   openclaw gateway restart
   ```
 
-  OpenClaw persists the wrapper for later reinstalls, updates, and Doctor repairs; do not edit the generated LaunchAgent.
+  NightClaw persists the wrapper for later reinstalls, updates, and Doctor repairs; do not edit the generated LaunchAgent.
 
 - **Per-command configuration:** use the executable's absolute path wherever the integration accepts a command path, rather than relying on a bare command name.
 - **nix-openclaw-managed service:** add the tools to `programs.openclaw.runtimePackages` (or `programs.openclaw.instances.<name>.runtimePackages`) in your Home Manager configuration, then run `home-manager switch`. The module adds these packages to the Gateway's runtime PATH without changing your shell's PATH. For example:

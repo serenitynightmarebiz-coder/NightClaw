@@ -56,7 +56,7 @@ Model selection, tools, file containment, `selection` receipts, and the parent's
 
 `blind` requires `context: "isolated"`; `context: "fork"` is refused, including for children of a blind child. `sessions_spawn` also refuses it with `runtime: "acp"` or `visible: true`. A tool hook cannot remove it.
 
-Blinding covers prompts OpenClaw renders: the built-in runtime, CLI backends, and compaction. It does not change a CLI's own instructions or a plugin harness that writes its own. A child can still learn its model from tools such as `session_status`. Host, OS, Node, and shell facts remain, and provider-specific prompt guidance or tool schemas can hint at a model family.
+Blinding covers prompts NightClaw renders: the built-in runtime, CLI backends, and compaction. It does not change a CLI's own instructions or a plugin harness that writes its own. A child can still learn its model from tools such as `session_status`. Host, OS, Node, and shell facts remain, and provider-specific prompt guidance or tool schemas can hint at a model family.
 
 ```typescript
 if (!api.runtime.capabilities?.includes("native-subagent-blind-v1")) {
@@ -318,8 +318,8 @@ attempt, and restoring the plugin later does not revive it. An occurrence that
 may have started before the restart is not replayed.
 
 The code identity of an installed or configured plugin is a digest of its
-source. A bundled plugin's identity is the OpenClaw build recorded in
-`dist/build-info.json`, so upgrading, downgrading, or rebuilding OpenClaw ends
+source. A bundled plugin's identity is the NightClaw build recorded in
+`dist/build-info.json`, so upgrading, downgrading, or rebuilding NightClaw ends
 bundled-plugin schedules. A Gateway run from source, or a bundled plugin loaded
 from a source checkout or override directory, has no identity: its schedules
 report `survivesRestart: false`.
@@ -495,7 +495,7 @@ after the invocation closes.
 
     `promptMode: "minimal"` selects the shorter subagent prompt; the default is the full conversation prompt. Add `disableTools: true` when the run must have no tools.
 
-    `completionDelivery: "current-requester"` is off by default and works only while a `before_dispatch` hook handles an authenticated inbound request. OpenClaw delivers the completion to the requester's session and route through the normal announce path. Plugins cannot set the requester or destination; calls outside that hook are rejected.
+    `completionDelivery: "current-requester"` is off by default and works only while a `before_dispatch` hook handles an authenticated inbound request. NightClaw delivers the completion to the requester's session and route through the normal announce path. Plugins cannot set the requester or destination; calls outside that hook are rejected.
 
     `deleteSession(...)` can delete sessions created by the same plugin through `api.runtime.subagent.run(...)`. Deleting arbitrary user or operator sessions still requires an admin-scoped Gateway request.
 

@@ -12,12 +12,12 @@ title: "Worker"
 launcher to start inside a prepared cloud or paired-node worker environment.
 It is not a general-purpose command for manual worker registration.
 
-No new placement launches this command. OpenClaw sessions on paired devices and
+No new placement launches this command. NightClaw sessions on paired devices and
 cloud workers run on the Gateway, which uses the node only as the session's
 sandbox (see [session hosting](/nodes/session-hosting)). This page describes the
 retired runtime until it's removed.
 
-The Gateway installs the matching OpenClaw bundle through the enrolled node's
+The Gateway installs the matching NightClaw bundle through the enrolled node's
 authenticated connection. The worker launcher starts this command with a
 prepared assignment, and the worker connects back to the Gateway over its own
 authenticated outbound WebSocket as the dedicated `worker` role.

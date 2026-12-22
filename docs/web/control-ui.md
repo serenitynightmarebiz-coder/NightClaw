@@ -78,7 +78,7 @@ browser or operating system.
 - <a id="device-pairing-first-connection" /><a id="insecure-http" /><a id="blank-control-ui-page" />[Connect and pair](/web/control-ui/connect-and-pair): sign in, pair a browser or phone, reach the UI over Tailscale or plain HTTP, and fix a blank page.
 - <a id="command-palette-file-attachments" />[Sessions and sidebar](/web/control-ui/sessions-and-sidebar): sidebar, agent selector, session menus, command palette, the New session page, and the Systems workspace.
 - [Chat](/web/control-ui/chat): composer, transcript rendering, run activity, rewind and fork, Talk, and hosted embeds.
-- <a id="download-files" />[Panels and docks](/web/control-ui/panels): Details, Subagents, Processes, Files, Ask OpenClaw, the Home dock, the operator terminal, desktop, and the browser panel.
+- <a id="download-files" />[Panels and docks](/web/control-ui/panels): Details, Subagents, Processes, Files, Ask NightClaw, the Home dock, the operator terminal, desktop, and the browser panel.
 - [Settings](/web/control-ui/settings): identity, appearance, models, plugins, skills, devices, configuration, logs, updates, MCP, and meetings.
 - [Offline and reconnect](/web/control-ui/offline-and-reconnect): what survives a dropped connection or Gateway restart.
 - [Security model](/web/control-ui/security-model): connection permissions, content security policy, media route auth, and approval links.
@@ -94,7 +94,7 @@ and [Usage tracking](/concepts/usage-tracking#control-ui-usage-page).
 
 To suggest a feature, open **Help** in the sidebar account menu and choose
 **Suggest a feature**. The public GitHub form opens with only the title filled
-in; OpenClaw does not submit it.
+in; NightClaw does not submit it.
 
 For setup help, use [official support](https://community.openclaw.ai/). For
 security concerns, use

@@ -21,6 +21,7 @@ type Props = {
   navDrawerOpen: boolean;
   gatewayStatus?: GatewayStatusProps | null;
   newSessionAction: (() => JSX.Element) | undefined;
+  yieldDeskControl?: (() => JSX.Element) | undefined;
   resourceBasePath: string;
   environment: ControlUiEnvironment | null;
   onToggleDrawer: ((trigger: HTMLElement) => void) | undefined;
@@ -137,6 +138,7 @@ defineSolidBridge<Props>(
                 class="topnav-shell__page-actions"
               />
             </Show>
+            {props.yieldDeskControl?.()}
             {props.newSessionAction?.()}
             <openclaw-tooltip prop:content={t("chat.commandPaletteTitle")}>
               <span slot="content">
@@ -177,6 +179,7 @@ defineSolidBridge<Props>(
       navDrawerOpen: { default: false, attribute: false },
       gatewayStatus: { default: null, attribute: false },
       newSessionAction: { default: undefined, attribute: false },
+      yieldDeskControl: { default: undefined, attribute: false },
       resourceBasePath: { default: "", attribute: false },
       environment: { default: null, attribute: false },
       onToggleDrawer: { default: undefined, attribute: false },

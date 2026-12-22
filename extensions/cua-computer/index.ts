@@ -14,6 +14,11 @@ import { z } from "zod";
 import { registerCuaDriverDoctorChecks } from "./api.js";
 import { createCuaComputerProvider } from "./src/commands.js";
 import { verifyInstalledCuaDriverArtifacts } from "./src/driver-artifacts.js";
+import {
+  requestManualYield,
+  requestResume,
+  readYieldDeskState,
+} from "./src/yield-desk.js";
 
 const COMPUTER_ACT_COMMAND = "computer.act";
 
@@ -99,6 +104,59 @@ export default definePluginEntry({
         return await context.invokeNode();
       },
     });
+    api.registerGatewayMethod(
+      "nightclaw.yield.status",
+      async ({ respond }) => {
+        try {
+          respond(true, readYieldDeskState());
+        } catch (error) {
+          respond(false, undefined, {
+            code: "UNAVAILABLE",
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
+      },
+      { scope: "operator.read" },
+    );
+    api.registerGatewayMethod(
+      "nightclaw.yield",
+      async ({ params, respond }) => {
+        try {
+          const input = isRecord(params) ? params : {};
+          const state = requestManualYield({
+            ...(typeof input.intendedAction === "string"
+              ? { intendedAction: input.intendedAction }
+              : {}),
+            ...(typeof input.target === "string" ? { target: input.target } : {}),
+            ...(typeof input.completedState === "string"
+              ? { completedState: input.completedState }
+              : {}),
+            ...(typeof input.nextStep === "string" ? { nextStep: input.nextStep } : {}),
+          });
+          respond(true, state);
+        } catch (error) {
+          respond(false, undefined, {
+            code: "UNAVAILABLE",
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
+      },
+      { scope: "operator.write" },
+    );
+    api.registerGatewayMethod(
+      "nightclaw.resume",
+      async ({ respond }) => {
+        try {
+          respond(true, requestResume());
+        } catch (error) {
+          respond(false, undefined, {
+            code: "UNAVAILABLE",
+            message: error instanceof Error ? error.message : String(error),
+          });
+        }
+      },
+      { scope: "operator.write" },
+    );
     if (
       process.platform !== "darwin" &&
       normalizePluginsConfig(api.config.plugins).entries[api.id]?.enabled !== true

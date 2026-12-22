@@ -15,7 +15,7 @@ Bounded research with source-backed findings and explicit gaps.
 ## Distribution
 
 - Package: `@openclaw/deep-research`
-- Install route: included in OpenClaw
+- Install route: included in NightClaw
 
 ## Surface
 

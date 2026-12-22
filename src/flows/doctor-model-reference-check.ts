@@ -40,16 +40,21 @@ export const modelReferenceCheck: HealthCheck = {
         ({ provider, id }) => buildModelCatalogMergeKey(provider, id) === modelKey,
       );
       const unknownModel = inspection.status === "unknown-model" && !published;
-      const needsMigration =
-        migrationFinding &&
-        (inspection.status === "unknown-model" || inspection.status === "uncatalogued-provider");
+      const needsMigration = migrationFinding !== undefined;
       if (!unknownProvider && !(inspection.active && (unknownModel || needsMigration))) {
         return [];
       }
       return [
         {
           checkId: "core/doctor/model-references",
-          severity: unknownProvider ? "warning" : "info",
+          severity:
+            migrationTarget !== undefined
+              ? inspection.provider === "openai-codex" || inspection.provider === "codex-cli"
+                ? "warning"
+                : "info"
+              : unknownProvider
+                ? "warning"
+                : "info",
           source: "doctor",
           target: inspection.ref,
           ...(migrationFinding ??

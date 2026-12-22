@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Run OpenClaw embedded agent turns through the official Codex app-server harness"
+summary: "Run NightClaw embedded agent turns through the official Codex app-server harness"
 title: "Codex harness"
 read_when:
   - You want to use the official Codex app-server harness
@@ -9,10 +9,10 @@ read_when:
 ---
 
 The official `codex` plugin runs embedded OpenAI agent turns through Codex
-app-server instead of the built-in OpenClaw harness. Codex owns the
+app-server instead of the built-in NightClaw harness. Codex owns the
 low-level agent session: native thread resume, native tool continuation,
-native compaction, and app-server execution. OpenClaw still owns chat
-channels, session files, model selection, OpenClaw dynamic tools, approvals,
+native compaction, and app-server execution. NightClaw still owns chat
+channels, session files, model selection, NightClaw dynamic tools, approvals,
 media delivery, and the visible transcript mirror.
 
 `openai/gpt-6-astra` is the model ref, `codex` is the runtime, and Telegram,
@@ -105,20 +105,20 @@ auth order entries.
 
 In the chat where you expect Codex, `/status` shows `Runtime: OpenAI Codex`.
 Then check app-server state with `/codex status`, `/codex models`, and
-`/codex binding`. After installing or updating OpenClaw, verify the managed
+`/codex binding`. After installing or updating NightClaw, verify the managed
 package binary before cutover:
 
 ```bash
 openclaw doctor --lint --only codex/managed-app-server --json
 ```
 
-This default-disabled check requires the exact Codex version pinned by OpenClaw
+This default-disabled check requires the exact Codex version pinned by NightClaw
 for the managed stdio app-server. It does not run custom, remote, or macOS
 desktop-owned app-servers.
 
 | Command          | Reports                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| `/status`        | The resolved OpenClaw Fast policy (`on`, `off`, or `auto`) and the selected runtime. |
+| `/status`        | The resolved NightClaw Fast policy (`on`, `off`, or `auto`) and the selected runtime. |
 | `/codex binding` | The attached native thread and current model settings.                               |
 | `/codex status`  | App-server connectivity, account, rate limits, MCP servers, and skills.              |
 | `/codex models`  | The live Codex app-server catalog for the harness and account.                       |
@@ -127,7 +127,7 @@ None of these is provider-response telemetry: they do not report the upstream
 service tier actually honored for a completed request. If `/status` is
 surprising, see [Troubleshooting](/plugins/codex-harness/troubleshooting).
 
-## When OpenClaw selects Codex
+## When NightClaw selects Codex
 
 With provider/model runtime policy unset or `auto`, the `openai/*` prefix alone
 never selects this harness. OpenAI may select Codex implicitly only for an
@@ -140,7 +140,7 @@ is known, every candidate route must still declare Codex compatibility. See
 [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime)
 and [Codex routing and deployment](/plugins/codex-harness/routing).
 
-For managed local stdio, automatic selection uses the built-in OpenClaw harness
+For managed local stdio, automatic selection uses the built-in NightClaw harness
 when no native Codex binary is available, including platforms without a
 published binary such as Linux RISC-V64. An explicitly selected or pinned Codex
 runtime reports an error instead. Install a native Codex build and set
@@ -151,34 +151,34 @@ validation.
 
 ## Native execution and tools
 
-When no OpenClaw sandbox is active, Codex app-server threads start with Codex
+When no NightClaw sandbox is active, Codex app-server threads start with Codex
 native code mode enabled (code-mode-only stays off by default). Native
-workspace and code capabilities stay available alongside OpenClaw dynamic tools.
+workspace and code capabilities stay available alongside NightClaw dynamic tools.
 The effective tool profile must allow all native shell and filesystem
 capabilities: `coding` and `full` do, while `messaging` and `minimal` disable
-the native surface. An ordinary OpenClaw sandbox or restricted tool policy also
+the native surface. An ordinary NightClaw sandbox or restricted tool policy also
 disables it unless you opt into the experimental sandbox exec-server path. See
 [Codex restricted turns](/plugins/codex-harness/restricted-turns) and
 [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox).
 
 - Codex-native file edits stay limited to the turn cwd. Linked worktrees need
-  OpenClaw file tools or a managed worktree (`worktree: true`).
+  NightClaw file tools or a managed worktree (`worktree: true`).
 - With native Code Mode, threads call listed tools by their exact qualified
   names and use `tool_search` for deferred tools. The fallback is Codex's native
   JavaScript `exec`, where `ALL_TOOLS` and `tools` are JavaScript globals, not
   shell environment variables. See [Codex dynamic tools](/plugins/codex-harness/dynamic-tools).
-- When the native surface is disabled, OpenClaw publishes its allowed dynamic
+- When the native surface is disabled, NightClaw publishes its allowed dynamic
   tools directly. Allowed shell commands run through `sandbox_exec`. Denying
   `process` removes `sandbox_process` and background continuation.
 - Scheduled and runtime tool allowlists use the same aliases, groups, and
-  wildcards as the OpenClaw harness, including `cron`, `group:runtime`, and
+  wildcards as the NightClaw harness, including `cron`, `group:runtime`, and
   `web_*`. An explicit empty runtime allowlist disables tools.
-- Selecting a managed GitHub Identity uses OpenClaw's host-owned tools instead
+- Selecting a managed GitHub Identity uses NightClaw's host-owned tools instead
   of native Code Mode, and reports an unavailable profile instead of falling
   back to native GitHub auth. Reconnect or change GitHub Identity in Settings to
   recover. Paired-node exec keeps node-local authentication.
 - `openclaw agent exec` uses host-owned tools. Its `--code-mode` setting and
-  `codeModeEngaged` refer to [OpenClaw Code Mode](/tools/code-mode), a separate
+  `codeModeEngaged` refer to [NightClaw Code Mode](/tools/code-mode), a separate
   JavaScript runtime, not Codex native Code Mode.
 - Node-backed `remote-exec` turns and native-owned attached Codex threads can
   reject a limited profile that would require running without native tools or
@@ -193,28 +193,28 @@ disables it unless you opt into the experimental sandbox exec-server path. See
 ### Gateway and node execution
 
 Eligible native-shell turns also get `gateway_exec` and `gateway_process`. Use
-`gateway_exec` only when a command needs OpenClaw-managed Gateway environment
+`gateway_exec` only when a command needs NightClaw-managed Gateway environment
 access, such as Secret Store agent-readable environment values or protected
-egress sentinels. It is pinned to the Gateway host and follows OpenClaw exec
+egress sentinels. It is pinned to the Gateway host and follows NightClaw exec
 policy. Prefer Codex native shell for ordinary local work. For an automation's
 finite `payload.toolsAllow`, author these as `exec` and `process`; see
 [Automation tool policy](/automation/cron-jobs/payloads#agent-turn-options).
 
-`gateway_exec` is not exposed when an active OpenClaw sandbox, a node-default
+`gateway_exec` is not exposed when an active NightClaw sandbox, a node-default
 execution policy, memory-flush restrictions, tool allow/deny policy, or
 `codexDynamicToolsExclude` would make Gateway host access a bypass. Secret
 Store environment values never enter the Codex app-server process, native
 shell, sandbox exec-server, ACP children, sandbox exec, or node exec.
 
-With the default `tools.exec.host: "auto"` and no active OpenClaw sandbox,
+With the default `tools.exec.host: "auto"` and no active NightClaw sandbox,
 Codex also receives `node_exec` when a connected node supports `system.run`.
 It selects the sole eligible node, or requires a name or id when several are
-eligible, keeps OpenClaw's node approval policy, and waits for the remote
+eligible, keeps NightClaw's node approval policy, and waits for the remote
 command to finish. Remote-node background follow-up is not available. When
 `tools.exec.host: "node"` or `/exec host=node` makes the node the session
-default, OpenClaw hides the Codex-native shell and exposes `node_exec` only
+default, NightClaw hides the Codex-native shell and exposes `node_exec` only
 while the node is eligible. If it is unavailable, reconnect the node or change
-the exec host; OpenClaw does not fall back to the app-server or Gateway machine.
+the exec host; NightClaw does not fall back to the app-server or Gateway machine.
 
 ### Background commands
 
@@ -230,12 +230,12 @@ Pasted text saved as a `.txt` attachment is extracted and included in the
 current turn as untrusted external content, subject to the existing file
 extraction limits, under the sender's filename. Images go through Codex's
 native image input. For an unsandboxed local Codex process with file-read
-permission, OpenClaw also supplies verified paths to saved documents so Codex
+permission, NightClaw also supplies verified paths to saved documents so Codex
 can read the complete file. This does not expand workspace-only policies or
 expose Gateway paths to remote app-servers.
 
 Remote Codex app-servers can run on a different machine from the Gateway. Set
-`remoteWorkspaceRoot` to validate remote workspace attachment paths. OpenClaw
+`remoteWorkspaceRoot` to validate remote workspace attachment paths. NightClaw
 transfers attachment bytes over the existing app-server connection with a
 no-shell `command/exec` reader that rejects symlinks and enforces size limits,
 so no shared filesystem is needed. Uploads use the Gateway's configured channel
@@ -245,12 +245,12 @@ identity and request timeout.
 
 - If Codex discards an unused native thread, the next turn starts a replacement
   and logs a warning. A binding with recorded conversation history is preserved
-  when its native thread cannot be found; OpenClaw reports the error instead of
+  when its native thread cannot be found; NightClaw reports the error instead of
   starting over.
 - Managed inference proxy restarts do not replace a reusable native thread.
   Upstream, auth-profile, and creation-time policy changes still invalidate
   reuse.
-- While active work still claims a native thread, OpenClaw rejects config
+- While active work still claims a native thread, NightClaw rejects config
   changes that would release it. Wait for the work to finish or stop it, then
   retry.
 - Provider-review acknowledgments must continue the reviewed native thread. If
@@ -259,13 +259,13 @@ identity and request timeout.
   config and retry from the original conversation. If the binding no longer
   points at the reviewed thread, reset the chat or start a new one.
 - When a managed turn exceeds the local inference relay's 32 MiB request limit,
-  OpenClaw keeps the failed turn and retires its native thread binding. Your
+  NightClaw keeps the failed turn and retires its native thread binding. Your
   next message starts a new native thread seeded with bounded history from the
   same conversation; the failed turn and its tools are not replayed.
   Native-owned and supervised sessions keep their binding. A single message or
   attachment over the limit must be made smaller.
 - <a id="parent-local-inference-connection-recovery"></a>When a managed turn ends with `Codex parent-local inference transport failed`,
-  OpenClaw retires that connection unless sibling work or idle Incognito
+  NightClaw retires that connection unless sibling work or idle Incognito
   history still uses the process. The next attempt can resume the saved thread
   on a fresh connection.
 
@@ -295,7 +295,7 @@ short-lived Codex starts, search the info-level log for
 admission (`admission=unspecified` means the caller gave none), including starts
 that then failed their handshake.
 
-When Codex switches its Responses connection from WebSockets to HTTPS, OpenClaw
+When Codex switches its Responses connection from WebSockets to HTTPS, NightClaw
 logs the switch. Chat still shows **Retrying** when Codex reports a retry.
 
 After installing a repair, check that it is active. If activation is pending, an
@@ -320,25 +320,25 @@ background work in the same thread. Other Codex threads and deliberately
 backgrounded `gateway_process` jobs are unaffected. If native terminal cleanup
 fails, the run reports an error; inspect that thread's running terminals before
 starting more work. Commands that detach from Codex's terminal ownership are not
-covered. With the OpenClaw sandbox exec-server, Visitor Access expiry and
+covered. With the NightClaw sandbox exec-server, Visitor Access expiry and
 revocation stop the guest's retained processes without interrupting a later
 maintainer turn.
 
 <a id="intentional-yield-and-native-interruption-markers"></a>
 `sessions_yield` pauses a run while it waits for a follow-up event, and stops
 the native turn with `turn/interrupt`. Codex can then record a `<turn_aborted>`
-marker saying the user interrupted the turn. OpenClaw adds yield context to the
+marker saying the user interrupted the turn. NightClaw adds yield context to the
 continuation, so the marker does not mean the user pressed Stop.
 
 ## Native subagents
 
 <a id="native-subagent-status"></a>
 
-OpenClaw leaves Codex native multi-agent (`spawn_agent`,
+NightClaw leaves Codex native multi-agent (`spawn_agent`,
 `send_input`, `resume_agent`, `wait_agent`, `close_agent` and the v2 tools) at
 Codex's default, which is on, unless your Codex config turns it off or the turn
 is restricted. Native children run Codex-native tools only. `sessions_spawn`
-children run OpenClaw tools and can use other agents, other models, ACP, and
+children run NightClaw tools and can use other agents, other models, ACP, and
 visible sessions. Follow up through the parent session.
 
 - Idle, interrupted, or unloaded native threads do not prove the delegated task
@@ -360,21 +360,21 @@ visible sessions. Follow up through the parent session.
 
 Both subagent surfaces are available by default. Choose the tools your agents need:
 
-- **Codex-only:** deny `sessions_spawn` and `subagents` in the OpenClaw tool policy.
+- **Codex-only:** deny `sessions_spawn` and `subagents` in the NightClaw tool policy.
   Codex's native `spawn_agent` stays available.
-- **OpenClaw-only:** turn off Codex native multi-agent in your Codex config with
-  the same three settings OpenClaw uses for restricted turns: `agents.enabled = false`,
+- **NightClaw-only:** turn off Codex native multi-agent in your Codex config with
+  the same three settings NightClaw uses for restricted turns: `agents.enabled = false`,
   `features.multi_agent = false` and `features.multi_agent_v2 = false` in
   `config.toml`. `features.multi_agent` alone is not enough: a model can select
   native multi-agent by itself, and `multi_agent_v2` keeps it on when enabled.
-  Keep `sessions_spawn` and `subagents` available in the OpenClaw tool policy.
-- **Both (default):** keep both surfaces enabled. OpenClaw's `sessions_spawn` is
-  needed to delegate to other providers, OpenClaw agents, or Agent Client Protocol
-  (ACP) harnesses. Native Codex children cannot run OpenClaw tools.
+  Keep `sessions_spawn` and `subagents` available in the NightClaw tool policy.
+- **Both (default):** keep both surfaces enabled. NightClaw's `sessions_spawn` is
+  needed to delegate to other providers, NightClaw agents, or Agent Client Protocol
+  (ACP) harnesses. Native Codex children cannot run NightClaw tools.
 
 Denying a session or conversation tool, such as `tools.deny: ["sessions_spawn"]`,
 does not disable native delegation; use the three Codex settings above. Hidden
-OpenClaw children at their configured depth cap still lose native delegation.
+NightClaw children at their configured depth cap still lose native delegation.
 
 ## Native session catalog
 
@@ -391,7 +391,7 @@ The catalog lists native Codex threads for
 | Full reconciliation          | Every 15 minutes, on the next catalog read. External changes outside recent activity appear then.                                     |
 | Status after restart         | **Stored / activity unknown** until fresh native events arrive.                                                                       |
 
-The catalog stores display rows in the OpenClaw SQLite database. It never
+The catalog stores display rows in the NightClaw SQLite database. It never
 copies native rollouts or transcripts and never changes native session files.
 
 ## Saved-account usage
@@ -408,7 +408,7 @@ Ordinary `gpt-5.6-luna` and Luna Reserve (`gpt-reserve`) are separate routes.
 Selecting ordinary Luna does not consume Reserve merely because its quota has
 capacity. Turning Fast off changes the requested service tier, not the model route.
 
-OpenClaw reports the Reserve bucket when Codex returns it, but does not
+NightClaw reports the Reserve bucket when Codex returns it, but does not
 implement the backend-authorized Reserve transition. Do not force the hidden
 Reserve model or treat an unused counter as authorization.
 

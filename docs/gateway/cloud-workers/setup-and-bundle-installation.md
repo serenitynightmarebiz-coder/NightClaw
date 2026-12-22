@@ -5,15 +5,15 @@ doc-schema-version: 1
 read_when: "You are writing a profile setup command, or you need a custom node distribution."
 ---
 
-OpenClaw installs its runtime automatically from the running Gateway. Profiles need only optional machine prerequisites; repository dependencies and startup commands belong in the [cloud environment file](/gateway/cloud-workers/environment-file).
+NightClaw installs its runtime automatically from the running Gateway. Profiles need only optional machine prerequisites; repository dependencies and startup commands belong in the [cloud environment file](/gateway/cloud-workers/environment-file).
 
 ## Automatic Linux Node toolchains
 
-Linux x64 and arm64 workers need no Node installation in `settings.setup`. OpenClaw preserves a supported Node on `PATH`; otherwise it installs its pinned official release after SHA-256 verification. Explicit npm profiles and repository seed/setup preparation require npm, npx, and Corepack before reusing the existing toolchain. Only bundle runtime enrollment uses the Node-only prerequisite. Installing a toolchain needs compatible glibc, `curl`, `tar`, and `sha256sum`, plus HTTPS access to nodejs.org; a supported bundle-mode Node installation needs no download.
+Linux x64 and arm64 workers need no Node installation in `settings.setup`. NightClaw preserves a supported Node on `PATH`; otherwise it installs its pinned official release after SHA-256 verification. Explicit npm profiles and repository seed/setup preparation require npm, npx, and Corepack before reusing the existing toolchain. Only bundle runtime enrollment uses the Node-only prerequisite. Installing a toolchain needs compatible glibc, `curl`, `tar`, and `sha256sum`, plus HTTPS access to nodejs.org; a supported bundle-mode Node installation needs no download.
 
 Prepared repositories select their Node requirement from `.nvmrc`, `.node-version`, `.tool-versions` (`nodejs` or `node`), `mise.toml` (`[tools] node`), then `package.json` `engines.node`. Versions, majors, SemVer ranges, `node`/`latest`, and LTS aliases resolve to a matching official Linux release; `system` retains the bootstrap Node. Invalid declarations or missing releases fail with a repair hint.
 
-Verified toolchains survive snapshot forks. Repository commands use the prepared HOME's `.local/bin` shims first. A declared `packageManager` gets user-writable Corepack shims without sudo. The OpenClaw runtime uses its own supported Node, independently of the repository's version. Custom profile Node installs remain supported. macOS and Windows need image- or setup-provided Node (and npm for explicit npm profiles); OpenClaw does not install them there.
+Verified toolchains survive snapshot forks. Repository commands use the prepared HOME's `.local/bin` shims first. A declared `packageManager` gets user-writable Corepack shims without sudo. The NightClaw runtime uses its own supported Node, independently of the repository's version. Custom profile Node installs remain supported. macOS and Windows need image- or setup-provided Node (and npm for explicit npm profiles); NightClaw does not install them there.
 
 ## Platform certificate trust
 
@@ -27,7 +27,7 @@ trust. Bootstrap credentials are not passed to the certificate-update command.
 
 `settings.setup` runs on a cold machine after readiness and before repository preparation and enrollment. Provision replay can repeat it, so make it idempotent. Snapshot forks skip it because their compatible image already contains its filesystem results. Use repository `postStartCommand` for processes that must start on each new worker.
 
-Do not install OpenClaw globally or maintain a versioned runtime/plugin URL in setup. Bootstrap supplies the Gateway's runtime and required plugins. For additional packages, account for image initialization: wait for cloud-init and use your package manager's lock-wait option to avoid failing the first dispatch on a held lock. Setup or enrollment failures report an error and stop the incomplete lease.
+Do not install NightClaw globally or maintain a versioned runtime/plugin URL in setup. Bootstrap supplies the Gateway's runtime and required plugins. For additional packages, account for image initialization: wait for cloud-init and use your package manager's lock-wait option to avoid failing the first dispatch on a held lock. Setup or enrollment failures report an error and stop the incomplete lease.
 
 ### Protected setup secrets
 
@@ -35,7 +35,7 @@ Private package access uses [setup secrets](/gateway/config-cloud-workers#setup-
 
 ### Native Windows prerequisites
 
-For `windows/normal`, Crabbox executes `settings.setup` with Windows PowerShell. Write setup commands for PowerShell; Linux, macOS, and Windows (WSL2) continue to use POSIX scripts. A profile with setup cannot override its OS across that interpreter boundary: OpenClaw rejects the request before allocation and omits incompatible OS and machine choices. Use a separate profile with `settings.target: "windows/normal"` and PowerShell setup for native Windows. Profiles without setup retain all backend-supported OS choices. OpenClaw does not inspect or translate scripts; you remain responsible for compatibility between POSIX targets.
+For `windows/normal`, Crabbox executes `settings.setup` with Windows PowerShell. Write setup commands for PowerShell; Linux, macOS, and Windows (WSL2) continue to use POSIX scripts. A profile with setup cannot override its OS across that interpreter boundary: NightClaw rejects the request before allocation and omits incompatible OS and machine choices. Use a separate profile with `settings.target: "windows/normal"` and PowerShell setup for native Windows. Profiles without setup retain all backend-supported OS choices. NightClaw does not inspect or translate scripts; you remain responsible for compatibility between POSIX targets.
 
 For example, this prerequisite check uses the machine's existing Node installation:
 
@@ -45,13 +45,13 @@ $ErrorActionPreference = 'Stop'
 exit $LASTEXITCODE
 ```
 
-Use a Crabbox bootstrap or image that supplies a supported Node.js release and tar.exe on the machine PATH. Bundle profiles extract the verified, preassembled runtime without npm. Explicit npm profiles additionally require npm's CLI beside node.exe under node_modules/npm. OpenClaw reports missing prerequisites rather than installing Node there. Worker bundles use the Node archive library.
+Use a Crabbox bootstrap or image that supplies a supported Node.js release and tar.exe on the machine PATH. Bundle profiles extract the verified, preassembled runtime without npm. Explicit npm profiles additionally require npm's CLI beside node.exe under node_modules/npm. NightClaw reports missing prerequisites rather than installing Node there. Worker bundles use the Node archive library.
 
 Headless Windows guests must include Crabbox's managed launcher at `C:\Program Files\Crabbox\bin\Start-CrabboxDetachedProcess.ps1`. It keeps the node alive after Crabbox closes its SSH command. Enrollment fails with guidance if the launcher is absent. A hidden PowerShell parent redirects node output to `node.log` under its isolated state directory because the launcher does not inherit SSH output handles.
 
 New native Windows workers use a short, account- and lease-specific state directory on the profile's drive, leaving more path-length headroom for tools launched from their workspaces. Existing workers keep their original state directory across enrollment retries and recovery; reprovision a worker to use the shorter layout. Linux and macOS paths are unchanged.
 
-Each worker turn's GitHub profile lives in temporary runtime state. OpenClaw creates that profile with a protected Windows ACL for the worker account, SYSTEM, and Administrators before writing credentials, independently of the temporary directory's inherited permissions. Shell launches still reject profiles whose ownership or privacy cannot be verified.
+Each worker turn's GitHub profile lives in temporary runtime state. NightClaw creates that profile with a protected Windows ACL for the worker account, SYSTEM, and Administrators before writing credentials, independently of the temporary directory's inherited permissions. Shell launches still reject profiles whose ownership or privacy cannot be verified.
 
 Desktop-enabled Windows workers use Crabbox's interactive desktop service; see [native desktop prerequisites](/gateway/cloud-workers/desktop#native-windows-prerequisites).
 
@@ -59,7 +59,7 @@ Desktop-enabled Windows workers use Crabbox's interactive desktop service; see [
 
 Before enrollment, the Gateway prepares a reusable archive from its current built installation, including the node host and trusted plugins required by the selected execution mode. Codex's plugin and managed binary pin travel with it. The archive contains runtime code and package metadata, not Gateway config, authentication profiles, sessions, or process environment.
 
-When a configured cloud node profile supports OpenClaw worker turns, the Gateway prepares its immutable runtime and worker archives while idle. Warmup shares the dispatch producers and creates no cloud devices. The first dispatch reuses their exact digests or joins construction already in progress.
+When a configured cloud node profile supports NightClaw worker turns, the Gateway prepares its immutable runtime and worker archives while idle. Warmup shares the dispatch producers and creates no cloud devices. The first dispatch reuses their exact digests or joins construction already in progress.
 
 Shutdown cancels queued warmup and drains construction already started. Gateways without configured cloud node profiles do no background artifact preparation. Profiles added after startup use ordinary first-dispatch preparation until the next restart.
 
@@ -71,7 +71,7 @@ Portable bundles include the bundled QuickJS Code Mode executor and its WebAssem
 
 Archives and fresh installations are verified by content digest, rather than version alone. Session snapshot forks install a missing node runtime during enrollment, avoiding a separate runtime-preparation command. The connected node downloads a missing worker bundle from the Gateway through its existing installer. Snapshot capture and dedicated disk reclamation still prepare the runtime separately. For `install: "bundle"`, the node bootstrap archive includes the preassembled production dependency closure for each prepared OS and CPU. Workers verify the archive size and SHA-256, reject unsafe archive paths and links, extract into private staging, check the manifest pin and target/build identity, then atomically publish the runtime. Cold bundle-mode node-bootstrap caches and cache misses never invoke npm, resolve dependencies, or run package lifecycle scripts. The Gateway checks known target requirements before preparing either archive or provisioning, and rejects missing dependencies with a Gateway preparation hint. When the provider only knows the OS locally, the worker still checks CPU compatibility. Enrollment and archive-download credentials are not passed to extraction tools or the node process.
 
-Device command changes that require reconnecting wait until bundle installation and workspace registration finish. If the device disconnects during provisioning, OpenClaw waits up to 45 seconds for its next connection and retries bundle installation and workspace registration once. The replacement connection must use the same device pairing. Recovery ends sooner if provider inspection reports that the lease is gone. If recovery fails, the existing cleanup retires the reserve so the pool can refill.
+Device command changes that require reconnecting wait until bundle installation and workspace registration finish. If the device disconnects during provisioning, NightClaw waits up to 45 seconds for its next connection and retries bundle installation and workspace registration once. The replacement connection must use the same device pairing. Recovery ends sooner if provider inspection reports that the lease is gone. If recovery fails, the existing cleanup retires the reserve so the pool can refill.
 
 Crabbox runtime downloads that make no network progress for 15 seconds, including while waiting for response headers, are retried from the bytes already received. Repeated attempts without progress end the provisioning attempt so provider cleanup can retire the reserve and the pool can refill. Destroying an unused reserve records cancellation and aborts its active provisioning before waiting for cleanup. Downloads that keep progressing retain the existing provisioning deadline.
 
@@ -79,11 +79,11 @@ Recovery stays within the existing provisioning deadline. If recovery fails, the
 
 When an older runtime is retained, the worker obtains the Gateway's file-digest inventory, copies matching files into private staging, and downloads missing files in one resumable archive request. Copied bytes are hashed as they are written; downloaded files are checked against the same inventory. The assembled inventory must match the Gateway's manifest pin before installation or execution. Retained files and their metadata cannot authorize different content. A cold worker downloads the full archive.
 
-Changed worker bundles use the same file reuse from older installed bundles and archives retained in node runtimes. Selected worker files use Zstandard compression when requested by the device. Other artifact transfers use gzip. OpenClaw hashes each reused file and checks downloaded files against the pinned bundle inventory before atomic publication. An exact retained archive still uses its complete archive digest. Prefetch continues to stage complete archives without extraction or execution.
+Changed worker bundles use the same file reuse from older installed bundles and archives retained in node runtimes. Selected worker files use Zstandard compression when requested by the device. Other artifact transfers use gzip. NightClaw hashes each reused file and checks downloaded files against the pinned bundle inventory before atomic publication. An exact retained archive still uses its complete archive digest. Prefetch continues to stage complete archives without extraction or execution.
 
 Explicit npm profiles use the same verified file reuse before running npm. Lock download overlaps runtime acquisition. The device repacks the verified payload with fast local compression and hashes that archive as it writes it. It updates only that local package's compressed-byte integrity in the staging npm lock. Dependency pins and lifecycle-script policy stay unchanged.
 
-A fresh Linux runtime-only snapshot fork can reclaim space before downloading a new bundle. If usable disk space falls below the estimated installation peak, OpenClaw removes only unchanged, verified bundle installations older than 30 days. The estimate includes both downloads, the prior runtime's expanded file sizes rounded to filesystem blocks, and 10% headroom. The incoming runtime and all runtimes named by the Gateway's recorded leases, current images, and previous images are retained. Incomplete records prevent cleanup. Project forks, enrollment retries, npm installations, and package-manager caches are not cleaned.
+A fresh Linux runtime-only snapshot fork can reclaim space before downloading a new bundle. If usable disk space falls below the estimated installation peak, NightClaw removes only unchanged, verified bundle installations older than 30 days. The estimate includes both downloads, the prior runtime's expanded file sizes rounded to filesystem blocks, and 10% headroom. The incoming runtime and all runtimes named by the Gateway's recorded leases, current images, and previous images are retained. Incomplete records prevent cleanup. Project forks, enrollment retries, npm installations, and package-manager caches are not cleaned.
 
 Age is measured from installation directory timestamps, not last use. An old unrecorded runtime may need to be downloaded again, and code using its private digest path without a recorded lease can lose access. The source snapshot is unchanged.
 
@@ -111,13 +111,13 @@ Concurrent workspace installs on the same node share an in-progress integrity sc
 
 For source builds, run `pnpm build` and restart the Gateway before dispatching. Bootstrap does not compile an unbuilt checkout or copy arbitrary source files. Missing or mismatched build metadata gives a rebuild-and-restart error. Runtime modules and installation scripts come from the package's published file list; custom distributions must declare their launcher helpers there. Private QA-only build chunks are excluded only when build metadata verifies their ownership; incomplete metadata or imports fail preparation.
 
-OpenClaw worker turns install the matching worker bundle, reusing a verified archive retained in a prepared image when available. Codex remote execution starts its managed exec-server directly. Node-command allowlists and invocation approval still apply. See [runtime support](/gateway/cloud-workers/dispatching-a-session#runtime-support) and [the security model](/gateway/cloud-workers/security-model).
+NightClaw worker turns install the matching worker bundle, reusing a verified archive retained in a prepared image when available. Codex remote execution starts its managed exec-server directly. Node-command allowlists and invocation approval still apply. See [runtime support](/gateway/cloud-workers/dispatching-a-session#runtime-support) and [the security model](/gateway/cloud-workers/security-model).
 
 Cross-platform Gateway installations prepare additional dependency inputs under `node-runtime-dependencies/<platform>-<arch>/` inside the immutable package (for example, `linux-x64`). Each input contains the exact root `package.json`, its complete installed production `node_modules`, linked workspace packages, and selected plugins' installed dependency directories under `extensions/`, and a `runtime-input.json` receipt with `platform`, `arch`, `packageJsonSha256`, and `lockfileSha256`. The hashes must match the Gateway's `package.json` and `pnpm-lock.yaml`. Build/install dependencies and native addons on the target platform using the frozen lockfile; copy compiled workspace distributions from the same source build. Keep all links within that input. The canonical producer materializes regular archive files from these installed dependencies; it never resolves or downloads packages. Qualify the resulting runtime with a real cold launch on each target. A macOS dependency tree alone does not qualify Linux.
 
 ### Reuse a node runtime archive after Gateway restart
 
-Linux and macOS deployment images can retain an already prepared node runtime archive as `node-runtime.tgz` in the running OpenClaw package root, beside `package.json`. During image preparation, copy the producer's archive there before closing the producer:
+Linux and macOS deployment images can retain an already prepared node runtime archive as `node-runtime.tgz` in the running NightClaw package root, beside `package.json`. During image preparation, copy the producer's archive there before closing the producer:
 
 ```bash
 cp /path/to/prepared/node-runtime.tgz /path/to/openclaw/node-runtime.tgz

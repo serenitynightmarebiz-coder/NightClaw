@@ -12,7 +12,7 @@ How `AGENTS.md`, persona, skills, and memory files reach a native Codex turn. Pa
 
 ## Workspace bootstrap files
 
-Ordinary threads replace Codex's model prompt with OpenClaw's own policy through
+Ordinary threads replace Codex's model prompt with NightClaw's own policy through
 `thread/start.baseInstructions`, the same execution, tool-call, care, control, and
 documentation sections the regular engine renders, plus a short Codex runtime
 section covering its channels, steering, compaction, and native tools. The text
@@ -24,17 +24,17 @@ Side-question forks carry the parent's current base, so they match a parent
 whose base changed on a cold resume. When Codex configuration sets
 `model_instructions_file` or `instructions` (for example in `~/.codex/config.toml`
 with `appServer.homeScope: "user"`), that operator policy stays the base and
-OpenClaw sends its policy at the start of the developer instructions instead.
+NightClaw sends its policy at the start of the developer instructions instead.
 Ring-zero threads keep empty base instructions, and app-server tool declarations
 are unchanged. Supervised threads, including canonical forks, have no outer
-OpenClaw runtime plan, so their provider guidance resolves from the thread's
+NightClaw runtime plan, so their provider guidance resolves from the thread's
 native provider and model. Their authentication and routing stay native.
 
 The full generic developer policy, including a `before_prompt_build.systemPrompt`
 replacement, remains native session configuration for compaction and native-child
 inheritance. Ordinary persistent cold or changed-configuration resumes require an
-uninterrupted app-server client and observed native unload before OpenClaw injects
-the full current policy. OpenClaw must be the sole lifecycle owner of the native
+uninterrupted app-server client and observed native unload before NightClaw injects
+the full current policy. NightClaw must be the sole lifecycle owner of the native
 conversation, including when its app-server runs remotely. Independent clients
 that can reload the same conversation during the handoff are outside this contract;
 observed unload does not reserve the conversation against a competing resume.
@@ -44,9 +44,9 @@ refresh the model-visible policy on stock Codex. Explicit `systemPrompt: ""` sen
 a withdrawal, not a fallback to older instructions.
 
 A `systemPrompt` replacement, including an empty one, replaces the base instructions
-too, as the replacement replaces the whole prompt on the default engine. OpenClaw sends
+too, as the replacement replaces the whole prompt on the default engine. NightClaw sends
 an empty base and does not move its policy into the developer instructions, so the
-replacement is the only OpenClaw-supplied policy. An existing thread keeps its ID and
+replacement is the only NightClaw-supplied policy. An existing thread keeps its ID and
 history: the changed base takes the cold-resume path, which settles and unloads the
 thread before `thread/resume` replaces its saved base in place. Every cold resume sends
 the intended base. When Codex configuration authors `model_instructions_file` or
@@ -58,24 +58,24 @@ conversation. Parent-local model-request instructions remain a separate surface.
 See [Hook boundaries](/plugins/codex-harness/hooks#hook-boundaries) for recovery.
 
 Codex normally handles `AGENTS.md` itself through native project-doc discovery.
-OpenClaw does not write synthetic Codex project-doc files or depend on Codex
+NightClaw does not write synthetic Codex project-doc files or depend on Codex
 fallback filenames for persona files, because Codex fallbacks only apply when
 `AGENTS.md` is missing. Ordinary policy-restricted turns have no native
-filesystem environment, so OpenClaw instead sends the bounded workspace
+filesystem environment, so NightClaw instead sends the bounded workspace
 `AGENTS.md` snapshot as thread-level developer instructions. Ring-zero,
 lightweight, message-only, and tool-disabled internal turns suppress that
 carrier.
 
-For OpenClaw workspace parity, local tool notes live in the `## Tools` section
+For NightClaw workspace parity, local tool notes live in the `## Tools` section
 of `AGENTS.md` and normally ride Codex's native project-doc discovery. The
 Codex harness forwards the other bootstrap files as developer instructions:
 
 - `SOUL.md`, `IDENTITY.md`, and workspace-root `USER.md` share a refreshable
   thread developer section on every connection, including managed direct stdio
-  app-servers and Desktop executables launched by OpenClaw for Computer Use.
+  app-servers and Desktop executables launched by NightClaw for Computer Use.
   It stays in the cached native prompt prefix, and native Codex subagents can
   inherit it.
-- The compact loaded OpenClaw skills list uses the same thread section.
+- The compact loaded NightClaw skills list uses the same thread section.
 - The selected memory plugin's prompt builder receives the complete available
   tool set, including deferred plugin tools. Its guidance uses the same
   thread section independently of `MEMORY.md` file routing.
@@ -117,13 +117,13 @@ compression on HTTP. Requests with parent-local instructions still receive the
 same bounded instruction injection.
 
 Desktop executable selection and Computer Use permissions stay unchanged. The
-relay belongs to the direct stdio process OpenClaw starts, not to the Desktop
+relay belongs to the direct stdio process NightClaw starts, not to the Desktop
 application's other conversations.
 
 Custom commands, Desktop proxy attachments, external Unix/WebSocket connections,
 non-OpenAI native providers, custom upstream endpoints, unsupported native account
 modes, locked upstream configuration, and native `features.respect_system_proxy` profiles
-run without the relay and use only the thread developer section below. OpenClaw does not reroute their inference
+run without the relay and use only the thread developer section below. NightClaw does not reroute their inference
 or change their native account configuration.
 Previously embedded persona, conversation text, and explicit task handoffs are
 not removed from existing histories or full-history forks.
@@ -162,7 +162,7 @@ incognito thread rejects that change.
 
 An injected section (incognito threads, and persistent threads until their protected
 work ends) has two limitations. First, automatic compaction can restore the thread's
-section from its last start or resume for the immediate continuation before OpenClaw
+section from its last start or resume for the immediate continuation before NightClaw
 re-delivers the current section; restoration applies to the following request. On
 managed relay connections the relay also sends the current section in request
 instructions while it differs from the thread's native copy, so the continuation

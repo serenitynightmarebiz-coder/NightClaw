@@ -96,7 +96,7 @@ Plain Markdown image syntax stays text by default. Channels that intentionally
 map Markdown image replies to media attachments opt in at their outbound
 adapter; Telegram does this so `![alt](url)` can still become a media reply.
 
-When block streaming is enabled, media in streamed blocks must ride on structured `mediaUrl` / `mediaUrls` fields. If the same media URL appears in a streamed block and again in the final assistant payload, OpenClaw delivers it once and strips the duplicate from the final payload.
+When block streaming is enabled, media in streamed blocks must ride on structured `mediaUrl` / `mediaUrls` fields. If the same media URL appears in a streamed block and again in the final assistant payload, NightClaw delivers it once and strips the duplicate from the final payload.
 
 ## `[embed ...]`
 

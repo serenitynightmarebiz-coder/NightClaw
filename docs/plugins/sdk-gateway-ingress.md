@@ -15,7 +15,7 @@ loader. It is not part of `api.runtime.gateway` or a tool invocation.
 
 A plugin must check `capabilityVersion === 2` before calling `open()` or
 `bindPrincipal()`. An older host could otherwise ignore a person option and open
-an owner connection. If the capability is absent or older, report that OpenClaw
+an owner connection. If the capability is absent or older, report that NightClaw
 needs an update and keep delegated access disabled; do not substitute a loopback
 connection or a synthetic Gateway client. The factory requires an explicit `principal`.
 The factory capability version is separate from the Gateway wire protocol.
@@ -35,7 +35,7 @@ async function openRemoteUi(
   assertCurrent: () => void,
 ) {
   if (!factory || factory.capabilityVersion !== 2) {
-    throw new Error("Update OpenClaw to enable principal-bound remote ingress.");
+    throw new Error("Update NightClaw to enable principal-bound remote ingress.");
   }
   return factory.open({
     audienceId: "example-grant-id",
@@ -128,9 +128,9 @@ prove current authority.
 Profile removal, identity rebinding or merging, role changes, and access-policy
 revocation fence existing authority. Reopen under current authority after the
 plugin verifies that its grant is still valid; closed operations do not revive.
-For approvals made through OpenClaw ID, the original member device listing,
+For approvals made through NightClaw ID, the original member device listing,
 account, and role must remain current. Membership or approving-key removal,
-role changes, and disabling OpenClaw ID retire active bindings; removal and
+role changes, and disabling NightClaw ID retire active bindings; removal and
 re-adding the same member or key does not restore the old approval. This also
 applies after restart and when an app approves another app. Independent approvals
 through other sign-in paths and local role assignments keep their own lifetimes.

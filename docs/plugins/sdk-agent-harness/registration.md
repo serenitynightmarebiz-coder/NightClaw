@@ -16,7 +16,7 @@ The registration call itself, and the two optional capabilities a registered har
 
 For an ephemeral `/btw` answer, a native `runSideQuestion` hook can fork its own
 thread. A harness without a native fork can call
-`params.prepareIsolatedSideQuestion()`: the host runs the question as an OpenClaw
+`params.prepareIsolatedSideQuestion()`: the host runs the question as an NightClaw
 fork of the session and returns `kind: "handled"` with the answer. Return its
 `result`. Do not persist it in the parent conversation or reuse the preparer after
 the hook returns.
@@ -100,7 +100,7 @@ self-hosted execution, configure an external lifecycle owner for session-scoped
 startup, reconnection, and cleanup; see the
 [self-hosted execution guide](/plugins/agentsapi#self-hosted-execution).
 This does not automatically replace an existing controller plugin. Before
-upgrading, retire its controlled sessions using the previous OpenClaw version
+upgrading, retire its controlled sessions using the previous NightClaw version
 and original plugin, verify their executors stopped, then remove
 `executorController` configuration. Saved controlled bindings are retained and
 refused until that cleanup is complete.
@@ -193,7 +193,7 @@ restore provenance that a harness already discarded, so this is not a universal
 reasoning-privacy guarantee. Except for the documented Agents API limitation,
 if the harness cannot enforce isolation, omit the capability.
 Callers that require isolated completion then reject the run before invoking that
-harness; OpenClaw does not replay the request through another runtime.
+harness; NightClaw does not replay the request through another runtime.
 
 `outputSchema`, when present, carries an advisory JSON Schema for native
 final-output constraint. The host forwards the schema by reference only when
@@ -211,19 +211,19 @@ API.
 
 The deprecated `runIsolatedCompletion(params)` accepts only host authentication.
 Migrate to `runIsolatedCompletionV2` and read `params.authorization` to
-distinguish host and harness ownership. OpenClaw never invents a host credential
+distinguish host and harness ownership. NightClaw never invents a host credential
 when only the legacy capability is present.
 
-Native agent servers often have ambient built-in tools even when OpenClaw sends
+Native agent servers often have ambient built-in tools even when NightClaw sends
 an empty tool list. Disable and attest those native capabilities for the fresh
 turn, use a separate transport that can serialize a true zero-tool request, or
 leave the capability unsupported. Agents API retains the documented exception
 above until its service can enforce that boundary.
 
-Audit evidence follows the same boundary. OpenClaw can record registered plugin
+Audit evidence follows the same boundary. NightClaw can record registered plugin
 ownership and run admission, but it cannot claim an external native side effect
 from an ACP update or transcript. A side effect wholly inside that runtime is
-`unsupported` unless an adapter invokes an OpenClaw-owned callback before the
+`unsupported` unless an adapter invokes an NightClaw-owned callback before the
 action. Do not reconstruct the callback from native tool status events.
 
 ### Delegated execution
@@ -233,7 +233,7 @@ plugins that need to execute an existing model-locked session, such as a voice
 transport continuing a Codex-backed conversation. This is static owner consent,
 not a core allowlist. Keep it narrow.
 
-Delegates receive only work admission and embedded execution. OpenClaw requires
+Delegates receive only work admission and embedded execution. NightClaw requires
 the exact stored session key, store path, and session id; `modelSelectionLocked:
 true`; and matching `agentHarnessId` and `agentHarnessRuntimeOverride` values.
 The run is then scoped through the harness owner. Session creation, patching,
